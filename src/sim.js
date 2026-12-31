@@ -672,7 +672,7 @@ export class Game {
 
   _spawnDefenders(s) {
     const kinds = s.kind === 'nest'
-      ? ['skitter', 'skitter', 'spitter']
+      ? ['skitter', 'shrieker', 'spitter']
       : ['skitter', 'skitter', 'skitter', 'skitter', 'brute'];
     const slots = Math.min(kinds.length, ENEMY_CAP - this.enemies.length);
     for (let i = 0; i < slots; i++) {
@@ -882,6 +882,19 @@ export class Game {
           this._triggerAttack(e, e.type);
           e.attackTimer = e.def.attackCooldown * (0.86 + this.rand() * 0.28);
         }
+      } else if (e.type === 'shrieker') {
+        const toPlayer = Math.atan2(p.y - e.y, p.x - e.x);
+        e.angle = toPlayer;
+        const sway = Math.sin(this.time * 6.2 + e.wanderPhase) * 0.24;
+        const step = e.def.speed * dt;
+        e.x = clamp(e.x + Math.cos(toPlayer + sway) * step, WORLD.margin + e.radius, WORLD.width - WORLD.margin - e.radius);
+        e.y = clamp(e.y + Math.sin(toPlayer + sway) * step, WORLD.margin + e.radius, WORLD.height - WORLD.margin - e.radius);
+        e.moving = true;
+        if (dist(e.x, e.y, p.x, p.y) <= e.radius + p.radius + 10 && e.attackTimer <= 0) {
+          this.damagePlayer(Math.round(e.def.damage * this.difficulty.damageMult), e.x, e.y, 'shrieker');
+          this._triggerAttack(e, e.type);
+          e.attackTimer = e.def.attackCooldown * (0.86 + this.rand() * 0.28);
+        }
       } else if (e.type === 'spitter') {
         const toPlayer = Math.atan2(p.y - e.y, p.x - e.x);
         if (d > e.def.preferredRange + 28) this._enemyMoveToward(e, p.x, p.y, e.def.speed, dt);
@@ -1076,7 +1089,8 @@ export class Game {
       const a = this.rand() * TAU, r = this.rand() * 36;
       const x = clamp(cx + Math.cos(a) * r, WORLD.margin + 16, WORLD.width - WORLD.margin - 16);
       const y = clamp(cy + Math.sin(a) * r, WORLD.margin + 16, WORLD.height - WORLD.margin - 16);
-      if (this.spawnEnemy('skitter', x, y, { alerted: true })) added++;
+      const type = destroyed >= 1 && this.rand() < 0.2 ? 'shrieker' : 'skitter';
+      if (this.spawnEnemy(type, x, y, { alerted: true })) added++;
     }
     if (this.enemies.length < ENEMY_CAP && (destroyed >= 1 || this.time > 30 || extractionBoost)) {
       const a = this.rand() * TAU, r = 58;

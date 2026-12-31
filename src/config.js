@@ -75,10 +75,15 @@ export const ENEMY_DEFS = {
     chargeWindup: 0.55, chargeTime: 0.43, chargeCooldown: 3.3,
     sprite: 'art/brute.png', spriteSize: 84, score: 5, dropChance: 1,
   },
+  shrieker: {
+    id: 'shrieker', name: 'Shrieker', hp: 32, speed: 168, radius: 12, damage: 7,
+    attackCooldown: 0.62, aggro: 460, flying: true,
+    sprite: 'art/shrieker.png', spriteSize: 46, score: 2, dropChance: 0.14,
+  },
 };
 
 export const ENEMY_LABELS = {
-  skitter: 'Skitter', spitter: 'Spitter', brute: 'Brute',
+  skitter: 'Skitter', spitter: 'Spitter', brute: 'Brute', shrieker: 'Shrieker',
 };
 
 export const SPIRES = [
@@ -242,4 +247,5 @@ export const ACTION_TIMERS = {
   skitter: { attack: 0.66, defend: 0.34 },
   spitter: { attack: 0.9, defend: 0.44 },
   brute: { attack: 0.9, defend: 0.52 },
+  shrieker: { attack: 0.56, defend: 0.3 },
 };

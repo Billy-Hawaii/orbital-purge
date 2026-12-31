@@ -152,6 +152,24 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Brood Ecology pass: Shrieker source sprite.
+  const enemiesMetaFile = path.join(ROOT, 'assets', 'pixellab', 'enemies', 'manifest.json');
+  if (fs.existsSync(enemiesMetaFile)) {
+    const enemiesMeta = JSON.parse(fs.readFileSync(enemiesMetaFile, 'utf8'));
+    for (const file of enemiesMeta.files ?? []) {
+      const rel = file.file;
+      if (!/\.(png|gif)$/i.test(rel)) continue;
+      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

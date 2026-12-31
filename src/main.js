@@ -6,6 +6,7 @@ import { AudioEngine } from './audio.js';
 import { DIRECTIONAL_ASSETS } from './directional-assets.js';
 import { CARNAGE_VFX, CARNAGE_ART } from './carnage-assets.js';
 import { SUPPORT_ART } from './support-assets.js';
+import { ENEMY_ART } from './enemy-assets.js';
 import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
@@ -43,6 +44,7 @@ const ART = {
   spire: 'art/hive-spire.png', dropPod: 'art/drop-pod.png', dropship: 'art/dropship.png',
   supplyPod: 'art/supply-pod.png', sample: 'art/sample.png', boulder: 'art/boulder.png', sporePod: 'art/spore-pod.png',
   sentinel: SUPPORT_ART.sentinel,
+  shrieker: ENEMY_ART.shrieker,
   bloodPool: CARNAGE_ART.bloodPool,
 };
 

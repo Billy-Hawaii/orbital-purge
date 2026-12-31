@@ -16,7 +16,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 
 - **Canvas 2D** at 60 Hz deterministic simulation, `1 / 60 s` fixed timestep, 2400 × 1700 world, no game framework and no server state.
 - **Controls:** WASD + mouse twin-stick combat, quick dash, a three-weapon arsenal, reload, frags, stims, and arrow-key stratagem codes.
-- **Three original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, and telegraphed charging **Brutes**.
+- **Four original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, telegraphed charging **Brutes**, and winged **Shriekers** that fly over boulders to dive at Vanguard-01.
 - **Four operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each), **Dead Drop** (recover 4 walk-over data caches) and **Silent Uplink** (hold 3 relay rings while the swarm closes in). Each is a different objective loop on the same procedural canyon.
 - **Campaign Director:** deployment board with 4 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.
 - **Fourth stratagem — Sentinel Turret:** a PixelLab-generated autonomous twin-cannon sentry deployed with `↓ → ↑ ↓`; it acquires targets within 520 px for 24 seconds, fires 150 rounds, then expires.
@@ -27,7 +27,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Directional character art:** the Vanguard and all three Brood NPCs have north / south / east / west stills and generated 9-frame walk loops. The trooper faces the cursor; enemies face their target/facing.
 - **Attack + defend animations:** every actor also has a generated **attack** and **defend** animation in all four cardinal directions, wired to real gameplay beats.
 - **Carnage pass:** three switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
-- **Budget PixelLab art:** **87.56682 generations total** across five passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2. The remaining balance is **1049.654069337044**.
+- **Budget PixelLab art:** **88.56682 generations total** across six passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2 + Brood Ecology pass 1. The remaining balance is **1048.654069337044**.
 - **Desktop export:** Electron 45 window app for Windows/macOS/Linux. Windows portable EXE + ZIP are in `dist-desktop/`; a GitHub Actions matrix builds macOS DMG/ZIP and Linux AppImage/tar.gz. See [`desktop/README.md`](desktop/README.md).
 
 ![Initial gameplay HUD](captures/gameplay.png)
@@ -44,6 +44,8 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 
 ![Silent Uplink in the live build — holding a relay ring with the PixelLab Sentinel Turret deployed](captures/uplink-sentinel.png)
 
+![Three PixelLab Shriekers closing on Vanguard-01 during Hatch Cull](captures/shrieker.png)
+
 ## Campaign Director — operations, loadouts and progression
 
 **Begin Drop** opens the Operation Board before every deployment. The default selection is Purge Protocol / Standard / Pulse Rifle / Field Standard, so the original drop is still one click away.
@@ -51,7 +53,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 | Operation | Objective | Base XP |
 | --- | --- | ---: |
 | **PURGE PROTOCOL** | Destroy 3 Brood Spires. Each 420 HP structure drops a sample and releases a 5-bug defender pack. | 100 |
-| **HATCH CULL** | Burn 4 egg nests (150 HP each). Each nest cracks for a lighter 2-Skitter + 1-Spitter pack. | 110 |
+| **HATCH CULL** | Burn 4 egg nests (150 HP each). Each nest cracks for a Skitter + Shrieker + Spitter pack. | 110 |
 | **DEAD DROP** | Walk over 4 data caches scattered around the valley. Caches are non-solid; each also counts as a recovered sample. | 120 |
 | **SILENT UPLINK** | Hold 3 relay rings for 8 seconds each. Progress climbs while Vanguard-01 stands inside and bleeds away outside; each completed relay drops a sample and alerts defenders. | 130 |
 
@@ -155,10 +157,11 @@ The right-hand uplink shows each icon, code, status (`READY`, cooldown seconds, 
 | **Skitter** | 26 | Fast melee swarmer; 8 damage per bite. Dies to two rifle hits. |
 | **Spitter** | 52 | Keeps ~255 px range and lobs 13-damage acid orbs (2.15 s attack cooldown). Projectiles collide with rocks and Spires. |
 | **Brute** | 240 | Slow armored charger. A red dashed lane telegraphs its 0.55 s windup; then it charges for up to 0.43 s at 545 speed for 26 damage. Three-second effective cooldown. Always drops a sample. |
+| **Shrieker** | 32 | Fast winged Brood (168 speed, 7 damage per dive, 0.62 s attack cooldown) that ignores boulders and Spires, weaving directly toward Vanguard-01 with a hover bob. Nests release one in their defender pack; from after the first cleared objective, ambient wave slots can roll a Shrieker at 20%. Rarely drops a sample. |
 
 The map also has 15 solid boulders, 14 glowing spore pods for cover/landmarking, the drop pod, supply pods, sample crystals and the extraction dropship. Rocks are circular solid obstacles for movement and bullets; Spires are solid, targetable objectives. Terrain is a procedural canyon map with toxic rills, trails, rim lighting and seeded grit.
 
-Waves scale with cleared objectives: 2–7 Skitters per wave on Standard with Spitters/Brutes mixed in, 6.6 s base interval falling to 2.5 s; Veteran/Legend add +1/+2 enemies per wave and shorten the interval, while Frenzied Brood adds another Skitter and 25% faster arrivals. During extraction the wave timer is compressed further. Spires pop a 5-bug defender pack (4 Skitters + Brute), nests a 3-bug pack (2 Skitters + Spitter), and caches are collected on contact. The enemy cap is 68; base enemy stats in the table above are Standard values, scaled by difficulty and Ironhide.
+Waves scale with cleared objectives: 2–7 Skitters per wave on Standard with Spitters/Brutes mixed in and a 20% Shrieker roll per swarmer slot after the first cleared objective, 6.6 s base interval falling to 2.5 s; Veteran/Legend add +1/+2 enemies per wave and shorten the interval, while Frenzied Brood adds another Skitter and 25% faster arrivals. During extraction the wave timer is compressed further. Spires pop a 5-bug defender pack (4 Skitters + Brute), nests a 3-bug pack (Skitter + Shrieker + Spitter), and caches are collected on contact. The enemy cap is 68; base enemy stats in the table above are Standard values, scaled by difficulty and Ironhide.
 
 ## Project layout
 
@@ -185,12 +188,13 @@ orbital-purge/
   tools/pixellab-actions.mjs        attack + defend PixMiniMax generator
   tools/pixellab-carnage.mjs        weapon icons, blood decal, lite gore/blood VFX
   tools/pixellab-support.mjs        Sentinel Turret icon + deployed-sentry sprite
+  tools/pixellab-enemies.mjs        Shrieker flying-enemy source sprite
   tools/compose-sprites.py          exact-size RGBA frame strip compositor
   tools/compose-character-atlas.py  four-row walk atlas compositor
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           22 Node unit tests
+  tests/sim.test.mjs           23 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -324,7 +328,7 @@ $env:PIXELLAB_API_KEY = '<your key>'
 npm run art:carnage --prefix orbital-purge
 ```
 
-### Combat Systems pass (latest)
+### Combat Systems pass
 
 The Sentinel Turret update adds a new PixelLab pack under [`assets/pixellab/combat/`](assets/pixellab/combat/manifest.json):
 
@@ -335,10 +339,24 @@ The Sentinel Turret update adds a new PixelLab pack under [`assets/pixellab/comb
 | **Combat Systems pass total** | | | **2** |
 
 - Balance: **1051.654069337044 → 1049.654069337044**, exactly **2 generations** spent.
-- **All five passes combined: 87.56682 generations spent; 1049.654069337044 remaining.**
+- **After the Combat Systems pass: 87.56682 generations spent; 1049.654069337044 remaining.**
 - Manifest: [`assets/pixellab/combat/manifest.json`](assets/pixellab/combat/manifest.json) records prompts, seeds, generation timestamps, usage, SHA-256 and png dimensions. `src/support-assets.js` is GENERATED with the runtime paths.
 - The world sprite is drawn rotated toward its target with a cyan range ring, turret lifetime bar and muzzle flash. The UI icon is loaded through the new combat manifest by `build-ember.mjs`.
 - Rebuild/resume: `npm run art:support --prefix orbital-purge`.
+
+### Brood Ecology pass (latest)
+
+The Shrieker update adds the first new enemy species since launch:
+
+| Asset | Kind / settings | Dimensions | Generations |
+| --- | --- | --- | ---: |
+| `art/shrieker.png` | Pixen low-detail high-top-down sprite, transparent | 64 × 64 RGBA | 1 |
+| **Brood Ecology pass total** | | | **1** |
+
+- Balance: **1049.654069337044 → 1048.654069337044**, exactly **1 generation** spent.
+- **All six passes combined: 88.56682 generations spent; 1048.654069337044 remaining.**
+- Manifest: [`assets/pixellab/enemies/manifest.json`](assets/pixellab/enemies/manifest.json) records the prompt, seed, timestamp, usage, sha256 and dimensions. `src/enemy-assets.js` is GENERATED with the runtime path; `build-ember.mjs` uploads the new file.
+- Rebuild/resume: `npm run art:enemies --prefix orbital-purge`.
 
 ### Provenance and rebuild
 
@@ -363,6 +381,8 @@ npm run art:actions --prefix orbital-purge
 npm run art:carnage --prefix orbital-purge
 # Sentinel Turret icon + deployed sentry sprite
 npm run art:support --prefix orbital-purge
+# Shrieker flying-enemy source sprite
+npm run art:enemies --prefix orbital-purge
 ```
 
 Useful flags: `--only player,brute`, `--force`, `--kind pixen|vfx`. The generator writes each response/download under `assets/pixellab/` and never stores the key. Do not pass `--starting-generations` on normal budget resumes; the manifest retains the first recorded start balance.
@@ -376,15 +396,15 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 22 deterministic Node tests
+npm test --prefix orbital-purge          # 23 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 22 / 22 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. The carnage tests cover the three-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, switching/cycle and reload cancellation) and gore (orbital gib, generated gore/blood VFX, crimson sparks, persistent decals, player bleed). Campaign tests cover all four mission objective loops (including hold-ring partial progress, decay and relay completion), walk-over cache behavior, Ironhide/jammer/Dry Vaults/frenzy effects, threat-tier HP/damage/tempo scaling, starting weapons, all boosters, rank thresholds and Sentinel Turret deployment, target acquisition, ammo/lifetime and accuracy isolation.
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads the base sprites, the 96 px PixelLab sentinel world sprite, all four VFX sheets (orbital 13, ichor 8, gore 9, blood 12 frames), the 96 px blood-pool decal and all four 10 × 12 combat atlases (idle/walk, attack, defend). It opens the Operation Board, checks 4 operations / 4 threat tiers / 3 starting weapons / 5 boosters, then launches the default contract. It plays through movement, dash, rifle, reload, stim, frag, Orbital Lance (cluster kills, gore VFX, decals, gib stats), Resupply and the real arrow-code Sentinel Turret deployment (1.1 s auto-fire damages a Skitter; no player-accuracy inflation), real arrow-code Extraction and victory; rematch; real `1` / `2` / `3` presses switch rifle → Ripper (7/42, `SPREAD`, generated icon) → Grinder (80/320, `HEAVY`) → rifle; pause/manual (including Sentinel code) /resume/mute. It then verifies persistent Vanguard XP and wins, raises the test profile to rank 2, selects Hatch Cull + Veteran + Ironhide + Grinder + Field Medic, launches, and confirms 4 nests, 115 max HP, 3 stims, 4 objective pips and the Hatch Cull HUD. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
-- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:33–2:19**, killing 134–218 hostiles with 59–165 damage taken. The carnage RNG changes sample drops slightly; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Combat Systems, revision 9).** The published `/play/orbital-purge` page was loaded in a fresh headless-Chrome profile at 1440 × 900. It loaded the 96 px PixelLab sentinel world sprite and opened the Operation Board with **4 missions** / 4 threat tiers / 3 starting weapons / 5 boosters. It selected Silent Uplink and deployed: the live game reported mission `uplink`, 3 relay beacons, hover HUD `UPLINK A — HOLD 56%`, a deployed sentinel with the generated icon in the stratagem card, and no errors. Screenshot: [`captures/deployment.png`](captures/deployment.png) and [`captures/uplink-sentinel.png`](captures/uplink-sentinel.png). The previous revision-8 check also verified Hatch Cull + Veteran + Ironhide + Grinder and Dead Drop + Spore Fog.
+- **Unit suite — 23 / 23 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. The carnage tests cover the three-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, switching/cycle and reload cancellation) and gore (orbital gib, generated gore/blood VFX, crimson sparks, persistent decals, player bleed). Campaign tests cover all four mission objective loops (including hold-ring partial progress, decay and relay completion), walk-over cache behavior, Ironhide/jammer/Dry Vaults/frenzy effects, threat-tier HP/damage/tempo scaling, starting weapons, all boosters, rank thresholds, Sentinel Turret deployment, target acquisition, ammo/lifetime and accuracy isolation. Shrieker test verifies 32 HP, obstacle-ignoring flight over a boulder, attack behavior and its appearance in nest defender packs.
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads the base sprites, the 64 px PixelLab Shrieker sprite and 96 px sentinel world sprite, all four VFX sheets (orbital 13, ichor 8, gore 9, blood 12 frames), the 96 px blood-pool decal and all four 10 × 12 combat atlases (idle/walk, attack, defend). It opens the Operation Board, checks 4 operations / 4 threat tiers / 3 starting weapons / 5 boosters, then launches the default contract. It plays through movement, dash, rifle, reload, stim, frag, Orbital Lance (cluster kills, gore VFX, decals, gib stats), Resupply and the real arrow-code Sentinel Turret deployment (1.1 s auto-fire damages a Skitter; no player-accuracy inflation), real arrow-code Extraction and victory; rematch; real `1` / `2` / `3` presses switch rifle → Ripper (7/42, `SPREAD`, generated icon) → Grinder (80/320, `HEAVY`) → rifle; pause/manual (including Sentinel code and Shrieker note) /resume/mute. It then verifies persistent Vanguard XP and wins, raises the test profile to rank 2, selects Hatch Cull + Veteran + Ironhide + Grinder + Field Medic, launches, and confirms 4 nests, 115 max HP, 3 stims, 4 objective pips and the Hatch Cull HUD. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
+- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:19–2:03**, killing 109–173 hostiles with 0–180 damage taken. The Shrieker and carnage RNG alter wave/sample rolls; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
+- **Live Ember check (Brood Ecology, revision 10).** The published `/play/orbital-purge` page loaded the 64 px PixelLab Shrieker sprite in a fresh headless-Chrome profile at 1440 × 900. It selected Hatch Cull and deployed; clearing one nest produced live defenders `['skitter', 'shrieker', 'spitter']` and decreased remaining nests to 3. No console errors or exceptions. Screenshot: [`captures/shrieker.png`](captures/shrieker.png). The prior revision-9 check verified Silent Uplink, the 96 px sentinel sprite, `UPLINK A — HOLD 56%`, and a deployed sentinel; revision 8 verified Hatch Cull + Veteran + Ironhide and Dead Drop + Spore Fog.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.

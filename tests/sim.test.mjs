@@ -623,3 +623,24 @@ test('Sentinel Turret stratagem deploys an autonomous sentry with limited lifeti
   assert.equal(g.turrets.length, 0, 'sentinel expires after its lifetime');
   assert.ok(g.drainEvents().some((e) => e.type === 'turretExpired'));
 });
+
+test('Shrieker flies over rocks to dive at the trooper and appears in nest defenders', () => {
+  const g = quietGame(88);
+  g.enemies = [];
+  g.waveTimer = 99999;
+  const rock = ROCKS[0];
+  g.player.x = rock.x + rock.r + 70; g.player.y = rock.y;
+  const shrieker = g.spawnEnemy('shrieker', rock.x - rock.r - 36, rock.y);
+  assert.equal(shrieker.maxHp, ENEMY_DEFS.shrieker.hp);
+  assert.equal(shrieker.def.flying, true);
+  g.step(1 / 60);
+  assert.equal(shrieker.moving, true, 'Shrieker hovers and closes directly');
+  run(g, 0.35);
+  assert.ok(shrieker.x > rock.x - rock.r, 'flying path ignores solid boulders');
+
+  // A destroyed nest releases the new species in its defender pack.
+  const hatch = new Game({ seed: 9, missionId: 'hatch' });
+  hatch.enemies = []; hatch.waveTimer = 99999;
+  hatch._damageSpire(hatch.spires[0], 999, 'test');
+  assert.ok(hatch.enemies.some((e) => e.type === 'shrieker'), 'Hatch Cull nest defenders include a Shrieker');
+});

@@ -25,7 +25,8 @@
     "art:directions": "node tools/pixellab-directions.mjs",
     "art:actions": "node tools/pixellab-actions.mjs",
     "art:carnage": "node tools/pixellab-carnage.mjs",
-    "art:support": "node tools/pixellab-support.mjs"
+    "art:support": "node tools/pixellab-support.mjs",
+    "art:enemies": "node tools/pixellab-enemies.mjs"
   },
   "devDependencies": {
     "electron": "^45.8.3",

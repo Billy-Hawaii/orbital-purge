@@ -1,0 +1,43 @@
+{
+  "name": "ORBITAL PURGE Brood Ecology pass",
+  "startedAt": "2026-12-31T08:25:09.142Z",
+  "spec": "orbital-purge/tools/pixellab-enemies.mjs",
+  "balance": {
+    "previousBalance": 1049.654069337044,
+    "startingGenerations": 1049.654069337044,
+    "lastSeenGenerations": 1048.654069337044,
+    "spent": 1,
+    "checkedAt": "2026-12-31T08:25:20.588Z"
+  },
+  "assets": {
+    "shrieker": {
+      "title": "Shrieker — flying Brood enemy source sprite",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "art/shrieker.png",
+      "files": [
+        {
+          "file": "art/shrieker.png",
+          "bytes": 2534,
+          "sha256": "bd30f4de7fe15b4f4f1a0122e34bf4e64fd454721bb0fec41be4424b9d751078",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T08:25:19.137Z",
+      "seed": 95001,
+      "prompt": "Top-down pixel art game sprite of a flying insectoid Brood Shrieker: sleek lime-green and dark teal body, two pairs of spread translucent orange-tinted wings, narrow head with glowing orange eyes and a needle-like proboscis, four thin dangling legs. High top-down view, facing right, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    }
+  },
+  "files": [
+    {
+      "file": "art/shrieker.png",
+      "bytes": 2534,
+      "sha256": "bd30f4de7fe15b4f4f1a0122e34bf4e64fd454721bb0fec41be4424b9d751078",
+      "width": 64,
+      "height": 64
+    }
+  ],
+  "updatedAt": "2026-12-31T08:25:20.588Z"
+}

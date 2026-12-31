@@ -622,22 +622,25 @@ export class Renderer {
 
   _drawEnemy(ctx, e) {
     const size = e.def.spriteSize;
+    const flying = Boolean(e.def.flying);
+    const drawY = e.y + (flying ? Math.sin(this.game.time * 9 + e.wanderPhase) * 3.5 : 0);
     const img = this.assets[e.type];
-    this._shadow(ctx, e.x, e.y + e.radius * 0.4, e.radius * 1.08, e.radius * 0.48);
-    const drewDirectional = this._drawCharacter(ctx, e.type, e, e.x, e.y, size, e.alerted ? 1 : 0.93);
+    this._shadow(ctx, e.x + (flying ? 10 : 0), e.y + (flying ? e.radius * 1.2 : e.radius * 0.4),
+      e.radius * (flying ? 0.78 : 1.08), e.radius * (flying ? 0.34 : 0.48));
+    const drewDirectional = this._drawCharacter(ctx, e.type, e, e.x, drawY, size, e.alerted ? 1 : 0.93);
     if (!drewDirectional) {
-      if (!this._sprite(ctx, img, e.x, e.y, size, e.alerted ? 1 : 0.93, e.angle)) {
-        ctx.fillStyle = '#b8ff59'; ctx.beginPath(); ctx.arc(e.x, e.y, e.radius, 0, TAU); ctx.fill();
+      if (!this._sprite(ctx, img, e.x, drawY, size, e.alerted ? 1 : 0.93, e.angle)) {
+        ctx.fillStyle = '#b8ff59'; ctx.beginPath(); ctx.arc(e.x, drawY, e.radius, 0, TAU); ctx.fill();
       }
     }
     if (e.hitFlash > 0) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.72, e.hitFlash * 5);
-      if (drewDirectional) this._drawCharacter(ctx, e.type, e, e.x, e.y, size, 1);
-      else this._sprite(ctx, img, e.x, e.y, size, 1, e.angle);
+      if (drewDirectional) this._drawCharacter(ctx, e.type, e, e.x, drawY, size, 1);
+      else this._sprite(ctx, img, e.x, drawY, size, 1, e.angle);
       ctx.restore();
     }
     if (e.hp < e.maxHp || e.type === 'brute' || e.hitFlash > 0) {
-      this._bar(ctx, e.x, e.y - size * 0.54 - 6, e.type === 'brute' ? 54 : 32, 4, e.hp / e.maxHp, e.type === 'brute' ? '#ffb056' : '#b8ff59');
+      this._bar(ctx, e.x, drawY - size * 0.54 - 6, e.type === 'brute' ? 54 : 32, 4, e.hp / e.maxHp, e.type === 'brute' ? '#ffb056' : '#b8ff59');
     }
   }
 
