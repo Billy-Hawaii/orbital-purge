@@ -92,6 +92,33 @@ async function main() {
     for (const state of ['idle', 'attack', 'defend']) assert.ok(pack.states[state].fps > 0, `${id}/${state} fps`);
   }
 
+  console.log('I18N   title, board and live HUD switch across English, 繁體中文, 简体中文 and Deutsch');
+  const setLanguage = async (value) => {
+    await snap(`(() => { const s = document.querySelector('.language-select'); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await sleep(220);
+    await client.waitFor(`document.documentElement.lang === ${JSON.stringify(value)}`, { label: `language ${value}` });
+  };
+  await setLanguage('zh-Hans');
+  assert.match(await snap("document.querySelector('.title-logo').innerText"), /轨道[\s\S]*净化/);
+  assert.match(await snap("document.getElementById('btn-start').innerText"), /开始空投/);
+  assert.deepEqual(await snap("[...document.querySelectorAll('.language-select')].map(s=>s.value)"), ['zh-Hans', 'zh-Hans']);
+  await client.clickSelector('#btn-start');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'zh-Hans board' });
+  assert.equal(await snap("document.querySelector('#deployment-screen h2').innerText"), '作战板。');
+  assert.match(await snap("document.getElementById('mission-list').innerText"), /净化协议[\s\S]*巢卵清除[\s\S]*暗投回收[\s\S]*静默上行/);
+  assert.match(await snap("document.getElementById('deployment-summary').innerText"), /标准[\s\S]*部署产出/);
+  await setLanguage('de');
+  assert.match(await snap("document.querySelector('#deployment-screen h2').innerText"), /Operationstafel/);
+  assert.match(await snap("document.getElementById('mission-list').innerText"), /SÄUBERUNGSPROTOKOLL[\s\S]*BRUTAUSROTTUNG[\s\S]*STILLE ÜBERGABE[\s\S]*STILLER UPLINK/);
+  assert.match(await snap("document.getElementById('deployment-summary').innerText"), /STANDARD[\s\S]*BASALTSCHLUCHT/);
+  await setLanguage('zh-Hant');
+  assert.equal(await snap("document.querySelector('#deployment-screen h2').innerText"), '作戰板。');
+  await client.clickSelector('#btn-close-deployment');
+  await client.waitFor("!document.getElementById('title-screen').classList.contains('hidden')", { label: 'title after language test' });
+  await setLanguage('en');
+  assert.match(await snap("document.querySelector('.title-logo').innerText"), /ORBITAL[\s\S]*PURGE/);
+  assert.match(await snap("document.getElementById('btn-start').innerText"), /Begin Drop/);
+
   console.log('DEPLOY  Begin Drop opens the operation board, then deploys the default contract');
   await client.clickSelector('#btn-start');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment' && !document.getElementById('deployment-screen').classList.contains('hidden')", { label: 'deployment board' });

@@ -31,6 +31,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **A full extraction beat:** clear the operation's primary objectives → enter `↑ ↑ ↓ ↓` → survive the 22-second inbound countdown → stand in the green landing ring to board.
 - **Friendly fire:** your own Orbital Lance and frags hurt you. Dash gives a brief i-frame window for dodging acid, bites and your own bad targeting.
 - **Complete shell:** title poster, field manual, tactical minimap, pixel HUD, pause, victory/defeat after-action report, rematch and synthesized Web Audio.
+- **Languages:** **English, 繁體中文, 简体中文 and Deutsch** with a persistent language setting in the title screen and pause menu. UI, HUD, alerts, announcements, Armory, Sector Ledger, end-of-mission report, manual and canvas labels localize at runtime.
 - **Directional character art:** the Vanguard and all three Brood NPCs have north / south / east / west stills and generated 9-frame walk loops. The trooper faces the cursor; enemies face their target/facing.
 - **Attack + defend animations:** every actor also has a generated **attack** and **defend** animation in all four cardinal directions, wired to real gameplay beats.
 - **Carnage pass:** four switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun / Longspur precision rifle), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
@@ -334,6 +335,32 @@ The map also has 15 solid boulders, 14 glowing spore pods for cover/landmarking,
 
 Waves scale with cleared objectives: 2–7 Skitters per wave on Standard with Spitters/Brutes mixed in and a 20% Shrieker roll per swarmer slot after the first cleared objective, 6.6 s base interval falling to 2.5 s; Veteran/Legend add +1/+2 enemies per wave and shorten the interval, while Frenzied Brood adds another Skitter and 25% faster arrivals. During extraction the wave timer is compressed further. Spires pop a 5-bug defender pack (4 Skitters + Brute), nests a 3-bug pack (Skitter + Shrieker + Spitter), and caches are collected on contact. After the second cleared objective a specialist wave slot can roll a Burrower instead of a Spitter/Brute (22%). The enemy cap is 68; base enemy stats in the table above are Standard values, scaled by difficulty and Ironhide.
 
+## Languages and localization
+
+ORBITAL PURGE now supports four display languages:
+
+| Code | Language | Selector label |
+| --- | --- | --- |
+| `en` | English | English |
+| `zh-Hant` | Traditional Chinese | 繁體中文 |
+| `zh-Hans` | Simplified Chinese | 简体中文 |
+| `de` | German | Deutsch |
+
+The **LANGUAGE** selector appears in the title screen and in the pause menu. It applies instantly and is stored in `localStorage` under `orbital-purge-language-v1`; `document.documentElement.lang` is kept in sync (`zh-Hant`, `zh-Hans`, `de`, `en`). English remains the default.
+
+Implementation:
+
+- `src/i18n.js` — language state, persistence, DOM localization, attributes and a `MutationObserver` for gameplay text rendered after a language change.
+- `src/i18n-catalog.js` — English source strings mapped to Traditional Chinese / Simplified Chinese / German, plus regex patterns for generated strings (numbers, rewards, alerts, HUD counters and composite labels separated by `//`, `·` and `+`).
+- `src/renderer.js` — canvas labels (hazards, POIs, sentries, burrow warnings, orbital targeting and sector marks) use the translation helper.
+- Static browser-DOM coverage was checked against all extracted text nodes and accessibility attributes; the E2E run switches title → board → HUD through `zh-Hans`, `de` and `zh-Hant`, asserts translated mission names/summary, and returns to English before the existing flow.
+
+Internal ids, data attributes, item keys, storage keys and control bindings stay English; only displayed strings are translated. To add a language or a new UI string, add the English source key plus translations to the catalog (or a regex pattern for generated composites). This pass covers UI, prompts, descriptions, alerts, announcements, manual, armory, progression, ledger and end report; no localized audio was added.
+
+![Simplified Chinese title screen](captures/i18n-title-zh-Hans.png)
+
+![Simplified Chinese Operation Board](captures/i18n-board-zh-Hans.png)
+
 ## Project layout
 
 ```text
@@ -347,6 +374,8 @@ orbital-purge/
   src/renderer.js              Canvas terrain, sprites, VFX sheets, minimap, HUD markers
   src/audio.js                 fully procedural Web Audio engine (no sound files)
   src/main.js                  asset loading, input, HUD sync, game flow
+  src/i18n.js                  language state, persistence, DOM translation + MutationObserver
+  src/i18n-catalog.js          English → 繁體中文 / 简体中文 / Deutsch strings and regex patterns
   server.mjs                   zero-dependency local static server
   desktop/main.cjs             Electron window, loopback asset server, menu, navigation guard
   desktop/launch.mjs           desktop dev launcher (strips ELECTRON_RUN_AS_NODE)
@@ -611,9 +640,9 @@ npm run test:balance --prefix orbital-purge
 ```
 
 - **Unit suite — 32 / 32 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, extraction and determinism. Directional/action tests cover cardinal facing and action timers. Carnage tests cover the four-gun arsenal and gore. Campaign tests cover all mission loops, conditions, difficulty/biome rules, starting weapons, boosters, ranks, Sentinel, Shrieker/Burrower, six-biome/five-layout worldgen, all POIs and biome hazard placement/damage. Armory/loadout tests cover armor passives, Longspur trigger latching, 2-of-3 stratagem selection, attachments/modules and Merit/exchange data via E2E.
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It covers generated default world, Orbital Lance and Resupply, swapping Sentinel into the loadout and redeploying, Sentinel auto-fire, Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, Battle Tracker entry, Local Directive reward, opens Armory: 400 test Requisition / 20 banked samples / 12 test Merit, buys/equips Sable Runner, buys/equips Range Finder (60 REQ), installs Targeting Link (6 samples + 60 REQ), claims Muzzle Brake License from the Service Ledger, buys the 80-REQ Sample Crate through the Exchange (finishes 120 REQ / 17 samples), checks DOM states, then Sector Ledger (six worlds, two panels, Anvil ASH VERGE unlocked), selects Anvil and launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; confirms 4 nests, 115 HP, 3 stims, armor runner, speed 1.08, attachment optic, spread 0.8, world anvil, biome ash. No console errors or page exceptions.
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It first switches the language selector through zh-Hans, de, zh-Hant and back to English, asserting translated title, board heading, mission list, deployment summary and synced selectors. It covers generated default world, Orbital Lance and Resupply, swapping Sentinel into the loadout and redeploying, Sentinel auto-fire, Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, Battle Tracker entry, Local Directive reward, opens Armory: 400 test Requisition / 20 banked samples / 12 test Merit, buys/equips Sable Runner, buys/equips Range Finder (60 REQ), installs Targeting Link (6 samples + 60 REQ), claims Muzzle Brake License from the Service Ledger, buys the 80-REQ Sample Crate through the Exchange (finishes 120 REQ / 17 samples), checks DOM states, then Sector Ledger (six worlds, two panels, Anvil ASH VERGE unlocked), selects Anvil and launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; confirms 4 nests, 115 HP, 3 stims, armor runner, speed 1.08, attachment optic, spread 0.8, world anvil, biome ash. No console errors or page exceptions.
 - **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:24–2:32**, killing 122–198 hostiles with 69–180 damage taken. Generated layouts and optional POIs alter the route; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Expansion PixelLab art, revision 23).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900: 64 asset URLs were exposed, zero sprites were missing before and after deployment, every sampled expansion asset loaded with nonzero width (biome ground/prop, POIs, hazards, Armory icons), and canyon/Cinder/Thorne runs produced zero console errors or warnings. Rev23 uses batched four-at-a-time loading and three retries per image to avoid Ember throttling seen on rev22. Captures: [`captures/expansion-canyon-live.png`](captures/expansion-canyon-live.png), [`captures/expansion-cinder-live.png`](captures/expansion-cinder-live.png), [`captures/expansion-thorne-live.png`](captures/expansion-thorne-live.png), contact sheet [`captures/expansion-contact-sheet.png`](captures/expansion-contact-sheet.png). Earlier live checks through rev21 are recorded above in history and in `docs/EXPANSION_STATUS.md`.
+- **Live Ember check (Localization, revision 24).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900. Switching the title selector to zh-Hans set `<html lang="zh-Hans">`, stored `zh-Hans`, rendered `轨道 / 净化`, `开始空投`, translated the mission list (`净化协议`, `巢卵清除`, `暗投回收`, `静默上行`) and summary (`标准`, `部署产出`), and in-game HUD (`剩余 3 座尖塔`, `VK-7 脉冲步枪`, `就绪`, translated stratagem names and deployment alert). The pause-menu selector switched to German live (`MISSION PAUSIERT`, `Feuer einstellen.`, `3 SPIREN ÜBRIG`, `VK-7-PULSGEWEHR`, `BEREIT`). Switching to zh-Hant (`軌道 / 淨化`) and reloading preserved `zh-Hant`, `localStorage`, `<html lang>` and the selector value. No console errors. Captures: [`captures/i18n-title-zh-Hans.png`](captures/i18n-title-zh-Hans.png), [`captures/i18n-title-zh-Hant.png`](captures/i18n-title-zh-Hant.png), [`captures/i18n-board-zh-Hans.png`](captures/i18n-board-zh-Hans.png), [`captures/i18n-hud-zh-Hans.png`](captures/i18n-hud-zh-Hans.png), [`captures/i18n-pause-de.png`](captures/i18n-pause-de.png). Earlier rev23 verified the expansion PixelLab art; prior revisions through rev21 are recorded in `docs/EXPANSION_STATUS.md`.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
@@ -686,3 +715,6 @@ Online **2–4 player co-op** was part of the original recommendation but is int
 - abuse/rate limiting, telemetry, code signing and a hosted server to operate the service.
 
 The current `Game` class is deterministic, seeded, DOM-free and records events through `drainEvents()`, which is a solid foundation for that server. What is shipped here is **solo play only**; there is no hidden co-op code or claim of network play. The next step would be an authoritative WebSocket server plus a 2-player vertical slice before expanding to four players.
+
+
+Localization was added after the PixelLab-expansion milestone and is documented in the **Languages and localization** section above; the statically extracted DOM coverage check found **0 untranslated strings** (aside from proper nouns/control labels) in all three target languages.

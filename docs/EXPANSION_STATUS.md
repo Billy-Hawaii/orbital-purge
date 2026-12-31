@@ -56,7 +56,7 @@ Rebuild/resume: `npm run art:expansion --prefix orbital-purge` (skips completed 
 - Balance probe on the default Kestrel/Canyon/Orbital+Resupply setup: all five
   seeds win; latest recorded values in README (1:24–2:32). Kestrel has no
   hazards by design, so hazard additions do not alter that probe.
-- Live Ember: revision **23**, valid, <https://47.79.253.61.nip.io/play/orbital-purge>.
+- Live Ember: revision **24**, valid, <https://47.79.253.61.nip.io/play/orbital-purge>. Subsequent localization update added English / 繁體中文 / 简体中文 / Deutsch with a persistent title + pause selector, translated DOM/HUD/canvas labels and E2E language-switch coverage (see README).
   Live checks: generated layouts/biomes (rev15), POIs/survey hold (rev16),
   stratagem swap (rev17), directive/tracker victory (rev18), attachment/module
   purchase effects (rev19), service claim/exchange (rev20), active Cinder

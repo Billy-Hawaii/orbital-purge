@@ -8,6 +8,7 @@ import { CARNAGE_VFX, CARNAGE_ART } from './carnage-assets.js';
 import { SUPPORT_ART } from './support-assets.js';
 import { ENEMY_ART } from './enemy-assets.js';
 import { EXPANSION_ART } from './expansion-assets.js';
+import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
 import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
@@ -1170,6 +1171,29 @@ function wireUi() {
   document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.blur(); });
 }
 
+function syncLanguageSelects() {
+  const language = getLanguage();
+  document.querySelectorAll('.language-select').forEach((select) => { select.value = language; });
+}
+
+function changeLanguage(language) {
+  if (!LANGUAGES.some((item) => item.id === language)) return;
+  setLanguage(language);
+  syncLanguageSelects();
+  document.title = t('ORBITAL PURGE — Hive Protocol');
+  if (state.game) updateHud();
+}
+
+function wireLanguage() {
+  syncLanguageSelects();
+  document.querySelectorAll('.language-select').forEach((select) => {
+    select.addEventListener('change', () => {
+      changeLanguage(select.value);
+      audio.click();
+    });
+  });
+}
+
 let lastFrame = performance.now(), accumulator = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1216,6 +1240,8 @@ function advanceSimulation(seconds) {
 }
 
 async function boot() {
+  initI18n();
+  wireLanguage();
   state.profile = loadProfile();
   ensureDirective(state.profile);
   ensureExchange(state.profile);
@@ -1231,9 +1257,9 @@ async function boot() {
   state.renderer.setMouse(0, 0, false);
   window.addEventListener('pointermove', onWindowPointerMove);
   updateHud();
-  window.__ORBITAL_PURGE__ = { state, assets, audio, startMatch, advanceSimulation, openDeployment, renderDeployment };
+  window.__ORBITAL_PURGE__ = { state, assets, audio, startMatch, advanceSimulation, openDeployment, renderDeployment, setLanguage: changeLanguage };
   // Ember's player assigns a generic browser title after scripts mount.
-  for (const delay of [0, 220, 850]) setTimeout(() => { document.title = 'ORBITAL PURGE — Hive Protocol'; }, delay);
+  for (const delay of [0, 220, 850]) setTimeout(() => { document.title = t('ORBITAL PURGE — Hive Protocol'); }, delay);
   requestAnimationFrame(frame);
   if (params.has('autostart')) startMatch({ silent: true });
 }

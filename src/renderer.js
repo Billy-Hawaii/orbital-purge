@@ -8,6 +8,7 @@ import {
 } from './config.js';
 import { mulberry32 } from './sim.js';
 import { directionFromAngle } from './directions.js';
+import { t as tr } from './i18n.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -462,7 +463,7 @@ export class Renderer {
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(173,240,255,0.9)';
-      ctx.fillText(`${s.short} // SECURE`, s.x, s.y - 40);
+      ctx.fillText(`${s.short} // ${tr('SECURE')}`, s.x, s.y - 40);
       ctx.restore();
       return;
     }
@@ -497,11 +498,11 @@ export class Renderer {
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = color;
-      ctx.fillText(s.alive ? `${s.short}  ${Math.round(progress * 100)}%` : `${s.short} // ONLINE`, s.x, s.y - 53);
+      ctx.fillText(s.alive ? `${s.short}  ${Math.round(progress * 100)}%` : `${s.short} // ${tr('ONLINE')}`, s.x, s.y - 53);
       if (s.alive && progress === 0) {
         ctx.fillStyle = 'rgba(184,233,255,0.62)';
         ctx.font = '700 8px "Cascadia Mono", Consolas, monospace';
-        ctx.fillText('HOLD THE RING', s.x, s.y + 56);
+        ctx.fillText(tr('HOLD THE RING'), s.x, s.y + 56);
       }
       ctx.restore();
       return;
@@ -584,7 +585,7 @@ export class Renderer {
       }
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
       ctx.fillStyle = '#baf0ff';
-      ctx.fillText(`${poi.name.toUpperCase()}${poi.active ? ' // HOLD' : ''}`, poi.x, poi.y - 49);
+      ctx.fillText(`${tr(poi.name).toUpperCase()}${poi.active ? ` // ${tr('HOLD')}` : ''}`, poi.x, poi.y - 49);
       ctx.restore();
     } else if (poi.kind === 'cache') {
       ctx.save();
@@ -596,7 +597,7 @@ export class Renderer {
       this._sprite(ctx, this.assets.poiCache || this.assets.supplyPod, poi.x, poi.y, 60, 0.96);
       ctx.save();
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#d7ffad'; ctx.fillText('FIELD CACHE', poi.x, poi.y - 40);
+      ctx.fillStyle = '#d7ffad'; ctx.fillText(tr('FIELD CACHE'), poi.x, poi.y - 40);
       ctx.restore();
     } else if (poi.kind === 'clutch') {
       ctx.save();
@@ -614,7 +615,7 @@ export class Renderer {
       this._bar(ctx, poi.x, poi.y - 47, 56, 5, Math.max(0, poi.hp / poi.maxHp), '#b8ff59');
       ctx.save();
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#d7ffad'; ctx.fillText(`BROOD CLUTCH ${Math.ceil(poi.hp)}`, poi.x, poi.y - 54);
+      ctx.fillStyle = '#d7ffad'; ctx.fillText(tr('BROOD CLUTCH {hp}', { hp: Math.ceil(poi.hp) }), poi.x, poi.y - 54);
       ctx.restore();
     }
   }
@@ -643,7 +644,7 @@ export class Renderer {
       }
       ctx.globalAlpha = 0.9; ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
       ctx.fillStyle = def.color;
-      ctx.fillText(`${h.name}${h.active ? ' // ACTIVE' : h.warning ? ' // WARNING' : ''}`, h.x, h.y - h.radius - 8);
+      ctx.fillText(`${tr(h.name)}${h.active ? ` // ${tr('ACTIVE')}` : h.warning ? ` // ${tr('WARNING')}` : ''}`, h.x, h.y - h.radius - 8);
       ctx.restore();
     }
   }
@@ -674,7 +675,7 @@ export class Renderer {
     ctx.font = '700 8px "Cascadia Mono", Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(184,233,255,0.86)';
-    ctx.fillText(`SENTINEL ${Math.ceil(t.life)}s`, t.x, t.y - 51);
+    ctx.fillText(tr('SENTINEL {s}s', { s: Math.ceil(t.life) }), t.x, t.y - 51);
     ctx.restore();
   }
 
@@ -773,7 +774,7 @@ export class Renderer {
         ctx.font = '700 10px "Cascadia Mono", Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffcb76';
-        ctx.fillText('BURROWER — CLEAR THE RING', cx, cy - radius - 10);
+      ctx.fillText(tr('BURROWER — CLEAR THE RING'), cx, cy - radius - 10);
         ctx.restore();
       }
     }
@@ -1177,8 +1178,8 @@ export class Renderer {
       ctx.setLineDash([9, 8]); ctx.beginPath(); ctx.arc(x, y, ORBITAL_RADIUS * this.zoom, g.time, g.time + TAU); ctx.stroke(); ctx.setLineDash([]);
       ctx.beginPath(); ctx.moveTo(x - 19, y); ctx.lineTo(x + 19, y); ctx.moveTo(x, y - 19); ctx.lineTo(x, y + 19); ctx.stroke();
       ctx.font = '700 10px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffcb76'; ctx.fillText('ORBITAL LANCE // CLICK TO MARK', x, y + ORBITAL_RADIUS * this.zoom + 22);
-      ctx.fillStyle = 'rgba(5,10,17,0.8)'; ctx.fillRect(x - 54, y + 29, 108, 18); ctx.fillStyle = '#ffcb76'; ctx.fillText('RMB / ESC TO CANCEL', x, y + 42);
+      ctx.fillStyle = '#ffcb76'; ctx.fillText(tr('ORBITAL LANCE // CLICK TO MARK'), x, y + ORBITAL_RADIUS * this.zoom + 22);
+      ctx.fillStyle = 'rgba(5,10,17,0.8)'; ctx.fillRect(x - 54, y + 29, 108, 18); ctx.fillStyle = '#ffcb76'; ctx.fillText(tr('RMB / ESC TO CANCEL'), x, y + 42);
       ctx.restore();
     } else {
       ctx.save();
@@ -1248,6 +1249,6 @@ export class Renderer {
     m.strokeStyle = '#ffb057'; m.lineWidth = 1.5;
     m.beginPath(); m.moveTo(1, bl); m.lineTo(1, 1); m.lineTo(bl, 1);
     m.moveTo(W - 1, H - bl); m.lineTo(W - 1, H - 1); m.lineTo(W - bl, H - 1); m.stroke();
-    m.font = '700 7px "Cascadia Mono", Consolas, monospace'; m.fillStyle = 'rgba(255,220,170,0.66)'; m.fillText('SECTOR 7G', 7, H - 7);
+    m.font = '700 7px "Cascadia Mono", Consolas, monospace'; m.fillStyle = 'rgba(255,220,170,0.66)'; m.fillText(tr('SECTOR 7G'), 7, H - 7);
   }
 }
