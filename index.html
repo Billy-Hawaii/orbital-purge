@@ -171,7 +171,7 @@
     <section id="armory-screen" class="overlay modal-screen hidden" aria-label="Armory">
       <div class="dialog armory-dialog">
         <div class="deployment-head">
-          <div><span class="eyebrow">VANGUARD ORBITAL CORPS // ARMORY</span><h2>Armor locker.</h2></div>
+          <div><span class="eyebrow">VANGUARD ORBITAL CORPS // ARMORY</span><h2>Armory.</h2></div>
           <div class="rank-box">
             <span>VANGUARD REQUISITION</span>
             <strong id="armory-requisition" class="requisition-count">0</strong>
@@ -180,6 +180,9 @@
           <button id="btn-close-armory" class="btn btn-ghost btn-small" type="button">Back to Board</button>
         </div>
         <p class="armory-lead">Armor changes the build you bring into the valley. The suit's class passive is always active; helmets and capes stay cosmetic. Attachments fit every weapon; ship modules are permanent upgrades bought with banked samples + Requisition. Everything is funded by extraction — no real-money store.</p>
+        <div class="armory-subhead"><div class="board-title"><span>WEAPON RACK</span><small>BATCH I &amp; II // FOUR NEW ARMS</small></div></div>
+        <div id="weapon-rack" class="weapon-rack"></div>
+        <div class="armory-subhead"><div class="board-title"><span>ARMOR LOCKER</span><small>FIVE SUITS // PASSIVE SKILLS</small></div></div>
         <div id="armor-list" class="armor-list"></div>
         <div class="armory-subhead"><div class="board-title"><span>WEAPON ATTACHMENTS</span><small>Choose 1 · one-time unlock</small></div></div>
         <div id="attachment-list" class="mod-grid"></div>
@@ -266,10 +269,10 @@
               <li><span><kbd>LMB</kbd></span><span>Fire while held</span></li>
               <li><span><kbd>R</kbd> / <kbd>SPACE</kbd></span><span>Reload / dash with brief i-frames</span></li>
               <li><span><kbd>G</kbd> / <kbd>H</kbd></span><span>Throw frag / use combat stim</span></li>
-              <li><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> / wheel</span><span>Pulse rifle / Ripper shotgun / Grinder chaingun / Longspur DMR</span></li>
+              <li><span><kbd>1</kbd>–<kbd>8</kbd> / wheel</span><span>Owned weapons in slot order — Pulse rifle, Ripper shotgun, Grinder chaingun, Longspur DMR and unlocked Armory additions</span></li>
               <li><span><kbd>ESC</kbd> / <kbd>P</kbd></span><span>Cancel target / pause</span></li>
             </ul>
-            <p class="manual-tip">MK-2 RIPPER: seven-pellet close-range shotgun. M-90 GRINDER: heavy 80-round rotary cannon. L-7 LONGSPUR: semi-automatic 66-damage precision rifle, one shot per trigger pull. Each gun keeps its own magazine and reserve; Resupply refills all four. High-gore kills gib enemies and leave blood pools.</p>
+            <p class="manual-tip">MK-2 RIPPER: seven-pellet close-range shotgun. M-90 GRINDER: heavy 80-round rotary cannon. L-7 LONGSPUR: semi-automatic 66-damage precision rifle, one shot per trigger pull. C-12 PYRE CARBINE: 32-round incendiary carbine, burn 3 damage/s for 2.4s. R-5 SPLITFANG: semi-auto rail rifle whose rounds pierce two extra enemies. T-8 RIPTIDE: 40-round rapid submachine gun with wide spread. X-9 GRAVEWARDEN: semi-auto launcher with 92-radius 60-damage splash. Each gun keeps its own magazine and reserve; Resupply refills every owned gun. High-gore kills gib enemies and leave blood pools.</p>
           </section>
           <section class="manual-card">
             <span class="manual-num">02</span>
@@ -378,7 +381,7 @@
           </section>
           <section class="credits-card">
             <span class="manual-num">02</span><h3>ART — PIXELLAB</h3>
-            <p>All runtime pixel sprites, animations, VFX frames, icons, biome swatches, props and hazard art were generated with PixelLab and integrated from recorded manifests. Prompt, seed, dimensions, hashes and budget records live under assets/pixellab/. Nine recorded art passes total 123.56682 generations.</p>
+            <p>All runtime pixel sprites, animations, VFX frames, icons, biome swatches, props and hazard art were generated with PixelLab and integrated from recorded manifests. Prompt, seed, dimensions, hashes and budget records live under assets/pixellab/. Ten recorded art passes total 132.56682 generations.</p>
           </section>
           <section class="credits-card">
             <span class="manual-num">03</span><h3>RESEARCH &amp; ATTRIBUTION</h3>

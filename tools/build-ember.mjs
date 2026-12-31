@@ -188,6 +188,24 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Armory expansion pass: four new weapon icons and five armor suit icons.
+  const armoryExpansionMetaFile = path.join(ROOT, 'assets', 'pixellab', 'armory-expansion', 'manifest.json');
+  if (fs.existsSync(armoryExpansionMetaFile)) {
+    const armoryExpansionMeta = JSON.parse(fs.readFileSync(armoryExpansionMetaFile, 'utf8'));
+    for (const file of armoryExpansionMeta.files ?? []) {
+      const rel = file.file;
+      if (!/\.(png|gif)$/i.test(rel)) continue;
+      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   // Expansion art pass: biome tiles/props, hazards, POIs and Armory icons.
   const expansionMetaFile = path.join(ROOT, 'assets', 'pixellab', 'expansion', 'manifest.json');
   if (fs.existsSync(expansionMetaFile)) {

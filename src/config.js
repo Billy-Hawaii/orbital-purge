@@ -61,8 +61,43 @@ export const WEAPON_DEFS = {
     bulletSpeed: 1280, bulletLife: 1.05, bulletRadius: 3, pellets: 1, spread: 0.012,
     gore: 1.6, knockback: 45, muzzle: 0.075, shake: 2.6, semi: true,
   },
+  pyre: {
+    name: 'C-12 PYRE CARBINE', short: 'PYRE', loadoutLabel: 'C-12 PYRE', icon: 'armory-expansion/art/weapon-pyre.png', hudState: 'INCENDIARY',
+    magSize: 32, reserveMax: 192, damage: 14, fireDelay: 0.075, reloadTime: 1.2,
+    bulletSpeed: 1020, bulletLife: 0.72, bulletRadius: 2.7, pellets: 1, spread: 0.06,
+    gore: 1.25, knockback: 0, muzzle: 0.055, shake: 0.95,
+    burnDamage: 3, burnDuration: 2.4,
+  },
+  splitfang: {
+    name: 'R-5 SPLITFANG', short: 'SPLITFANG', loadoutLabel: 'R-5 SPLITFANG', icon: 'armory-expansion/art/weapon-splitfang.png', hudState: 'PIERCING',
+    magSize: 6, reserveMax: 30, damage: 58, fireDelay: 0.52, reloadTime: 1.95,
+    bulletSpeed: 1320, bulletLife: 1.1, bulletRadius: 3, pellets: 1, spread: 0.012,
+    gore: 1.8, knockback: 40, muzzle: 0.08, shake: 2.5, semi: true, pierce: 2,
+  },
+  riptide: {
+    name: 'T-8 RIPTIDE', short: 'RIPTIDE', loadoutLabel: 'T-8 RIPTIDE', icon: 'armory-expansion/art/weapon-riptide.png', hudState: 'RAPID',
+    magSize: 40, reserveMax: 200, damage: 9, fireDelay: 0.045, reloadTime: 1.3,
+    bulletSpeed: 980, bulletLife: 0.5, bulletRadius: 2.2, pellets: 1, spread: 0.13,
+    gore: 0.85, knockback: 6, muzzle: 0.03, shake: 0.65,
+  },
+  warden: {
+    name: 'X-9 GRAVEWARDEN', short: 'WARDEN', loadoutLabel: 'X-9 WARDEN', icon: 'armory-expansion/art/weapon-warden.png', hudState: 'LAUNCHER',
+    magSize: 4, reserveMax: 20, damage: 78, fireDelay: 0.8, reloadTime: 2.35,
+    bulletSpeed: 760, bulletLife: 1.15, bulletRadius: 6, pellets: 1, spread: 0.025,
+    gore: 2.8, knockback: 75, muzzle: 0.11, shake: 5.6, semi: true,
+    splashDamage: 60, splashRadius: 92,
+  },
 };
-export const WEAPON_ORDER = ['rifle', 'ripper', 'grinder', 'longspur'];
+export const WEAPON_ORDER = ['rifle', 'ripper', 'grinder', 'longspur', 'pyre', 'splitfang', 'riptide', 'warden'];
+// Acquisition routes for the Armory Weapon Rack. Standard-issue guns are always
+// owned; expansion arms are bought, unlocked through Merit or awarded by the campaign.
+export const WEAPON_ACQUISITION = {
+  rifle: { type: 'issue' }, ripper: { type: 'issue' }, grinder: { type: 'issue' }, longspur: { type: 'issue' },
+  pyre: { type: 'requisition', costReq: 140 },
+  splitfang: { type: 'mixed', costReq: 150, costSamples: 4 },
+  riptide: { type: 'service', merit: 16 },
+  warden: { type: 'campaign' },
+};
 
 export const ENEMY_DEFS = {
   skitter: {
@@ -223,8 +258,18 @@ export const ARMORS = {
     desc: 'Damage taken −20%. Move speed −8%. Heavy plating for loud exits.',
     speedMult: 0.92, damageTakenMult: 0.8,
   },
+  cinderVeil: {
+    id: 'cinderVeil', name: 'CINDER VEIL', className: 'LIGHT', passive: 'ASHWALKER', cost: 110,
+    desc: 'Move speed +10%. Reload 10% faster. Spread −8%. A soot hood for fast, clean exits.',
+    speedMult: 1.1, reloadMult: 0.9, spreadMult: 0.92,
+  },
+  quarryWarden: {
+    id: 'quarryWarden', name: 'QUARRY WARDEN', className: 'HEAVY', passive: 'LAST LEDGER', cost: 160,
+    desc: '+25 maximum HP. Damage taken −15%. Move speed −6%. A riveted mining harness built to hold the line.',
+    speedMult: 0.94, damageTakenMult: 0.85, maxHpFlat: 25,
+  },
 };
-export const ARMOR_ORDER = ['vanguard', 'runner', 'bulwark'];
+export const ARMOR_ORDER = ['vanguard', 'runner', 'bulwark', 'cinderVeil', 'quarryWarden'];
 export const ATTACHMENTS = {
   none: { id: 'none', name: 'FACTORY SETTING', cost: 0, desc: 'No weapon attachment equipped.', spreadMult: 1, shakeMult: 1, damageMult: 1 },
   optic: { id: 'optic', name: 'RANGE FINDER', cost: 60, desc: 'Weapon spread −20%.', spreadMult: 0.8, shakeMult: 1, damageMult: 1 },
@@ -296,6 +341,7 @@ export const SERVICE_TRACK = [
   { id: 'issue-req-2', threshold: 8, title: 'REQUISITION DRAFT II', desc: '+300 Requisition.', type: 'requisition', value: 300 },
   { id: 'issue-targeting', threshold: 10, title: 'TARGETING LINK LICENSE', desc: 'Unlocks the Targeting Link ship module.', type: 'module', value: 'targeting' },
   { id: 'issue-title', threshold: 12, title: 'SERVICE TITLE: LEDGER KEEPER', desc: 'A field title for your profile.', type: 'title', value: 'LEDGER KEEPER' },
+  { id: 'issue-riptide', threshold: 16, title: 'T-8 RIPTIDE LICENSE', desc: 'Unlocks the T-8 Riptide rapid submachine gun for the Armory.', type: 'weapon', value: 'riptide' },
 ];
 export const EXCHANGE_OFFERS = [
   { id: 'sample-crate', name: 'SAMPLE CRATE', desc: '+3 banked samples.', costReq: 80, grantSamples: 3 },

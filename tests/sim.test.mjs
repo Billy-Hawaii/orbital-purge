@@ -6,7 +6,7 @@ import { CARDINAL_DIRECTIONS, directionFromAngle, directionFromVector } from '..
 import {
   PLAYER_DEF, ENEMY_DEFS, LZ, EXTRACTION_TIME, RESUPPLY_DELAY,
   STRATAGEMS, ROCKS, ORBITAL_DELAY, ORBITAL_UNIT_DAMAGE,
-  ACTION_TIMERS, WEAPON_DEFS, MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, ARMOR_ORDER, RANKS, rankForXp,
+  ACTION_TIMERS, WEAPON_DEFS, WEAPON_ORDER, WEAPON_ACQUISITION, SERVICE_TRACK, MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, ARMOR_ORDER, RANKS, rankForXp,
   WORLDS, WORLD_ORDER,
 } from '../src/config.js';
 import { generateWorld, LAYOUTS } from '../src/worldgen.js';
@@ -708,7 +708,73 @@ test('L-7 Longspur is a semi-automatic high-damage marksman rifle', () => {
   g.setFiring(false);
 });
 
-test('Armory armor passives: Vanguard reload/spread, Sable Runner speed/dash, Iron Bulwark damage reduction', () => {
+test('armory expansion data: eight weapon order, four acquisition routes, Merit licence and owned-weapon cycling', () => {
+  assert.equal(WEAPON_ORDER.length, 8);
+  assert.deepEqual(WEAPON_ORDER.slice(4), ['pyre', 'splitfang', 'riptide', 'warden']);
+  assert.equal(WEAPON_DEFS.pyre.burnDamage, 3);
+  assert.equal(WEAPON_DEFS.splitfang.pierce, 2);
+  assert.equal(WEAPON_DEFS.warden.splashRadius, 92);
+  assert.equal(WEAPON_ACQUISITION.pyre.type, 'requisition');
+  assert.equal(WEAPON_ACQUISITION.pyre.costReq, 140);
+  assert.equal(WEAPON_ACQUISITION.splitfang.type, 'mixed');
+  assert.equal(WEAPON_ACQUISITION.splitfang.costSamples, 4);
+  assert.equal(WEAPON_ACQUISITION.riptide.type, 'service');
+  assert.equal(WEAPON_ACQUISITION.warden.type, 'campaign');
+  assert.equal(SERVICE_TRACK.find((tier) => tier.id === 'issue-riptide')?.type, 'weapon');
+  assert.equal(SERVICE_TRACK.find((tier) => tier.id === 'issue-riptide')?.threshold, 16);
+  const owned = new Game({ seed: 41, weaponId: 'pyre', weaponIds: ['rifle', 'pyre'] });
+  assert.deepEqual(owned.weaponOrder, ['rifle', 'pyre']);
+  assert.deepEqual(Object.keys(owned.player.arsenal).sort(), ['pyre', 'rifle']);
+  assert.equal(owned.switchWeapon('ripper'), false, 'unowned standard guns are not in this drop');
+  assert.equal(owned.cycleWeapon(1), true);
+  assert.equal(owned.player.weapon, 'rifle');
+});
+
+test('C-12 Pyre Carbine ignites targets for burn damage over time', () => {
+  const g = new Game({ seed: 42, weaponId: 'pyre', weaponIds: ['pyre'] });
+  g.waveTimer = 99999; g.enemies = []; g.projectiles = [];
+  const p = g.player;
+  const brute = g.spawnEnemy('brute', p.x + 100, p.y, { alerted: true });
+  g.setAim(brute.x, brute.y);
+  p.angle = Math.atan2(brute.y - p.y, brute.x - p.x);
+  g._firePlayer();
+  run(g, 0.2);
+  assert.ok(brute.hp < brute.maxHp, 'Pyre bullet hits the target');
+  assert.ok(brute.burnTimer > 0, 'hit starts a burn timer');
+  assert.equal(brute.burnDps, 3);
+  const hpAfterHit = brute.hp;
+  run(g, 1.2);
+  assert.ok(brute.hp < hpAfterHit, 'burn damage continues after the bullet');
+});
+
+test('R-5 Splitfang rounds pierce up to two extra enemies', () => {
+  const g = new Game({ seed: 43, weaponId: 'splitfang', weaponIds: ['splitfang'] });
+  g.waveTimer = 99999; g.enemies = []; g.projectiles = [];
+  const p = g.player;
+  const targets = [0, 48, 96].map((dx) => g.spawnEnemy('skitter', p.x + 110 + dx, p.y, { alerted: true }));
+  g.setAim(p.x + 110, p.y);
+  p.angle = Math.atan2(0, 110);
+  g._firePlayer();
+  run(g, 0.35);
+  assert.equal(targets.filter((e) => !e.alive).length, 3, 'one Splitfang projectile skewers three lined-up Skitters');
+});
+
+test('X-9 Gravewarden direct hit detonates a splash blast on nearby enemies', () => {
+  const g = new Game({ seed: 44, weaponId: 'warden', weaponIds: ['warden'] });
+  g.waveTimer = 99999; g.enemies = []; g.projectiles = []; g.vfx = [];
+  const p = g.player;
+  const direct = g.spawnEnemy('skitter', p.x + 100, p.y, { alerted: true });
+  const nearby = g.spawnEnemy('skitter', p.x + 138, p.y + 22, { alerted: true });
+  g.setAim(direct.x, direct.y);
+  p.angle = Math.atan2(direct.y - p.y, direct.x - p.x);
+  g._firePlayer();
+  run(g, 0.3);
+  assert.equal(direct.alive, false, 'direct Gravewarden hit kills the target');
+  assert.equal(nearby.alive, false, 'splash kills the nearby Skitter');
+  assert.ok(g.vfx.some((v) => v.kind === 'grenadeExplosion'), 'splash explosion VFX is queued');
+});
+
+test('Armory armor passives: Vanguard reload/spread, Sable Runner speed/dash, Iron Bulwark reduction, Cinder Veil mobility, Quarry Warden HP', () => {
   const base = new Game({ seed: 11, armorId: 'vanguard' });
   base.enemies = []; base.waveTimer = 99999;
   const p = base.player;
@@ -728,7 +794,22 @@ test('Armory armor passives: Vanguard reload/spread, Sable Runner speed/dash, Ir
   const hpBefore = bulwark.player.hp;
   bulwark.damagePlayer(20, bulwark.player.x, bulwark.player.y, 'test');
   assert.equal(hpBefore - bulwark.player.hp, 16, 'Iron Bulwark reduces incoming damage by 20%');
-  assert.ok(ARMOR_ORDER.length === 3 && ARMORS.vanguard.cost === 0 && ARMORS.runner.cost > 0);
+  const veil = new Game({ seed: 11, armorId: 'cinderVeil' });
+  assert.equal(veil.player.speedMult, 1.1);
+  assert.equal(veil.player.reloadMult, 0.9);
+  assert.equal(veil.player.spreadMult, 0.92);
+  assert.equal(ARMORS.cinderVeil.cost, 110);
+  assert.equal(ARMORS.cinderVeil.passive, 'ASHWALKER');
+  const quarry = new Game({ seed: 11, armorId: 'quarryWarden' });
+  assert.equal(quarry.player.maxHp, 125);
+  assert.equal(quarry.player.hp, 125);
+  assert.equal(quarry.player.damageTakenMult, 0.85);
+  assert.equal(quarry.player.speedMult, 0.94);
+  quarry.damagePlayer(20, quarry.player.x, quarry.player.y, 'test');
+  assert.equal(quarry.player.hp, 108, 'Quarry Warden reduces incoming damage by 15%');
+  assert.equal(ARMORS.quarryWarden.cost, 160);
+  assert.equal(ARMORS.quarryWarden.passive, 'LAST LEDGER');
+  assert.ok(ARMOR_ORDER.length === 5 && ARMORS.vanguard.cost === 0 && ARMORS.runner.cost > 0);
 });
 
 test('Burrower burrows untargetable, telegraphs a ring, erupts and is vulnerable while surfaced', () => {

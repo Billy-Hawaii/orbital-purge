@@ -15,14 +15,14 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 ## At a glance
 
 - **Canvas 2D** at 60 Hz deterministic simulation, `1 / 60 s` fixed timestep, 2400 × 1700 world, no game framework and no server state.
-- **Controls:** WASD + mouse twin-stick combat, quick dash, a four-weapon arsenal, reload, frags, stims, and arrow-key stratagem codes.
+- **Controls:** WASD + mouse twin-stick combat, quick dash, an eight-weapon armory with four standard-issue and four unlockable arms, reload, frags, stims, and arrow-key stratagem codes.
 - **Five original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, telegraphed charging **Brutes**, winged **Shriekers** that fly over boulders to dive at Vanguard-01, and **Burrowers** that tunnel untargetable, mark a dashed eruption ring and expose themselves only after surfacing.
 - **Four operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each), **Dead Drop** (recover 4 walk-over data caches) and **Silent Uplink** (hold 3 relay rings while the swarm closes in). Each is a different objective loop, now generated into a seeded biome/layout instead of one fixed canyon.
 - **Campaign Director:** deployment board with 4 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, **2-of-3 support stratagem loadout**, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.
-- **Armory:** three original armor classes with build-defining passives — **VANGUARD ISSUE** (Medium, Steady Hands), **SABLE RUNNER** (Light, Fleetweave) and **IRON BULWARK** (Heavy, Blast Padding). Extraction awards local **Requisition** and banks **samples**; Requisition unlocks armor and weapon attachments, while banked samples + Requisition fund permanent ship modules. The **L-7 LONGSPUR** is a semi-automatic 66-damage precision rifle with 8 / 48 ammo.
+- **Armory:** five original armor classes with build-defining passives — **VANGUARD ISSUE** (Medium, Steady Hands), **SABLE RUNNER** (Light, Fleetweave), **IRON BULWARK** (Heavy, Blast Padding), **CINDER VEIL** (Light, Ashwalker) and **QUARRY WARDEN** (Heavy, Last Ledger). The **WEAPON RACK** carries eight guns: four standard-issue plus four unlockable arms (C-12 Pyre Carbine, R-5 Splitfang, T-8 Riptide, X-9 Gravewarden). Extraction awards local **Requisition** and banks **samples**; Requisition, samples, Merit and campaign completion unlock build options, while attachments and permanent modules are also bought in the Armory.
 - **Sector Ledger (local progress map):** six original frontier worlds linked in a supply chain. Campaign victories add local liberation (15 + 5 × threat tier + 5 per condition); liberating a world unlocks the next and pays 60 Requisition. The deployment world is fixed by the selected campaign mission, while the ledger remains a local progress map and front inspector. Progress is saved only in this profile — no fake global player count or server.
 - **Local Directive & Battle Tracker:** a weekly-rotating offline objective (missions/samples/kills/liberation/veteran operations) with XP+Requisition rewards, plus a personal last-12 extraction/signal-lost log. No global/community claim.
-- **Service Ledger & Requisition Exchange:** victory-extracted **Merit** unlocks a free six-tier reward track in the Armory (attachment/module licenses, Requisition drafts, a profile title). A once-per-week local exchange trades Requisition, samples and XP through three offers. No real-money store.
+- **Service Ledger & Requisition Exchange:** victory-extracted **Merit** unlocks a free seven-tier reward track in the Armory (attachment/module/weapon licenses, Requisition drafts, a profile title). A once-per-week local exchange trades Requisition, samples and XP through three offers. No real-money store.
 - **Biomes & worldgen (latest):** six original biome rules/visuals across six worlds, plus five structural layouts chosen from each world's pool by seed/mission. Layout changes collideable rock grammar, decor, and objective anchor positions; biome changes tint/haze, hazard particles and field rules. Every drop calls the seeded `generateWorld()` and simulation/renderer read that game's generated rocks, landing zone, decor and objective anchors — the old fixed canyon is no longer reused.
 - **Seeded hazards:** worldgen places biome-specific environmental zones — timed **Thermal Vents**, **Cryo Seams** and continuous **Toxic Spore Banks** — with warning/active rings and deterministic damage cycles. See the hazard matrix below.
 - **World POIs:** every generated map gets three optional places of interest — a hold-to-scan Survey Relay, a walk-over Field Cache and a destructible Brood Clutch. They pay bonus XP/Requisition on extraction, appear on the minimap, and use current PixelLab sprites/procedural markers as placeholders for dedicated biome props.
@@ -34,8 +34,8 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Languages:** **English, 繁體中文, 简体中文 and Deutsch** with a persistent language setting in the title screen and pause menu. UI, HUD, alerts, announcements, Armory, Sector Ledger, end-of-mission report, manual and canvas labels localize at runtime.
 - **Directional character art:** the Vanguard and all three Brood NPCs have north / south / east / west stills and generated 9-frame walk loops. The trooper faces the cursor; enemies face their target/facing.
 - **Attack + defend animations:** every actor also has a generated **attack** and **defend** animation in all four cardinal directions, wired to real gameplay beats.
-- **Carnage pass:** four switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun / Longspur precision rifle), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
-- **Budget PixelLab art:** **123.56682 generations total** across nine passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2 + Brood Ecology pass 2 (Shrieker + Burrower) + Armory pass 1 + **Expansion art pass 24** (6 biome ground swatches, 6 biome props, 3 hazard props, 3 POI sprites, 6 Armory icons) + **FALLOW CROWN campaign pass 9** (key art, ending art, Crown root-nest, four mission icons). The remaining balance is **1013.654069337044**.
+- **Carnage pass:** switchable weapons with separate ammo pools — pulse rifle / Ripper shotgun / Grinder chaingun / Longspur precision rifle plus four unlockable expansion arms — generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
+- **Budget PixelLab art:** **132.56682 generations total** across ten passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2 + Brood Ecology pass 2 (Shrieker + Burrower) + Armory pass 1 + **Expansion art pass 24** (6 biome ground swatches, 6 biome props, 3 hazard props, 3 POI sprites, 6 Armory icons) + **FALLOW CROWN campaign pass 9** (key art, ending art, Crown root-nest, four mission icons) + **Armory expansion pass 9** (four weapon icons, five armor icons). The remaining balance is **1004.654069337044**.
 - **Desktop export:** Electron 45 window app for Windows/macOS/Linux. Windows portable EXE + ZIP are in `dist-desktop/`; a GitHub Actions matrix builds macOS DMG/ZIP and Linux AppImage/tar.gz. See [`desktop/README.md`](desktop/README.md).
 
 ![Initial gameplay HUD](captures/gameplay.png)
@@ -167,14 +167,47 @@ The deployment board's **Armory** button opens the armor locker. Armor is a buil
 | **VANGUARD ISSUE** | Medium | Steady Hands | Reload 15% faster; spread −10% | Free / default |
 | **SABLE RUNNER** | Light | Fleetweave | Move speed +8%; dash cooldown −20% | 80 Requisition |
 | **IRON BULWARK** | Heavy | Blast Padding | Damage taken −20%; move speed −8% | 120 Requisition |
+| **CINDER VEIL** | Light | Ashwalker | Move speed +10%; reload 10% faster; spread −8% | 110 Requisition |
+| **QUARRY WARDEN** | Heavy | Last Ledger | +25 maximum HP; damage taken −15%; move speed −6% | 160 Requisition |
 
 Extractions bank **Requisition**: `round(base(req) × threat multiplier × (1 + 0.15 per condition))`, where base is `30 + mission XP base × 0.25` for a win and 5 for a failed drop. Requisition is displayed in the Armory and included in the after-action report. Purchases deduct it immediately, and there is no real-money currency — only the in-game unlock.
 
 The **L-7 LONGSPUR** joins the arsenal on every drop and can be chosen as the starting weapon. It is a semi-automatic precision rifle: 8 / 48 ammo, 66 damage per shot, 0.36 s cadence, 1.8 s reload, 1,280 px/s rounds with a 1.05 s lifetime, very low spread, 45 knockback and a 0.075 s muzzle flash. Hold-to-fire discharges only one shot per trigger pull; release and click again for the next. It has its own PixelLab-generated icon and HUD state `PRECISION`. Use **`1` `2` `3` `4`** or wheel/Q to cycle.
 
+### Weapon Rack — Batch I & II (four new arms)
+
+The Armory now begins with a **WEAPON RACK** section. Four standard-issue guns are always owned; four new arms are unlocked through distinct routes, equipped from the rack, and then join the in-mission owned arsenal. Number keys **1–8**, Q and the wheel cycle only the weapons owned by this profile.
+
+| Weapon | Role | Ammo | Damage / cadence | Mechanic | Acquisition |
+| --- | --- | ---: | --- | --- | --- |
+| **C-12 PYRE CARBINE** | Batch I — rapid incendiary carbine | 32 / 192 | 14 / 0.075 s | Bullets ignite: 3 damage/s for 2.4 s, refreshing on hit | **140 Requisition** in the Weapon Rack |
+| **R-5 SPLITFANG** | Batch I — semi-auto rail marksman | 6 / 30 | 58 / 0.52 s | Rounds pierce up to two extra enemies | **150 Requisition + 4 samples** in the Weapon Rack |
+| **T-8 RIPTIDE** | Batch II — rapid submachine gun | 40 / 200 | 9 / 0.045 s | Very high fire rate, wide 0.13 spread, light knockback | **Service Ledger at 16 Merit** (T-8 Riptide License; then equip from the Weapon Rack) |
+| **X-9 GRAVEWARDEN** | Batch II — semi-auto grenade launcher | 4 / 20 | 78 / 0.8 s | 60 splash damage in a 92-radius blast on impact | **Campaign reward** — automatically awarded for completing FALLOW CROWN; no Requisition cost |
+
+- Weapon icons are the new 64 × 64 PixelLab art pass in `assets/pixellab/armory-expansion/art/`. The weapon rack displays all eight cards, their icon, role tag, damage/ammo stats, acquisition type and action text (owned = EQUIP/EQUIPPED; locked = cost or requirement).
+- Only owned weapons appear in the deployment loadout and in `game.weaponOrder`. A profile can select any owned gun as the starting weapon; `startMatch` falls back to the rifle if state references an unowned weapon.
+- Balance: Pyre adds sustained burn to a slightly under-rifle bullet DPS at a 140 REQ one-time cost. Splitfang trades a slow semi-auto cadence and smaller magazine for line penetration at 150 REQ + 4 samples. The Riptide has the highest raw fire rate but wide spread, and is earned at the new 16-Merit Service Ledger tier. Gravewarden is a four-round launcher with slow reload/fire cadence and no direct store price — its reward is finishing the campaign. Existing standard-issue guns remain free so unlocks are optional build choices, not a paywall.
+- Armor icons for all five suits come from the same pass and appear in the armor cards. **CINDER VEIL** and **QUARRY WARDEN** join the earlier three suits; `maxHpFlat` is applied before Field Medic and additive with its +15 HP, while damage/reload/spread/speed multipliers stack as usual.
+
+### Cost and reward targets
+
+| Unlock | Cost | Expected progression | Payout context |
+| --- | ---: | --- | --- |
+| Cinder Veil | 110 Requisition | ~2 Standard Quiet Seed victories | Standard Quiet Seed pays ~55 Requisition before sample/POI bonuses; Veteran uses the ×1.5 difficulty reward multiplier |
+| C-12 Pyre Carbine | 140 Requisition | ~3 Standard victories | One-time permanent unlock; afterwards selectable from loadout |
+| R-5 Splitfang | 150 Requisition + 4 samples | ~3 Standard victories plus sample pickups/drops | Adds a permanent piercing option alongside the 90-REQ Match Rounds attachment and 80/160-REQ suits |
+| Quarry Warden | 160 Requisition | ~3 Standard victories | Most expensive suit; +25 max HP and −15% damage taken justify the premium over 120-REQ Iron Bulwark |
+| T-8 Riptide | 16 Merit (Service Ledger) | ~8 Veteran-tier wins at 2 Merit each, or ~16 Standard-tier wins at 1 Merit each | Service Ledger uses lifetime Merit thresholds; the new tier sits after the 12-Merit Ledger Keeper title and is claimed once |
+| X-9 Gravewarden | FALLOW CROWN completion | 4 campaign missions | Automatic reward, no Requisition cost; the ending remains the primary reward, the launcher is a post-campaign trophy that can be equipped immediately |
+
+All costs are one-time profile unlocks. Requisition is never sold for real money, the only accelerants are gameplay extraction rewards, and no new weapon is required to finish the campaign.
+
+The L-7 Longspur and all standard-issue guns keep their earlier stats. New weapon icons load through the new `assets/pixellab/armory-expansion/manifest.json` (uploaded by `tools/build-ember.mjs`).
+
 ### Weapon attachments
 
-The Armory now carries one global weapon attachment slot, shared across the four guns. Unlock with Requisition and equip one:
+The Armory now carries one global weapon attachment slot, shared across every owned gun. Unlock with Requisition and equip one:
 
 | Attachment | Cost | Effect |
 | --- | ---: | --- |
@@ -340,7 +373,7 @@ Samples from Brutes and Spires are optional score. The HUD/minimap keeps the rem
 
 ## Weapons
 
-All four guns are in the loadout from the drop. They keep separate magazines and reserves; switching cancels a reload, and Resupply refills all four. The HUD weapon panel swaps its generated icon, name, ammo, fire-mode tag and reload bar when you switch.
+The four standard-issue guns are in the loadout from the drop; unlocked expansion arms join the owned arsenal. They keep separate magazines and reserves; switching cancels a reload, and Resupply refills every owned gun. The HUD weapon panel swaps its generated icon, name, ammo, fire-mode tag and reload bar when you switch.
 
 | Weapon | Magazine / reserve | Damage & handling | Gore bias |
 | --- | --- | --- | --- |
@@ -448,7 +481,7 @@ orbital-purge/
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           33 Node unit tests
+  tests/sim.test.mjs           37 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -667,6 +700,27 @@ The campaign slice adds dedicated PixelLab art through `tools/pixellab-campaign.
 - Integration: key art appears in the Campaign dossier overview; ending art appears in the campaign ending overlay; the Crown root-nest replaces the generic nest sprite in the final mission (root-nest labels still show nest names); the four mission icons appear in the dossier mission list. `npm run art:campaign --prefix orbital-purge` regenerates or resumes the pass (requires `PIXELLAB_API_KEY`).
 - Captures: [`captures/campaign-dossier.png`](captures/campaign-dossier.png), [`captures/campaign-ending.png`](captures/campaign-ending.png), [`captures/campaign-art-contact-sheet.png`](captures/campaign-art-contact-sheet.png).
 
+### Armory expansion art pass (9 icons)
+
+The Armory expansion pass adds four 64 × 64 transparent weapon icons and five 64 × 64 transparent armor icons, all generated with PixelLab Pixen through `tools/pixellab-armory-expansion.mjs`:
+
+| Asset | Output | Size | Generations |
+| --- | --- | --- | ---: |
+| C-12 Pyre Carbine weapon icon | `armory-expansion/art/weapon-pyre.png` | 64 × 64 | 1 |
+| R-5 Splitfang weapon icon | `armory-expansion/art/weapon-splitfang.png` | 64 × 64 | 1 |
+| T-8 Riptide weapon icon | `armory-expansion/art/weapon-riptide.png` | 64 × 64 | 1 |
+| X-9 Gravewarden weapon icon | `armory-expansion/art/weapon-warden.png` | 64 × 64 | 1 |
+| Vanguard Issue armor icon | `armory-expansion/art/armor-vanguard.png` | 64 × 64 | 1 |
+| Sable Runner armor icon | `armory-expansion/art/armor-runner.png` | 64 × 64 | 1 |
+| Iron Bulwark armor icon | `armory-expansion/art/armor-bulwark.png` | 64 × 64 | 1 |
+| Cinder Veil armor icon | `armory-expansion/art/armor-cinder-veil.png` | 64 × 64 | 1 |
+| Quarry Warden armor icon | `armory-expansion/art/armor-quarry-warden.png` | 64 × 64 | 1 |
+| **Total** | | | **9** |
+
+- Balance: **1013.654069337044 → 1004.654069337044**, exactly **9 generations** spent. Running ten-pass total: **132.56682 spent / 1004.654069337044 remaining**.
+- Manifest: [`assets/pixellab/armory-expansion/manifest.json`](assets/pixellab/armory-expansion/manifest.json) stores prompt, seed, dimensions, bytes, SHA-256, usage and balance. `tools/build-ember.mjs` uploads all nine PNGs; `npm run art:armory-expansion --prefix orbital-purge` resumes/regenerates the pass.
+- Integration: weapon icons appear in the Weapon Rack, deployment loadout and HUD; armor icons appear in all five Armory armor cards. Captures: [`captures/armory-expansion-contact-sheet.png`](captures/armory-expansion-contact-sheet.png).
+
 ### Provenance and rebuild
 
 - [`assets/pixellab/manifest.json`](assets/pixellab/manifest.json) — complete prompt/spec list, per-asset `kind`, request details, dimensions, byte sizes, SHA-256, generated timestamp, usage count, VFX job id/frame metadata, run history and starting/ending balance.
@@ -707,13 +761,13 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 33 deterministic Node tests
+npm test --prefix orbital-purge          # 37 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 33 / 33 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, extraction and determinism. Directional/action tests cover cardinal facing and action timers. Carnage tests cover the four-gun arsenal and gore. Campaign tests cover all mission loops, conditions, difficulty/biome rules, starting weapons, boosters, ranks, Sentinel, Shrieker/Burrower, six-biome/five-layout worldgen, all POIs and biome hazard placement/damage. Armory/loadout tests cover armor passives, Longspur trigger latching, 2-of-3 stratagem selection, attachments/modules and Merit/exchange data via E2E.
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It switches the language selector through zh-Hans, de, zh-Hant and back to English, asserting translated campaign mission cards, board heading, deployment summary and synced selectors. It covers generated default world, Orbital Lance and Resupply, swapping Sentinel into the loadout and redeploying, Sentinel auto-fire, Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, Battle Tracker entry and Local Directive reward, opens Armory: 400 test Requisition / 20 banked samples / 12 test Merit, buys/equips Sable Runner, buys/equips Range Finder, installs Targeting Link, claims Muzzle Brake License, buys the 80-REQ Sample Crate, checks DOM states, then Sector Ledger (six worlds, two panels, Anvil ASH VERGE unlocked), uses the ledger only as a progress map, then selects Fallow Crown on the campaign board and launches it with Grinder + Field Medic + Runner + Range Finder + Targeting Link; confirms 4 nests, 115 HP, 3 stims, armor runner, speed 1.08, attachment optic, spread 0.8, world cinder, biome volcanic. Finally it plays all four campaign missions from the dossier through sequential unlocks, ending and credits. No console errors or page exceptions.
+- **Unit suite — 37 / 37 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, extraction and determinism. Directional/action tests cover cardinal facing and action timers. Carnage tests cover the standard arsenal, owned-weapon cycling and gore. Campaign tests cover all mission loops, conditions, difficulty/biome rules, starting weapons, boosters, ranks, Sentinel, Shrieker/Burrower, six-biome/five-layout worldgen, all POIs and biome hazard placement/damage. Armory/loadout tests cover all five armor passives, Longspur trigger latching, attachments/modules, weapon acquisition data, Pyre burn, Splitfang piercing, Gravewarden splash and Merit/exchange data. Browser E2E covers all eight Weapon Rack cards and their unlock flows.
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It switches the language selector through zh-Hans, de, zh-Hant and back to English, asserting translated campaign mission cards, board heading, deployment summary and synced selectors. It covers generated default world, Orbital Lance and Resupply, swapping Sentinel into the loadout and redeploying, Sentinel auto-fire, Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, Battle Tracker entry and Local Directive reward, opens Armory: 400 test Requisition / 20 banked samples / 12 test Merit, buys/equips Sable Runner, buys/equips Range Finder, installs Targeting Link, claims Muzzle Brake License, buys the 80-REQ Sample Crate, checks DOM states, then Sector Ledger (six worlds, two panels, Anvil ASH VERGE unlocked), uses the ledger only as a progress map, then selects Fallow Crown on the campaign board and launches it with Grinder + Field Medic + Runner + Range Finder + Targeting Link; confirms 4 nests, 115 HP, 3 stims, armor runner, speed 1.08, attachment optic, spread 0.8, world cinder, biome volcanic. The armory expansion block then buys C-12 Pyre, buys R-5 Splitfang (REQ + samples), unlocks Cinder Veil and Quarry Warden (110 + 160 REQ), claims the T-8 Riptide Merit licence at 16 Merit, equips them, and after campaign completion confirms X-9 Gravewarden is awarded and equippable. Finally it plays all four campaign missions from the dossier through sequential unlocks, ending and credits. No console errors or page exceptions.
 - **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:24–2:32**, killing 122–198 hostiles with 69–180 damage taken. Generated layouts and optional POIs alter the route; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
 - **Campaign slice verification (FALLOW CROWN).** The browser E2E now walks all four campaign missions through the Campaign dossier: it verifies sequential unlock gates, selected-world/operation overrides, campaign-aware after-action memos, the four-step `campaign.completed` profile progression, the final `THE LEDGER REMAINS OPEN` ending overlay, the Credits screen from both title and ending, and the `4 / 4 COMPLETE` campaign dossier after returning. All campaign text is also checked in the localized UI; static coverage for the new DOM/campaign strings has no missing translations.
 - **Live Ember check (Localization, revision 24).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900. Switching the title selector to zh-Hans set `<html lang="zh-Hans">`, stored `zh-Hans`, rendered `轨道 / 净化`, `开始空投`, translated the mission list (`净化协议`, `巢卵清除`, `暗投回收`, `静默上行`) and summary (`标准`, `部署产出`), and in-game HUD (`剩余 3 座尖塔`, `VK-7 脉冲步枪`, `就绪`, translated stratagem names and deployment alert). The pause-menu selector switched to German live (`MISSION PAUSIERT`, `Feuer einstellen.`, `3 SPIREN ÜBRIG`, `VK-7-PULSGEWEHR`, `BEREIT`). Switching to zh-Hant (`軌道 / 淨化`) and reloading preserved `zh-Hant`, `localStorage`, `<html lang>` and the selector value. No console errors. Captures: [`captures/i18n-title-zh-Hans.png`](captures/i18n-title-zh-Hans.png), [`captures/i18n-title-zh-Hant.png`](captures/i18n-title-zh-Hant.png), [`captures/i18n-board-zh-Hans.png`](captures/i18n-board-zh-Hans.png), [`captures/i18n-hud-zh-Hans.png`](captures/i18n-hud-zh-Hans.png), [`captures/i18n-pause-de.png`](captures/i18n-pause-de.png). Earlier rev23 verified the expansion PixelLab art; prior revisions through rev21 are recorded in `docs/EXPANSION_STATUS.md`.
@@ -724,6 +778,7 @@ npm run test:balance --prefix orbital-purge
 - **Live Ember check (lock prerequisite labels, revision 30).** On a fresh profile the Operation Board showed `hatch` = disabled + `LOCKED — COMPLETE / RIPE CHIMNEY`, `recovery` = disabled + `LOCKED — COMPLETE / THE FOUNDRY CHOIR`, `uplink` = disabled + `LOCKED — COMPLETE / QUIET SEED`, and `purge` enabled. This corrects the earlier circular-looking labels that named the mission using the loop rather than the mission required to unlock it.
 - **Live Ember check (campaign-only board, revision 31).** A fresh headless-Chrome profile opened `/play/orbital-purge` → Operation Board. The `01 / OPERATION` panel listed four campaign cards: `quiet-seed` enabled/selected and `foundry-choir`, `ripe-chimney`, `fallow-crown` disabled. Searching the board and Campaign dossier text for `PURGE PROTOCOL|HATCH CULL|DEAD DROP|SILENT UPLINK` returned zero matches. The Sector Ledger copy read `local progress map of six fronts`, its focus was `KESTREL-9`, and the ledger card is visually a progress map, not the drop selector. No console errors. Captures: [`captures/campaign-board.png`](captures/campaign-board.png), [`captures/campaign-dossier.png`](captures/campaign-dossier.png), [`captures/ledger.png`](captures/ledger.png).
 - **Live Ember check (campaign progress panel, revision 32).** Fresh headless-Chrome board at 1440×900 showed title `01 / CAMPAIGN PROGRESS / FALLOW CROWN`, progress block `CAMPAIGN I // FALLOW CROWN`, `0 / 4`, `NEXT MISSION / QUIET SEED`, bar width `0%`; mission rewards read `KESTREL-9 · READY` for Quiet Seed and world names for the three locked missions. E2E also asserts progress increments `1 / 4` … `4 / 4`, the next-mission label, and `CAMPAIGN COMPLETE` after the ending. No console errors. Capture: [`captures/campaign-board.png`](captures/campaign-board.png).
+- **Live Ember check (Armory expansion, revision 34).** Fresh headless-Chrome at 1440 × 900 loaded `/play/orbital-purge` with 80 asset URLs. The Armory heading read `Armory.`, the Weapon Rack rendered 8 weapon cards and 5 armor cards, and all 13 icon images loaded at 64px. With test-fixture balances of 600 Requisition / 30 samples / 16 Merit, the live UI accepted C-12 Pyre (140 REQ), R-5 Splitfang (150 REQ + 4 samples), Cinder Veil (110 REQ), Quarry Warden (160 REQ), and the T-8 Riptide Merit licence at 16 Merit, ending at 40 REQ / 26 samples; the profile owned seven weapons and three armors and equipped T-8 Riptide + Quarry Warden. The board loadout then showed 7 owned weapon cards and the campaign deployment summary named T-8 RIPTIDE / QUARRY WARDEN. No console errors. Capture: [`captures/armory-expansion-live.png`](captures/armory-expansion-live.png).
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
@@ -785,7 +840,7 @@ Chinese editions: [简体中文](docs/CAMPAIGN_STORYLINES.zh-Hans.md) · [繁體
 
 ## Prototype scope
 
-Four operations on seeded, generated maps, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters, three armor classes with passives, local Requisition unlocks, the L-7 Longspur precision rifle, the Sentinel Turret stratagem, the flying Shrieker, the Burrower ambusher, the six-world local Sector Ledger, six biome rules/visuals and a five-layout worldgen foundation are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. Multi-mission Operation chains, minor POIs, final PixelLab biome tilesets/props, more enemy species/bosses, deeper loadout/attachment/module systems, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
+Four operations on seeded, generated maps, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters, five armor classes with passives, local Requisition unlocks, an eight-weapon armory including the L-7 Longspur precision rifle, the Sentinel Turret stratagem, the flying Shrieker, the Burrower ambusher, the six-world local Sector Ledger, six biome rules/visuals and a five-layout worldgen foundation are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. Multi-mission Operation chains, minor POIs, final PixelLab biome tilesets/props, more enemy species/bosses, deeper loadout/attachment/module systems, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
 
 ## Deferred: online co-op
 

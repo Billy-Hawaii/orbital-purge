@@ -36,7 +36,7 @@ export class Game {
   constructor({
     seed = 0x071b17, missionId = 'purge', difficultyId = 'standard',
     modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard', worldId = 'kestrel', layoutId = null,
-    stratagemIds = ['orbital', 'resupply'], attachmentId = 'none', moduleIds = [],
+    stratagemIds = ['orbital', 'resupply'], attachmentId = 'none', moduleIds = [], weaponIds = null,
   } = {}) {
     this.seed = seed;
     this.worldId = WORLD_ORDER.includes(worldId) ? worldId : WORLD_ORDER[0];
@@ -47,6 +47,9 @@ export class Game {
     this.perkDef = PERKS[perkId] ?? PERKS.standard;
     this.armorDef = ARMORS[armorId] ?? ARMORS.vanguard;
     this.requestedWeapon = WEAPON_DEFS[weaponId] ? weaponId : 'rifle';
+    const ownedWeaponIds = Array.isArray(weaponIds) ? [...new Set(weaponIds.filter((id) => WEAPON_DEFS[id]))] : ['rifle', 'ripper', 'grinder', 'longspur'];
+    this.weaponOrder = ownedWeaponIds.length ? ownedWeaponIds : ['rifle', 'ripper', 'grinder', 'longspur'];
+    if (!this.weaponOrder.includes(this.requestedWeapon)) this.weaponOrder.unshift(this.requestedWeapon);
     const pickedStrategems = Array.isArray(stratagemIds)
       ? [...new Set(stratagemIds.filter((id) => LOADOUT_STRATAGEMS.includes(id)))].slice(0, STRATAGEM_SLOT_LIMIT)
       : [];
@@ -105,7 +108,7 @@ export class Game {
       hp: PLAYER_DEF.maxHp, maxHp: PLAYER_DEF.maxHp, angle: -Math.PI / 2,
       ammo: PLAYER_DEF.magSize, reserve: PLAYER_DEF.startReserve,
       weapon: 'rifle',
-      arsenal: Object.fromEntries(WEAPON_ORDER.map((id) => [id, { ammo: WEAPON_DEFS[id].magSize, reserve: WEAPON_DEFS[id].reserveMax }])),
+      arsenal: Object.fromEntries(this.weaponOrder.map((id) => [id, { ammo: WEAPON_DEFS[id].magSize, reserve: WEAPON_DEFS[id].reserveMax }])),
       reloadTimer: 0, fireCooldown: 0, dashCooldown: 0, dashTimer: 0,
       dashDir: { x: 1, y: 0 }, invuln: 0, hitFlash: 0, muzzle: 0,
       stims: PLAYER_DEF.startStims, grenades: PLAYER_DEF.startGrenades, alive: true,
@@ -136,6 +139,7 @@ export class Game {
     p.reloadMult = armor.reloadMult || 1;
     p.spreadMult = armor.spreadMult || 1;
     p.damageTakenMult = armor.damageTakenMult || 1;
+    if (armor.maxHpFlat) { p.maxHp += armor.maxHpFlat; p.hp = p.maxHp; }
     p.spreadMult = (p.spreadMult || 1) * (this.attachmentDef.spreadMult || 1);
     p.shakeMult = this.attachmentDef.shakeMult || 1;
     p.damageMult = this.attachmentDef.damageMult || 1;
@@ -158,7 +162,7 @@ export class Game {
     p.ammo = p.arsenal[p.weapon].ammo;
     p.reserve = p.arsenal[p.weapon].reserve;
     if (this.hasModifier('scarcity')) {
-      for (const id of WEAPON_ORDER) {
+      for (const id of this.weaponOrder) {
         const reserve = Math.floor(WEAPON_DEFS[id].reserveMax * 0.75);
         p.arsenal[id].reserve = reserve;
       }
@@ -303,7 +307,7 @@ export class Game {
 
   switchWeapon(id) {
     const p = this.player;
-    if (this.status !== 'playing' || !WEAPON_DEFS[id] || p.weapon === id) return false;
+    if (this.status !== 'playing' || !WEAPON_DEFS[id] || !this.weaponOrder.includes(id) || p.weapon === id) return false;
     this._storeWeaponAmmo();
     p.weapon = id;
     p.ammo = p.arsenal[id].ammo;
@@ -317,8 +321,8 @@ export class Game {
 
   cycleWeapon(direction = 1) {
     const p = this.player;
-    const index = WEAPON_ORDER.indexOf(p.weapon);
-    const next = WEAPON_ORDER[(index + direction + WEAPON_ORDER.length) % WEAPON_ORDER.length];
+    const index = this.weaponOrder.indexOf(p.weapon);
+    const next = this.weaponOrder[(index + direction + this.weaponOrder.length) % this.weaponOrder.length];
     return this.switchWeapon(next);
   }
 
@@ -478,6 +482,9 @@ export class Game {
         vx: Math.cos(a) * def.bulletSpeed, vy: Math.sin(a) * def.bulletSpeed,
         life: def.bulletLife, damage: def.damage * (p.damageMult || 1), radius: def.bulletRadius,
         source: p.weapon, gore: def.gore, knockback: def.knockback,
+        burnDamage: def.burnDamage || 0, burnDuration: def.burnDuration || 0,
+        pierce: def.pierce || 0, hitIds: def.pierce ? new Set() : null,
+        splashDamage: def.splashDamage || 0, splashRadius: def.splashRadius || 0,
       });
     }
     p.ammo--;
@@ -601,6 +608,7 @@ export class Game {
       for (const rock of this.rocks) {
         if (dist(b.x, b.y, rock.x, rock.y) < rock.r + b.radius) {
           this._sparks(b.x, b.y, '#ffd27a', 5, 150);
+          if (b.splashDamage) this._weaponSplash(b);
           hit = true; break;
         }
       }
@@ -610,6 +618,7 @@ export class Game {
         if (dist(b.x, b.y, poi.x, poi.y) < poi.radius + b.radius) {
           this._damagePoi(poi, b.damage, b.source || 'rifle');
           this._sparks(b.x, b.y, '#b8ff59', 6, 160);
+          if (b.splashDamage) this._weaponSplash(b);
           hit = true; break;
         }
       }
@@ -620,6 +629,7 @@ export class Game {
           if (!b.fromTurret) this.stats.shotsHit++;
           this._damageSpire(s, b.damage, b.source || 'rifle');
           this._sparks(b.x, b.y, '#b8ff59', 6, 170);
+          if (b.splashDamage) this._weaponSplash(b);
           hit = true; break;
         }
       }
@@ -627,23 +637,59 @@ export class Game {
       let target = null, best = Infinity;
       for (const e of this.enemies) {
         if (!e.alive || e.targetable === false) continue;
+        if (b.hitIds?.has(e.id)) continue;
         const d = dist(b.x, b.y, e.x, e.y);
         if (d < e.radius + b.radius && d < best) { target = e; best = d; }
       }
       if (target) {
         if (!b.fromTurret) this.stats.shotsHit++;
         this._damageEnemy(target, b.damage, b.source || 'rifle');
+        if (b.burnDamage && target.alive) this._igniteEnemy(target, b.burnDamage, b.burnDuration);
         if (b.knockback && target.alive) {
           const len = Math.hypot(b.vx, b.vy) || 1;
           this._tryMove(target, (b.vx / len) * b.knockback * 0.04, (b.vy / len) * b.knockback * 0.04, target.radius);
         }
         this._sparks(b.x, b.y, target.type === 'brute' ? '#ffbd70' : '#b8ff59', target.type === 'brute' ? 8 : 5, 170);
         this._sparks(b.x, b.y, '#ff4938', target.type === 'brute' ? 5 : 4, 190);
+        if (b.splashDamage) this._weaponSplash(b, target);
+        if (b.pierce > 0) {
+          b.pierce--;
+          b.hitIds?.add(target.id);
+          keep.push(b);
+        }
         continue;
       }
       keep.push(b);
     }
     this.projectiles = keep;
+  }
+
+  _igniteEnemy(e, dps, duration) {
+    if (!e.alive) return;
+    e.burnDps = Math.max(e.burnDps || 0, dps);
+    e.burnDuration = Math.max(e.burnDuration || 0, duration);
+    e.burnTimer = Math.max(e.burnTimer || 0, duration);
+  }
+
+  _weaponSplash(b, directTarget = null) {
+    const radius = b.splashRadius;
+    if (!radius || !b.splashDamage) return;
+    const source = b.source || 'warden';
+    for (const e of this.enemies) {
+      if (!e.alive || e === directTarget) continue;
+      if (dist(b.x, b.y, e.x, e.y) <= radius + e.radius) this._damageEnemy(e, b.splashDamage, source);
+    }
+    for (const s of this.spires) {
+      if (!s.alive || this._isSoftObjective(s)) continue;
+      if (dist(b.x, b.y, s.x, s.y) <= radius + s.radius) this._damageSpire(s, b.splashDamage, source);
+    }
+    for (const poi of this.pois) {
+      if (poi.kind !== 'clutch' || poi.done) continue;
+      if (dist(b.x, b.y, poi.x, poi.y) <= radius + poi.radius) this._damagePoi(poi, b.splashDamage, source);
+    }
+    this.vfx.push({ kind: 'grenadeExplosion', x: b.x, y: b.y, age: 0, duration: 0.45 });
+    this.shake = Math.max(this.shake, 7);
+    this._sparks(b.x, b.y, '#ffbd64', 14, 270);
   }
 
   _damageEnemy(e, amount, source = 'rifle') {
@@ -831,7 +877,7 @@ export class Game {
       this.stats.score += 20;
       const p = this.player;
       p.stims = Math.min(PLAYER_DEF.maxStims, p.stims + 1);
-      for (const id of WEAPON_ORDER) {
+      for (const id of this.weaponOrder) {
         const rec = p.arsenal[id];
         rec.reserve = Math.min(WEAPON_DEFS[id].reserveMax, rec.reserve + Math.ceil(WEAPON_DEFS[id].reserveMax * 0.2));
       }
@@ -1070,6 +1116,17 @@ export class Game {
       if (!e.alive) continue;
       e.moving = false;
       e.hitFlash = Math.max(0, e.hitFlash - dt);
+      if (e.burnTimer > 0) {
+        const burnDt = Math.min(dt, e.burnTimer);
+        e.burnTimer = Math.max(0, e.burnTimer - dt);
+        e.burnAccum = (e.burnAccum || 0) + burnDt * (e.burnDps || 0);
+        if (e.burnAccum >= 1) {
+          const burnDamage = e.burnAccum;
+          e.burnAccum = 0;
+          this._damageEnemy(e, burnDamage, 'burn');
+          if (!e.alive) continue;
+        }
+      }
       e.attackTimer = Math.max(0, e.attackTimer - dt);
       e.chargeCooldown = Math.max(0, e.chargeCooldown - dt);
       e.attackAnimTimer = Math.max(0, e.attackAnimTimer - dt);
@@ -1241,7 +1298,7 @@ export class Game {
     if (this.pendingResupply.timer > 0) return;
     const { x, y } = this.pendingResupply;
     const p = this.player;
-    for (const id of WEAPON_ORDER) p.arsenal[id] = { ammo: WEAPON_DEFS[id].magSize, reserve: WEAPON_DEFS[id].reserveMax };
+    for (const id of this.weaponOrder) p.arsenal[id] = { ammo: WEAPON_DEFS[id].magSize, reserve: WEAPON_DEFS[id].reserveMax };
     p.ammo = p.arsenal[p.weapon].ammo;
     p.reserve = p.arsenal[p.weapon].reserve;
     p.stims = Math.min(PLAYER_DEF.maxStims, p.stims + 1);

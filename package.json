@@ -29,7 +29,8 @@
     "art:enemies": "node tools/pixellab-enemies.mjs",
     "art:armory": "node tools/pixellab-armory.mjs",
     "art:expansion": "node tools/pixellab-expansion.mjs",
-    "art:campaign": "node tools/pixellab-campaign.mjs"
+    "art:campaign": "node tools/pixellab-campaign.mjs",
+    "art:armory-expansion": "node tools/pixellab-armory-expansion.mjs"
   },
   "devDependencies": {
     "electron": "^45.8.3",

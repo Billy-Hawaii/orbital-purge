@@ -293,7 +293,7 @@ async function main() {
   assert.match(manualText, /ORBITAL LANCE[\s\S]*↑ → ↓[\s\S]*EXTRACTION/);
   assert.match(manualText, /SENTINEL TURRET[\s\S]*↓ → ↑ ↓/);
   assert.match(manualText, /Burrowers[\s\S]*tunnel underground/);
-  assert.match(manualText, /Ripper shotgun \/ Grinder chaingun/);
+  assert.match(manualText, /Pulse rifle, Ripper shotgun, Grinder chaingun, Longspur DMR/);
   assert.match(manualText, /L-7 LONGSPUR/);
   await client.clickSelector('#btn-close-manual');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === null && !document.getElementById('pause-screen').classList.contains('hidden')", { label: 'manual closed back to pause' });
@@ -325,7 +325,7 @@ async function main() {
   console.log('ARMORY buy and equip the Sable Runner using extraction Requisition');
   await client.clickSelector('#btn-armory');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'armory' && !document.getElementById('armory-screen').classList.contains('hidden')", { label: 'armory opened' });
-  assert.equal(await snap("document.querySelectorAll('#armor-list [data-armor]').length"), 3);
+  assert.equal(await snap("document.querySelectorAll('#armor-list [data-armor]').length"), 5);
   assert.equal(await snap("document.getElementById('armory-requisition').textContent"), '400');
   await client.clickSelector('[data-armor="runner"]');
   await client.waitFor("__ORBITAL_PURGE__.state.profile.unlockedArmor.includes('runner') && __ORBITAL_PURGE__.state.deployment.armorId === 'runner'", { label: 'runner unlocked and equipped' });
@@ -346,7 +346,7 @@ async function main() {
   await snap('__ORBITAL_PURGE__.state.profile.merit = 12;');
   await client.clickSelector('[data-armor="runner"]');
   await client.waitFor("document.querySelector('[data-service=\"issue-muzzle\"]').disabled === false", { label: 'service rewards claimable' });
-  assert.equal(await snap("document.querySelectorAll('#service-list [data-service]').length"), 6);
+  assert.equal(await snap("document.querySelectorAll('#service-list [data-service]').length"), 7);
   await client.clickSelector('[data-service="issue-muzzle"]');
   await client.waitFor("__ORBITAL_PURGE__.state.profile.ledgerClaimed.includes('issue-muzzle')", { label: 'service reward claimed' });
   assert.ok(await snap("__ORBITAL_PURGE__.state.profile.unlockedAttachments.includes('brake')"));
@@ -356,6 +356,47 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 120);
   assert.equal(await snap('__ORBITAL_PURGE__.state.profile.sampleBank'), 17);
   assert.match(await snap("document.getElementById('service-list').innerText"), /MUZZLE BRAKE LICENSE[\s\S]*CLAIMED/);
+  console.log('ARMORY EXPANSION — weapon batches, acquisition routes, new armors and passives');
+  await snap('__ORBITAL_PURGE__.state.profile.requisition = 600; __ORBITAL_PURGE__.state.profile.sampleBank = 30; __ORBITAL_PURGE__.state.profile.merit = 16;');
+  await client.clickSelector('#btn-close-armory');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board before armory expansion check' });
+  await client.clickSelector('#btn-armory');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'armory'", { label: 'armory expansion rack open' });
+  assert.equal(await snap("document.querySelectorAll('#weapon-rack [data-armory-weapon]').length"), 8);
+  assert.equal(await snap("document.querySelector('[data-armory-weapon=\"pyre\"]').dataset.acquisition"), 'requisition');
+  assert.equal(await snap("document.querySelector('[data-armory-weapon=\"splitfang\"]').dataset.acquisition"), 'mixed');
+  assert.equal(await snap("document.querySelector('[data-armory-weapon=\"riptide\"]').dataset.acquisition"), 'service');
+  assert.equal(await snap("document.querySelector('[data-armory-weapon=\"warden\"]').dataset.acquisition"), 'campaign');
+  assert.equal(await snap("document.querySelector('[data-armory-weapon=\"pyre\"]').disabled"), false);
+  assert.equal(await snap("document.querySelector('[data-armory-weapon=\"splitfang\"]').disabled"), false);
+  assert.equal(await snap("document.querySelector('[data-armory-weapon=\"riptide\"]').disabled"), true);
+  assert.equal(await snap("document.querySelector('[data-armory-weapon=\"warden\"]').disabled"), true);
+  assert.equal(await snap("document.querySelectorAll('#armor-list [data-armor]').length"), 5);
+  assert.ok(await snap("[...document.querySelectorAll('#armor-list [data-armor] img.armor-icon')].every(img=>img.complete && img.naturalWidth===64)"), 'five armor icons load');
+  await client.clickSelector('[data-armory-weapon="pyre"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.profile.unlockedWeapons.includes('pyre') && __ORBITAL_PURGE__.state.deployment.weaponId === 'pyre'", { label: 'Pyre unlocked and equipped' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 460);
+  assert.match(await snap("document.querySelector('[data-armory-weapon=\"pyre\"]').innerText"), /C-12 PYRE CARBINE[\s\S]*EQUIPPED/);
+  await client.clickSelector('[data-armory-weapon="splitfang"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.profile.unlockedWeapons.includes('splitfang') && __ORBITAL_PURGE__.state.deployment.weaponId === 'splitfang'", { label: 'Splitfang unlocked with Requisition and samples' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 310);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.sampleBank'), 26);
+  await client.clickSelector('[data-armor="cinderVeil"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.profile.unlockedArmor.includes('cinderVeil') && __ORBITAL_PURGE__.state.deployment.armorId === 'cinderVeil'", { label: 'Cinder Veil armor unlocked and equipped' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 200);
+  assert.match(await snap("document.querySelector('[data-armor=\"cinderVeil\"]').innerText"), /CINDER VEIL[\s\S]*ASHWALKER/);
+  await client.clickSelector('[data-armor="quarryWarden"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.profile.unlockedArmor.includes('quarryWarden') && __ORBITAL_PURGE__.state.deployment.armorId === 'quarryWarden'", { label: 'Quarry Warden armor unlocked and equipped' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 40);
+  assert.match(await snap("document.querySelector('[data-armor=\"quarryWarden\"]').innerText"), /QUARRY WARDEN[\s\S]*LAST LEDGER/);
+  await client.clickSelector('[data-service="issue-riptide"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.profile.ledgerClaimed.includes('issue-riptide') && __ORBITAL_PURGE__.state.profile.unlockedWeapons.includes('riptide')", { label: 'Riptide claimed from Merit Service Ledger' });
+  assert.equal(await snap("document.querySelector('[data-armory-weapon=\"riptide\"]').disabled"), false);
+  await client.clickSelector('[data-armory-weapon="riptide"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.deployment.weaponId === 'riptide'", { label: 'Riptide equipped' });
+  assert.match(await snap("document.querySelector('[data-armory-weapon=\"riptide\"]').innerText"), /T-8 RIPTIDE[\s\S]*EQUIPPED/);
+  await client.clickSelector('[data-armor="runner"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.deployment.armorId === 'runner'", { label: 'Runner re-equipped for the later loadout checks' });
   await client.clickSelector('#btn-close-armory');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'back on board' });
   assert.match(await snap("document.getElementById('deployment-summary').innerText"), /SABLE RUNNER/);
@@ -407,6 +448,12 @@ async function main() {
   assert.equal(await snap("document.getElementById('objective-kicker').textContent"), 'FALLOW CROWN');
   assert.equal(await snap("document.querySelectorAll('#spire-pips i').length"), 4);
   assert.equal(await snap("document.getElementById('objective-text').textContent"), '4 NESTS REMAIN');
+  await client.pressKey('Digit5', '5', 53);
+  await client.waitFor("__ORBITAL_PURGE__.state.game.player.weapon === 'pyre' && document.getElementById('weapon-name').textContent === 'C-12 PYRE CARBINE'", { label: 'Digit5 selects the owned Pyre Carbine' });
+  await client.pressKey('Digit6', '6', 54);
+  await client.waitFor("__ORBITAL_PURGE__.state.game.player.weapon === 'splitfang' && document.getElementById('weapon-name').textContent === 'R-5 SPLITFANG'", { label: 'Digit6 selects the owned Splitfang' });
+  await client.pressKey('Digit3', '3', 53);
+  await client.waitFor("__ORBITAL_PURGE__.state.game.player.weapon === 'grinder'", { label: 'Digit3 returns to Grinder' });
   await snap('__ORBITAL_PURGE__.advanceSimulation(0.3)');
 
   console.log('CAMPAIGN FALLOW CROWN — four missions, unlocks, ending, credits and attribution');
@@ -480,7 +527,7 @@ async function main() {
       assert.match(await snap("document.getElementById('ending-copy').innerText"), /The Crown is ash[\s\S]*Spores carry memory[\s\S]*The Ledger has no column/);
       await client.clickSelector('#btn-ending-credits');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'credits'", { label: 'credits from ending' });
-      assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*123\.56682[\s\S]*Helldivers Wiki[\s\S]*MIT license[\s\S]*no third-party recordings/);
+      assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*132\.56682[\s\S]*Helldivers Wiki[\s\S]*MIT license[\s\S]*no third-party recordings/);
       await client.clickSelector('#btn-close-credits');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'ending'", { label: 'ending after credits' });
       await client.clickSelector('#btn-ending-continue');
@@ -491,11 +538,20 @@ async function main() {
       await client.clickSelector('#btn-start');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board after campaign' });
       assert.match(await snap("document.getElementById('campaign-progress').innerText"), /4 \/ 4[\s\S]*CAMPAIGN COMPLETE/, 'board shows completed campaign');
+      assert.ok(await snap("__ORBITAL_PURGE__.state.profile.unlockedWeapons.includes('warden')"), 'campaign completion awards the X-9 Gravewarden');
       await client.clickSelector('#btn-campaign');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'campaign'", { label: 'completed campaign dossier' });
       assert.equal(await snap("document.getElementById('campaign-filed').innerText"), '4 / 4');
       assert.deepEqual(await snap("[...document.querySelectorAll('.campaign-mission-card .campaign-card-state')].map(e=>e.innerText)"), ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']);
       assert.deepEqual(await snap("[...document.querySelectorAll('[data-campaign-mission]')].map(b=>b.disabled)"), [false, false, false, false]);
+      await client.clickSelector('#btn-close-campaign');
+      await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board before Gravewarden claim' });
+      await client.clickSelector('#btn-armory');
+      await client.waitFor("__ORBITAL_PURGE__.state.modal === 'armory'", { label: 'armory after campaign reward' });
+      assert.equal(await snap("document.querySelector('[data-armory-weapon=\"warden\"]').disabled"), false, 'campaign reward weapon becomes selectable');
+      await client.clickSelector('[data-armory-weapon="warden"]');
+      await client.waitFor("__ORBITAL_PURGE__.state.deployment.weaponId === 'warden'", { label: 'Gravewarden equipped from campaign reward' });
+      assert.match(await snap("document.querySelector('[data-armory-weapon=\"warden\"]').innerText"), /X-9 GRAVEWARDEN[\s\S]*EQUIPPED/);
     }
   }
 

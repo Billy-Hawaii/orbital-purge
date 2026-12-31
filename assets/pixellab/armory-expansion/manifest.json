@@ -1,0 +1,251 @@
+{
+  "name": "ORBITAL PURGE Armory expansion art pass (Batch I + II)",
+  "startedAt": "2026-12-31T18:25:28.265Z",
+  "spec": "orbital-purge/tools/pixellab-armory-expansion.mjs",
+  "balance": {
+    "previousBalance": null,
+    "startingGenerations": 1013.654069337044,
+    "lastSeenGenerations": 1004.654069337044,
+    "spent": 9,
+    "checkedAt": "2026-12-31T18:26:39.933Z"
+  },
+  "assets": {
+    "weapon-pyre": {
+      "title": "C-12 Pyre Carbine icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory-expansion/art/weapon-pyre.png",
+      "files": [
+        {
+          "file": "armory-expansion/art/weapon-pyre.png",
+          "bytes": 1689,
+          "sha256": "d2ccce23935bd147faa1ee1fe53bd3935ae6c1a27ee530b6e25bbf31e0023c24",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T18:25:41.524Z",
+      "seed": 97001,
+      "prompt": "Side-view pixel art weapon icon of the C-12 Pyre Carbine, a compact automatic incendiary carbine: short brutalist dark-gunmetal barrel, glowing hot orange heat-sink vents, ash-grey receiver with hazard-orange stripe and olive grip. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    },
+    "weapon-splitfang": {
+      "title": "R-5 Splitfang icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory-expansion/art/weapon-splitfang.png",
+      "files": [
+        {
+          "file": "armory-expansion/art/weapon-splitfang.png",
+          "bytes": 1069,
+          "sha256": "ba45317f240a70b69b8542a7f2aa9e024fbb9ca22d50c680256cfe50172ef883",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T18:25:48.610Z",
+      "seed": 97002,
+      "prompt": "Side-view pixel art weapon icon of the R-5 Splitfang, a long piercing rail-marksman rifle: twin-pronged dark steel muzzle, teal energy coil along the barrel, bone-white skeletal stock, thin brass scope and orange hazard stripe. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    },
+    "weapon-riptide": {
+      "title": "T-8 Riptide icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory-expansion/art/weapon-riptide.png",
+      "files": [
+        {
+          "file": "armory-expansion/art/weapon-riptide.png",
+          "bytes": 2126,
+          "sha256": "fa6956b7fc0e7f1b4512e397bc02a7657733ca9addc639beed7059a2ef99a972",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T18:25:55.137Z",
+      "seed": 97003,
+      "prompt": "Side-view pixel art weapon icon of the T-8 Riptide, a stubby high-rate submachine gun: short dark navy receiver with cyan vent slits, boxy grey magazine, compact barrel, orange grip and tiny lime indicator light. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    },
+    "weapon-warden": {
+      "title": "X-9 Gravewarden icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory-expansion/art/weapon-warden.png",
+      "files": [
+        {
+          "file": "armory-expansion/art/weapon-warden.png",
+          "bytes": 1579,
+          "sha256": "17f168c02d2c69ccdbdf2038622f77a50e74c4b97981f8d23e99160f21058818",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T18:26:02.422Z",
+      "seed": 97004,
+      "prompt": "Side-view pixel art weapon icon of the X-9 Gravewarden, a bulky shoulder-fired grenade launcher: wide brass barrel with dark muzzle, large drum cylinder, heavy gunmetal receiver, bone-white frame and broad orange hazard band. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    },
+    "armor-vanguard": {
+      "title": "Vanguard Issue armor icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory-expansion/art/armor-vanguard.png",
+      "files": [
+        {
+          "file": "armory-expansion/art/armor-vanguard.png",
+          "bytes": 2132,
+          "sha256": "91c3526c6e0b1aa92b4094e702eaca5ce6745eaed99b351ac4e1c9a22b6ea0e5",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T18:26:09.226Z",
+      "seed": 97011,
+      "prompt": "Full-body side-view pixel art armor icon, a medium Vanguard trooper suit with ivory ceramic plates, charcoal under-suit, orange shoulder pads and a narrow orange helmet visor, compact boots and belt pouches. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no person, no text, no scenery."
+    },
+    "armor-runner": {
+      "title": "Sable Runner armor icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory-expansion/art/armor-runner.png",
+      "files": [
+        {
+          "file": "armory-expansion/art/armor-runner.png",
+          "bytes": 2708,
+          "sha256": "c80a590842d7fbc95d7f44c36076c0aa2a0f04d112549c7df305a0626aadfb4c",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T18:26:16.165Z",
+      "seed": 97012,
+      "prompt": "Full-body side-view pixel art armor icon, a light recon armor suit with slim olive-grey plates, pale khaki bodysuit, yellow-orange visor and feather-light dark boots, small running fins on the back. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no person, no text, no scenery."
+    },
+    "armor-bulwark": {
+      "title": "Iron Bulwark armor icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory-expansion/art/armor-bulwark.png",
+      "files": [
+        {
+          "file": "armory-expansion/art/armor-bulwark.png",
+          "bytes": 2778,
+          "sha256": "0d0e375e30554991d7b0699a04a6b4f3c3dcb8c922a809db5a7e9e8795b078ad",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T18:26:23.201Z",
+      "seed": 97013,
+      "prompt": "Full-body side-view pixel art armor icon, a heavy siege armor suit with huge layered dark steel chest and shoulder plates, warm orange trim, thick greaves and a bulky rounded helmet with narrow visor. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no person, no text, no scenery."
+    },
+    "armor-cinder-veil": {
+      "title": "Cinder Veil armor icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory-expansion/art/armor-cinder-veil.png",
+      "files": [
+        {
+          "file": "armory-expansion/art/armor-cinder-veil.png",
+          "bytes": 2454,
+          "sha256": "5eb5080ac28d6198624a0e6010c8fbaa7a07f4230d926a8a0a06c666219e5144",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T18:26:30.621Z",
+      "seed": 97014,
+      "prompt": "Full-body side-view pixel art armor icon, a light ashwalker suit with a tattered charcoal hood and short split cloak, soot-grey light plates, ember-orange visor and orange ember fringe on the sleeves, narrow quick boots. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no person, no text, no scenery."
+    },
+    "armor-quarry-warden": {
+      "title": "Quarry Warden armor icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory-expansion/art/armor-quarry-warden.png",
+      "files": [
+        {
+          "file": "armory-expansion/art/armor-quarry-warden.png",
+          "bytes": 2948,
+          "sha256": "a183791f8327c0ac6dafb6d835918dc08cc1e5eadadae758552aae3dab9b12d9",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T18:26:38.431Z",
+      "seed": 97015,
+      "prompt": "Full-body side-view pixel art armor icon, a heavy mining-harness armor suit with rust-brown and bone-white plating, riveted shoulder guards, a glowing teal core on the chest, thick work boots and a lamp helmet with orange visor. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no person, no text, no scenery."
+    }
+  },
+  "files": [
+    {
+      "file": "armory-expansion/art/weapon-pyre.png",
+      "bytes": 1689,
+      "sha256": "d2ccce23935bd147faa1ee1fe53bd3935ae6c1a27ee530b6e25bbf31e0023c24",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "armory-expansion/art/weapon-splitfang.png",
+      "bytes": 1069,
+      "sha256": "ba45317f240a70b69b8542a7f2aa9e024fbb9ca22d50c680256cfe50172ef883",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "armory-expansion/art/weapon-riptide.png",
+      "bytes": 2126,
+      "sha256": "fa6956b7fc0e7f1b4512e397bc02a7657733ca9addc639beed7059a2ef99a972",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "armory-expansion/art/weapon-warden.png",
+      "bytes": 1579,
+      "sha256": "17f168c02d2c69ccdbdf2038622f77a50e74c4b97981f8d23e99160f21058818",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "armory-expansion/art/armor-vanguard.png",
+      "bytes": 2132,
+      "sha256": "91c3526c6e0b1aa92b4094e702eaca5ce6745eaed99b351ac4e1c9a22b6ea0e5",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "armory-expansion/art/armor-runner.png",
+      "bytes": 2708,
+      "sha256": "c80a590842d7fbc95d7f44c36076c0aa2a0f04d112549c7df305a0626aadfb4c",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "armory-expansion/art/armor-bulwark.png",
+      "bytes": 2778,
+      "sha256": "0d0e375e30554991d7b0699a04a6b4f3c3dcb8c922a809db5a7e9e8795b078ad",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "armory-expansion/art/armor-cinder-veil.png",
+      "bytes": 2454,
+      "sha256": "5eb5080ac28d6198624a0e6010c8fbaa7a07f4230d926a8a0a06c666219e5144",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "armory-expansion/art/armor-quarry-warden.png",
+      "bytes": 2948,
+      "sha256": "a183791f8327c0ac6dafb6d835918dc08cc1e5eadadae758552aae3dab9b12d9",
+      "width": 64,
+      "height": 64
+    }
+  ],
+  "updatedAt": "2026-12-31T18:26:39.934Z"
+}
