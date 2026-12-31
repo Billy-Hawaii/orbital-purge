@@ -10,7 +10,7 @@ import { ENEMY_ART } from './enemy-assets.js';
 import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
-  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, WORLDS, WORLD_ORDER, BIOMES, rankForXp,
+  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, WORLDS, WORLD_ORDER, BIOMES, DIRECTIVES, rankForXp,
   LOADOUT_STRATAGEMS, STRATAGEM_SLOT_LIMIT,
 } from './config.js';
 
@@ -32,6 +32,7 @@ const refs = {
   stratagemLoadout: $('#stratagem-loadout'),
   armoryRequisition: $('#armory-requisition'), armorList: $('#armor-list'),
   ledgerList: $('#ledger-list'), ledgerFront: $('#ledger-front'), ledgerRequisition: $('#ledger-requisition'), ledgerLiberated: $('#ledger-liberated'),
+  directiveCard: $('#directive-card'), battleLog: $('#battle-log'),
 };
 
 const assetOverride = window.__ORBITAL_PURGE_ASSETS__ || null;
@@ -57,7 +58,7 @@ const audio = new AudioEngine();
 const params = new URLSearchParams(window.location.search);
 const PROFILE_KEY = 'orbital-purge-profile-v2';
 const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel', stratagemIds: ['orbital', 'resupply'] });
-const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) } });
+const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) }, directive: null, battleLog: [] });
 const state = {
   game: null, renderer: null, started: false, paused: false, modal: null, manualReturn: 'title',
   keys: new Set(), firingHeld: false, mouse: { sx: 0, sy: 0, inside: false },
@@ -78,6 +79,10 @@ function loadProfile() {
       const liberation = {};
       for (const id of WORLD_ORDER) liberation[id] = Math.max(0, Math.min(100, Number(rawLedger.liberation?.[id]) || 0));
       profile.ledger = { selected: WORLD_ORDER.includes(rawLedger.selected) ? rawLedger.selected : 'kestrel', liberation };
+      profile.battleLog = Array.isArray(raw.battleLog) ? raw.battleLog.filter((e) => e && typeof e.text === 'string').slice(0, 12) : [];
+      profile.directive = raw.directive && typeof raw.directive === 'object'
+        ? { cycle: String(raw.directive.cycle || ''), progress: Math.max(0, Number(raw.directive.progress) || 0), claimed: Boolean(raw.directive.claimed) }
+        : null;
       return profile;
     }
   } catch { /* localStorage may be unavailable in a restricted embed */ }
@@ -102,6 +107,19 @@ function isWorldUnlocked(id) {
   const index = WORLD_ORDER.indexOf(id);
   if (index <= 0) return true;
   return (state.profile.ledger.liberation[WORLD_ORDER[index - 1]] || 0) >= 100;
+}
+function directiveCycle(now = Date.now()) {
+  return String(Math.floor((now - Date.UTC(2024, 0, 1)) / 604800000));
+}
+function directiveForCycle(cycle) {
+  let h = 2166136261;
+  for (let i = 0; i < cycle.length; i++) { h ^= cycle.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return DIRECTIVES[(h >>> 0) % DIRECTIVES.length];
+}
+function ensureDirective(profile) {
+  const cycle = directiveCycle();
+  if (!profile.directive || profile.directive.cycle !== cycle) profile.directive = { cycle, progress: 0, claimed: false };
+  return directiveForCycle(cycle);
 }
 
 function isActive() {
@@ -368,6 +386,19 @@ function renderLedger() {
       <span class="world-select">${selected ? 'CURRENT FRONT' : unlocked ? complete ? 'REVISIT' : 'SELECT FRONT' : 'LOCKED'}</span>
     </button>`;
   }).join('');
+  const directive = ensureDirective(profile);
+  const dProgress = Math.min(directive.target, profile.directive.progress || 0);
+  const dPct = Math.round((dProgress / directive.target) * 100);
+  refs.directiveCard.innerHTML = `<div class="directive-head"><strong>${esc(directive.title)}</strong><span>${dProgress} / ${directive.target}</span></div>
+    <p>${esc(directive.desc)}</p>
+    <div class="world-bar"><i style="width:${dPct}%"></i></div>
+    <small class="${profile.directive.claimed ? 'is-done' : ''}">${profile.directive.claimed ? `COMPLETE — +${directive.rewardXp} XP / +${directive.rewardReq} REQ paid` : `REWARD: +${directive.rewardXp} XP +${directive.rewardReq} REQ · local weekly directive`}</small>`;
+  refs.battleLog.innerHTML = profile.battleLog.length
+    ? profile.battleLog.map((e) => {
+      const when = typeof e.t === 'string' ? e.t.slice(5, 16).replace('T', ' ') : '';
+      return `<div class="battle-entry"><time>${esc(when)}</time><span>${esc(e.text)}</span></div>`;
+    }).join('')
+    : '<div class="battle-empty">No entries yet. Extract or fall in the valley to write the first line.</div>';
 }
 
 function openLedger() {
@@ -564,6 +595,28 @@ function handleGameOver(result, reason) {
   } else if (ledgerGain === 0 && liberation >= 100 && didWin) {
     ledgerGain = 0;
   }
+  const directiveDef = ensureDirective(state.profile);
+  let directiveBonus = 0;
+  if (didWin && !state.profile.directive.claimed) {
+    let contribution = 0;
+    if (directiveDef.metric === 'missions') contribution = 1;
+    else if (directiveDef.metric === 'samples') contribution = g.stats.samples;
+    else if (directiveDef.metric === 'kills') contribution = g.stats.kills;
+    else if (directiveDef.metric === 'liberation') contribution = ledgerGain;
+    else if (directiveDef.metric === 'veteranMissions') contribution = g.difficulty.tier >= 3 ? 1 : 0;
+    state.profile.directive.progress += contribution;
+    if (state.profile.directive.progress >= directiveDef.target) {
+      state.profile.directive.claimed = true;
+      state.profile.xp += directiveDef.rewardXp;
+      state.profile.requisition += directiveDef.rewardReq;
+      directiveBonus = directiveDef.rewardReq;
+    }
+  }
+  state.profile.battleLog.unshift({
+    t: new Date().toISOString(),
+    text: `${didWin ? 'Extraction' : 'Signal lost'} — ${world.name} // ${g.mission.name} // ${g.difficulty.name}`,
+  });
+  state.profile.battleLog = state.profile.battleLog.slice(0, 12);
   state.profile.runs += 1;
   if (didWin) state.profile.wins += 1;
   saveProfile();
@@ -596,7 +649,8 @@ function handleGameOver(result, reason) {
     ? `${afterRank.next.minXp - state.profile.xp} XP to ${afterRank.next.title}`
     : 'Maximum rank achieved — the Corps salutes you.';
   const ledgerLine = `${world.name} LEDGER ${liberation}%${ledgerGain ? ` (+${ledgerGain}%)` : ''}${ledgerBonus ? ` · LIBERATED +${ledgerBonus} REQUISITION` : ''}${unlockedNext ? ` · NEXT FRONT ${unlockedNext}` : ''}`;
-  refs.endProgress.innerHTML = `<div class="end-progress-head"><strong>${esc(afterRank.rank.title)} // LEVEL ${afterRank.rank.level}</strong><span>${didWin ? 'VANGUARD XP' : 'SURVIVAL XP'} +${xpGain}${rankBanner} · REQUISITION +${reqGain}</span></div><div class="rank-bar"><i style="width:${Math.round(afterRank.progress * 100)}%"></i></div><small>${nextLine} · ${esc(ledgerLine)}</small>`;
+  const directiveLine = `${directiveDef.title} ${Math.min(directiveDef.target, state.profile.directive.progress)}/${directiveDef.target}${directiveBonus ? ` · DIRECTIVE COMPLETE +${directiveDef.rewardXp} XP / +${directiveBonus} REQ` : ''}`;
+  refs.endProgress.innerHTML = `<div class="end-progress-head"><strong>${esc(afterRank.rank.title)} // LEVEL ${afterRank.rank.level}</strong><span>${didWin ? 'VANGUARD XP' : 'SURVIVAL XP'} +${xpGain}${directiveBonus ? ` (+${directiveDef.rewardXp})` : ''}${rankBanner} · REQUISITION +${reqGain}${directiveBonus ? ` (+${directiveBonus})` : ''}</span></div><div class="rank-bar"><i style="width:${Math.round(afterRank.progress * 100)}%"></i></div><small>${nextLine} · ${esc(ledgerLine)} · ${esc(directiveLine)}</small>`;
   clearTimeout(state.endTimer);
   state.endTimer = setTimeout(() => {
     if (state.started && state.game?.status === 'ended') refs.end.classList.remove('hidden');
@@ -1011,6 +1065,7 @@ function advanceSimulation(seconds) {
 
 async function boot() {
   state.profile = loadProfile();
+  ensureDirective(state.profile);
   state.deployment.armorId = state.profile.armorId || 'vanguard';
   state.deployment.worldId = state.profile.ledger.selected || 'kestrel';
   hydrateAssetImages();

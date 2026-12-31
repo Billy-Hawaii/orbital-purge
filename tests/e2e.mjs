@@ -275,6 +275,8 @@ async function main() {
   assert.ok(await snap('__ORBITAL_PURGE__.state.profile.xp') > 0, 'first extraction should award XP');
   assert.equal(await snap('__ORBITAL_PURGE__.state.profile.wins'), 1, 'profile should record the extraction');
   assert.equal(await snap('__ORBITAL_PURGE__.state.profile.ledger.liberation.kestrel'), 25, 'standard extraction should add 25% local Kestrel liberation');
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.battleLog.length'), 1);
+  assert.match(await snap("JSON.stringify(__ORBITAL_PURGE__.state.profile.battleLog[0])"), /Extraction.*KESTREL-9/);
   assert.match(await snap("localStorage.getItem('orbital-purge-profile-v2') || ''"), /"xp":\d+/);
   await client.pressKey('Escape', 'Escape', 27);
   await client.waitFor('__ORBITAL_PURGE__.state.paused === true', { label: 'paused before abort' });
@@ -304,6 +306,8 @@ async function main() {
   assert.equal(await snap("document.getElementById('ledger-front').textContent"), 'KESTREL-9');
   assert.equal(await snap("document.getElementById('ledger-liberated').textContent"), '0 / 6');
   assert.match(await snap("document.getElementById('ledger-list').innerText"), /KESTREL-9[\s\S]*CONTESTED — 25%/);
+  assert.match(await snap("document.getElementById('battle-log').innerText"), /Extraction — KESTREL-9/);
+  assert.match(await snap("document.getElementById('directive-card').innerText"), /REWARD: \+60 XP \+80 REQ|REWARD: \+80 XP \+100 REQ/);
   assert.equal(await snap("document.querySelector('[data-world=\"anvil\"]').disabled"), true, 'the next front is locked until Kestrel is liberated');
   await snap('__ORBITAL_PURGE__.state.profile.ledger.liberation.kestrel = 100;');
   await client.clickSelector('#btn-close-ledger');

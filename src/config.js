@@ -266,6 +266,15 @@ export const WORLDS = {
   },
 };
 export const WORLD_ORDER = ['kestrel', 'anvil', 'cinder', 'tallow', 'velvet', 'thorne'];
+// Local, weekly-rotating directives — an offline analogue of community orders.
+// They never claim to reflect other players or a live global war.
+export const DIRECTIVES = [
+  { id: 'clean-sweep', title: 'CLEAN SWEEP', metric: 'missions', target: 3, desc: 'Extract from 3 operations this cycle.', rewardXp: 60, rewardReq: 80 },
+  { id: 'sample-drive', title: 'SAMPLE DRIVE', metric: 'samples', target: 12, desc: 'Extract with 12 rare samples harvested this cycle.', rewardXp: 60, rewardReq: 80 },
+  { id: 'brood-cull', title: 'BROOD CULL', metric: 'kills', target: 140, desc: 'Neutralize 140 Brood and extract this cycle.', rewardXp: 60, rewardReq: 80 },
+  { id: 'front-shift', title: 'SHIFT THE FRONT', metric: 'liberation', target: 60, desc: 'Generate 60% local liberation across Sector Ledger fronts this cycle.', rewardXp: 60, rewardReq: 80 },
+  { id: 'veteran-contract', title: 'VETERAN CONTRACT', metric: 'veteranMissions', target: 2, desc: 'Extract from 2 Veteran or higher operations this cycle.', rewardXp: 80, rewardReq: 100 },
+];
 export const BIOMES = {
   canyon: {
     id: 'canyon', name: 'BASALT CANYON',

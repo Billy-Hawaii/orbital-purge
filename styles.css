@@ -543,10 +543,24 @@ kbd {
 .world-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb057, #b8ff59); }
 .world-status { font-family: var(--mono); font-size: 8px; letter-spacing: 0.07em; color: #dbe4dd; }
 .world-select { align-self: center; max-width: 72px; text-align: right; font-family: var(--mono); font-size: 8px; line-height: 1.5; letter-spacing: 0.06em; color: var(--dim); }
+.ledger-extras { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; margin-top: 12px; }
+.ledger-card { min-width: 0; padding: 11px 13px 12px; border: 1px solid var(--line); background: rgba(5, 10, 18, 0.58); }
+.directive-card { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+.directive-card .directive-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.directive-card .directive-head strong { font-family: var(--display); font-size: 23px; letter-spacing: 0.035em; color: #ffe5be; }
+.directive-card .directive-head span { font-family: var(--mono); font-size: 9px; color: #baf0ff; }
+.directive-card p { margin: 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+.directive-card small { font-family: var(--mono); font-size: 8px; line-height: 1.45; color: var(--dim); }
+.directive-card small.is-done { color: #b8ff59; }
+.battle-log { display: flex; flex-direction: column; gap: 4px; margin-top: 9px; max-height: 116px; overflow-y: auto; scrollbar-width: thin; }
+.battle-entry { display: grid; grid-template-columns: 50px 1fr; gap: 8px; font-family: var(--mono); font-size: 8px; line-height: 1.45; color: var(--muted); }
+.battle-entry time { color: var(--dim); }
+.battle-empty { font-size: 11px; line-height: 1.5; color: var(--dim); }
 @media (max-width: 980px) {
   .ledger-list { grid-template-columns: 1fr; }
   .ledger-dialog { padding: 22px 18px 18px; }
   .world-select { max-width: 56px; }
+  .ledger-extras { grid-template-columns: 1fr; }
 }
 
 /* ── Responsive layout ──────────────────────────────────────────────────── */
