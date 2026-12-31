@@ -448,6 +448,8 @@ Run from source with `npm run desktop --prefix orbital-purge`. The Windows artif
 
 The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 
+**Research notes:** [`docs/HELLDIVERS_STUDY.md`](docs/HELLDIVERS_STUDY.md) records the pre-study self-audit, the wiki system model, what is implemented today, and the original-IP roadmap for the remaining armory, enemy ecology, local campaign and biome work. It is a design reference, not a copy of wiki content.
+
 - top-down solo twin-stick combat against alien bugs, friendly fire, and drops into a hostile sector — [Helldivers on Wikipedia](https://en.wikipedia.org/wiki/Helldivers);
 - a two-step stratagem flow: arrow authorization sequence first, then a targeted call — [Destructoid's Helldivers review](https://www.destructoid.com/reviews/review-hell-divers/) describes the arrow-code then beacon-throw pattern;
 - escalating bug pressure and a timed extraction under a final swarm — [Helldivers wiki.gg enemy notes](https://helldivers.wiki.gg/wiki/Helldivers_1:Enemies) and stratagem reference snippets (Fandom returned HTTP 403 during research; no content was copied from it).
