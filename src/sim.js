@@ -169,6 +169,10 @@ export class Game {
       const a = 1.3 + i * 1.47;
       const p = this._openPointNear(s.x + Math.cos(a) * 235, s.y + Math.sin(a) * 235, 18, 80);
       this.spawnEnemy('spitter', p.x, p.y, { alerted: false, homeX: p.x, homeY: p.y });
+      if ((this.mission.id === 'recovery' || this.mission.id === 'uplink') && i === 1) {
+        const q = this._openPointNear(s.x - 190, s.y + 170, 26, 80);
+        this.spawnEnemy('burrower', q.x, q.y, { alerted: false, homeX: q.x, homeY: q.y });
+      }
     }
   }
 
@@ -222,6 +226,10 @@ export class Game {
       chargeDir: { x: 1, y: 0 }, chargeHit: false,
       moving: false,
       attackAnimTimer: 0, attackAnimStart: 0, defendAnimTimer: 0, defendAnimStart: 0,
+      targetable: !def.burrower,
+      burrowState: def.burrower ? 'burrowed' : null,
+      burrowTimer: def.burrower ? 2.4 + this.rand() * 1.4 : 0,
+      telegraphX: x, telegraphY: y,
     };
     this.enemies.push(e);
     return e;
@@ -517,7 +525,7 @@ export class Game {
       }
       let target = null, best = TURRET_DEF.range;
       for (const e of this.enemies) {
-        if (!e.alive) continue;
+        if (!e.alive || e.targetable === false) continue;
         const d = dist(t.x, t.y, e.x, e.y);
         if (d <= TURRET_DEF.range && d < best) { target = e; best = d; }
       }
@@ -573,7 +581,7 @@ export class Game {
       if (hit) continue;
       let target = null, best = Infinity;
       for (const e of this.enemies) {
-        if (!e.alive) continue;
+        if (!e.alive || e.targetable === false) continue;
         const d = dist(b.x, b.y, e.x, e.y);
         if (d < e.radius + b.radius && d < best) { target = e; best = d; }
       }
@@ -594,7 +602,7 @@ export class Game {
   }
 
   _damageEnemy(e, amount, source = 'rifle') {
-    if (!e.alive) return;
+    if (!e.alive || e.targetable === false) return;
     e.hp -= amount;
     e.hitFlash = 0.12;
     e.alerted = true;
@@ -865,6 +873,64 @@ export class Game {
     }
   }
 
+  _updateBurrower(e, dt) {
+    const p = this.player;
+    if (e.burrowState === 'surfaced') {
+      e.targetable = true;
+      e.burrowTimer -= dt;
+      this._enemyMoveToward(e, p.x, p.y, e.def.speed * 0.5, dt);
+      if (dist(e.x, e.y, p.x, p.y) <= e.radius + p.radius + 8 && e.attackTimer <= 0) {
+        this.damagePlayer(Math.round(e.def.damage * this.difficulty.damageMult), e.x, e.y, 'burrower');
+        this._triggerAttack(e, e.type);
+        e.attackTimer = e.def.attackCooldown;
+      }
+      if (e.burrowTimer <= 0) {
+        e.burrowState = 'burrowed';
+        e.targetable = false;
+        e.moving = false;
+        e.burrowTimer = e.def.burrowTime;
+        this._push('burrowerBurrowed', { id: e.id, x: e.x, y: e.y });
+      }
+      return;
+    }
+    if (e.burrowState === 'telegraph') {
+      e.targetable = false;
+      e.moving = false;
+      e.burrowTimer -= dt;
+      if (e.burrowTimer <= 0) {
+        e.x = e.telegraphX; e.y = e.telegraphY;
+        e.burrowState = 'surfaced';
+        e.targetable = true;
+        e.burrowTimer = e.def.surfaceTime;
+        const hit = dist(e.x, e.y, p.x, p.y) <= e.def.eruptRadius + p.radius;
+        this._sparks(e.x, e.y, '#d6b27a', 18, 260);
+        this.vfx.push({ kind: 'ichor', x: e.x, y: e.y, age: 0, duration: 0.5, scale: 0.9 });
+        this.shake = Math.max(this.shake, 6);
+        if (hit) this.damagePlayer(Math.round(e.def.damage * 1.5 * this.difficulty.damageMult), e.x, e.y, 'burrower');
+        this._push('burrowerErupt', { id: e.id, x: e.x, y: e.y, hit });
+        this._triggerAttack(e, e.type);
+      }
+      return;
+    }
+    // Burrowed: move under the ground toward the trooper, untargetable.
+    e.burrowState = 'burrowed';
+    e.targetable = false;
+    e.burrowTimer -= dt;
+    e.moving = true;
+    const angle = Math.atan2(p.y - e.y, p.x - e.x);
+    e.angle = angle;
+    const step = e.def.speed * 0.72 * dt;
+    e.x = clamp(e.x + Math.cos(angle) * step, WORLD.margin + e.radius, WORLD.width - WORLD.margin - e.radius);
+    e.y = clamp(e.y + Math.sin(angle) * step, WORLD.margin + e.radius, WORLD.height - WORLD.margin - e.radius);
+    if (e.burrowTimer <= 0) {
+      e.telegraphX = clamp(p.x + (this.rand() - 0.5) * 70, WORLD.margin + 50, WORLD.width - WORLD.margin - 50);
+      e.telegraphY = clamp(p.y + (this.rand() - 0.5) * 70, WORLD.margin + 50, WORLD.height - WORLD.margin - 50);
+      e.burrowState = 'telegraph';
+      e.burrowTimer = e.def.telegraphTime;
+      this._push('burrowerTelegraph', { id: e.id, x: e.telegraphX, y: e.telegraphY, radius: e.def.eruptRadius });
+    }
+  }
+
   _updateEnemies(dt) {
     const p = this.player;
     for (const e of this.enemies) {
@@ -893,6 +959,10 @@ export class Game {
           }
           continue;
         }
+      }
+      if (e.type === 'burrower') {
+        this._updateBurrower(e, dt);
+        continue;
       }
       if (e.type === 'skitter') {
         this._enemyMoveToward(e, p.x, p.y, e.def.speed, dt);
@@ -1113,7 +1183,8 @@ export class Game {
     }
     if (this.enemies.length < ENEMY_CAP && (destroyed >= 1 || this.time > 30 || extractionBoost)) {
       const a = this.rand() * TAU, r = 58;
-      const type = (destroyed >= 2 || this.extraction.called) && this.rand() < 0.55 ? 'brute' : 'spitter';
+      let type = (destroyed >= 2 || this.extraction.called) && this.rand() < 0.55 ? 'brute' : 'spitter';
+      if (destroyed >= 2 && this.rand() < 0.22) type = 'burrower';
       const sp = this._openPointNear(cx + Math.cos(a) * r, cy + Math.sin(a) * r, ENEMY_DEFS[type].radius + 2, 65);
       if (this.spawnEnemy(type, sp.x, sp.y, { alerted: true })) added++;
     }

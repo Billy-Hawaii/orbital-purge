@@ -63,7 +63,9 @@ The original-IP armory is now live: Vanguard Issue (Medium, Steady Hands), Sable
 4. One new weapon role, e.g. **Longspur DMR** (semi-auto, high damage, pierces light armor); generate icon + world sprite with PixelLab.
 5. Persist selected armor and loadout in the existing local profile; migration-safe default for existing saves.
 
-### Milestone B — Enemy ecology
+### Milestone B — Enemy ecology (in progress)
+
+Shipped so far: **Shrieker** (flying 32 HP pest, 20% ambient slots and nest defenders) and **Burrower** (120 HP underground ambusher with telegraph > eruption > exposed cycle, seeded in Dead Drop/Silent Uplink and specialist waves). Still future: Brood Matron boss, armor/penetration, more composition tables.
 
 1. **Burrower**: submerges, telegraphs a ground ring and erupts for heavy melee; needs a distinct silhouette and tell.
 2. **Brood Matron** boss for Hatch Cull's final nest: weak-point cycle, periodic Skitter release, one HP bar.

@@ -381,6 +381,7 @@ export class Renderer {
       ctx.restore();
     }
 
+    this._drawBurrowerWarnings(ctx);
     const items = [];
     for (const r of ROCKS) items.push({ y: r.y, kind: 'rock', o: r });
     for (const s of g.spires) items.push({ y: s.y, kind: 'spire', o: s });
@@ -620,7 +621,54 @@ export class Renderer {
     }
   }
 
+  _drawBurrowerWarnings(ctx) {
+    const g = this.game;
+    for (const e of g.enemies) {
+      if (!e.alive || e.type !== 'burrower') continue;
+      if (e.burrowState === 'burrowed') {
+        const pulse = 0.5 + 0.5 * Math.sin(g.time * 8 + e.wanderPhase);
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = '#3d2a25';
+        ctx.beginPath(); ctx.ellipse(e.x, e.y + 3, e.radius + 5 + pulse * 3, e.radius * 0.56 + pulse * 2, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#6a4b3f';
+        ctx.beginPath(); ctx.ellipse(e.x - 5, e.y, e.radius * 0.6, e.radius * 0.22, -0.25, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(214,178,122,0.5)';
+        for (let i = 0; i < 3; i++) ctx.fillRect(e.x - 10 + i * 9 + Math.sin(g.time * 5 + i) * 4, e.y - 12 - i * 3, 2, 2);
+        ctx.restore();
+      } else if (e.burrowState === 'telegraph') {
+        const radius = e.def.eruptRadius;
+        const t = Math.max(0, Math.min(1, 1 - e.burrowTimer / e.def.telegraphTime));
+        const cx = e.telegraphX, cy = e.telegraphY;
+        ctx.save();
+        ctx.fillStyle = `rgba(255,120,69,${0.06 + t * 0.13})`;
+        ctx.beginPath(); ctx.arc(cx, cy, radius * (0.25 + 0.75 * t), 0, TAU); ctx.fill();
+        ctx.strokeStyle = `rgba(255,176,87,${0.55 + 0.35 * Math.sin(g.time * 18)})`;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 7]);
+        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, TAU); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(214,178,122,0.75)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 9; i++) {
+          const a = i * 0.7 + e.wanderPhase;
+          const r0 = radius * (0.15 + t * 0.25);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+          ctx.lineTo(cx + Math.cos(a) * radius * (0.6 + t * 0.34), cy + Math.sin(a) * radius * (0.6 + t * 0.34));
+          ctx.stroke();
+        }
+        ctx.font = '700 10px "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffcb76';
+        ctx.fillText('BURROWER — CLEAR THE RING', cx, cy - radius - 10);
+        ctx.restore();
+      }
+    }
+  }
+
   _drawEnemy(ctx, e) {
+    if (e.type === 'burrower' && e.burrowState !== 'surfaced') return;
     const size = e.def.spriteSize;
     const flying = Boolean(e.def.flying);
     const drawY = e.y + (flying ? Math.sin(this.game.time * 9 + e.wanderPhase) * 3.5 : 0);

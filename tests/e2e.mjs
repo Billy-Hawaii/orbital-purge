@@ -63,7 +63,7 @@ async function main() {
   assert.equal(await snap("document.getElementById('title-screen').classList.contains('hidden')"), false);
   assert.ok(await snap("document.querySelector('#title-art').naturalWidth") === 512);
   const sprites = await snap(`Object.fromEntries(Object.entries(__ORBITAL_PURGE__.state.renderer.assets).map(([k,v])=>[k,v?.naturalWidth||0]))`);
-  for (const [key, width] of Object.entries({ player: 64, skitter: 48, spitter: 64, brute: 96, shrieker: 64, spire: 96, dropPod: 96, dropship: 128, supplyPod: 64, sample: 48, boulder: 96, sporePod: 48, sentinel: 96 })) {
+  for (const [key, width] of Object.entries({ player: 64, skitter: 48, spitter: 64, brute: 96, shrieker: 64, burrower: 80, spire: 96, dropPod: 96, dropship: 128, supplyPod: 64, sample: 48, boulder: 96, sporePod: 48, sentinel: 96 })) {
     assert.equal(sprites[key], width, `${key} sprite should load`);
   }
   assert.equal(await snap('__ORBITAL_PURGE__.assets.vfx.orbital.frames.length'), 13);
@@ -251,6 +251,7 @@ async function main() {
   const manualText = await snap("document.getElementById('manual-screen').innerText");
   assert.match(manualText, /ORBITAL LANCE[\s\S]*↑ → ↓[\s\S]*EXTRACTION/);
   assert.match(manualText, /SENTINEL TURRET[\s\S]*↓ → ↑ ↓/);
+  assert.match(manualText, /Burrowers[\s\S]*tunnel underground/);
   assert.match(manualText, /Ripper shotgun \/ Grinder chaingun/);
   assert.match(manualText, /L-7 LONGSPUR/);
   await client.clickSelector('#btn-close-manual');

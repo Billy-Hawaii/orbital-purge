@@ -22,6 +22,13 @@ const SPECS = [
       image_size: { width: 64, height: 64 }, detail: 'low detail', view: 'high top-down', no_background: true, seed: 95001,
     },
   },
+  {
+    id: 'burrower', title: 'Burrower — subterranean Brood enemy source sprite', output: 'art/burrower.png',
+    request: {
+      description: 'Top-down pixel art game sprite of a Burrower, a heavy subterranean alien boring beetle: armored charcoal-brown segmented carapace, huge shovel-like mandibles and six thick digging claws, glowing lime vents along its back, no wings. High top-down view, facing right, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery.',
+      image_size: { width: 80, height: 80 }, detail: 'low detail', view: 'high top-down', no_background: true, seed: 96011,
+    },
+  },
 ];
 
 function args() {

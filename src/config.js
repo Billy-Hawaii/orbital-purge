@@ -86,10 +86,16 @@ export const ENEMY_DEFS = {
     attackCooldown: 0.62, aggro: 460, flying: true,
     sprite: 'art/shrieker.png', spriteSize: 46, score: 2, dropChance: 0.14,
   },
+  burrower: {
+    id: 'burrower', name: 'Burrower', hp: 120, speed: 138, radius: 20, damage: 14,
+    attackCooldown: 1.0, aggro: 430, sprite: 'art/burrower.png', spriteSize: 70,
+    score: 4, dropChance: 0.5, burrower: true, burrowTime: 3.0, telegraphTime: 1.15,
+    surfaceTime: 4.2, eruptRadius: 72,
+  },
 };
 
 export const ENEMY_LABELS = {
-  skitter: 'Skitter', spitter: 'Spitter', brute: 'Brute', shrieker: 'Shrieker',
+  skitter: 'Skitter', spitter: 'Spitter', brute: 'Brute', shrieker: 'Shrieker', burrower: 'Burrower',
 };
 
 export const SPIRES = [
@@ -272,4 +278,5 @@ export const ACTION_TIMERS = {
   spitter: { attack: 0.9, defend: 0.44 },
   brute: { attack: 0.9, defend: 0.52 },
   shrieker: { attack: 0.56, defend: 0.3 },
+  burrower: { attack: 0.8, defend: 0.4 },
 };

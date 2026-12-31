@@ -687,3 +687,31 @@ test('Armory armor passives: Vanguard reload/spread, Sable Runner speed/dash, Ir
   assert.equal(hpBefore - bulwark.player.hp, 16, 'Iron Bulwark reduces incoming damage by 20%');
   assert.ok(ARMOR_ORDER.length === 3 && ARMORS.vanguard.cost === 0 && ARMORS.runner.cost > 0);
 });
+
+test('Burrower burrows untargetable, telegraphs a ring, erupts and is vulnerable while surfaced', () => {
+  const g = quietGame(42);
+  g.enemies = []; g.waveTimer = 99999;
+  const p = g.player;
+  const burrower = g.spawnEnemy('burrower', p.x + 160, p.y, { alerted: true });
+  assert.equal(burrower.burrowState, 'burrowed');
+  assert.equal(burrower.targetable, false);
+  const hpBefore = burrower.hp;
+  g._damageEnemy(burrower, 999, 'test');
+  assert.equal(burrower.hp, hpBefore, 'buried Burrower cannot be damaged');
+  let guard = 0;
+  while (burrower.burrowState !== 'telegraph' && guard++ < 600) g.step(1 / 60);
+  assert.equal(burrower.burrowState, 'telegraph');
+  assert.equal(burrower.targetable, false);
+  p.x = burrower.telegraphX; p.y = burrower.telegraphY;
+  const playerHp = p.hp;
+  guard = 0;
+  while (burrower.burrowState === 'telegraph' && burrower.alive && guard++ < 120) g.step(1 / 60);
+  assert.equal(burrower.burrowState, 'surfaced');
+  assert.equal(burrower.targetable, true);
+  assert.ok(p.hp < playerHp, 'standing in the ring at eruption hurts');
+  g._damageEnemy(burrower, 999, 'test');
+  assert.equal(burrower.alive, false, 'exposed Burrower can be killed');
+  // Recovery and Uplink seed one Burrower into their initial guards.
+  const recovery = new Game({ seed: 9, missionId: 'recovery' });
+  assert.ok(recovery.enemies.some((e) => e.type === 'burrower'));
+});

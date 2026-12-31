@@ -16,7 +16,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 
 - **Canvas 2D** at 60 Hz deterministic simulation, `1 / 60 s` fixed timestep, 2400 × 1700 world, no game framework and no server state.
 - **Controls:** WASD + mouse twin-stick combat, quick dash, a four-weapon arsenal, reload, frags, stims, and arrow-key stratagem codes.
-- **Four original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, telegraphed charging **Brutes**, and winged **Shriekers** that fly over boulders to dive at Vanguard-01.
+- **Five original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, telegraphed charging **Brutes**, winged **Shriekers** that fly over boulders to dive at Vanguard-01, and **Burrowers** that tunnel untargetable, mark a dashed eruption ring and expose themselves only after surfacing.
 - **Four operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each), **Dead Drop** (recover 4 walk-over data caches) and **Silent Uplink** (hold 3 relay rings while the swarm closes in). Each is a different objective loop on the same procedural canyon.
 - **Campaign Director:** deployment board with 4 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.
 - **Armory (latest):** three original armor classes with build-defining passives — **VANGUARD ISSUE** (Medium, Steady Hands), **SABLE RUNNER** (Light, Fleetweave) and **IRON BULWARK** (Heavy, Blast Padding). Extraction now awards local **Requisition** to unlock and equip armor. The new **L-7 LONGSPUR** is a semi-automatic 66-damage precision rifle with 8 / 48 ammo.
@@ -28,7 +28,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Directional character art:** the Vanguard and all three Brood NPCs have north / south / east / west stills and generated 9-frame walk loops. The trooper faces the cursor; enemies face their target/facing.
 - **Attack + defend animations:** every actor also has a generated **attack** and **defend** animation in all four cardinal directions, wired to real gameplay beats.
 - **Carnage pass:** four switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun / Longspur precision rifle), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
-- **Budget PixelLab art:** **89.56682 generations total** across seven passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2 + Brood Ecology pass 1 + Armory pass 1. The remaining balance is **1047.654069337044**.
+- **Budget PixelLab art:** **90.56682 generations total** across seven passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2 + Brood Ecology pass 2 (Shrieker + Burrower) + Armory pass 1. The remaining balance is **1046.654069337044**.
 - **Desktop export:** Electron 45 window app for Windows/macOS/Linux. Windows portable EXE + ZIP are in `dist-desktop/`; a GitHub Actions matrix builds macOS DMG/ZIP and Linux AppImage/tar.gz. See [`desktop/README.md`](desktop/README.md).
 
 ![Initial gameplay HUD](captures/gameplay.png)
@@ -50,6 +50,8 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 ![Silent Uplink in the live build — holding a relay ring with the PixelLab Sentinel Turret deployed](captures/uplink-sentinel.png)
 
 ![Three PixelLab Shriekers closing on Vanguard-01 during Hatch Cull](captures/shrieker.png)
+
+![Burrower — dashed eruption telegraph and surfaced PixelLab sprite](captures/burrower.png)
 
 ## Campaign Director — operations, loadouts and progression
 
@@ -178,10 +180,11 @@ The right-hand uplink shows each icon, code, status (`READY`, cooldown seconds, 
 | **Spitter** | 52 | Keeps ~255 px range and lobs 13-damage acid orbs (2.15 s attack cooldown). Projectiles collide with rocks and Spires. |
 | **Brute** | 240 | Slow armored charger. A red dashed lane telegraphs its 0.55 s windup; then it charges for up to 0.43 s at 545 speed for 26 damage. Three-second effective cooldown. Always drops a sample. |
 | **Shrieker** | 32 | Fast winged Brood (168 speed, 7 damage per dive, 0.62 s attack cooldown) that ignores boulders and Spires, weaving directly toward Vanguard-01 with a hover bob. Nests release one in their defender pack; from after the first cleared objective, ambient wave slots can roll a Shrieker at 20%. Rarely drops a sample. |
+| **Burrower** | 120 | Subterranean ambusher (138 speed while tunnelling, 14 bite damage). It moves underground untargetable, then marks a 72 px dashed ring with a 1.15 s warning and erupts for 21 damage. It is vulnerable for 4.2 s after surfacing before digging again (3.0 s). Drops a sample at 50%. One seeds the initial guards in Dead Drop and Silent Uplink; from after the second cleared objective, specialist wave slots can roll it at 22%. |
 
 The map also has 15 solid boulders, 14 glowing spore pods for cover/landmarking, the drop pod, supply pods, sample crystals and the extraction dropship. Rocks are circular solid obstacles for movement and bullets; Spires are solid, targetable objectives. Terrain is a procedural canyon map with toxic rills, trails, rim lighting and seeded grit.
 
-Waves scale with cleared objectives: 2–7 Skitters per wave on Standard with Spitters/Brutes mixed in and a 20% Shrieker roll per swarmer slot after the first cleared objective, 6.6 s base interval falling to 2.5 s; Veteran/Legend add +1/+2 enemies per wave and shorten the interval, while Frenzied Brood adds another Skitter and 25% faster arrivals. During extraction the wave timer is compressed further. Spires pop a 5-bug defender pack (4 Skitters + Brute), nests a 3-bug pack (Skitter + Shrieker + Spitter), and caches are collected on contact. The enemy cap is 68; base enemy stats in the table above are Standard values, scaled by difficulty and Ironhide.
+Waves scale with cleared objectives: 2–7 Skitters per wave on Standard with Spitters/Brutes mixed in and a 20% Shrieker roll per swarmer slot after the first cleared objective, 6.6 s base interval falling to 2.5 s; Veteran/Legend add +1/+2 enemies per wave and shorten the interval, while Frenzied Brood adds another Skitter and 25% faster arrivals. During extraction the wave timer is compressed further. Spires pop a 5-bug defender pack (4 Skitters + Brute), nests a 3-bug pack (Skitter + Shrieker + Spitter), and caches are collected on contact. After the second cleared objective a specialist wave slot can roll a Burrower instead of a Spitter/Brute (22%). The enemy cap is 68; base enemy stats in the table above are Standard values, scaled by difficulty and Ironhide.
 
 ## Project layout
 
@@ -208,14 +211,14 @@ orbital-purge/
   tools/pixellab-actions.mjs        attack + defend PixMiniMax generator
   tools/pixellab-carnage.mjs        weapon icons, blood decal, lite gore/blood VFX
   tools/pixellab-support.mjs        Sentinel Turret icon + deployed-sentry sprite
-  tools/pixellab-enemies.mjs        Shrieker flying-enemy source sprite
+  tools/pixellab-enemies.mjs        Shrieker + Burrower enemy sprites
   tools/pixellab-armory.mjs         L-7 Longspur precision-rifle icon
   tools/compose-sprites.py          exact-size RGBA frame strip compositor
   tools/compose-character-atlas.py  four-row walk atlas compositor
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           25 Node unit tests
+  tests/sim.test.mjs           26 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -367,19 +370,20 @@ The Sentinel Turret update adds a new PixelLab pack under [`assets/pixellab/comb
 
 ### Brood Ecology pass
 
-The Shrieker update adds the first new enemy species since launch:
+The Brood Ecology pass adds two new enemy species — **Shrieker** and **Burrower** — generated around the Armory pass:
 
 | Asset | Kind / settings | Dimensions | Generations |
 | --- | --- | --- | ---: |
 | `art/shrieker.png` | Pixen low-detail high-top-down sprite, transparent | 64 × 64 RGBA | 1 |
-| **Brood Ecology pass total** | | | **1** |
+| `art/burrower.png` | Pixen low-detail high-top-down sprite, transparent | 80 × 80 RGBA | 1 |
+| **Brood Ecology pass total** | | | **2** |
 
-- Balance: **1049.654069337044 → 1048.654069337044**, exactly **1 generation** spent.
-- **All six passes combined: 88.56682 generations spent; 1048.654069337044 remaining.**
-- Manifest: [`assets/pixellab/enemies/manifest.json`](assets/pixellab/enemies/manifest.json) records the prompt, seed, timestamp, usage, sha256 and dimensions. `src/enemy-assets.js` is GENERATED with the runtime path; `build-ember.mjs` uploads the new file.
+- Shrieker draw: **1049.654069337044 → 1048.654069337044**. After the interleaved Armory generation, Burrower draw: **1047.654069337044 → 1046.654069337044**.
+- The enemies manifest's `spent` field reads 3 because the 1-generation Armory icon was generated between the two Brood passes; the Brood assets themselves cost exactly **2 generations**.
+- Manifest: [`assets/pixellab/enemies/manifest.json`](assets/pixellab/enemies/manifest.json) records both prompts, seeds, timestamps, usage, sha256 and dimensions. `src/enemy-assets.js` is GENERATED with both runtime paths; `build-ember.mjs` uploads new files from the manifest.
 - Rebuild/resume: `npm run art:enemies --prefix orbital-purge`.
 
-### Armory pass (latest)
+### Armory pass
 
 The Armory update adds one PixelLab-generated weapon icon:
 
@@ -389,7 +393,7 @@ The Armory update adds one PixelLab-generated weapon icon:
 | **Armory pass total** | | | **1** |
 
 - Balance: **1048.654069337044 → 1047.654069337044**, exactly **1 generation** spent.
-- **All seven passes combined: 89.56682 generations spent; 1047.654069337044 remaining.**
+- **After all seven passes (including the later Burrower generation): 90.56682 generations spent; 1046.654069337044 remaining.**
 - Manifest: [`assets/pixellab/armory/manifest.json`](assets/pixellab/armory/manifest.json); runtime path: [`src/armory-assets.js`](src/armory-assets.js). `build-ember.mjs` uploads the icon from the manifest.
 - Rebuild/resume: `npm run art:armory --prefix orbital-purge`.
 
@@ -416,7 +420,7 @@ npm run art:actions --prefix orbital-purge
 npm run art:carnage --prefix orbital-purge
 # Sentinel Turret icon + deployed sentry sprite
 npm run art:support --prefix orbital-purge
-# Shrieker flying-enemy source sprite
+# Shrieker + Burrower enemy sprites
 npm run art:enemies --prefix orbital-purge
 # L-7 Longspur precision-rifle icon
 npm run art:armory --prefix orbital-purge
@@ -433,15 +437,15 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 25 deterministic Node tests
+npm test --prefix orbital-purge          # 26 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 25 / 25 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. Carnage tests cover the four-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, Longspur semi-auto/cycle, switching and reload cancellation) and gore. Campaign tests cover all four mission objective loops (including hold-ring partial progress, decay and relay completion), walk-over cache behavior, Ironhide/jammer/Dry Vaults/frenzy effects, threat-tier HP/damage/tempo scaling, starting weapons, all boosters, rank thresholds, Sentinel Turret deployment/auto-fire and Shrieker flight/nest spawns. Two new Armory tests cover Longspur trigger latching and all three armor passives (reload/spread, speed/dash, damage reduction).
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads all sprites (including the 64 px Shrieker, 96 px sentinel and 64 px Longspur icon), four VFX sheets, blood-pool decal and four 10 × 12 combat atlases. It opens the Operation Board (4 operations / 4 threat tiers / 4 starting weapons / 5 boosters), plays the default mission through Orbital Lance, Resupply, real arrow-code Sentinel Turret auto-fire, Extraction/victory, rematch, all four weapon HUDs including Longspur 8/48 `PRECISION`, pause/manual/resume/mute. After the first extraction it checks profile XP, then opens the Armory, uses 200 test Requisition to buy and equip Sable Runner (deducts 80), closes the Armory and launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; the live game confirms 4 nests, 115 HP, 3 stims, 4 pips, armor `runner`, speed 1.08 and Hatch Cull HUD. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
-- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:21–2:35**, killing 130–222 hostiles with 85–136 damage taken. The Vanguard default armor and Shrieker RNG alter the runs; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Armory, revision 11).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900. The board reported 4 starting weapons and an Armory button. Setting the local profile to 100 test Requisition and opening the Armory showed three suits; equipping **Sable Runner** deducted 80 and left 20, then closing the Armory and choosing **L-7 Longspur** deployed successfully: HUD `L-7 LONGSPUR`, `8 / 48`, armor `runner`, speed 1.08, **no console errors**. Screenshots: [`captures/armory.png`](captures/armory.png) and [`captures/longspur.png`](captures/longspur.png). Earlier revision 10 verified the Shrieker nest pack; revision 9 verified Silent Uplink/Sentinel.
+- **Unit suite — 26 / 26 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. Carnage tests cover the four-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, Longspur semi-auto/cycle, switching and reload cancellation) and gore. Campaign tests cover all four mission objective loops, walk-over caches, conditions, threat scaling, starting weapons, boosters, ranks and Sentinel Turret. Enemy tests cover Shrieker flight/nest spawns and Burrower untargetable burrowing, telegraph timing, eruption damage and vulnerable-surface kills. Two Armory tests cover Longspur trigger latching and all three armor passives.
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads all sprites (including the 64 px Shrieker, 80 px Burrower, 96 px sentinel and 64 px Longspur icon), four VFX sheets, blood-pool decal and four 10 × 12 combat atlases. It opens the Operation Board (4 operations / 4 threat tiers / 4 starting weapons / 5 boosters), plays the default mission through Orbital Lance, Resupply, real arrow-code Sentinel Turret auto-fire, Extraction/victory, rematch, all four weapon HUDs including Longspur 8/48 `PRECISION`, pause/manual (Sentinel and Burrower notes)/resume/mute. After the first extraction it checks profile XP, opens the Armory, uses test Requisition to buy/equip Sable Runner (deducts 80), then launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; the live game confirms 4 nests, 115 HP, 3 stims, 4 pips, armor `runner`, speed 1.08 and Hatch Cull HUD. No console errors or page exceptions.
+- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:34–2:38**, killing 132–250 hostiles with 96–231 damage taken. Burrower ambush waves alter the runs; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
+- **Live Ember check (Burrower, revision 12).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900. It loaded an 80 px PixelLab Burrower sprite, selected Dead Drop and deployed; the live initial guards included exactly one Burrower, `burrowed` and untargetable, with no console errors. The previous revision-11 check verified the three Armory cards, buying Sable Runner with local Requisition, and launching with L-7 Longspur (`8 / 48`, armor `runner`, speed 1.08). Screenshot: [`captures/burrower.png`](captures/burrower.png).
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
@@ -496,7 +500,7 @@ The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 
 ## Prototype scope
 
-Four operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters, three armor classes with passives, local Requisition unlocks, the L-7 Longspur precision rifle, the Sentinel Turret stratagem and the flying Shrieker are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. More enemy species, a selectable stratagem loadout, local campaign/biome variants, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
+Four operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters, three armor classes with passives, local Requisition unlocks, the L-7 Longspur precision rifle, the Sentinel Turret stratagem, the flying Shrieker and the Burrower ambusher are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. More enemy species/bosses, a selectable stratagem loadout, local campaign/biome variants, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
 
 ## Deferred: online co-op
 

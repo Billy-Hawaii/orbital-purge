@@ -46,6 +46,7 @@ const ART = {
   supplyPod: 'art/supply-pod.png', sample: 'art/sample.png', boulder: 'art/boulder.png', sporePod: 'art/spore-pod.png',
   sentinel: SUPPORT_ART.sentinel,
   shrieker: ENEMY_ART.shrieker,
+  burrower: ENEMY_ART.burrower,
   bloodPool: CARNAGE_ART.bloodPool,
 };
 
@@ -393,6 +394,13 @@ function handleEvents(events) {
         break;
       case 'enemyKilled':
         if (event.enemyType === 'brute') pushAlert('Brute neutralized.', 'good');
+        if (event.enemyType === 'burrower') pushAlert('Burrower neutralized.', 'good');
+        break;
+      case 'burrowerTelegraph':
+        pushAlert('BURROWER — get off the warning ring!', 'warn');
+        break;
+      case 'burrowerErupt':
+        pushAlert(event.hit ? 'Burrower erupted under Vanguard-01.' : 'Burrower erupted empty ground. Return fire while it is exposed.', event.hit ? 'warn' : 'info');
         break;
       case 'sampleCollected':
         pushAlert(`Rare sample recovered — ${event.count} total.`, 'good');

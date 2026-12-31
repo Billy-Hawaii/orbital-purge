@@ -5,9 +5,9 @@
   "balance": {
     "previousBalance": 1049.654069337044,
     "startingGenerations": 1049.654069337044,
-    "lastSeenGenerations": 1048.654069337044,
-    "spent": 1,
-    "checkedAt": "2026-12-31T08:25:20.588Z"
+    "lastSeenGenerations": 1046.654069337044,
+    "spent": 3,
+    "checkedAt": "2026-12-31T08:46:05.469Z"
   },
   "assets": {
     "shrieker": {
@@ -28,6 +28,25 @@
       "generatedAt": "2026-12-31T08:25:19.137Z",
       "seed": 95001,
       "prompt": "Top-down pixel art game sprite of a flying insectoid Brood Shrieker: sleek lime-green and dark teal body, two pairs of spread translucent orange-tinted wings, narrow head with glowing orange eyes and a needle-like proboscis, four thin dangling legs. High top-down view, facing right, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    },
+    "burrower": {
+      "title": "Burrower — subterranean Brood enemy source sprite",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "art/burrower.png",
+      "files": [
+        {
+          "file": "art/burrower.png",
+          "bytes": 2746,
+          "sha256": "15c7e8f9cfa699cdb3649b93a0524f4b5ecbb6108c0800a1e05b5afded4dd250",
+          "width": 80,
+          "height": 80
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T08:46:03.969Z",
+      "seed": 96011,
+      "prompt": "Top-down pixel art game sprite of a Burrower, a heavy subterranean alien boring beetle: armored charcoal-brown segmented carapace, huge shovel-like mandibles and six thick digging claws, glowing lime vents along its back, no wings. High top-down view, facing right, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
     }
   },
   "files": [
@@ -37,7 +56,14 @@
       "sha256": "bd30f4de7fe15b4f4f1a0122e34bf4e64fd454721bb0fec41be4424b9d751078",
       "width": 64,
       "height": 64
+    },
+    {
+      "file": "art/burrower.png",
+      "bytes": 2746,
+      "sha256": "15c7e8f9cfa699cdb3649b93a0524f4b5ecbb6108c0800a1e05b5afded4dd250",
+      "width": 80,
+      "height": 80
     }
   ],
-  "updatedAt": "2026-12-31T08:25:20.588Z"
+  "updatedAt": "2026-12-31T08:46:05.469Z"
 }
