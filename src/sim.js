@@ -9,6 +9,7 @@ import {
   ACTION_TIMERS,
   WEAPON_DEFS, WEAPON_ORDER,
   MISSIONS, DIFFICULTIES, MODIFIERS, PERKS,
+  TURRET_DEF,
 } from './config.js';
 
 const TAU = Math.PI * 2;
@@ -60,6 +61,7 @@ export class Game {
     this.waveTimer = 4.2 * this.difficulty.waveMult * (this.modifierIds.includes('frenzy') ? 0.75 : 1);
     this.pendingResupply = null;
     this.supplyPods = [];
+    this.turrets = [];
     this.pickups = [];
     this.enemies = [];
     this.projectiles = [];
@@ -69,6 +71,7 @@ export class Game {
     this.decals = [];
     this.spires = this.mission.objectives.map((s) => ({
       ...s, maxHp: s.hp, alive: true, hitFlash: 0, pulse: this.rand() * TAU,
+      progress: s.kind === 'uplink' ? 0 : undefined, engaged: false, lastAlert: -99,
     }));
     this.player = {
       id: 'player', kind: 'player', x: LZ.x, y: LZ.y - 66, radius: PLAYER_DEF.radius,
@@ -160,10 +163,14 @@ export class Game {
     }
   }
 
+  _isSoftObjective(s) {
+    return s.kind === 'cache' || s.kind === 'uplink';
+  }
+
   _blocked(x, y, radius) {
     if (x < WORLD.margin + radius || y < WORLD.margin + radius || x > WORLD.width - WORLD.margin - radius || y > WORLD.height - WORLD.margin - radius) return true;
     for (const r of ROCKS) if (dist(x, y, r.x, r.y) < radius + r.r) return true;
-    for (const s of this.spires) if (s.alive && s.kind !== 'cache' && dist(x, y, s.x, s.y) < radius + s.radius) return true;
+    for (const s of this.spires) if (s.alive && !this._isSoftObjective(s) && dist(x, y, s.x, s.y) < radius + s.radius) return true;
     return false;
   }
 
@@ -348,6 +355,19 @@ export class Game {
       this._push('resupplyCalled', { x: this.player.x, y: this.player.y });
       return { ok: true, id: 'resupply' };
     }
+    if (strat.id === 'sentinel') {
+      this.stratagemCd.sentinel = strat.cooldown * (this.hasModifier('jammer') ? 1.35 : 1);
+      const p = this.player;
+      const q = this._openPointNear(p.x + Math.cos(p.angle) * 42, p.y + Math.sin(p.angle) * 42, TURRET_DEF.radius, 120);
+      const turret = {
+        id: `t${this.nextId++}`, x: q.x, y: q.y, radius: TURRET_DEF.radius,
+        age: 0, life: TURRET_DEF.lifetime, fireCd: 0.35, angle: p.angle,
+        muzzle: 0, ammo: TURRET_DEF.ammo, targetId: null, source: 'sentinel',
+      };
+      this.turrets.push(turret);
+      this._push('turretDeployed', { id: turret.id, x: turret.x, y: turret.y });
+      return { ok: true, id: 'sentinel' };
+    }
     if (strat.id === 'extraction') {
       if (!this.extraction.available) {
         this._push('stratagemDenied', { id: 'extraction', reason: 'objectives' });
@@ -465,6 +485,50 @@ export class Game {
     for (const id of Object.keys(this.stratagemCd)) this.stratagemCd[id] = Math.max(0, this.stratagemCd[id] - dt);
   }
 
+  _updateTurrets(dt) {
+    if (!this.turrets.length) return;
+    const keep = [];
+    for (const t of this.turrets) {
+      t.age += dt;
+      t.life -= dt;
+      t.fireCd -= dt;
+      t.muzzle = Math.max(0, t.muzzle - dt);
+      if (t.life <= 0 || t.ammo <= 0) {
+        this._push('turretExpired', { id: t.id, x: t.x, y: t.y });
+        continue;
+      }
+      let target = null, best = TURRET_DEF.range;
+      for (const e of this.enemies) {
+        if (!e.alive) continue;
+        const d = dist(t.x, t.y, e.x, e.y);
+        if (d <= TURRET_DEF.range && d < best) { target = e; best = d; }
+      }
+      if (target) {
+        t.targetId = target.id;
+        t.angle = Math.atan2(target.y - t.y, target.x - t.x);
+        if (t.fireCd <= 0 && t.ammo > 0) {
+          const a = t.angle + (this.rand() - 0.5) * 0.035;
+          const mx = t.x + Math.cos(a) * 30, my = t.y + Math.sin(a) * 30;
+          this.projectiles.push({
+            x: mx, y: my, px: mx, py: my,
+            vx: Math.cos(a) * TURRET_DEF.bulletSpeed, vy: Math.sin(a) * TURRET_DEF.bulletSpeed,
+            life: TURRET_DEF.bulletLife, damage: TURRET_DEF.damage, radius: 4,
+            source: 'sentinel', gore: 1, fromTurret: true,
+          });
+          t.ammo--;
+          t.fireCd = TURRET_DEF.fireDelay;
+          t.muzzle = 0.055;
+          this._push('turretShot', { x: mx, y: my, angle: a });
+        }
+      } else {
+        t.targetId = null;
+        if (t.fireCd < 0) t.fireCd = 0;
+      }
+      keep.push(t);
+    }
+    this.turrets = keep;
+  }
+
   _updateProjectiles(dt) {
     const keep = [];
     for (const b of this.projectiles) {
@@ -480,9 +544,9 @@ export class Game {
       }
       if (hit) continue;
       for (const s of this.spires) {
-        if (!s.alive || s.kind === 'cache') continue;
+        if (!s.alive || this._isSoftObjective(s)) continue;
         if (dist(b.x, b.y, s.x, s.y) < s.radius + b.radius) {
-          this.stats.shotsHit++;
+          if (!b.fromTurret) this.stats.shotsHit++;
           this._damageSpire(s, b.damage, b.source || 'rifle');
           this._sparks(b.x, b.y, '#b8ff59', 6, 170);
           hit = true; break;
@@ -496,7 +560,7 @@ export class Game {
         if (d < e.radius + b.radius && d < best) { target = e; best = d; }
       }
       if (target) {
-        this.stats.shotsHit++;
+        if (!b.fromTurret) this.stats.shotsHit++;
         this._damageEnemy(target, b.damage, b.source || 'rifle');
         if (b.knockback && target.alive) {
           const len = Math.hypot(b.vx, b.vy) || 1;
@@ -572,7 +636,7 @@ export class Game {
   }
 
   _damageSpire(s, amount, source) {
-    if (!s.alive || s.kind === 'cache') return;
+    if (!s.alive || this._isSoftObjective(s)) return;
     s.hp -= amount;
     s.hitFlash = 0.14;
     this._alertNear(s.x, s.y, 560);
@@ -639,11 +703,47 @@ export class Game {
     }
   }
 
+  _completeUplink(s) {
+    if (!s.alive) return;
+    s.alive = false;
+    s.engaged = false;
+    s.progress = 1;
+    this.stats.spiresDestroyed++;
+    this.stats.score += 30;
+    this.vfx.push({ kind: 'samplePickup', x: s.x, y: s.y, age: 0, duration: 0.8 });
+    this._sparks(s.x, s.y, '#6ce9ff', 20, 260);
+    this.shake = Math.max(this.shake, 4.5);
+    this._dropSample(s.x, s.y);
+    this._push('uplinkActivated', { id: s.id, name: s.name, remaining: this.getRemainingSpires().length, x: s.x, y: s.y });
+    this._completeObjectiveCheck();
+  }
+
   _updateCaches() {
     if (this.mission.id !== 'recovery') return;
     const p = this.player;
     for (const s of this.spires) {
       if (s.alive && s.kind === 'cache' && dist(s.x, s.y, p.x, p.y) <= p.radius + s.radius + 9) this._collectCache(s);
+    }
+  }
+
+  _updateUplinks(dt) {
+    if (this.mission.id !== 'uplink') return;
+    const p = this.player;
+    for (const s of this.spires) {
+      if (s.kind !== 'uplink' || !s.alive) continue;
+      const inside = dist(s.x, s.y, p.x, p.y) <= s.radius + p.radius + 12;
+      if (!inside) {
+        s.engaged = false;
+        s.progress = Math.max(0, (s.progress || 0) - dt * 0.035);
+        continue;
+      }
+      s.engaged = true;
+      if (this.time - s.lastAlert > 2.4) {
+        this._alertNear(s.x, s.y, 600);
+        s.lastAlert = this.time;
+      }
+      s.progress = Math.min(1, (s.progress || 0) + dt / s.holdTime);
+      if (s.progress >= 1) this._completeUplink(s);
     }
   }
 
@@ -677,7 +777,7 @@ export class Game {
       if (a.life <= 0 || a.x < 0 || a.y < 0 || a.x > WORLD.width || a.y > WORLD.height) continue;
       let blocked = false;
       for (const r of ROCKS) if (dist(a.x, a.y, r.x, r.y) < r.r + a.radius) { blocked = true; break; }
-      if (!blocked) for (const s of this.spires) if (s.alive && s.kind !== 'cache' && dist(a.x, a.y, s.x, s.y) < s.radius + a.radius) { blocked = true; break; }
+      if (!blocked) for (const s of this.spires) if (s.alive && !this._isSoftObjective(s) && dist(a.x, a.y, s.x, s.y) < s.radius + a.radius) { blocked = true; break; }
       if (blocked) { this._sparks(a.x, a.y, '#b8ff59', 5, 130); continue; }
       if (dist(a.x, a.y, p.x, p.y) < p.radius + a.radius) {
         const hurt = this.damagePlayer(a.damage, a.x, a.y, 'spitter');
@@ -711,7 +811,7 @@ export class Game {
       }
     }
     for (const s of this.spires) {
-      if (!s.alive || s.kind === 'cache') continue;
+      if (!s.alive || this._isSoftObjective(s)) continue;
       const ox = s.x - e.x, oy = s.y - e.y;
       const od = Math.hypot(ox, oy);
       const reach = e.radius + s.radius + 64;
@@ -862,7 +962,7 @@ export class Game {
       if (g.t >= g.fuse) {
         const radius = PLAYER_DEF.grenadeRadius;
         for (const e of this.enemies) if (e.alive && dist(g.x, g.y, e.x, e.y) <= radius + e.radius) this._damageEnemy(e, PLAYER_DEF.grenadeDamage, 'grenade');
-        for (const s of this.spires) if (s.alive && s.kind !== 'cache' && dist(g.x, g.y, s.x, s.y) <= radius + s.radius) this._damageSpire(s, 72, 'grenade');
+        for (const s of this.spires) if (s.alive && !this._isSoftObjective(s) && dist(g.x, g.y, s.x, s.y) <= radius + s.radius) this._damageSpire(s, 72, 'grenade');
         if (dist(g.x, g.y, this.player.x, this.player.y) <= radius + this.player.radius) this.damagePlayer(26, g.x, g.y, 'grenade');
         this.vfx.push({ kind: 'grenadeExplosion', x: g.x, y: g.y, age: 0, duration: 0.5 });
         this.shake = Math.max(this.shake, 10);
@@ -887,7 +987,7 @@ export class Game {
         if (!e.alive) continue;
         if (dist(s.x, s.y, e.x, e.y) <= s.radius + e.radius) this._damageEnemy(e, ORBITAL_UNIT_DAMAGE, 'orbital');
       }
-      for (const spire of this.spires) if (spire.alive && spire.kind !== 'cache' && dist(s.x, s.y, spire.x, spire.y) <= s.radius + spire.radius) this._damageSpire(spire, ORBITAL_SPIRE_DAMAGE, 'orbital');
+      for (const spire of this.spires) if (spire.alive && !this._isSoftObjective(spire) && dist(s.x, s.y, spire.x, spire.y) <= s.radius + spire.radius) this._damageSpire(spire, ORBITAL_SPIRE_DAMAGE, 'orbital');
       if (dist(s.x, s.y, this.player.x, this.player.y) <= s.radius + this.player.radius) this.damagePlayer(ORBITAL_SELF_DAMAGE, s.x, s.y, 'orbital');
       kills = this.stats.kills - killBefore;
       this.vfx.push({ kind: 'orbital', x: s.x, y: s.y, age: 0, duration: 1.05 });
@@ -1029,6 +1129,7 @@ export class Game {
     if (dt <= 0) return;
     this.time += dt;
     this._updatePlayer(dt);
+    this._updateTurrets(dt);
     this._updateCooldowns(dt);
     this._updateProjectiles(dt);
     this._updateEnemies(dt);
@@ -1037,6 +1138,7 @@ export class Game {
     this._updateStrikes(dt);
     this._updateResupply(dt);
     this._updateCaches();
+    this._updateUplinks(dt);
     this._updatePickups(dt);
     this._updateVfx(dt);
     this._updateSpawner(dt);

@@ -480,8 +480,8 @@ test('gore system: heavy kills gib into generated VFX, leave blood decals, and p
   assert.ok(g3.decals.some((d) => d.kind === 'blood'));
 });
 
-test('three operations: Purge Spires, Hatch nests and Dead Drop cache recovery each unlock extraction', () => {
-  assert.deepEqual(MISSIONS.map((m) => m.id), ['purge', 'hatch', 'recovery']);
+test('four operations: Purge Spires, Hatch nests, Dead Drop caches and Silent Uplink rings each unlock extraction', () => {
+  assert.deepEqual(MISSIONS.map((m) => m.id), ['purge', 'hatch', 'recovery', 'uplink']);
   const purge = quietGame();
   assert.equal(purge.mission.id, 'purge');
   assert.equal(purge.spires.length, 3);
@@ -514,6 +514,35 @@ test('three operations: Purge Spires, Hatch nests and Dead Drop cache recovery e
   assert.equal(recovery.stats.samples, 4, 'each cache counts as a recovered sample');
   assert.equal(recovery.extraction.available, true, 'last cache should unlock extraction');
   assert.ok(recovery.drainEvents().some((e) => e.type === 'cacheCollected'));
+
+  const uplink = new Game({ seed: 9, missionId: 'uplink' });
+  uplink.enemies = []; uplink.waveTimer = 9999;
+  assert.equal(uplink.spires.length, 3);
+  assert.ok(uplink.spires.every((s) => s.kind === 'uplink' && s.progress === 0 && s.holdTime === 8));
+  assert.equal(uplink._blocked(uplink.spires[0].x, uplink.spires[0].y, 12), false, 'relay ring is a hold zone, not a wall');
+  for (const beacon of uplink.spires) {
+    uplink.player.x = beacon.x; uplink.player.y = beacon.y;
+    for (let i = 0; i < Math.ceil((beacon.holdTime + 0.15) * 60) && beacon.alive; i++) uplink.step(1 / 60);
+    assert.equal(beacon.alive, false, `${beacon.name} should come online while the trooper holds the ring`);
+    assert.equal(beacon.progress, 1);
+  }
+  assert.equal(uplink.stats.spiresDestroyed, 3);
+  assert.equal(uplink.extraction.available, true, 'last relay should unlock extraction');
+  const uplinkEvents = uplink.drainEvents();
+  assert.equal(uplinkEvents.filter((e) => e.type === 'uplinkActivated').length, 3);
+  assert.ok(uplinkEvents.some((e) => e.type === 'extractionAvailable'));
+
+  const interrupted = new Game({ seed: 9, missionId: 'uplink' });
+  interrupted.enemies = []; interrupted.waveTimer = 9999;
+  const relay = interrupted.spires[0];
+  interrupted.player.x = relay.x; interrupted.player.y = relay.y;
+  run(interrupted, 1.5);
+  const partial = relay.progress;
+  assert.ok(partial > 0 && relay.alive, 'holding the ring starts a partial upload');
+  interrupted.player.x = relay.x + 200; interrupted.player.y = relay.y;
+  run(interrupted, 1);
+  assert.ok(relay.progress < partial, 'leaving the ring bleeds uplink progress');
+  assert.equal(relay.alive, true);
 });
 
 test('mission conditions alter the fight: ironhide health, jammer cooldowns, dry-vault reserves and frenzy tempo', () => {
@@ -570,4 +599,27 @@ test('difficulty tiers, starting weapon, boosters and Vanguard rank thresholds w
   assert.equal(rankForXp(120).level, 2);
   assert.equal(rankForXp(320).level, 3);
   assert.equal(rankForXp(1100).level, 5);
+});
+
+test('Sentinel Turret stratagem deploys an autonomous sentry with limited lifetime and ammo', () => {
+  const g = quietGame(77);
+  g.enemies = [];
+  g.waveTimer = 99999;
+  const p = g.player;
+  const bug = g.spawnEnemy('skitter', p.x + 150, p.y);
+  const hpBefore = bug.hp;
+  input(g, ['down', 'right', 'up', 'down']);
+  assert.equal(g.turrets.length, 1, 'the arrow code should deploy one sentinel');
+  assert.ok(g.stratagemCd.sentinel > 23, 'Sentinel should start its 24 s cooldown');
+  assert.equal(g.turrets[0].ammo, 150);
+  run(g, 0.8);
+  assert.ok(!bug.alive || bug.hp < hpBefore, 'Sentinel should acquire and damage a target inside 520 px');
+  assert.equal(g.stats.shotsHit, 0, 'sentry rounds do not inflate the player accuracy figure');
+  // A second code while cooling down must not deploy another sentinel.
+  input(g, ['down', 'right', 'up', 'down']);
+  assert.equal(g.turrets.length, 1);
+  g.enemies = [];
+  run(g, 24.2);
+  assert.equal(g.turrets.length, 0, 'sentinel expires after its lifetime');
+  assert.ok(g.drainEvents().some((e) => e.type === 'turretExpired'));
 });

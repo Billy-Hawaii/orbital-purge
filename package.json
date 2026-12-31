@@ -24,7 +24,8 @@
     "test:balance": "node tests/balance-probe.mjs",
     "art:directions": "node tools/pixellab-directions.mjs",
     "art:actions": "node tools/pixellab-actions.mjs",
-    "art:carnage": "node tools/pixellab-carnage.mjs"
+    "art:carnage": "node tools/pixellab-carnage.mjs",
+    "art:support": "node tools/pixellab-support.mjs"
   },
   "devDependencies": {
     "electron": "^45.8.3",

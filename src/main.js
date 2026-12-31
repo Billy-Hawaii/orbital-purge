@@ -5,6 +5,7 @@ import { Renderer } from './renderer.js';
 import { AudioEngine } from './audio.js';
 import { DIRECTIONAL_ASSETS } from './directional-assets.js';
 import { CARNAGE_VFX, CARNAGE_ART } from './carnage-assets.js';
+import { SUPPORT_ART } from './support-assets.js';
 import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
@@ -41,6 +42,7 @@ const ART = {
   player: 'art/player.png', skitter: 'art/skitter.png', spitter: 'art/spitter.png', brute: 'art/brute.png',
   spire: 'art/hive-spire.png', dropPod: 'art/drop-pod.png', dropship: 'art/dropship.png',
   supplyPod: 'art/supply-pod.png', sample: 'art/sample.png', boulder: 'art/boulder.png', sporePod: 'art/spore-pod.png',
+  sentinel: SUPPORT_ART.sentinel,
   bloodPool: CARNAGE_ART.bloodPool,
 };
 
@@ -302,6 +304,13 @@ function handleEvents(events) {
       case 'resupplyLanded':
         pushAlert('Resupply landed: all three weapons restocked, +1 stim and +1 frag.', 'good');
         break;
+      case 'turretDeployed':
+        pushAlert('Sentinel Turret deployed — it will acquire Brood inside 520 px.', 'good');
+        toast('SENTINEL TURRET online. Cover its flanks.');
+        break;
+      case 'turretExpired':
+        pushAlert('Sentinel Turret spent. Call another when it is ready.', 'info');
+        break;
       case 'weaponSwitched': {
         const def = WEAPON_DEFS[event.weapon];
         const line = event.weapon === 'ripper'
@@ -330,6 +339,10 @@ function handleEvents(events) {
       case 'cacheCollected':
         pushAlert(`${event.name} secured — ${event.remaining} left.`, 'good');
         announce('CACHE SECURED', `${event.name.toUpperCase()} RECOVERED`, event.remaining > 0 ? `${event.remaining} ${objectiveWord(state.game.mission.objectiveUnit, event.remaining)} still out there.` : 'All data caches recovered. Extraction protocol is now available.', 'lime', 3300);
+        break;
+      case 'uplinkActivated':
+        pushAlert(`${event.name} online — ${event.remaining} left.`, 'good');
+        announce('UPLINK ONLINE', `${event.name.toUpperCase()} TRANSMITTING`, event.remaining > 0 ? `${event.remaining} ${objectiveWord(state.game.mission.objectiveUnit, event.remaining)} left. Hold the next ring.` : 'All relay beacons online. Extraction protocol is now available.', 'lime', 3300);
         break;
       case 'extractionAvailable':
         announce('EXTRACTION PROTOCOL', 'DROPSHIP READY', 'Enter ↑ ↑ ↓ ↓ to call extraction. Return to the original landing ring.', 'lime', 5200);
@@ -411,7 +424,10 @@ function updateHud() {
   for (let i = 0; i < refs.pips.length; i++) refs.pips[i].classList.toggle('dead', !g.spires[i].alive);
   const left = g.getRemainingSpires().length;
   if (state._missionKicker !== g.mission.id) { state._missionKicker = g.mission.id; refs.objectiveKicker.textContent = g.mission.name; }
-  refs.objectiveText.textContent = left > 0 ? `${left} ${objectiveWord(g.mission.objectiveUnit, left).toUpperCase()} REMAIN` : !ex.called ? 'EXTRACTION READY — CALL IT' : !ex.dropshipArrived ? `DROPSHIP IN ${Math.ceil(ex.timer)}s` : 'BOARD DROPSHIP';
+  const activeUplink = g.mission.id === 'uplink' && left > 0 ? g.spires.find((s) => s.alive && s.engaged) : null;
+  refs.objectiveText.textContent = left > 0
+    ? activeUplink ? `${activeUplink.short} — HOLD ${Math.floor((activeUplink.progress || 0) * 100)}%` : `${left} ${objectiveWord(g.mission.objectiveUnit, left).toUpperCase()} REMAIN`
+    : !ex.called ? 'EXTRACTION READY — CALL IT' : !ex.dropshipArrived ? `DROPSHIP IN ${Math.ceil(ex.timer)}s` : 'BOARD DROPSHIP';
   refs.hpText.textContent = String(Math.ceil(p.hp));
   refs.hpFill.style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
   refs.hpBar.classList.toggle('low', p.hp <= 30);

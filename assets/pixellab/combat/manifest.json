@@ -1,0 +1,69 @@
+{
+  "name": "ORBITAL PURGE Combat Systems pass",
+  "startedAt": "2026-12-31T08:18:06.710Z",
+  "spec": "orbital-purge/tools/pixellab-support.mjs",
+  "balance": {
+    "previousBalance": 1051.654069337044,
+    "startingGenerations": 1051.654069337044,
+    "lastSeenGenerations": 1049.654069337044,
+    "spent": 2,
+    "checkedAt": "2026-12-31T08:18:22.869Z"
+  },
+  "assets": {
+    "sentinel-icon": {
+      "title": "Sentinel Turret stratagem icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "combat/art/sentinel-icon.png",
+      "files": [
+        {
+          "file": "combat/art/sentinel-icon.png",
+          "bytes": 2033,
+          "sha256": "c6947610ceca6355ec7870f39305fed80054a3a93006e7dcb187dde5522e8b7e",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T08:18:15.109Z",
+      "seed": 94001,
+      "prompt": "Top-down pixel art game UI icon of a compact automated sentry gun turret: squat dark-gunmetal circular base with a hazard-orange armor stripe, twin short cannon barrels pointing right, one glowing cyan sensor eye. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    },
+    "sentinel-turret": {
+      "title": "Deployed Sentinel Turret world sprite",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "combat/art/sentinel-turret.png",
+      "files": [
+        {
+          "file": "combat/art/sentinel-turret.png",
+          "bytes": 4303,
+          "sha256": "9413f786ab1b79921f3eeaa14207eeece83fd12e2333c42ca8a9a84023c7e729",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T08:18:21.384Z",
+      "seed": 94002,
+      "prompt": "Top-down pixel art game sprite of a deployed automated sentinel gun turret: squat heavy circular dark-gunmetal base with three stabilizing claw legs, a hazard-orange armor stripe, twin short cannon barrels pointing right and a small glowing cyan sensor. High top-down view, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no scenery."
+    }
+  },
+  "files": [
+    {
+      "file": "combat/art/sentinel-icon.png",
+      "bytes": 2033,
+      "sha256": "c6947610ceca6355ec7870f39305fed80054a3a93006e7dcb187dde5522e8b7e",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "combat/art/sentinel-turret.png",
+      "bytes": 4303,
+      "sha256": "9413f786ab1b79921f3eeaa14207eeece83fd12e2333c42ca8a9a84023c7e729",
+      "width": 96,
+      "height": 96
+    }
+  ],
+  "updatedAt": "2026-12-31T08:18:22.869Z"
+}

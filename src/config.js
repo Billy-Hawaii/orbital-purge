@@ -144,8 +144,18 @@ export const MISSIONS = [
       { id: 'cache-d', name: 'Data Cache D', short: 'CACHE D', kind: 'cache', x: 1530, y: 1450, hp: 1, radius: 27 },
     ],
   },
+  {
+    id: 'uplink', name: 'SILENT UPLINK', code: 'OP-04', objectiveUnit: 'UPLINK',
+    brief: 'Hold three relay rings long enough to transmit the purge order.',
+    details: 'Stand inside each ring while the uplink climbs. Step out and the signal bleeds away.', xpBase: 130,
+    objectives: [
+      { id: 'uplink-a', name: 'Uplink Beacon A', short: 'UPLINK A', kind: 'uplink', x: 1180, y: 390, hp: 1, radius: 42, holdTime: 8 },
+      { id: 'uplink-b', name: 'Uplink Beacon B', short: 'UPLINK B', kind: 'uplink', x: 560, y: 840, hp: 1, radius: 42, holdTime: 8 },
+      { id: 'uplink-c', name: 'Uplink Beacon C', short: 'UPLINK C', kind: 'uplink', x: 1840, y: 840, hp: 1, radius: 42, holdTime: 8 },
+    ],
+  },
 ];
-export const MISSION_ORDER = ['purge', 'hatch', 'recovery'];
+export const MISSION_ORDER = ['purge', 'hatch', 'recovery', 'uplink'];
 
 export const DIFFICULTIES = [
   { id: 'recruit', name: 'RECRUIT', tier: 1, brief: 'Lighter shells, slower waves. Learn the valley.', xpMult: 0.75, hpMult: 0.85, damageMult: 0.8, waveMult: 1.15, countBonus: 0 },
@@ -199,9 +209,14 @@ export const STRATAGEMS = [
     desc: 'Orbital canister. Restores rifle ammunition, one stim and one grenade.',
   },
   {
+    id: 'sentinel', name: 'SENTINEL TURRET', short: 'SENTINEL', icon: 'combat/art/sentinel-icon.png',
+    code: ['down', 'right', 'up', 'down'], cooldown: 24,
+    desc: 'Deploys an autonomous twin-cannon sentry for 24 seconds. It acquires nearby Brood on its own.',
+  },
+  {
     id: 'extraction', name: 'EXTRACTION', short: 'EXTRACT', icon: 'ui/extraction.png',
     code: ['up', 'up', 'down', 'down'], cooldown: 0,
-    desc: 'Unlocks after all three Brood Spires fall. Calls the dropship to the original drop zone.',
+    desc: 'Unlocks after all primary objectives are cleared. Calls the dropship to the original drop zone.',
   },
 ];
 
@@ -215,6 +230,10 @@ export const ORBITAL_SPIRE_DAMAGE = 125;
 export const ORBITAL_SELF_DAMAGE = 42;
 export const RESUPPLY_DELAY = 0.85;
 export const SUPPLY_COOLDOWN = 30;
+export const TURRET_DEF = {
+  range: 520, fireDelay: 0.17, damage: 15, bulletSpeed: 850, bulletLife: 0.72,
+  lifetime: 24, ammo: 150, radius: 25,
+};
 
 // How long the generated one-shot/looping action poses stay active.
 // Frame counts and playback rates live in src/directional-assets.js.

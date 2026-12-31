@@ -63,7 +63,7 @@ async function main() {
   assert.equal(await snap("document.getElementById('title-screen').classList.contains('hidden')"), false);
   assert.ok(await snap("document.querySelector('#title-art').naturalWidth") === 512);
   const sprites = await snap(`Object.fromEntries(Object.entries(__ORBITAL_PURGE__.state.renderer.assets).map(([k,v])=>[k,v?.naturalWidth||0]))`);
-  for (const [key, width] of Object.entries({ player: 64, skitter: 48, spitter: 64, brute: 96, spire: 96, dropPod: 96, dropship: 128, supplyPod: 64, sample: 48, boulder: 96, sporePod: 48 })) {
+  for (const [key, width] of Object.entries({ player: 64, skitter: 48, spitter: 64, brute: 96, spire: 96, dropPod: 96, dropship: 128, supplyPod: 64, sample: 48, boulder: 96, sporePod: 48, sentinel: 96 })) {
     assert.equal(sprites[key], width, `${key} sprite should load`);
   }
   assert.equal(await snap('__ORBITAL_PURGE__.assets.vfx.orbital.frames.length'), 13);
@@ -96,11 +96,11 @@ async function main() {
   await client.clickSelector('#btn-start');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment' && !document.getElementById('deployment-screen').classList.contains('hidden')", { label: 'deployment board' });
   assert.equal(await snap('__ORBITAL_PURGE__.state.started'), false, 'board must not start the simulation');
-  assert.equal(await snap("document.querySelectorAll('#mission-list [data-mission]').length"), 3);
+  assert.equal(await snap("document.querySelectorAll('#mission-list [data-mission]').length"), 4);
   assert.equal(await snap("document.querySelectorAll('#difficulty-list [data-difficulty]').length"), 4);
   assert.equal(await snap("document.querySelectorAll('#loadout-weapons [data-weapon]').length"), 3);
   assert.match(await snap("document.getElementById('profile-rank').textContent"), /CADET \/\/ LEVEL 1/);
-  assert.match(await snap("document.getElementById('mission-list').innerText"), /PURGE PROTOCOL[\s\S]*HATCH CULL[\s\S]*DEAD DROP/);
+  assert.match(await snap("document.getElementById('mission-list').innerText"), /PURGE PROTOCOL[\s\S]*HATCH CULL[\s\S]*DEAD DROP[\s\S]*SILENT UPLINK/);
   await client.clickSelector('#btn-deploy');
   await client.waitFor('__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.time > 0.15', { label: 'match start' });
   assert.equal(await snap("document.getElementById('title-screen').classList.contains('hidden')"), true);
@@ -187,6 +187,17 @@ async function main() {
   assert.ok(await snap('__ORBITAL_PURGE__.state.game.player.stims') >= 1);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.supplyPods.length'), 1);
 
+  console.log('SENTINEL ↓ → ↑ ↓ deploys the PixelLab sentry and it kills a nearby Skitter');
+  await snap("(() => { const g=__ORBITAL_PURGE__.state.game; g.enemies=[]; g.projectiles=[]; })()");
+  await code('down', 'right', 'up', 'down');
+  await client.waitFor('__ORBITAL_PURGE__.state.game.turrets.length === 1', { label: 'sentinel turret deployed' });
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.stratagemCd.sentinel') > 23);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.turrets[0].ammo'), 150);
+  await snap("(() => { const g=__ORBITAL_PURGE__.state.game; const p=g.player; const bug=g.spawnEnemy('skitter', p.x + 150, p.y); g._turretBug = bug.id; })()");
+  await snap('__ORBITAL_PURGE__.advanceSimulation(1.1)');
+  assert.ok(await snap("(() => { const g=__ORBITAL_PURGE__.state.game; return (g.enemies.find(e=>e.id===g._turretBug)?.hp ?? 0) < 26; })()"), 'sentry rounds should damage the nearby Skitter');
+  await snap('__ORBITAL_PURGE__.state.game.turrets=[]; __ORBITAL_PURGE__.state.game.enemies=[];');
+
   console.log('EXTRACT destroy spires, enter ↑ ↑ ↓ ↓, wait out dropship and board');
   await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; for(const s of g.spires) if(s.alive) g._damageSpire(s,9999,'e2e'); g.enemies=[]; g._spawnAmbientWave=()=>{ g.waveTimer=99999; }; })()`);
   await client.waitFor('__ORBITAL_PURGE__.state.game.extraction.available === true', { label: 'extraction available' });
@@ -232,6 +243,7 @@ async function main() {
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'manual'", { label: 'manual opened' });
   const manualText = await snap("document.getElementById('manual-screen').innerText");
   assert.match(manualText, /ORBITAL LANCE[\s\S]*↑ → ↓[\s\S]*EXTRACTION/);
+  assert.match(manualText, /SENTINEL TURRET[\s\S]*↓ → ↑ ↓/);
   assert.match(manualText, /Ripper shotgun \/ Grinder chaingun/);
   await client.clickSelector('#btn-close-manual');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === null && !document.getElementById('pause-screen').classList.contains('hidden')", { label: 'manual closed back to pause' });

@@ -4,7 +4,7 @@
 
 import {
   WORLD, PLAYER_DEF, ENEMY_DEFS, SPIRES, LZ, ROCKS, SPORE_DECOR,
-  ARROW_GLYPH, ORBITAL_RADIUS, EXTRACTION_TIME, WEAPON_DEFS,
+  ARROW_GLYPH, ORBITAL_RADIUS, EXTRACTION_TIME, WEAPON_DEFS, TURRET_DEF,
 } from './config.js';
 import { mulberry32 } from './sim.js';
 import { directionFromAngle } from './directions.js';
@@ -386,6 +386,7 @@ export class Renderer {
     for (const s of g.spires) items.push({ y: s.y, kind: 'spire', o: s });
     items.push({ y: LZ.y + 8, kind: 'dropPod', o: { x: LZ.x, y: LZ.y + 5 } });
     for (const pod of g.supplyPods) items.push({ y: pod.y, kind: 'supplyPod', o: pod });
+    for (const t of g.turrets) items.push({ y: t.y, kind: 'turret', o: t });
     for (const p of g.pickups) items.push({ y: p.y, kind: 'pickup', o: p });
     for (const e of g.enemies) if (e.alive) items.push({ y: e.y, kind: 'enemy', o: e });
     items.push({ y: g.player.y, kind: 'player', o: g.player });
@@ -395,6 +396,7 @@ export class Renderer {
       else if (item.kind === 'spire') this._drawSpire(ctx, item.o);
       else if (item.kind === 'dropPod') this._sprite(ctx, a.dropPod, item.o.x, item.o.y, 82);
       else if (item.kind === 'supplyPod') this._drawSupplyPod(ctx, item.o);
+      else if (item.kind === 'turret') this._drawTurret(ctx, item.o);
       else if (item.kind === 'pickup') this._drawPickup(ctx, item.o);
       else if (item.kind === 'enemy') this._drawEnemy(ctx, item.o);
       else this._drawPlayer(ctx, item.o);
@@ -429,6 +431,46 @@ export class Renderer {
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(173,240,255,0.9)';
       ctx.fillText(`${s.short} // SECURE`, s.x, s.y - 40);
+      ctx.restore();
+      return;
+    }
+    if (kind === 'uplink') {
+      const progress = s.alive ? Math.max(0, Math.min(1, s.progress || 0)) : 1;
+      const color = s.alive ? '#6ce9ff' : '#b8ff59';
+      ctx.save();
+      if (s.alive) {
+        ctx.globalCompositeOperation = 'lighter';
+        const glow = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, s.radius + 46);
+        glow.addColorStop(0, 'rgba(108,233,255,0.26)');
+        glow.addColorStop(1, 'rgba(108,233,255,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.radius + 46, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+      this._shadow(ctx, s.x, s.y + 17, 24, 10);
+      ctx.save();
+      ctx.globalAlpha = s.alive ? 1 : 0.62;
+      this._sprite(ctx, this.assets.dropPod, s.x, s.y, 76);
+      ctx.restore();
+      ctx.save();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = s.alive ? 'rgba(108,233,255,0.2)' : 'rgba(184,255,89,0.34)';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.radius + 10, 0, TAU); ctx.stroke();
+      if (progress > 0) {
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.radius + 10, -Math.PI / 2, -Math.PI / 2 + TAU * progress); ctx.stroke();
+        ctx.lineCap = 'butt';
+      }
+      ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = color;
+      ctx.fillText(s.alive ? `${s.short}  ${Math.round(progress * 100)}%` : `${s.short} // ONLINE`, s.x, s.y - 53);
+      if (s.alive && progress === 0) {
+        ctx.fillStyle = 'rgba(184,233,255,0.62)';
+        ctx.font = '700 8px "Cascadia Mono", Consolas, monospace';
+        ctx.fillText('HOLD THE RING', s.x, s.y + 56);
+      }
       ctx.restore();
       return;
     }
@@ -490,6 +532,36 @@ export class Renderer {
     ctx.save();
     ctx.fillStyle = 'rgba(255,189,89,0.85)';
     ctx.fillRect(pod.x - 2, pod.y - 39 - Math.abs(Math.sin(pod.age * 2.8)) * 2, 4, 4);
+    ctx.restore();
+  }
+
+  _drawTurret(ctx, t) {
+    const pulse = 0.5 + 0.5 * Math.sin(t.age * 5.2);
+    this._shadow(ctx, t.x, t.y + 15, 23, 10);
+    ctx.save();
+    ctx.globalAlpha = 0.42 + pulse * 0.25;
+    ctx.strokeStyle = '#6ce9ff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(t.x, t.y, 28 + pulse * 2, 0, TAU); ctx.stroke();
+    ctx.restore();
+    this._sprite(ctx, this.assets.sentinel, t.x, t.y, 80, 1, t.angle);
+    if (t.muzzle > 0) {
+      const mx = t.x + Math.cos(t.angle) * 34, my = t.y + Math.sin(t.angle) * 34;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(0.9, t.muzzle * 16);
+      ctx.fillStyle = '#ffe3a1';
+      ctx.beginPath(); ctx.arc(mx, my, 5, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(108,233,255,0.8)';
+      ctx.beginPath(); ctx.arc(mx, my, 2, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    this._bar(ctx, t.x, t.y - 45, 58, 4, t.life / TURRET_DEF.lifetime, '#6ce9ff');
+    ctx.save();
+    ctx.font = '700 8px "Cascadia Mono", Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(184,233,255,0.86)';
+    ctx.fillText(`SENTINEL ${Math.ceil(t.life)}s`, t.x, t.y - 51);
     ctx.restore();
   }
 
@@ -900,6 +972,10 @@ export class Renderer {
     }
     // Samples.
     for (const p of g.pickups) { m.fillStyle = '#6ce9ff'; m.fillRect(p.x * sx - 1.5, p.y * sy - 1.5, 3, 3); }
+    for (const t of g.turrets) {
+      m.strokeStyle = '#6ce9ff'; m.lineWidth = 1;
+      m.beginPath(); m.arc(t.x * sx, t.y * sy, 3, 0, TAU); m.stroke();
+    }
     // Nearby hostiles only — and Spore Fog blacks out the tactical picture.
     if (!g.hasModifier('sporeFog')) {
       for (const e of g.enemies) {

@@ -134,6 +134,24 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Combat Systems pass: Sentinel turret icon and deployed-sentry sprite.
+  const supportMetaFile = path.join(ROOT, 'assets', 'pixellab', 'combat', 'manifest.json');
+  if (fs.existsSync(supportMetaFile)) {
+    const supportMeta = JSON.parse(fs.readFileSync(supportMetaFile, 'utf8'));
+    for (const file of supportMeta.files ?? []) {
+      const rel = file.file;
+      if (!/\.(png|gif)$/i.test(rel)) continue;
+      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

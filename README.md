@@ -17,16 +17,17 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Canvas 2D** at 60 Hz deterministic simulation, `1 / 60 s` fixed timestep, 2400 × 1700 world, no game framework and no server state.
 - **Controls:** WASD + mouse twin-stick combat, quick dash, a three-weapon arsenal, reload, frags, stims, and arrow-key stratagem codes.
 - **Three original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, and telegraphed charging **Brutes**.
-- **Three operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each) and **Dead Drop** (recover 4 walk-over data caches). Each is a different objective loop on the same procedural canyon.
-- **Campaign Director (latest):** deployment board with 3 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.
-- **Three stratagems:** Orbital Lance, Resupply and the mission-gated Extraction dropship.
+- **Four operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each), **Dead Drop** (recover 4 walk-over data caches) and **Silent Uplink** (hold 3 relay rings while the swarm closes in). Each is a different objective loop on the same procedural canyon.
+- **Campaign Director:** deployment board with 4 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.
+- **Fourth stratagem — Sentinel Turret:** a PixelLab-generated autonomous twin-cannon sentry deployed with `↓ → ↑ ↓`; it acquires targets within 520 px for 24 seconds, fires 150 rounds, then expires.
+- **Four stratagems:** Orbital Lance, Resupply, Sentinel Turret and the mission-gated Extraction dropship.
 - **A full extraction beat:** clear the operation's primary objectives → enter `↑ ↑ ↓ ↓` → survive the 22-second inbound countdown → stand in the green landing ring to board.
 - **Friendly fire:** your own Orbital Lance and frags hurt you. Dash gives a brief i-frame window for dodging acid, bites and your own bad targeting.
 - **Complete shell:** title poster, field manual, tactical minimap, pixel HUD, pause, victory/defeat after-action report, rematch and synthesized Web Audio.
 - **Directional character art:** the Vanguard and all three Brood NPCs have north / south / east / west stills and generated 9-frame walk loops. The trooper faces the cursor; enemies face their target/facing.
 - **Attack + defend animations:** every actor also has a generated **attack** and **defend** animation in all four cardinal directions, wired to real gameplay beats.
-- **Carnage pass (latest):** three switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
-- **Budget PixelLab art:** **85.56682 generations total** across four passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9. The remaining balance is **1051.654069337044**.
+- **Carnage pass:** three switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
+- **Budget PixelLab art:** **87.56682 generations total** across five passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2. The remaining balance is **1049.654069337044**.
 - **Desktop export:** Electron 45 window app for Windows/macOS/Linux. Windows portable EXE + ZIP are in `dist-desktop/`; a GitHub Actions matrix builds macOS DMG/ZIP and Linux AppImage/tar.gz. See [`desktop/README.md`](desktop/README.md).
 
 ![Initial gameplay HUD](captures/gameplay.png)
@@ -41,6 +42,8 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 
 ![Hatch Cull in the live build — four nests, Veteran threat and Ironhide condition](captures/hatch-cull.png)
 
+![Silent Uplink in the live build — holding a relay ring with the PixelLab Sentinel Turret deployed](captures/uplink-sentinel.png)
+
 ## Campaign Director — operations, loadouts and progression
 
 **Begin Drop** opens the Operation Board before every deployment. The default selection is Purge Protocol / Standard / Pulse Rifle / Field Standard, so the original drop is still one click away.
@@ -50,6 +53,9 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 | **PURGE PROTOCOL** | Destroy 3 Brood Spires. Each 420 HP structure drops a sample and releases a 5-bug defender pack. | 100 |
 | **HATCH CULL** | Burn 4 egg nests (150 HP each). Each nest cracks for a lighter 2-Skitter + 1-Spitter pack. | 110 |
 | **DEAD DROP** | Walk over 4 data caches scattered around the valley. Caches are non-solid; each also counts as a recovered sample. | 120 |
+| **SILENT UPLINK** | Hold 3 relay rings for 8 seconds each. Progress climbs while Vanguard-01 stands inside and bleeds away outside; each completed relay drops a sample and alerts defenders. | 130 |
+
+**Silent Uplink** is a hold-the-ring operation: a cyan progress ring, beacon count and `UPLINK A — HOLD 47%` HUD prompt show your progress. All three relays are live from the drop, so you can choose the order; leaving a ring slowly loses signal. Finishing a relay alerts Brood within 600 px and contributes a sample.
 
 **Threat tiers** scale enemy health, enemy damage, wave tempo, wave pack size and XP. **Recruit** is 0.75× XP, 0.85× HP, 0.8× damage and 1.15× wave interval. **Standard** is the baseline. **Veteran** is 1.5× XP, 1.25× HP, 1.2× damage, 0.8× interval and +1 enemy per wave. **Legend** is 2× XP, 1.5× HP, 1.35× damage, 0.68× interval and +2 enemies per wave.
 
@@ -137,6 +143,7 @@ Codes are read as the latest arrow inputs and fire immediately on a complete suf
 | --- | --- | --- | --- |
 | **ORBITAL LANCE** | `↑ → ↓` | 18 s cooldown; armed after code entry, cooldown starts on confirmation | A 1.0 s delayed, 108 px-radius strike for 190 damage to enemies and 125 to Spires/nests (caches are immune and handled by walking over them). **42 self-damage** inside the ring. |
 | **RESUPPLY** | `↓ ↓ ↑ →` | 30 s cooldown | Canister lands on your position after 0.85 s; refills the current magazine and reserve to 24 / 144, adds +1 stim and +1 frag (capped at 3 each), and clears a reload. |
+| **SENTINEL TURRET** | `↓ → ↑ ↓` | 24 s cooldown | Drops a PixelLab sentinel beside Vanguard-01 for 24 s. It rotates to the nearest hostile within 520 px, fires 15-damage rounds every 0.17 s (150 rounds) and does not count toward player accuracy. |
 | **EXTRACTION** | `↑ ↑ ↓ ↓` | Locked until all primary objectives are cleared; one call per mission | Starts a 22 s dropship countdown at the original landing ring. All living enemies are alerted and waves arrive quicker. |
 
 The right-hand uplink shows each icon, code, status (`READY`, cooldown seconds, `LOCKED`, `INBOUND`, `TARGETING`, `ON STATION`) and the current four-slot input buffer.
@@ -177,12 +184,13 @@ orbital-purge/
   tools/pixellab-directions.mjs     directional rotations + PixMiniMax walk generator
   tools/pixellab-actions.mjs        attack + defend PixMiniMax generator
   tools/pixellab-carnage.mjs        weapon icons, blood decal, lite gore/blood VFX
+  tools/pixellab-support.mjs        Sentinel Turret icon + deployed-sentry sprite
   tools/compose-sprites.py          exact-size RGBA frame strip compositor
   tools/compose-character-atlas.py  four-row walk atlas compositor
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           21 Node unit tests
+  tests/sim.test.mjs           22 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -287,7 +295,7 @@ npm run art:actions --prefix orbital-purge
 
 `pixellab-actions.mjs` skips completed jobs, resumes `processing` job ids from the manifest, composes strips via `compose-sprites.py`, builds each actor's combat atlas via `compose-combat-atlas.py`, and calls `write-directional-runtime.mjs`. Per-action job ids, seeds, usage, fps, frame counts, hashes, `actionBudget` and the atlas layout are recorded in the same [direction manifest](assets/pixellab/directions/manifest.json).
 
-### Carnage pass (latest)
+### Carnage pass
 
 The gore/weapons/VFX update adds a new PixelLab pack under [`assets/pixellab/carnage/`](assets/pixellab/carnage/manifest.json):
 
@@ -303,7 +311,7 @@ The gore/weapons/VFX update adds a new PixelLab pack under [`assets/pixellab/car
 | **Carnage pass total** | | | **9** |
 
 - Carnage balance: **1060.654069337044 → 1051.654069337044**, **9 generations** spent.
-- **All four passes combined: 85.56682 generations spent; 1051.654069337044 remaining.**
+- **After the carnage pass: 85.56682 generations spent; 1051.654069337044 remaining.**
 - The manifest records the balance, all final prompts/job ids/sha256 hashes, the frame metadata, and an explicit note about the 3-generation re-roll. `pixellab-carnage.mjs` now skips completed VFX when its files exist, so a normal resume costs nothing.
 - `src/carnage-assets.js` is GENERATED: it inlines both VFX JSONs and their atlas paths, plus the blood-pool/icon paths. `main.js` loads `gore` and `blood` into `assets.vfx` and `bloodPool` into the renderer sprites. `build-ember.mjs` uploads the carnage PNG/GIF files from the carnage manifest (JSON stays inlined).
 - Runtime use: `sim.js` pushes VFX kinds `gore` and `blood`, creates persistent `decals`, and tracks `stats.gibs`; `renderer.js` draws the generated sheets in `_drawVfx`, the generated blood pool in `_drawDecals`, crimson sparks, larger weapon muzzle flashes and the low-HP blood vignette; `audio.js` adds weapon-specific firing sounds and a gib-squelch layer.
@@ -315,6 +323,22 @@ Rebuild/resume:
 $env:PIXELLAB_API_KEY = '<your key>'
 npm run art:carnage --prefix orbital-purge
 ```
+
+### Combat Systems pass (latest)
+
+The Sentinel Turret update adds a new PixelLab pack under [`assets/pixellab/combat/`](assets/pixellab/combat/manifest.json):
+
+| Asset | Kind / settings | Dimensions | Generations |
+| --- | --- | --- | ---: |
+| `sentinel-icon.png` | Pixen low-detail top-down UI icon, transparent | 64 × 64 RGBA | 1 |
+| `sentinel-turret.png` | Pixen low-detail top-down world sprite, transparent | 96 × 96 RGBA | 1 |
+| **Combat Systems pass total** | | | **2** |
+
+- Balance: **1051.654069337044 → 1049.654069337044**, exactly **2 generations** spent.
+- **All five passes combined: 87.56682 generations spent; 1049.654069337044 remaining.**
+- Manifest: [`assets/pixellab/combat/manifest.json`](assets/pixellab/combat/manifest.json) records prompts, seeds, generation timestamps, usage, SHA-256 and png dimensions. `src/support-assets.js` is GENERATED with the runtime paths.
+- The world sprite is drawn rotated toward its target with a cyan range ring, turret lifetime bar and muzzle flash. The UI icon is loaded through the new combat manifest by `build-ember.mjs`.
+- Rebuild/resume: `npm run art:support --prefix orbital-purge`.
 
 ### Provenance and rebuild
 
@@ -337,6 +361,8 @@ npm run art:directions --prefix orbital-purge
 npm run art:actions --prefix orbital-purge
 # weapon icons, blood decal, gore/blood VFX and carnage runtime metadata
 npm run art:carnage --prefix orbital-purge
+# Sentinel Turret icon + deployed sentry sprite
+npm run art:support --prefix orbital-purge
 ```
 
 Useful flags: `--only player,brute`, `--force`, `--kind pixen|vfx`. The generator writes each response/download under `assets/pixellab/` and never stores the key. Do not pass `--starting-generations` on normal budget resumes; the manifest retains the first recorded start balance.
@@ -350,15 +376,15 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 21 deterministic Node tests
+npm test --prefix orbital-purge          # 22 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 21 / 21 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute behaviour, VFX triggers, friendly fire, all three stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. The carnage tests cover the three-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, switching/cycle and reload cancellation) and gore (orbital gib, generated gore/blood VFX, crimson sparks, persistent decals, player bleed). Three Campaign Director tests cover all three mission objective loops, walk-over cache behavior, Ironhide/jammer/Dry Vaults/frenzy effects, threat-tier HP/damage/tempo scaling, starting weapons, all boosters and rank thresholds.
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads the base sprites, all four VFX sheets (orbital 13, ichor 8, gore 9, blood 12 frames), the 96 px blood-pool decal and all four 10 × 12 combat atlases (idle/walk, attack, defend). It opens the Operation Board, checks 3 operations / 4 threat tiers / 3 starting weapons / 5 boosters, then launches the default contract. It plays through movement, dash, rifle, reload, stim, frag, Orbital Lance (cluster kills, gore VFX, decals, gib stats), Resupply, real arrow-code Extraction and victory; rematch; real `1` / `2` / `3` presses switch rifle → Ripper (7/42, `SPREAD`, generated icon) → Grinder (80/320, `HEAVY`) → rifle; pause/manual/resume/mute. It then verifies persistent Vanguard XP and wins, raises the test profile to rank 2, selects Hatch Cull + Veteran + Ironhide + Grinder + Field Medic, launches, and confirms 4 nests, 115 max HP, 3 stims, 4 objective pips and the Hatch Cull HUD. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
+- **Unit suite — 22 / 22 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. The carnage tests cover the three-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, switching/cycle and reload cancellation) and gore (orbital gib, generated gore/blood VFX, crimson sparks, persistent decals, player bleed). Campaign tests cover all four mission objective loops (including hold-ring partial progress, decay and relay completion), walk-over cache behavior, Ironhide/jammer/Dry Vaults/frenzy effects, threat-tier HP/damage/tempo scaling, starting weapons, all boosters, rank thresholds and Sentinel Turret deployment, target acquisition, ammo/lifetime and accuracy isolation.
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads the base sprites, the 96 px PixelLab sentinel world sprite, all four VFX sheets (orbital 13, ichor 8, gore 9, blood 12 frames), the 96 px blood-pool decal and all four 10 × 12 combat atlases (idle/walk, attack, defend). It opens the Operation Board, checks 4 operations / 4 threat tiers / 3 starting weapons / 5 boosters, then launches the default contract. It plays through movement, dash, rifle, reload, stim, frag, Orbital Lance (cluster kills, gore VFX, decals, gib stats), Resupply and the real arrow-code Sentinel Turret deployment (1.1 s auto-fire damages a Skitter; no player-accuracy inflation), real arrow-code Extraction and victory; rematch; real `1` / `2` / `3` presses switch rifle → Ripper (7/42, `SPREAD`, generated icon) → Grinder (80/320, `HEAVY`) → rifle; pause/manual (including Sentinel code) /resume/mute. It then verifies persistent Vanguard XP and wins, raises the test profile to rank 2, selects Hatch Cull + Veteran + Ironhide + Grinder + Field Medic, launches, and confirms 4 nests, 115 max HP, 3 stims, 4 objective pips and the Hatch Cull HUD. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
 - **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:33–2:19**, killing 134–218 hostiles with 59–165 damage taken. The carnage RNG changes sample drops slightly; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Campaign Director, revision 8).** The published `/play/orbital-purge` page was loaded in a fresh headless-Chrome profile at 1440 × 900. It booted the new bundle with a clean Cadet profile and opened the Operation Board from **Begin Drop**: 3 missions, 4 difficulty tiers, 5 boosters. It selected Hatch Cull + Veteran + Ironhide Shells + M-90 Grinder and deployed; the live game reported mission `hatch`, 4 nest objectives, `4 NESTS REMAIN`, 4 pips, Veteran, `ironhide`, active weapon Grinder and no errors. A staged Dead Drop + Spore Fog deployment reported 4 cache objectives and `4 CACHES REMAIN`. Screenshot: [`captures/deployment.png`](captures/deployment.png) and [`captures/hatch-cull.png`](captures/hatch-cull.png).
+- **Live Ember check (Combat Systems, revision 9).** The published `/play/orbital-purge` page was loaded in a fresh headless-Chrome profile at 1440 × 900. It loaded the 96 px PixelLab sentinel world sprite and opened the Operation Board with **4 missions** / 4 threat tiers / 3 starting weapons / 5 boosters. It selected Silent Uplink and deployed: the live game reported mission `uplink`, 3 relay beacons, hover HUD `UPLINK A — HOLD 56%`, a deployed sentinel with the generated icon in the stratagem card, and no errors. Screenshot: [`captures/deployment.png`](captures/deployment.png) and [`captures/uplink-sentinel.png`](captures/uplink-sentinel.png). The previous revision-8 check also verified Hatch Cull + Veteran + Ironhide + Grinder and Dead Drop + Spore Fog.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
@@ -411,4 +437,4 @@ The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 
 ## Prototype scope
 
-Three operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice and five boosters are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. Online co-op, additional enemy species, new support weapons/turrets, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
+Four operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters and the Sentinel Turret stratagem are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. Online co-op, additional enemy species, further support weapons, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
