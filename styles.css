@@ -635,6 +635,9 @@ kbd {
 .campaign-strip .eyebrow { color: #ffbe70; }
 .campaign-strip strong { font-size: 12px; line-height: 1.5; color: #fff1da; }
 .campaign-strip small { font-family: var(--mono); font-size: 8px; line-height: 1.5; color: var(--muted); }
+.campaign-active-mission { cursor: default; transform: none !important; }
+.campaign-active-mission:hover { transform: none !important; }
+.choice-btn:disabled, .modifier-btn:disabled { opacity: 0.58; cursor: not-allowed; }
 .campaign-dialog { width: min(1160px, 94vw); }
 .campaign-overview { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: center; margin-top: 13px; padding: 12px 15px; border: 1px solid rgba(255, 176, 87, 0.28); background: rgba(35, 22, 13, 0.42); }
 .campaign-overview-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

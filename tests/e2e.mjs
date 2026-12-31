@@ -445,6 +445,11 @@ async function main() {
     await client.clickSelector(`[data-campaign-deploy="${campaignMission.id}"]`);
     await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: `${campaignMission.id} on board` });
     assert.equal(await snap('__ORBITAL_PURGE__.state.deployment.campaignMissionId'), campaignMission.id);
+    assert.match(await snap("document.getElementById('mission-list').innerText"), new RegExp(campaignMission.title), 'campaign mission title replaces the base mission list on the board');
+    assert.match(await snap("document.getElementById('deployment-summary').innerText"), new RegExp(campaignMission.title), 'deployment summary names the campaign mission');
+    assert.equal(await snap("document.querySelector('#mission-list [data-mission]') === null"), true, 'base mission buttons are hidden while a campaign mission is selected');
+    assert.ok(await snap("[...document.querySelectorAll('#difficulty-list [data-difficulty]')].every(b => b.disabled)"), 'campaign mission fixes difficulty');
+    assert.ok(await snap("[...document.querySelectorAll('#modifier-list [data-modifier]')].every(b => b.disabled)"), 'campaign mission fixes modifiers');
     assert.match(await snap("document.getElementById('campaign-strip').innerText"), new RegExp(`${campaignMission.title}`));
     await client.clickSelector('#btn-deploy');
     await client.waitFor(`__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.time > 0.3 && __ORBITAL_PURGE__.state.campaignRun?.id === ${JSON.stringify(campaignMission.id)}`, { label: `${campaignMission.id} deployed` });

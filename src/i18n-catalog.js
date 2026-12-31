@@ -561,6 +561,7 @@ export const STRINGS = {
   // ── Campaign UI and credits ────────────────────────────────────────────────
   "Credits": { "zh-Hant": "製作名單", "zh-Hans": "制作名单", de: "Credits" },
   "Campaign": { "zh-Hant": "戰役", "zh-Hans": "战役", de: "Kampagne" },
+  "BASE MISSION": { "zh-Hant": "基礎任務", "zh-Hans": "基础任务", de: "BASISMISSION" },
   "VANGUARD ORBITAL CORPS // CAMPAIGN ARCHIVE": { "zh-Hant": "先鋒軌道軍團 // 戰役檔案館", "zh-Hans": "先锋轨道军团 // 战役档案馆", de: "VANGUARD-ORBITALKORPS // KAMPAGNENARCHIV" },
   "Campaign dossier.": { "zh-Hant": "戰役檔案。", "zh-Hans": "战役档案。", de: "Kampagnendossier." },
   "Campaign dossier": { "zh-Hant": "戰役檔案", "zh-Hans": "战役档案", de: "Kampagnendossier" },

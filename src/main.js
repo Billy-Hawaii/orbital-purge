@@ -317,27 +317,37 @@ function renderDeployment() {
   refs.profileXp.textContent = `${profile.xp} XP${profile.wins ? ` · ${profile.wins}/${profile.runs} EXTRACTIONS` : profile.runs ? ` · ${profile.runs} DROPS` : ''}`;
   refs.profileProgress.style.width = `${Math.round(rs.progress * 100)}%`;
 
-  refs.missionList.innerHTML = MISSIONS.map((m) => {
-    const campaignLink = CAMPAIGN.missions.find((item) => item.missionId === m.id);
-    const missionUnlocked = !campaignLink || isCampaignMissionUnlocked(campaignLink.id, profile.campaign.completed);
-    return `
-    <button type="button" class="mission-card${m.id === d.missionId ? ' is-selected' : ''}" data-mission="${esc(m.id)}" aria-pressed="${m.id === d.missionId}"${missionUnlocked ? '' : ' disabled'}>
-      <strong>${esc(m.name)}</strong><span class="mission-code">${esc(m.code)}</span>
-      <small>${esc(m.brief)}</small>
-      <span class="mission-reward">${m.xpBase} BASE XP</span>
-      ${missionUnlocked ? '' : `<span class="mission-lock"><span>LOCKED</span><strong>${esc(campaignLink.title)}</strong></span>`}
-    </button>`;
-  }).join('');
+  if (campaignMission) {
+    const baseMission = MISSIONS.find((item) => item.id === campaignMission.missionId) || MISSIONS[0];
+    refs.missionList.innerHTML = `<div class="mission-card is-selected campaign-active-mission">
+      <strong>${esc(campaignMission.title)}</strong><span class="mission-code">${esc(campaignMission.code)}</span>
+      <small>${esc(campaignMission.briefing)}</small>
+      <span class="mission-reward">${baseMission.xpBase} BASE XP</span>
+      <span class="mission-lock"><span>BASE MISSION</span><strong>${esc(baseMission.name)}</strong></span>
+    </div>`;
+  } else {
+    refs.missionList.innerHTML = MISSIONS.map((m) => {
+      const campaignLink = CAMPAIGN.missions.find((item) => item.missionId === m.id);
+      const missionUnlocked = !campaignLink || isCampaignMissionUnlocked(campaignLink.id, profile.campaign.completed);
+      return `
+      <button type="button" class="mission-card${m.id === d.missionId ? ' is-selected' : ''}" data-mission="${esc(m.id)}" aria-pressed="${m.id === d.missionId}"${missionUnlocked ? '' : ' disabled'}>
+        <strong>${esc(m.name)}</strong><span class="mission-code">${esc(m.code)}</span>
+        <small>${esc(m.brief)}</small>
+        <span class="mission-reward">${m.xpBase} BASE XP</span>
+        ${missionUnlocked ? '' : `<span class="mission-lock"><span>LOCKED</span><strong>${esc(campaignLink.title)}</strong></span>`}
+      </button>`;
+    }).join('');
+  }
 
   refs.difficultyList.innerHTML = DIFFICULTIES.map((x) => `
-    <button type="button" class="choice-btn${x.id === d.difficultyId ? ' is-selected' : ''}" data-difficulty="${esc(x.id)}" aria-pressed="${x.id === d.difficultyId}">
+    <button type="button" class="choice-btn${x.id === d.difficultyId ? ' is-selected' : ''}" data-difficulty="${esc(x.id)}" aria-pressed="${x.id === d.difficultyId}"${campaignMission ? ' disabled' : ''}>
       ${esc(x.name)}<small>${esc(x.brief)}</small>
     </button>`).join('');
 
   const atLimit = d.modifiers.length >= 2;
   refs.modifierList.innerHTML = MODIFIERS.map((m) => {
     const on = d.modifiers.includes(m.id);
-    return `<button type="button" class="modifier-btn${on ? ' is-selected' : ''}" data-modifier="${esc(m.id)}" aria-pressed="${on}"${!on && atLimit ? ' disabled' : ''}>${esc(m.name)}<small>${esc(m.brief)}</small></button>`;
+    return `<button type="button" class="modifier-btn${on ? ' is-selected' : ''}" data-modifier="${esc(m.id)}" aria-pressed="${on}"${campaignMission || (!on && atLimit) ? ' disabled' : ''}>${esc(m.name)}<small>${esc(m.brief)}</small></button>`;
   }).join('');
 
   const stratLimit = d.stratagemIds.length >= STRATAGEM_SLOT_LIMIT;
@@ -368,7 +378,8 @@ function renderDeployment() {
   const estimate = Math.round(mission.xpBase * difficulty.xpMult * (1 + 0.15 * d.modifiers.length));
   const attachmentLabel = ATTACHMENTS[d.attachmentId].name;
   const moduleLabel = profile.modules.length ? profile.modules.map((id) => MODULES[id].name).join(' + ') : 'NO MODULES';
-  refs.deploymentSummary.innerHTML = `<strong>${esc(WORLDS[d.worldId].name)}</strong> // <strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)} // ${esc(BIOMES[WORLDS[d.worldId].biome].name)} // SUPPORT: ${esc(d.stratagemIds.map((id) => STRATAGEMS.find((s) => s.id === id)?.short || id).join(' + '))}<br>
+  const summaryMissionName = campaignMission ? campaignMission.title : mission.name;
+  refs.deploymentSummary.innerHTML = `<strong>${esc(WORLDS[d.worldId].name)}</strong> // <strong>${esc(summaryMissionName)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)} // ${esc(BIOMES[WORLDS[d.worldId].biome].name)} // SUPPORT: ${esc(d.stratagemIds.map((id) => STRATAGEMS.find((s) => s.id === id)?.short || id).join(' + '))}<br>
     ${esc(attachmentLabel)} // MODULES: ${esc(moduleLabel)}<br>
     ${conditions.length ? `CONDITIONS: ${esc(conditions.join(' · '))}` : 'CLEAN DROP — no tactical conditions.'} · deployment yield <strong>~${estimate} XP</strong>${profile.wins ? ` · ${profile.wins} extraction${profile.wins === 1 ? '' : 's'}` : ''}`;
 }
@@ -735,7 +746,7 @@ function handleDeploymentClick(event) {
   const mission = event.target.closest('[data-mission]');
   if (mission && !mission.disabled) { state.deployment.missionId = mission.dataset.mission; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
   const difficulty = event.target.closest('[data-difficulty]');
-  if (difficulty) { state.deployment.difficultyId = difficulty.dataset.difficulty; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
+  if (difficulty && !difficulty.disabled) { state.deployment.difficultyId = difficulty.dataset.difficulty; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
   const modifier = event.target.closest('[data-modifier]');
   if (modifier && !modifier.disabled) {
     state.deployment.campaignMissionId = null;
