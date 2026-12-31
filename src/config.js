@@ -225,6 +225,41 @@ export const ARMORS = {
   },
 };
 export const ARMOR_ORDER = ['vanguard', 'runner', 'bulwark'];
+// Original local campaign layer. No live community backend: progress lives in
+// the player's profile and is deliberately labelled as a local Sector Ledger.
+export const WORLDS = {
+  kestrel: {
+    id: 'kestrel', name: 'KESTREL-9', sector: 'INNER RING', threat: 'BROOD FRONT',
+    blurb: 'Dust-scoured mining outpost. The first foothold of the Sector Ledger.',
+    colorA: '#9fb5a9', colorB: '#475b5b',
+  },
+  anvil: {
+    id: 'anvil', name: "MORROW'S ANVIL", sector: 'INNER RING', threat: 'FORGE BELT',
+    blurb: 'A foundry moon whose vents are crawling with Brood. Holds the supply lane east.',
+    colorA: '#c79668', colorB: '#5c3d31',
+  },
+  cinder: {
+    id: 'cinder', name: 'CINDER REACH', sector: 'ASH VEIL', threat: 'EMBER WORLD',
+    blurb: 'A volcanic shelf. Spores ride the thermals above cooling basalt rivers.',
+    colorA: '#e17a4d', colorB: '#5b2420',
+  },
+  tallow: {
+    id: 'tallow', name: 'TALLOW GATE', sector: 'ASH VEIL', threat: 'WAYSTATION',
+    blurb: 'A fortified jump gate between two Brood hives. Nothing passes quietly.',
+    colorA: '#c6b382', colorB: '#514b37',
+  },
+  velvet: {
+    id: 'velvet', name: 'VELVET NULL', sector: 'OUTER VEIL', threat: 'DARK SECTOR',
+    blurb: 'A lightless ice moon at the edge of the Ledger chart.',
+    colorA: '#8ca5dc', colorB: '#333d62',
+  },
+  thorne: {
+    id: 'thorne', name: "THORNE'S WAKE", sector: 'OUTER VEIL', threat: 'LAST LIGHT',
+    blurb: 'The relay graveyard beyond the frontier. Finish the Ledger here.',
+    colorA: '#d7b7dd', colorB: '#593c65',
+  },
+};
+export const WORLD_ORDER = ['kestrel', 'anvil', 'cinder', 'tallow', 'velvet', 'thorne'];
 export function rankForXp(xp) {
   let current = RANKS[0];
   for (const rank of RANKS) if (xp >= rank.minXp) current = rank;

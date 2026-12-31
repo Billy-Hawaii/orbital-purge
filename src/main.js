@@ -10,14 +10,14 @@ import { ENEMY_ART } from './enemy-assets.js';
 import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
-  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, rankForXp,
+  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, WORLDS, WORLD_ORDER, rankForXp,
 } from './config.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const refs = {
   app: $('#app'), canvas: $('#game-canvas'), minimap: $('#minimap'),
   title: $('#title-screen'), manual: $('#manual-screen'), pause: $('#pause-screen'), end: $('#end-screen'),
-  deployment: $('#deployment-screen'), armory: $('#armory-screen'),
+  deployment: $('#deployment-screen'), armory: $('#armory-screen'), ledger: $('#ledger-screen'),
   hudSamples: $('#hud-samples'), hudTime: $('#hud-time'), pips: [], objectiveText: $('#objective-text'), objectiveKicker: $('#objective-kicker'),
   hpText: $('#hp-text'), hpFill: $('#hp-fill'), hpBar: $('.hp-bar'), stimCount: $('#stim-count'), grenadeCount: $('#grenade-count'), dashState: $('#dash-state'),
   ammoText: $('#ammo-text'), reloadFill: $('#reload-fill'), weaponState: $('#weapon-state'),
@@ -29,6 +29,7 @@ const refs = {
   profileRank: $('#profile-rank'), profileProgress: $('#profile-progress'), profileXp: $('#profile-xp'),
   missionList: $('#mission-list'), difficultyList: $('#difficulty-list'), modifierList: $('#modifier-list'), loadoutWeapons: $('#loadout-weapons'), loadoutPerks: $('#loadout-perks'), deploymentSummary: $('#deployment-summary'),
   armoryRequisition: $('#armory-requisition'), armorList: $('#armor-list'),
+  ledgerList: $('#ledger-list'), ledgerFront: $('#ledger-front'), ledgerRequisition: $('#ledger-requisition'), ledgerLiberated: $('#ledger-liberated'),
 };
 
 const assetOverride = window.__ORBITAL_PURGE_ASSETS__ || null;
@@ -53,8 +54,8 @@ const ART = {
 const audio = new AudioEngine();
 const params = new URLSearchParams(window.location.search);
 const PROFILE_KEY = 'orbital-purge-profile-v2';
-const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard' });
-const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'] });
+const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel' });
+const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) } });
 const state = {
   game: null, renderer: null, started: false, paused: false, modal: null, manualReturn: 'title',
   keys: new Set(), firingHeld: false, mouse: { sx: 0, sy: 0, inside: false },
@@ -71,6 +72,10 @@ function loadProfile() {
       const unlocked = Array.isArray(profile.unlockedArmor) ? profile.unlockedArmor.filter((id) => ARMORS[id]) : [];
       profile.unlockedArmor = [...new Set(['vanguard', ...unlocked])];
       if (!profile.unlockedArmor.includes(profile.armorId) || !ARMORS[profile.armorId]) profile.armorId = 'vanguard';
+      const rawLedger = profile.ledger && typeof profile.ledger === 'object' ? profile.ledger : {};
+      const liberation = {};
+      for (const id of WORLD_ORDER) liberation[id] = Math.max(0, Math.min(100, Number(rawLedger.liberation?.[id]) || 0));
+      profile.ledger = { selected: WORLD_ORDER.includes(rawLedger.selected) ? rawLedger.selected : 'kestrel', liberation };
       return profile;
     }
   } catch { /* localStorage may be unavailable in a restricted embed */ }
@@ -90,6 +95,11 @@ function objectiveWord(unit, count = 2) {
   const u = String(unit || 'objective').toLowerCase();
   if (count === 1) return u;
   return u === 'cache' ? 'caches' : `${u}s`;
+}
+function isWorldUnlocked(id) {
+  const index = WORLD_ORDER.indexOf(id);
+  if (index <= 0) return true;
+  return (state.profile.ledger.liberation[WORLD_ORDER[index - 1]] || 0) >= 100;
 }
 
 function isActive() {
@@ -202,6 +212,9 @@ function renderDeployment() {
   const rs = rankState();
   if ((PERKS[d.perkId]?.minRank || 1) > rs.rank.level) d.perkId = 'standard';
   if (!ARMORS[d.armorId] || !profile.unlockedArmor.includes(d.armorId)) d.armorId = 'vanguard';
+  if (!WORLDS[d.worldId] || !isWorldUnlocked(d.worldId)) {
+    d.worldId = isWorldUnlocked(profile.ledger.selected) ? profile.ledger.selected : WORLD_ORDER[0];
+  }
   const mission = selectedMission();
   const difficulty = DIFFICULTIES.find((x) => x.id === d.difficultyId) || DIFFICULTIES[1];
 
@@ -244,7 +257,7 @@ function renderDeployment() {
 
   const conditions = d.modifiers.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   const estimate = Math.round(mission.xpBase * difficulty.xpMult * (1 + 0.15 * d.modifiers.length));
-  refs.deploymentSummary.innerHTML = `<strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)}<br>
+  refs.deploymentSummary.innerHTML = `<strong>${esc(WORLDS[d.worldId].name)}</strong> // <strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)}<br>
     ${conditions.length ? `CONDITIONS: ${esc(conditions.join(' · '))}` : 'CLEAN DROP — no tactical conditions.'} · deployment yield <strong>~${estimate} XP</strong>${profile.wins ? ` · ${profile.wins} extraction${profile.wins === 1 ? '' : 's'}` : ''}`;
 }
 
@@ -315,6 +328,60 @@ function handleArmoryClick(event) {
   saveProfile();
   audio.click();
   renderArmory();
+}
+
+function renderLedger() {
+  const profile = state.profile;
+  const ledger = profile.ledger;
+  const liberated = WORLD_ORDER.filter((id) => ledger.liberation[id] >= 100).length;
+  refs.ledgerRequisition.textContent = String(profile.requisition);
+  refs.ledgerLiberated.textContent = `${liberated} / ${WORLD_ORDER.length}`;
+  refs.ledgerFront.textContent = WORLDS[state.deployment.worldId].name;
+  refs.ledgerList.innerHTML = WORLD_ORDER.map((id, index) => {
+    const world = WORLDS[id];
+    const progress = ledger.liberation[id] || 0;
+    const unlocked = isWorldUnlocked(id);
+    const selected = state.deployment.worldId === id;
+    const complete = progress >= 100;
+    return `<button type="button" class="world-card${selected ? ' is-selected' : ''}${complete ? ' is-liberated' : ''}" data-world="${id}" ${!unlocked ? 'disabled' : ''}>
+      <span class="world-orbit"><i class="world-planet" style="--wa:${world.colorA};--wb:${world.colorB}"></i><b>${String(index + 1).padStart(2, '0')}</b></span>
+      <span class="world-copy">
+        <span class="world-tag">${esc(world.sector)} // ${esc(world.threat)}</span>
+        <strong>${esc(world.name)}</strong>
+        <small>${esc(world.blurb)}</small>
+        <span class="world-bar"><i style="width:${progress}%"></i></span>
+        <span class="world-status">${!unlocked ? 'LINK LOCKED — LIBERATE PREVIOUS FRONT' : complete ? 'LIBERATED' : progress > 0 ? `CONTESTED — ${progress}%` : 'UNCLAIMED — 0%'}</span>
+      </span>
+      <span class="world-select">${selected ? 'CURRENT FRONT' : unlocked ? complete ? 'REVISIT' : 'SELECT FRONT' : 'LOCKED'}</span>
+    </button>`;
+  }).join('');
+}
+
+function openLedger() {
+  if (state.started || state.modal !== 'deployment') return;
+  state.modal = 'ledger';
+  refs.deployment.classList.add('hidden');
+  refs.ledger.classList.remove('hidden');
+  renderLedger();
+}
+
+function closeLedger() {
+  refs.ledger.classList.add('hidden');
+  state.modal = 'deployment';
+  refs.deployment.classList.remove('hidden');
+  renderDeployment();
+}
+
+function handleLedgerClick(event) {
+  const card = event.target.closest('[data-world]');
+  if (!card || card.disabled) return;
+  const id = card.dataset.world;
+  if (!WORLDS[id] || !isWorldUnlocked(id)) return;
+  state.deployment.worldId = id;
+  state.profile.ledger.selected = id;
+  saveProfile();
+  audio.click();
+  renderLedger();
 }
 
 function handleDeploymentClick(event) {
@@ -450,6 +517,23 @@ function handleGameOver(result, reason) {
   const reqGain = Math.round((didWin ? 30 + g.mission.xpBase * 0.25 : 5) * g.difficulty.xpMult * (1 + 0.15 * g.modifierIds.length));
   state.profile.xp += xpGain;
   state.profile.requisition += reqGain;
+  const world = WORLDS[g.worldId] || WORLDS.kestrel;
+  let liberation = state.profile.ledger.liberation[world.id] || 0;
+  let ledgerGain = 0, ledgerBonus = 0, unlockedNext = null;
+  if (didWin && liberation < 100) {
+    const beforeLiberation = liberation;
+    ledgerGain = Math.min(100 - liberation, 15 + g.difficulty.tier * 5 + g.modifierIds.length * 5);
+    liberation += ledgerGain;
+    state.profile.ledger.liberation[world.id] = liberation;
+    if (beforeLiberation < 100 && liberation >= 100) {
+      ledgerBonus = 60;
+      state.profile.requisition += ledgerBonus;
+      const next = WORLD_ORDER[WORLD_ORDER.indexOf(world.id) + 1];
+      if (next) { state.profile.ledger.selected = next; state.deployment.worldId = next; unlockedNext = WORLDS[next].name; }
+    }
+  } else if (ledgerGain === 0 && liberation >= 100 && didWin) {
+    ledgerGain = 0;
+  }
   state.profile.runs += 1;
   if (didWin) state.profile.wins += 1;
   saveProfile();
@@ -470,7 +554,7 @@ function handleGameOver(result, reason) {
     refs.endSubtitle.textContent = 'Vanguard-01 fell before the dropship could reach Sector 7G. The Brood remains.';
   }
   const s = g.stats;
-  refs.endMeta.textContent = `${g.mission.name} // ${g.difficulty.name}${conditions.length ? ` // ${conditions.join(' · ')}` : ' // NO CONDITIONS'}`;
+  refs.endMeta.textContent = `${world.name} // ${g.mission.name} // ${g.difficulty.name}${conditions.length ? ` // ${conditions.join(' · ')}` : ' // NO CONDITIONS'}`;
   refs.statTime.textContent = formatTime(g.time);
   refs.statSpires.textContent = `${s.spiresDestroyed} / ${g.spires.length}`;
   refs.statKills.textContent = String(s.kills);
@@ -481,7 +565,8 @@ function handleGameOver(result, reason) {
   const nextLine = afterRank.next
     ? `${afterRank.next.minXp - state.profile.xp} XP to ${afterRank.next.title}`
     : 'Maximum rank achieved — the Corps salutes you.';
-  refs.endProgress.innerHTML = `<div class="end-progress-head"><strong>${esc(afterRank.rank.title)} // LEVEL ${afterRank.rank.level}</strong><span>${didWin ? 'VANGUARD XP' : 'SURVIVAL XP'} +${xpGain}${rankBanner} · REQUISITION +${reqGain}</span></div><div class="rank-bar"><i style="width:${Math.round(afterRank.progress * 100)}%"></i></div><small>${nextLine}</small>`;
+  const ledgerLine = `${world.name} LEDGER ${liberation}%${ledgerGain ? ` (+${ledgerGain}%)` : ''}${ledgerBonus ? ` · LIBERATED +${ledgerBonus} REQUISITION` : ''}${unlockedNext ? ` · NEXT FRONT ${unlockedNext}` : ''}`;
+  refs.endProgress.innerHTML = `<div class="end-progress-head"><strong>${esc(afterRank.rank.title)} // LEVEL ${afterRank.rank.level}</strong><span>${didWin ? 'VANGUARD XP' : 'SURVIVAL XP'} +${xpGain}${rankBanner} · REQUISITION +${reqGain}</span></div><div class="rank-bar"><i style="width:${Math.round(afterRank.progress * 100)}%"></i></div><small>${nextLine} · ${esc(ledgerLine)}</small>`;
   clearTimeout(state.endTimer);
   state.endTimer = setTimeout(() => {
     if (state.started && state.game?.status === 'ended') refs.end.classList.remove('hidden');
@@ -570,14 +655,18 @@ function startMatch({ silent = false } = {}) {
   if (!WEAPON_DEFS[dep.weaponId]) dep.weaponId = 'rifle';
   if ((PERKS[dep.perkId]?.minRank || 1) > rankState().rank.level) dep.perkId = 'standard';
   if (!ARMORS[dep.armorId] || !state.profile.unlockedArmor.includes(dep.armorId)) dep.armorId = 'vanguard';
+  if (!WORLDS[dep.worldId] || !isWorldUnlocked(dep.worldId)) {
+    dep.worldId = isWorldUnlocked(state.profile.ledger.selected) ? state.profile.ledger.selected : WORLD_ORDER[0];
+  }
   dep.modifiers = dep.modifiers.filter((id) => MODIFIERS.some((m) => m.id === id)).slice(0, 2);
   state.profile.armorId = dep.armorId;
+  state.profile.ledger.selected = dep.worldId;
   saveProfile();
   let seed = Date.now() & 0x7fffffff;
   if (params.has('seed')) seed = Number(params.get('seed')) || seed;
   const game = new Game({
     seed, missionId: dep.missionId, difficultyId: dep.difficultyId,
-    modifiers: [...dep.modifiers], perkId: dep.perkId, weaponId: dep.weaponId, armorId: dep.armorId,
+    modifiers: [...dep.modifiers], perkId: dep.perkId, weaponId: dep.weaponId, armorId: dep.armorId, worldId: dep.worldId,
   });
   state.game = game;
   state.started = true; state.paused = false; state.modal = null; state.endShown = false;
@@ -595,6 +684,7 @@ function startMatch({ silent = false } = {}) {
   refs.title.classList.add('hidden');
   refs.deployment.classList.add('hidden');
   refs.armory.classList.add('hidden');
+  refs.ledger.classList.add('hidden');
   refs.manual.classList.add('hidden');
   refs.pause.classList.add('hidden');
   refs.end.classList.add('hidden');
@@ -620,6 +710,7 @@ function returnToTitle() {
   refs.pause.classList.add('hidden'); refs.manual.classList.add('hidden'); refs.end.classList.add('hidden');
   refs.deployment.classList.add('hidden');
   refs.armory.classList.add('hidden');
+  refs.ledger.classList.add('hidden');
   refs.title.classList.remove('hidden');
   refs.app.dataset.mode = 'title';
   if (state.game) state.game.setFiring(false);
@@ -680,6 +771,10 @@ function handleKeyDown(e) {
   }
   if (state.modal === 'armory') {
     if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeArmory(); }
+    return;
+  }
+  if (state.modal === 'ledger') {
+    if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLedger(); }
     return;
   }
   if (state.modal === 'manual') {
@@ -813,8 +908,11 @@ function wireUi() {
   $('#btn-start').addEventListener('click', openDeployment);
   refs.deployment.addEventListener('click', handleDeploymentClick);
   refs.armory.addEventListener('click', handleArmoryClick);
+  refs.ledger.addEventListener('click', handleLedgerClick);
   $('#btn-armory').addEventListener('click', openArmory);
   $('#btn-close-armory').addEventListener('click', closeArmory);
+  $('#btn-ledger').addEventListener('click', openLedger);
+  $('#btn-close-ledger').addEventListener('click', closeLedger);
   $('#btn-close-deployment').addEventListener('click', closeDeployment);
   $('#btn-deploy').addEventListener('click', () => {
     refs.deployment.classList.add('hidden'); state.modal = null; startMatch();
@@ -881,6 +979,7 @@ function advanceSimulation(seconds) {
 async function boot() {
   state.profile = loadProfile();
   state.deployment.armorId = state.profile.armorId || 'vanguard';
+  state.deployment.worldId = state.profile.ledger.selected || 'kestrel';
   hydrateAssetImages();
   wireUi(); wireInput();
   const assets = await loadArt();

@@ -72,7 +72,9 @@ Shipped so far: **Shrieker** (flying 32 HP pest, 20% ambient slots and nest defe
 3. Armor/penetration: Brute and Matron have armored front hit points; DMR and orbital breach it; display “ARMORED” hits as reduced numbers.
 4. More patrol composition tables and one operation-level elite condition.
 
-### Milestone C — Operations & local campaign
+### Milestone C — Operations & local campaign (in progress)
+
+Shipped: a six-world **Sector Ledger** local campaign (Kestrel-9 → Morrow's Anvil → Cinder Reach → Tallow Gate → Velvet Null → Thorne's Wake), with victory-driven liberation, linear supply-link unlocks, 60 Requisition liberation bonus, and front selection carried into drops. Still future: multi-mission Operation chains, failure consequences and weekly directives.
 
 1. Operation chains of 2–3 missions with a shared seed, streak rewards and failure consequence.
 2. Original **Sector Ledger** map with 7 planet nodes and supply links; each victory raises local liberation, defeat raises Brood pressure. No fake global player count.

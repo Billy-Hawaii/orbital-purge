@@ -123,6 +123,7 @@
             <small id="profile-xp">0 XP</small>
           </div>
           <button id="btn-armory" class="btn btn-ghost btn-small" type="button">Armory</button>
+          <button id="btn-ledger" class="btn btn-ghost btn-small" type="button">Sector Ledger</button>
           <button id="btn-close-deployment" class="btn btn-ghost btn-small" type="button">Back</button>
         </div>
         <div class="deployment-grid">
@@ -166,6 +167,23 @@
         <p class="armory-lead">Armor changes the build you bring into the valley. The suit's class passive is always active; helmets and capes stay cosmetic. Unlock suits with extraction Requisition, then select one before you drop.</p>
         <div id="armor-list" class="armor-list"></div>
         <div class="armory-foot">VANGUARD ARMORY // LOCAL PROFILE · No real-money store, no pay-to-win currency packs.</div>
+      </div>
+    </section>
+
+    <section id="ledger-screen" class="overlay modal-screen hidden" aria-label="Sector Ledger local campaign">
+      <div class="dialog ledger-dialog">
+        <div class="deployment-head">
+          <div><span class="eyebrow">VANGUARD ORBITAL CORPS // SECTOR LEDGER</span><h2>Local campaign.</h2></div>
+          <div class="rank-box">
+            <span>ACTIVE FRONT</span>
+            <strong id="ledger-front" class="requisition-count">KESTREL-9</strong>
+            <small><span id="ledger-liberated">0 / 6</span> liberated · <span id="ledger-requisition">0</span> REQ available</small>
+          </div>
+          <button id="btn-close-ledger" class="btn btn-ghost btn-small" type="button">Back to Board</button>
+        </div>
+        <p class="armory-lead">The Sector Ledger is a <strong>local single-player campaign</strong>. Choose an unlocked front before you drop; every extraction pushes its liberation bar forward. Liberating a world unlocks the next supply link and pays 60 Requisition. There is no server, no fake global player count and no shared Galactic War state — progress lives only in this profile.</p>
+        <div id="ledger-list" class="ledger-list"></div>
+        <div class="armory-foot">SECTOR LEDGER // ORIGINAL LOCAL CAMPAIGN · KESTREL-9 → MORROW'S ANVIL → CINDER REACH → TALLOW GATE → VELVET NULL → THORNE'S WAKE</div>
       </div>
     </section>
 

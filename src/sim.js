@@ -8,7 +8,7 @@ import {
   RESUPPLY_DELAY,
   ACTION_TIMERS,
   WEAPON_DEFS, WEAPON_ORDER,
-  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS,
+  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, WORLD_ORDER,
   TURRET_DEF,
 } from './config.js';
 
@@ -34,9 +34,10 @@ function wrapAngle(a) {
 export class Game {
   constructor({
     seed = 0x071b17, missionId = 'purge', difficultyId = 'standard',
-    modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard',
+    modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard', worldId = 'kestrel',
   } = {}) {
     this.seed = seed;
+    this.worldId = WORLD_ORDER.includes(worldId) ? worldId : WORLD_ORDER[0];
     this.mission = MISSIONS.find((m) => m.id === missionId) ?? MISSIONS[0];
     this.difficulty = DIFFICULTIES.find((d) => d.id === difficultyId) ?? DIFFICULTIES[1];
     this.modifierIds = Array.isArray(modifiers) ? modifiers.filter((id) => MODIFIERS.some((m) => m.id === id)).slice(0, 2) : [];

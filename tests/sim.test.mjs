@@ -602,6 +602,8 @@ test('difficulty tiers, starting weapon, boosters and Vanguard rank thresholds w
   assert.equal(rankForXp(120).level, 2);
   assert.equal(rankForXp(320).level, 3);
   assert.equal(rankForXp(1100).level, 5);
+  assert.equal(new Game({ seed: 3, worldId: 'anvil' }).worldId, 'anvil');
+  assert.equal(new Game({ seed: 3, worldId: 'not-a-world' }).worldId, 'kestrel');
 });
 
 test('Sentinel Turret stratagem deploys an autonomous sentry with limited lifetime and ammo', () => {
