@@ -125,6 +125,9 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.state.started'), false, 'board must not start the simulation');
   assert.equal(await snap("document.querySelectorAll('#mission-list [data-mission]').length"), 4);
   assert.deepEqual(await snap("[...document.querySelectorAll('#mission-list [data-mission]')].map(b=>b.disabled)"), [false, true, true, true], 'fresh campaign must lock Hatch Cull, Dead Drop and Silent Uplink; only the first mission loop is open');
+  assert.match(await snap("document.querySelector('#mission-list [data-mission=\"hatch\"]').innerText"), /RIPE CHIMNEY/, 'Hatch Cull names its prerequisite mission');
+  assert.match(await snap("document.querySelector('#mission-list [data-mission=\"recovery\"]').innerText"), /THE FOUNDRY CHOIR/, 'Dead Drop names its prerequisite mission');
+  assert.match(await snap("document.querySelector('#mission-list [data-mission=\"uplink\"]').innerText"), /QUIET SEED/, 'Silent Uplink names its prerequisite mission');
   assert.equal(await snap("document.querySelectorAll('#difficulty-list [data-difficulty]').length"), 4);
   assert.equal(await snap("document.querySelectorAll('#loadout-weapons [data-weapon]').length"), 4);
   assert.equal(await snap("document.querySelectorAll('#stratagem-loadout [data-loadout-strat]').length"), 3);

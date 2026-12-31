@@ -581,6 +581,7 @@ export const STRINGS = {
   "DEPLOY MISSION": { "zh-Hant": "部署任務", "zh-Hans": "部署任务", de: "MISSION ABSETZEN" },
   "REPLAY MISSION": { "zh-Hant": "重玩任務", "zh-Hans": "重玩任务", de: "MISSION WIEDERHOLEN" },
   "LOCKED — COMPLETE PREVIOUS MISSION": { "zh-Hant": "鎖定——完成前一個任務", "zh-Hans": "锁定——完成前一个任务", de: "GESPERRT — SCHLIEßE DIE VORHERIGE MISSION AB" },
+  "LOCKED — COMPLETE": { "zh-Hant": "鎖定——完成", "zh-Hans": "锁定——完成", de: "GESPERRT — SCHLIEßE AB" },
   "COMPLETE": { "zh-Hant": "完成", "zh-Hans": "完成", de: "ABGESCHLOSSEN" },
   "ENDING": { "zh-Hant": "結局", "zh-Hans": "结局", de: "ENDE" },
   "View Credits": { "zh-Hant": "查看製作名單", "zh-Hans": "查看制作名单", de: "Credits ansehen" },

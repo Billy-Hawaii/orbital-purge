@@ -327,14 +327,16 @@ function renderDeployment() {
     </div>`;
   } else {
     refs.missionList.innerHTML = MISSIONS.map((m) => {
-      const campaignLink = CAMPAIGN.missions.find((item) => item.missionId === m.id);
+      const campaignIndex = CAMPAIGN.missions.findIndex((item) => item.missionId === m.id);
+      const campaignLink = campaignIndex >= 0 ? CAMPAIGN.missions[campaignIndex] : null;
+      const requiredMission = campaignIndex > 0 ? CAMPAIGN.missions[campaignIndex - 1] : null;
       const missionUnlocked = !campaignLink || isCampaignMissionUnlocked(campaignLink.id, profile.campaign.completed);
       return `
       <button type="button" class="mission-card${m.id === d.missionId ? ' is-selected' : ''}" data-mission="${esc(m.id)}" aria-pressed="${m.id === d.missionId}"${missionUnlocked ? '' : ' disabled'}>
         <strong>${esc(m.name)}</strong><span class="mission-code">${esc(m.code)}</span>
         <small>${esc(m.brief)}</small>
         <span class="mission-reward">${m.xpBase} BASE XP</span>
-        ${missionUnlocked ? '' : `<span class="mission-lock"><span>LOCKED</span><strong>${esc(campaignLink.title)}</strong></span>`}
+        ${missionUnlocked ? '' : `<span class="mission-lock"><span>LOCKED — COMPLETE</span><strong>${esc(requiredMission.title)}</strong></span>`}
       </button>`;
     }).join('');
   }
