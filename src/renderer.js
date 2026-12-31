@@ -3,7 +3,7 @@
 // particles, shadows, reticles and the procedural fallback VFX are drawn here.
 
 import {
-  WORLD, PLAYER_DEF, ENEMY_DEFS, SPIRES, LZ, ROCKS, SPORE_DECOR,
+  PLAYER_DEF, ENEMY_DEFS,
   ARROW_GLYPH, ORBITAL_RADIUS, EXTRACTION_TIME, WEAPON_DEFS, TURRET_DEF,
 } from './config.js';
 import { mulberry32 } from './sim.js';
@@ -27,6 +27,9 @@ export class Renderer {
     this.height = 1;
     this.dpr = 1;
     this.zoom = ZOOM;
+    this.worldW = game.world.width;
+    this.worldH = game.world.height;
+    this.lz = game.world.lz;
     this.camera = { x: game.player.x, y: game.player.y - 40 };
     this.mouse = { sx: 0, sy: 0, inside: false };
     this.map = this._buildMap();
@@ -36,6 +39,10 @@ export class Renderer {
 
   setGame(game) {
     this.game = game;
+    this.worldW = game.world.width;
+    this.worldH = game.world.height;
+    this.lz = game.world.lz;
+    this.map = this._buildMap();
     this.camera = { x: game.player.x, y: game.player.y - 40 };
     this.mouse.inside = false;
     this._clampCamera();
@@ -60,8 +67,8 @@ export class Renderer {
 
   _clampCamera() {
     const hw = this.width / (2 * this.zoom), hh = this.height / (2 * this.zoom);
-    this.camera.x = hw * 2 >= WORLD.width ? WORLD.width / 2 : clamp(this.camera.x, hw, WORLD.width - hw);
-    this.camera.y = hh * 2 >= WORLD.height ? WORLD.height / 2 : clamp(this.camera.y, hh, WORLD.height - hh);
+    this.camera.x = hw * 2 >= this.worldW ? this.worldW / 2 : clamp(this.camera.x, hw, this.worldW - hw);
+    this.camera.y = hh * 2 >= this.worldH ? this.worldH / 2 : clamp(this.camera.y, hh, this.worldH - hh);
   }
 
   screenToWorld(sx, sy) {
@@ -80,7 +87,7 @@ export class Renderer {
 
   // ── Procedural alien-canyon terrain ─────────────────────────────────────
   _buildMap() {
-    const W = WORLD.width, H = WORLD.height;
+    const W = this.worldW, H = this.worldH;
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const x = c.getContext('2d');
@@ -153,7 +160,7 @@ export class Renderer {
       x.restore();
     }
     // Glowing spawn-pools near the spires.
-    for (const s of SPIRES) {
+    for (const s of this.game.world.objectiveAnchors) {
       const g = x.createRadialGradient(s.x + 28, s.y + 64, 4, s.x + 28, s.y + 64, 90);
       g.addColorStop(0, 'rgba(122,255,78,0.21)');
       g.addColorStop(0.55, 'rgba(62,150,113,0.13)');
@@ -315,20 +322,20 @@ export class Renderer {
     ctx.lineWidth = 2;
     ctx.setLineDash([12, 10]);
     ctx.beginPath();
-    ctx.arc(LZ.x, LZ.y, LZ.radius, g.time * 0.22, g.time * 0.22 + TAU);
+    ctx.arc(this.lz.x, this.lz.y, this.lz.radius, g.time * 0.22, g.time * 0.22 + TAU);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.globalAlpha = ready ? 0.4 : 0.17;
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(LZ.x, LZ.y, LZ.radius - 12, 0, TAU); ctx.stroke();
-    ctx.beginPath(); ctx.arc(LZ.x, LZ.y, LZ.radius + 16, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(this.lz.x, this.lz.y, this.lz.radius - 12, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(this.lz.x, this.lz.y, this.lz.radius + 16, 0, TAU); ctx.stroke();
     ctx.globalAlpha = 1;
     if (ready) {
-      const glow = ctx.createRadialGradient(LZ.x, LZ.y, 10, LZ.x, LZ.y, LZ.radius + 54);
+      const glow = ctx.createRadialGradient(this.lz.x, this.lz.y, 10, this.lz.x, this.lz.y, this.lz.radius + 54);
       glow.addColorStop(0, 'rgba(255,166,82,0.08)');
       glow.addColorStop(1, 'rgba(255,166,82,0)');
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(LZ.x, LZ.y, LZ.radius + 54, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(this.lz.x, this.lz.y, this.lz.radius + 54, 0, TAU); ctx.fill();
     }
     ctx.restore();
   }
@@ -360,7 +367,7 @@ export class Renderer {
   _drawWorld(ctx) {
     const g = this.game, a = this.assets;
     // Low ground cover first.
-    for (const d of SPORE_DECOR) this._sprite(ctx, a.sporePod, d.x, d.y, d.size, 0.86);
+    for (const d of this.game.world.decor) this._sprite(ctx, a.sporePod, d.x, d.y, d.size, 0.86);
 
     // Charge telegraph under everything else so the brute itself stays readable.
     for (const e of g.enemies) {
@@ -385,9 +392,9 @@ export class Renderer {
 
     this._drawBurrowerWarnings(ctx);
     const items = [];
-    for (const r of ROCKS) items.push({ y: r.y, kind: 'rock', o: r });
+    for (const r of this.game.world.rocks) items.push({ y: r.y, kind: 'rock', o: r });
     for (const s of g.spires) items.push({ y: s.y, kind: 'spire', o: s });
-    items.push({ y: LZ.y + 8, kind: 'dropPod', o: { x: LZ.x, y: LZ.y + 5 } });
+    items.push({ y: this.lz.y + 8, kind: 'dropPod', o: { x: this.lz.x, y: this.lz.y + 5 } });
     for (const pod of g.supplyPods) items.push({ y: pod.y, kind: 'supplyPod', o: pod });
     for (const t of g.turrets) items.push({ y: t.y, kind: 'turret', o: t });
     for (const p of g.pickups) items.push({ y: p.y, kind: 'pickup', o: p });
@@ -698,16 +705,16 @@ export class Renderer {
     const g = this.game;
     const t = g.time;
     const bob = Math.sin(t * 3.1) * 2.2;
-    const x = LZ.x, y = LZ.y - 26 + bob;
+    const x = this.lz.x, y = this.lz.y - 26 + bob;
     // Rescue glow on the pad.
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const glow = ctx.createRadialGradient(x, LZ.y + 6, 4, x, LZ.y + 6, 128);
+    const glow = ctx.createRadialGradient(x, this.lz.y + 6, 4, x, this.lz.y + 6, 128);
     glow.addColorStop(0, 'rgba(184,255,89,0.25)');
     glow.addColorStop(1, 'rgba(184,255,89,0)');
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, LZ.y + 6, 128, 0, TAU); ctx.fill();
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, this.lz.y + 6, 128, 0, TAU); ctx.fill();
     ctx.restore();
-    this._shadow(ctx, x + 10, LZ.y + 18, 70, 25);
+    this._shadow(ctx, x + 10, this.lz.y + 18, 70, 25);
     // Twin engine wash.
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -909,7 +916,7 @@ export class Renderer {
     ctx.globalCompositeOperation = 'color';
     ctx.globalAlpha = 0.52;
     ctx.fillStyle = biome.tint;
-    ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+    ctx.fillRect(0, 0, this.worldW, this.worldH);
     ctx.restore();
   }
 
@@ -941,6 +948,45 @@ export class Renderer {
       for (let i = 0; i < 34; i++) {
         const x = ((i * 173.1 + Math.sin(t * 0.5 + i) * 32 + t * (9 + (i % 4) * 4)) % (w + 60)) - 30;
         const y = ((i * 101.7 + t * (15 + (i % 6) * 5)) % (h + 40)) - 20;
+        ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.5, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    } else if (biome.haze === 'ember') {
+      g.addColorStop(0, 'rgba(255,122,77,0)');
+      g.addColorStop(0.64, 'rgba(255,112,64,0.07)');
+      g.addColorStop(1, 'rgba(84,24,18,0.44)');
+      ctx.save();
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,170,90,0.75)';
+      for (let i = 0; i < 28; i++) {
+        const x = ((i * 149.3 + Math.sin(t * 0.7 + i) * 26) % (w + 30)) - 15;
+        const y = ((i * 113.7 - t * (28 + (i % 5) * 9) + h * 3) % (h + 30)) - 15;
+        ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.45, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    } else if (biome.haze === 'dust') {
+      g.addColorStop(0, 'rgba(205,183,131,0)');
+      g.addColorStop(0.66, 'rgba(195,170,115,0.09)');
+      g.addColorStop(1, 'rgba(85,70,49,0.36)');
+      ctx.save();
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(232,214,170,0.32)';
+      for (let i = 0; i < 36; i++) {
+        const x = ((i * 127.1 + t * (22 + (i % 4) * 7)) % (w + 80)) - 40;
+        const y = ((i * 91.7 + Math.sin(t * 0.9 + i) * 18 + h) % h);
+        ctx.fillRect(x, y, 2 + (i % 3), 1);
+      }
+      ctx.restore();
+    } else if (biome.haze === 'spores') {
+      g.addColorStop(0, 'rgba(91,174,120,0)');
+      g.addColorStop(0.62, 'rgba(68,147,104,0.08)');
+      g.addColorStop(1, 'rgba(15,48,40,0.46)');
+      ctx.save();
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(180,255,170,0.32)';
+      for (let i = 0; i < 40; i++) {
+        const x = ((i * 193.7 + Math.sin(t * 0.4 + i) * 24 + t * (6 + (i % 4) * 3)) % (w + 40)) - 20;
+        const y = ((i * 87.9 + t * (12 + (i % 5) * 4)) % (h + 40)) - 20;
         ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.5, 0, TAU); ctx.fill();
       }
       ctx.restore();
@@ -976,14 +1022,14 @@ export class Renderer {
     const markers = [];
     for (const s of g.spires) if (s.alive) markers.push({ x: s.x, y: s.y, label: `${s.short} ${Math.round(Math.hypot(s.x - g.player.x, s.y - g.player.y) / 10)}m`, color: '#ffb057', hot: true });
     if (g.extraction.available) {
-      const label = g.extraction.dropshipArrived ? 'BOARD DROPSHIP' : g.extraction.called ? `LZ ${Math.ceil(g.extraction.timer)}s` : 'EXTRACTION READY → CALL CODE';
-      markers.push({ x: LZ.x, y: LZ.y, label, color: g.extraction.dropshipArrived ? '#b8ff59' : '#ffb057', hot: true });
+      const label = g.extraction.dropshipArrived ? 'BOARD DROPSHIP' : g.extraction.called ? `this.lz ${Math.ceil(g.extraction.timer)}s` : 'EXTRACTION READY → CALL CODE';
+      markers.push({ x: this.lz.x, y: this.lz.y, label, color: g.extraction.dropshipArrived ? '#b8ff59' : '#ffb057', hot: true });
     }
     for (const m of markers) {
       let sx = (m.x - this.camera.x) * this.zoom + w / 2;
       let sy = (m.y - this.camera.y) * this.zoom + h / 2;
       const onscreen = sx > left && sx < right && sy > top && sy < bottom;
-      if (onscreen && g.extraction.called && m.x === LZ.x) continue;
+      if (onscreen && g.extraction.called && m.x === this.lz.x) continue;
       if (!onscreen) {
         const cx = w / 2, cy = h / 2;
         const dx = sx - cx, dy = sy - cy;
@@ -993,7 +1039,7 @@ export class Renderer {
         );
         sx = clamp(cx + dx * k, left, right);
         sy = clamp(cy + dy * k, top, bottom);
-      } else if (!g.extraction.called || m.x !== LZ.x) {
+      } else if (!g.extraction.called || m.x !== this.lz.x) {
         // Nearby spires are obvious in-world; keep a subtle tag only.
         continue;
       }
@@ -1052,12 +1098,12 @@ export class Renderer {
     m.fillStyle = '#0a0e17'; m.fillRect(0, 0, W, H);
     m.globalAlpha = 0.86; m.drawImage(this.map, 0, 0, W, H); m.globalAlpha = 1;
     m.fillStyle = 'rgba(4,7,13,0.32)'; m.fillRect(0, 0, W, H);
-    const sx = W / WORLD.width, sy = H / WORLD.height;
+    const sx = W / this.worldW, sy = H / this.worldH;
     // Extraction point.
     m.strokeStyle = g.extraction.available ? '#b8ff59' : 'rgba(150,174,183,0.6)';
     m.lineWidth = 1.4;
-    m.beginPath(); m.arc(LZ.x * sx, LZ.y * sy, 5, 0, TAU); m.stroke();
-    if (g.extraction.called) { m.fillStyle = '#b8ff59'; m.globalAlpha = 0.5 + 0.3 * Math.sin(g.time * 6); m.beginPath(); m.arc(LZ.x * sx, LZ.y * sy, 3, 0, TAU); m.fill(); m.globalAlpha = 1; }
+    m.beginPath(); m.arc(this.lz.x * sx, this.lz.y * sy, 5, 0, TAU); m.stroke();
+    if (g.extraction.called) { m.fillStyle = '#b8ff59'; m.globalAlpha = 0.5 + 0.3 * Math.sin(g.time * 6); m.beginPath(); m.arc(this.lz.x * sx, this.lz.y * sy, 3, 0, TAU); m.fill(); m.globalAlpha = 1; }
     // Spires: orange diamonds, destroyed ones as grey crosses.
     for (const s of g.spires) {
       const x = s.x * sx, y = s.y * sy;
@@ -1075,7 +1121,7 @@ export class Renderer {
       m.beginPath(); m.arc(t.x * sx, t.y * sy, 3, 0, TAU); m.stroke();
     }
     // Nearby hostiles only — and Spore Fog blacks out the tactical picture.
-    if (!g.hasModifier('sporeFog')) {
+    if (!g.hasModifier('sporeFog') && !g.biomeDef.minimapHidden) {
       for (const e of g.enemies) {
         if (!e.alive) continue;
         if (Math.hypot(e.x - g.player.x, e.y - g.player.y) > 760) continue;

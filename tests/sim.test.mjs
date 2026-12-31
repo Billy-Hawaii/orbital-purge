@@ -7,7 +7,9 @@ import {
   PLAYER_DEF, ENEMY_DEFS, LZ, EXTRACTION_TIME, RESUPPLY_DELAY,
   STRATAGEMS, ROCKS, ORBITAL_DELAY, ORBITAL_UNIT_DAMAGE,
   ACTION_TIMERS, WEAPON_DEFS, MISSIONS, DIFFICULTIES, PERKS, ARMORS, ARMOR_ORDER, RANKS, rankForXp,
+  WORLDS, WORLD_ORDER,
 } from '../src/config.js';
+import { generateWorld, LAYOUTS } from '../src/worldgen.js';
 
 function quietGame(seed = 12345) {
   const g = new Game({ seed });
@@ -63,7 +65,7 @@ test('WASD movement, dash windup, dash cooldown and rock collision behave', () =
   run(g, PLAYER_DEF.dashCooldown + 0.05);
   assert.equal(g.player.dashCooldown, 0);
   // Walk directly into a rock - the trooper must not end up inside it.
-  const rock = ROCKS[0];
+  const rock = g.rocks[0];
   g.player.x = rock.x - rock.r - g.player.radius - 40;
   g.player.y = rock.y;
   g.setMove(1, 0);
@@ -633,7 +635,7 @@ test('Shrieker flies over rocks to dive at the trooper and appears in nest defen
   const g = quietGame(88);
   g.enemies = [];
   g.waveTimer = 99999;
-  const rock = ROCKS[0];
+  const rock = g.rocks[0];
   g.player.x = rock.x + rock.r + 70; g.player.y = rock.y;
   const shrieker = g.spawnEnemy('shrieker', rock.x - rock.r - 36, rock.y);
   assert.equal(shrieker.maxHp, ENEMY_DEFS.shrieker.hp);
@@ -730,4 +732,27 @@ test('Sector biomes apply their field rules: Ash slows reload, Cobalt slows dash
   assert.equal(canyon.player.dashCooldownMult, 1);
   tundra.dash(1, 0);
   assert.ok(tundra.player.dashCooldown > PLAYER_DEF.dashCooldown, 'tundra dash cooldown is longer');
+});
+
+test('Seeded worldgen varies rock layouts and keeps objective anchors, landing zone and rocks clear of each other', () => {
+  const first = generateWorld({ seed: 4242, worldId: 'kestrel', missionId: 'purge', objectiveCount: 3 });
+  const second = generateWorld({ seed: 4242, worldId: 'kestrel', missionId: 'purge', objectiveCount: 3 });
+  assert.deepEqual(first, second, 'same inputs produce an identical world');
+  assert.deepEqual(WORLD_ORDER.map((id) => WORLDS[id].biome), ['canyon', 'ash', 'volcanic', 'highlands', 'tundra', 'jungle']);
+  const signatures = new Set();
+  for (const layoutId of LAYOUTS) {
+    const w = generateWorld({ seed: 7, worldId: 'velvet', missionId: 'hatch', objectiveCount: 4, layoutId });
+    assert.equal(w.layoutId, layoutId);
+    assert.equal(w.objectiveAnchors.length, 4);
+    assert.ok(w.rocks.length >= 5, `${layoutId} should provide cover`);
+    for (const a of w.objectiveAnchors) {
+      assert.ok(a.x > 100 && a.x < w.width - 100 && a.y > 100 && a.y < w.height - 300, `${layoutId} anchor in bounds`);
+      for (const rock of w.rocks) assert.ok(Math.hypot(a.x - rock.x, a.y - rock.y) >= rock.r + 100, `${layoutId} anchor should not overlap rock`);
+    }
+    for (const rock of w.rocks) assert.ok(Math.hypot(rock.x - w.lz.x, rock.y - w.lz.y) >= rock.r + w.lz.radius + 40, 'LZ stays clear');
+    signatures.add(JSON.stringify(w.rocks.map((r) => [r.x, r.y, r.r])));
+  }
+  assert.ok(signatures.size >= 4, 'structural layouts produce distinct rock fields');
+  const differentSeed = generateWorld({ seed: 4243, worldId: 'kestrel', missionId: 'purge', objectiveCount: 3 });
+  assert.notDeepEqual(first.rocks, differentSeed.rocks, 'seed changes the map');
 });

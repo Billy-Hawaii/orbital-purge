@@ -82,7 +82,7 @@ Shipped: a six-world **Sector Ledger** local campaign (Kestrel-9 → Morrow's An
 
 ### Milestone D — Biomes, POIs and polish (in progress)
 
-Shipped: three original biome rules/visuals tied to Sector Ledger fronts — Basalt Canyon (baseline), Ash Verge (reload +15%, warm haze/ash motes) and Cobalt Frost (dash cooldown +20%, blue snow). Still future: POIs and gamepad/rebind/accessibility.
+Shipped: seeded worldgen (`src/worldgen.js`) with five structural layouts (basin, corridor, terraces, outpost, arena) generating per-drop rocks, decor and objective anchors; six biomes across the six Sector Ledger worlds (Basalt Canyon, Ash Verge, Basalt Caldera, Stonewatch Highlands, Cobalt Frost, Verdant Mire) with distinct tint/haze/atmosphere and field rules. Still future: minor POIs, PixelLab biome tilesets/props, gamepad/rebind/accessibility.
 
 1. Two additional biome renders/rules (palette + hazard + one map prop set; all new bitmaps via PixelLab).
 2. Minor POIs: survey uplink (XP), field cache (ammo/stim), brood clutch (optional sample encounter).

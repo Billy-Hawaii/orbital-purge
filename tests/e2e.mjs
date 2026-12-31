@@ -188,12 +188,12 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.supplyPods.length'), 1);
 
   console.log('SENTINEL ↓ → ↑ ↓ deploys the PixelLab sentry and it kills a nearby Skitter');
-  await snap("(() => { const g=__ORBITAL_PURGE__.state.game; g.enemies=[]; g.projectiles=[]; })()");
+  await snap("(() => { const g=__ORBITAL_PURGE__.state.game; g.enemies=[]; g.projectiles=[]; g.player.x=g.lz.x; g.player.y=g.lz.y-66; g.player.dashTimer=0; })()");
   await code('down', 'right', 'up', 'down');
   await client.waitFor('__ORBITAL_PURGE__.state.game.turrets.length === 1', { label: 'sentinel turret deployed' });
   assert.ok(await snap('__ORBITAL_PURGE__.state.game.stratagemCd.sentinel') > 23);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.turrets[0].ammo'), 150);
-  await snap("(() => { const g=__ORBITAL_PURGE__.state.game; const p=g.player; const bug=g.spawnEnemy('skitter', p.x + 150, p.y); g._turretBug = bug.id; })()");
+  await snap("(() => { const g=__ORBITAL_PURGE__.state.game; const bug=g.spawnEnemy('skitter', g.lz.x + 150, g.lz.y - 66); g._turretBug = bug.id; })()");
   await snap('__ORBITAL_PURGE__.advanceSimulation(1.1)');
   assert.ok(await snap("(() => { const g=__ORBITAL_PURGE__.state.game; return (g.enemies.find(e=>e.id===g._turretBug)?.hp ?? 0) < 26; })()"), 'sentry rounds should damage the nearby Skitter');
   await snap('__ORBITAL_PURGE__.state.game.turrets=[]; __ORBITAL_PURGE__.state.game.enemies=[];');
@@ -305,7 +305,7 @@ async function main() {
   await client.clickSelector('#btn-ledger');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'ledger'", { label: 'ledger reopened' });
   assert.equal(await snap("document.querySelector('[data-world=\"anvil\"]').disabled"), false, 'liberating Kestrel unlocks the supply link');
-  assert.match(await snap("document.getElementById('ledger-list').innerText"), /MORROW'S ANVIL[\s\S]*ASH VERGE/);
+  assert.match(await snap("document.getElementById('ledger-list').innerText"), /ASH VERGE[\s\S]*MORROW'S ANVIL/);
   await client.clickSelector('[data-world="anvil"]');
   await client.waitFor("__ORBITAL_PURGE__.state.deployment.worldId === 'anvil' && __ORBITAL_PURGE__.state.profile.ledger.selected === 'anvil'", { label: 'Anvil selected as front' });
   await client.clickSelector('#btn-close-ledger');

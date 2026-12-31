@@ -1,8 +1,9 @@
 // ORBITAL PURGE — deterministic simulation core.
 // No DOM/browser code lives here; Node tests drive the same rules as the game.
 
+import { generateWorld } from './worldgen.js';
 import {
-  WORLD, PLAYER_DEF, ENEMY_DEFS, SPIRES, LZ, ROCKS,
+  PLAYER_DEF, ENEMY_DEFS,
   STRATAGEMS, ENEMY_CAP, WAVE_BASE_INTERVAL, EXTRACTION_TIME, ORBITAL_DELAY,
   ORBITAL_RADIUS, ORBITAL_UNIT_DAMAGE, ORBITAL_SPIRE_DAMAGE, ORBITAL_SELF_DAMAGE,
   RESUPPLY_DELAY,
@@ -34,7 +35,7 @@ function wrapAngle(a) {
 export class Game {
   constructor({
     seed = 0x071b17, missionId = 'purge', difficultyId = 'standard',
-    modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard', worldId = 'kestrel',
+    modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard', worldId = 'kestrel', layoutId = null,
   } = {}) {
     this.seed = seed;
     this.worldId = WORLD_ORDER.includes(worldId) ? worldId : WORLD_ORDER[0];
@@ -45,6 +46,18 @@ export class Game {
     this.perkDef = PERKS[perkId] ?? PERKS.standard;
     this.armorDef = ARMORS[armorId] ?? ARMORS.vanguard;
     this.requestedWeapon = WEAPON_DEFS[weaponId] ? weaponId : 'rifle';
+    this.world = generateWorld({
+      seed, worldId: this.worldId, missionId: this.mission.id,
+      objectiveCount: this.mission.objectives.length, layoutId,
+    });
+    this.layoutId = this.world.layoutId;
+    this.biomeDef = BIOMES[this.world.biomeId] ?? BIOMES.canyon;
+    this.lz = this.world.lz;
+    this.rocks = this.world.rocks;
+    this.decor = this.world.decor;
+    this.worldWidth = this.world.width;
+    this.worldHeight = this.world.height;
+    this.worldMargin = this.world.margin;
     this.rand = mulberry32(seed);
     this.time = 0;
     this.status = 'playing'; // playing | ended
@@ -56,7 +69,7 @@ export class Game {
     this.sparks = [];
     this.shake = 0;
     this.moveInput = { x: 0, y: 0 };
-    this.aim = { x: LZ.x + 200, y: LZ.y - 100 };
+    this.aim = { x: this.lz.x + 200, y: this.lz.y - 100 };
     this.firing = false;
     this.inputBuffer = [];
     this.targeting = null;
@@ -72,12 +85,13 @@ export class Game {
     this.grenades = [];
     this.strikes = [];
     this.decals = [];
-    this.spires = this.mission.objectives.map((s) => ({
-      ...s, maxHp: s.hp, alive: true, hitFlash: 0, pulse: this.rand() * TAU,
+    this.spires = this.mission.objectives.map((s, i) => ({
+      ...s, x: this.world.objectiveAnchors[i]?.x ?? s.x, y: this.world.objectiveAnchors[i]?.y ?? s.y,
+      maxHp: s.hp, alive: true, hitFlash: 0, pulse: this.rand() * TAU,
       progress: s.kind === 'uplink' ? 0 : undefined, engaged: false, lastAlert: -99,
     }));
     this.player = {
-      id: 'player', kind: 'player', x: LZ.x, y: LZ.y - 66, radius: PLAYER_DEF.radius,
+      id: 'player', kind: 'player', x: this.lz.x, y: this.lz.y - 66, radius: PLAYER_DEF.radius,
       hp: PLAYER_DEF.maxHp, maxHp: PLAYER_DEF.maxHp, angle: -Math.PI / 2,
       ammo: PLAYER_DEF.magSize, reserve: PLAYER_DEF.startReserve,
       weapon: 'rifle',
@@ -185,21 +199,21 @@ export class Game {
   }
 
   _blocked(x, y, radius) {
-    if (x < WORLD.margin + radius || y < WORLD.margin + radius || x > WORLD.width - WORLD.margin - radius || y > WORLD.height - WORLD.margin - radius) return true;
-    for (const r of ROCKS) if (dist(x, y, r.x, r.y) < radius + r.r) return true;
+    if (x < this.worldMargin + radius || y < this.worldMargin + radius || x > this.worldWidth - this.worldMargin - radius || y > this.worldHeight - this.worldMargin - radius) return true;
+    for (const r of this.rocks) if (dist(x, y, r.x, r.y) < radius + r.r) return true;
     for (const s of this.spires) if (s.alive && !this._isSoftObjective(s) && dist(x, y, s.x, s.y) < radius + s.radius) return true;
     return false;
   }
 
   _openPointNear(x, y, radius = 16, spread = 90) {
-    x = clamp(x, WORLD.margin + radius, WORLD.width - WORLD.margin - radius);
-    y = clamp(y, WORLD.margin + radius, WORLD.height - WORLD.margin - radius);
+    x = clamp(x, this.worldMargin + radius, this.worldWidth - this.worldMargin - radius);
+    y = clamp(y, this.worldMargin + radius, this.worldHeight - this.worldMargin - radius);
     if (!this._blocked(x, y, radius)) return { x, y };
     for (let i = 0; i < 30; i++) {
       const a = this.rand() * TAU;
       const r = spread * (0.3 + this.rand() * 0.7);
-      const nx = clamp(x + Math.cos(a) * r, WORLD.margin + radius, WORLD.width - WORLD.margin - radius);
-      const ny = clamp(y + Math.sin(a) * r, WORLD.margin + radius, WORLD.height - WORLD.margin - radius);
+      const nx = clamp(x + Math.cos(a) * r, this.worldMargin + radius, this.worldWidth - this.worldMargin - radius);
+      const ny = clamp(y + Math.sin(a) * r, this.worldMargin + radius, this.worldHeight - this.worldMargin - radius);
       if (!this._blocked(nx, ny, radius)) return { x: nx, y: ny };
     }
     return { x, y };
@@ -207,8 +221,8 @@ export class Game {
 
   _tryMove(entity, dx, dy, radius) {
     const ox = entity.x, oy = entity.y;
-    const nx = clamp(ox + dx, WORLD.margin + radius, WORLD.width - WORLD.margin - radius);
-    const ny = clamp(oy + dy, WORLD.margin + radius, WORLD.height - WORLD.margin - radius);
+    const nx = clamp(ox + dx, this.worldMargin + radius, this.worldWidth - this.worldMargin - radius);
+    const ny = clamp(oy + dy, this.worldMargin + radius, this.worldHeight - this.worldMargin - radius);
     if (!this._blocked(nx, ny, radius)) { entity.x = nx; entity.y = ny; return true; }
     if (!this._blocked(nx, oy, radius)) { entity.x = nx; return true; }
     if (!this._blocked(ox, ny, radius)) { entity.y = ny; return true; }
@@ -405,7 +419,7 @@ export class Game {
       this.extraction.timer = EXTRACTION_TIME;
       this.waveTimer = Math.min(this.waveTimer, 1.2);
       for (const e of this.enemies) if (e.alive) e.alerted = true;
-      this._push('extractionCalled', { x: LZ.x, y: LZ.y, timer: EXTRACTION_TIME });
+      this._push('extractionCalled', { x: this.lz.x, y: this.lz.y, timer: EXTRACTION_TIME });
       return { ok: true, id: 'extraction' };
     }
     return { ok: false, reason: 'unknown' };
@@ -423,8 +437,8 @@ export class Game {
   callOrbital(x, y) {
     if (this.status !== 'playing' || this.targeting?.type !== 'orbital') return false;
     if (this.stratagemCd.orbital > 0) return false;
-    const tx = clamp(x, WORLD.margin, WORLD.width - WORLD.margin);
-    const ty = clamp(y, WORLD.margin, WORLD.height - WORLD.margin);
+    const tx = clamp(x, this.worldMargin, this.worldWidth - this.worldMargin);
+    const ty = clamp(y, this.worldMargin, this.worldHeight - this.worldMargin);
     this.targeting = null;
     this.stratagemCd.orbital = STRATAGEMS.find((s) => s.id === 'orbital').cooldown * (this.hasModifier('jammer') ? 1.35 : 1);
     this.strikes.push({ x: tx, y: ty, timer: ORBITAL_DELAY, radius: ORBITAL_RADIUS });
@@ -564,9 +578,9 @@ export class Game {
     for (const b of this.projectiles) {
       b.px = b.x; b.py = b.y;
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      if (b.life <= 0 || b.x < 0 || b.y < 0 || b.x > WORLD.width || b.y > WORLD.height) continue;
+      if (b.life <= 0 || b.x < 0 || b.y < 0 || b.x > this.worldWidth || b.y > this.worldHeight) continue;
       let hit = false;
-      for (const rock of ROCKS) {
+      for (const rock of this.rocks) {
         if (dist(b.x, b.y, rock.x, rock.y) < rock.r + b.radius) {
           this._sparks(b.x, b.y, '#ffd27a', 5, 150);
           hit = true; break;
@@ -805,9 +819,9 @@ export class Game {
     const p = this.player;
     for (const a of this.acidShots) {
       a.x += a.vx * dt; a.y += a.vy * dt; a.life -= dt;
-      if (a.life <= 0 || a.x < 0 || a.y < 0 || a.x > WORLD.width || a.y > WORLD.height) continue;
+      if (a.life <= 0 || a.x < 0 || a.y < 0 || a.x > this.worldWidth || a.y > this.worldHeight) continue;
       let blocked = false;
-      for (const r of ROCKS) if (dist(a.x, a.y, r.x, r.y) < r.r + a.radius) { blocked = true; break; }
+      for (const r of this.rocks) if (dist(a.x, a.y, r.x, r.y) < r.r + a.radius) { blocked = true; break; }
       if (!blocked) for (const s of this.spires) if (s.alive && !this._isSoftObjective(s) && dist(a.x, a.y, s.x, s.y) < s.radius + a.radius) { blocked = true; break; }
       if (blocked) { this._sparks(a.x, a.y, '#b8ff59', 5, 130); continue; }
       if (dist(a.x, a.y, p.x, p.y) < p.radius + a.radius) {
@@ -829,7 +843,7 @@ export class Game {
     let angle = Math.atan2(dy, dx) + strafe;
     // Steer around a solid rock/spire that sits ahead of us.
     let avoid = 0;
-    for (const r of ROCKS) {
+    for (const r of this.rocks) {
       const ox = r.x - e.x, oy = r.y - e.y;
       const od = Math.hypot(ox, oy);
       const reach = e.radius + r.r + 76;
@@ -924,11 +938,11 @@ export class Game {
     const angle = Math.atan2(p.y - e.y, p.x - e.x);
     e.angle = angle;
     const step = e.def.speed * 0.72 * dt;
-    e.x = clamp(e.x + Math.cos(angle) * step, WORLD.margin + e.radius, WORLD.width - WORLD.margin - e.radius);
-    e.y = clamp(e.y + Math.sin(angle) * step, WORLD.margin + e.radius, WORLD.height - WORLD.margin - e.radius);
+    e.x = clamp(e.x + Math.cos(angle) * step, this.worldMargin + e.radius, this.worldWidth - this.worldMargin - e.radius);
+    e.y = clamp(e.y + Math.sin(angle) * step, this.worldMargin + e.radius, this.worldHeight - this.worldMargin - e.radius);
     if (e.burrowTimer <= 0) {
-      e.telegraphX = clamp(p.x + (this.rand() - 0.5) * 70, WORLD.margin + 50, WORLD.width - WORLD.margin - 50);
-      e.telegraphY = clamp(p.y + (this.rand() - 0.5) * 70, WORLD.margin + 50, WORLD.height - WORLD.margin - 50);
+      e.telegraphX = clamp(p.x + (this.rand() - 0.5) * 70, this.worldMargin + 50, this.worldWidth - this.worldMargin - 50);
+      e.telegraphY = clamp(p.y + (this.rand() - 0.5) * 70, this.worldMargin + 50, this.worldHeight - this.worldMargin - 50);
       e.burrowState = 'telegraph';
       e.burrowTimer = e.def.telegraphTime;
       this._push('burrowerTelegraph', { id: e.id, x: e.telegraphX, y: e.telegraphY, radius: e.def.eruptRadius });
@@ -980,8 +994,8 @@ export class Game {
         e.angle = toPlayer;
         const sway = Math.sin(this.time * 6.2 + e.wanderPhase) * 0.24;
         const step = e.def.speed * dt;
-        e.x = clamp(e.x + Math.cos(toPlayer + sway) * step, WORLD.margin + e.radius, WORLD.width - WORLD.margin - e.radius);
-        e.y = clamp(e.y + Math.sin(toPlayer + sway) * step, WORLD.margin + e.radius, WORLD.height - WORLD.margin - e.radius);
+        e.x = clamp(e.x + Math.cos(toPlayer + sway) * step, this.worldMargin + e.radius, this.worldWidth - this.worldMargin - e.radius);
+        e.y = clamp(e.y + Math.sin(toPlayer + sway) * step, this.worldMargin + e.radius, this.worldHeight - this.worldMargin - e.radius);
         e.moving = true;
         if (dist(e.x, e.y, p.x, p.y) <= e.radius + p.radius + 10 && e.attackTimer <= 0) {
           this.damagePlayer(Math.round(e.def.damage * this.difficulty.damageMult), e.x, e.y, 'shrieker');
@@ -1172,7 +1186,7 @@ export class Game {
       const a = this.rand() * TAU;
       const r = 540 + this.rand() * 170;
       const x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
-      if (x < WORLD.margin + 90 || y < WORLD.margin + 90 || x > WORLD.width - WORLD.margin - 90 || y > WORLD.height - WORLD.margin - 90) continue;
+      if (x < this.worldMargin + 90 || y < this.worldMargin + 90 || x > this.worldWidth - this.worldMargin - 90 || y > this.worldHeight - this.worldMargin - 90) continue;
       if (this._blocked(x, y, 34)) continue;
       cx = x; cy = y; break;
     }
@@ -1180,8 +1194,8 @@ export class Game {
     let added = 0;
     for (let i = 0; i < count; i++) {
       const a = this.rand() * TAU, r = this.rand() * 36;
-      const x = clamp(cx + Math.cos(a) * r, WORLD.margin + 16, WORLD.width - WORLD.margin - 16);
-      const y = clamp(cy + Math.sin(a) * r, WORLD.margin + 16, WORLD.height - WORLD.margin - 16);
+      const x = clamp(cx + Math.cos(a) * r, this.worldMargin + 16, this.worldWidth - this.worldMargin - 16);
+      const y = clamp(cy + Math.sin(a) * r, this.worldMargin + 16, this.worldHeight - this.worldMargin - 16);
       const type = destroyed >= 1 && this.rand() < 0.2 ? 'shrieker' : 'skitter';
       if (this.spawnEnemy(type, x, y, { alerted: true })) added++;
     }
@@ -1213,10 +1227,10 @@ export class Game {
       if (this.extraction.timer <= 0) {
         this.extraction.timer = 0;
         this.extraction.dropshipArrived = true;
-        this._push('dropshipArrived', { x: LZ.x, y: LZ.y });
+        this._push('dropshipArrived', { x: this.lz.x, y: this.lz.y });
       }
     }
-    if (this.extraction.dropshipArrived && dist(this.player.x, this.player.y, LZ.x, LZ.y) <= LZ.radius) {
+    if (this.extraction.dropshipArrived && dist(this.player.x, this.player.y, this.lz.x, this.lz.y) <= this.lz.radius) {
       this.finish(true, 'extraction');
     }
   }

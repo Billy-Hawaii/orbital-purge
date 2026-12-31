@@ -230,37 +230,37 @@ export const ARMOR_ORDER = ['vanguard', 'runner', 'bulwark'];
 export const WORLDS = {
   kestrel: {
     id: 'kestrel', name: 'KESTREL-9', sector: 'INNER RING', threat: 'BROOD FRONT',
-    biome: 'canyon',
+    biome: 'canyon', layouts: ['basin', 'corridor'],
     blurb: 'Dust-scoured mining outpost. The first foothold of the Sector Ledger.',
     colorA: '#9fb5a9', colorB: '#475b5b',
   },
   anvil: {
     id: 'anvil', name: "MORROW'S ANVIL", sector: 'INNER RING', threat: 'FORGE BELT',
-    biome: 'ash',
+    biome: 'ash', layouts: ['arena', 'corridor'],
     blurb: 'A foundry moon whose vents are crawling with Brood. Holds the supply lane east.',
     colorA: '#c79668', colorB: '#5c3d31',
   },
   cinder: {
     id: 'cinder', name: 'CINDER REACH', sector: 'ASH VEIL', threat: 'EMBER WORLD',
-    biome: 'ash',
+    biome: 'volcanic', layouts: ['arena', 'terraces'],
     blurb: 'A volcanic shelf. Spores ride the thermals above cooling basalt rivers.',
     colorA: '#e17a4d', colorB: '#5b2420',
   },
   tallow: {
     id: 'tallow', name: 'TALLOW GATE', sector: 'ASH VEIL', threat: 'WAYSTATION',
-    biome: 'canyon',
+    biome: 'highlands', layouts: ['terraces', 'outpost'],
     blurb: 'A fortified jump gate between two Brood hives. Nothing passes quietly.',
     colorA: '#c6b382', colorB: '#514b37',
   },
   velvet: {
     id: 'velvet', name: 'VELVET NULL', sector: 'OUTER VEIL', threat: 'DARK SECTOR',
-    biome: 'tundra',
+    biome: 'tundra', layouts: ['corridor', 'basin'],
     blurb: 'A lightless ice moon at the edge of the Ledger chart.',
     colorA: '#8ca5dc', colorB: '#333d62',
   },
   thorne: {
     id: 'thorne', name: "THORNE'S WAKE", sector: 'OUTER VEIL', threat: 'LAST LIGHT',
-    biome: 'tundra',
+    biome: 'jungle', layouts: ['outpost', 'corridor'],
     blurb: 'The relay graveyard beyond the frontier. Finish the Ledger here.',
     colorA: '#d7b7dd', colorB: '#593c65',
   },
@@ -281,6 +281,21 @@ export const BIOMES = {
     id: 'tundra', name: 'COBALT FROST',
     desc: 'Cold seizes joint servos: dash cooldown +20%. Blue snow drift and a pale frost haze.',
     reloadMult: 1, dashCooldownMult: 1.2, tint: '#6eaeff', haze: 'tundra',
+  },
+  volcanic: {
+    id: 'volcanic', name: 'BASALT CALDERA',
+    desc: 'Rising heat stresses your dash coils: dash cooldown +10%. Ember glow and heat haze over dark basalt.',
+    reloadMult: 1, dashCooldownMult: 1.1, tint: '#ff7a4d', haze: 'ember',
+  },
+  highlands: {
+    id: 'highlands', name: 'STONEWATCH HIGHLANDS',
+    desc: 'Thin mountain air: reload 5% slower. Dust drifts over pale stone terraces.',
+    reloadMult: 1.05, dashCooldownMult: 1, tint: '#c2b58b', haze: 'dust',
+  },
+  jungle: {
+    id: 'jungle', name: 'VERDANT MIRE',
+    desc: 'Thick Brood spores hide nearby hostile dots on the minimap. Green haze, dense cover, no reload penalty.',
+    reloadMult: 1, dashCooldownMult: 1, tint: '#5bae78', haze: 'spores', minimapHidden: true,
   },
 };
 export function rankForXp(xp) {

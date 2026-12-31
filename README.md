@@ -17,11 +17,11 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Canvas 2D** at 60 Hz deterministic simulation, `1 / 60 s` fixed timestep, 2400 × 1700 world, no game framework and no server state.
 - **Controls:** WASD + mouse twin-stick combat, quick dash, a four-weapon arsenal, reload, frags, stims, and arrow-key stratagem codes.
 - **Five original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, telegraphed charging **Brutes**, winged **Shriekers** that fly over boulders to dive at Vanguard-01, and **Burrowers** that tunnel untargetable, mark a dashed eruption ring and expose themselves only after surfacing.
-- **Four operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each), **Dead Drop** (recover 4 walk-over data caches) and **Silent Uplink** (hold 3 relay rings while the swarm closes in). Each is a different objective loop on the same procedural canyon.
+- **Four operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each), **Dead Drop** (recover 4 walk-over data caches) and **Silent Uplink** (hold 3 relay rings while the swarm closes in). Each is a different objective loop, now generated into a seeded biome/layout instead of one fixed canyon.
 - **Campaign Director:** deployment board with 4 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.
 - **Armory:** three original armor classes with build-defining passives — **VANGUARD ISSUE** (Medium, Steady Hands), **SABLE RUNNER** (Light, Fleetweave) and **IRON BULWARK** (Heavy, Blast Padding). Extraction now awards local **Requisition** to unlock and equip armor. The new **L-7 LONGSPUR** is a semi-automatic 66-damage precision rifle with 8 / 48 ammo.
 - **Sector Ledger (local campaign):** six original frontier worlds linked in a supply chain. Choose an unlocked front before dropping; each victory adds local liberation (15 + 5 × threat tier + 5 per condition), liberating a world unlocks the next and pays 60 Requisition. Progress is saved only in this profile — no fake global player count or server.
-- **Biomes (latest):** worlds carry a terrain rule. **Basalt Canyon** is the baseline; **Ash Verge** adds a warm ash haze and reload +15%; **Cobalt Frost** adds blue snow drift and dash cooldown +20%. Biomes are tied to the selected Sector Ledger front, so campaign choice changes both place and rule.
+- **Biomes & worldgen (latest):** six original biome rules/visuals across six worlds, plus five structural layouts chosen from each world's pool by seed/mission. Layout changes collideable rock grammar, decor, and objective anchor positions; biome changes tint/haze, hazard particles and field rules. Every drop calls the seeded `generateWorld()` and simulation/renderer read that game's generated rocks, landing zone, decor and objective anchors — the old fixed canyon is no longer reused.
 - **Fourth stratagem — Sentinel Turret:** a PixelLab-generated autonomous twin-cannon sentry deployed with `↓ → ↑ ↓`; it acquires targets within 520 px for 24 seconds, fires 150 rounds, then expires.
 - **Four stratagems:** Orbital Lance, Resupply, Sentinel Turret and the mission-gated Extraction dropship.
 - **A full extraction beat:** clear the operation's primary objectives → enter `↑ ↑ ↓ ↓` → survive the 22-second inbound countdown → stand in the green landing ring to board.
@@ -122,23 +122,40 @@ Each world has its own sector, threat tag, descriptive brief, colour treatment a
 
 All ledger state lives in the same local profile under `ledger.selected` and `ledger.liberation`, with a migration that fills missing worlds at 0% so existing saves keep working. The six planet orbs are CSS art (not claimed as PixelLab assets); no gameplay or economy is tied to real money.
 
-## Biomes — Ash Verge & Cobalt Frost
+## Biomes and seeded worldgen
 
-Each Sector Ledger front maps to one original biome. The biome controls a procedural tint/haze layer over the existing canyon map plus a field rule applied in the deterministic simulation; no new bitmap tile maps were generated for this pass.
+Each Sector Ledger front now maps to a **distinct biome** and a pool of structural layouts. The deterministic world generator (`src/worldgen.js`) turns the mission seed, world, mission id, objective count and difficulty into a game-owned world definition: layout id, rock field, decor landmarks, objective anchors and landing zone. The simulation and renderer no longer read module-level rock/objective/LZ constants for a drop.
 
-| Biome | Worlds | Visual treatment | Rule |
-| --- | --- | --- | --- |
-| **BASALT CANYON** | Kestrel-9, Tallow Gate | Original violet/teal canyon palette | Baseline |
-| **ASH VERGE** | Morrow's Anvil, Cinder Reach | Warm rust tint, orange-red edge haze, drifting ash motes | Reload takes 15% longer |
-| **COBALT FROST** | Velvet Null, Thorne's Wake | Cool blue tint, pale snow vignette, 46 falling snow specks | Dash cooldown +20% |
+| Biome | World | Layout pool | Visual treatment | Rule |
+| --- | --- | --- | --- | --- |
+| **BASALT CANYON** | Kestrel-9 | basin, corridor | Original violet/teal canyon; toxic-green rills | Baseline |
+| **ASH VERGE** | Morrow's Anvil | arena, corridor | Warm rust tint, orange-red edge haze, drifting ash motes | Reload +15% slower |
+| **BASALT CALDERA** | Cinder Reach | arena, terraces | Hot ember tint, rising sparks, dark red vignette | Dash cooldown +10% |
+| **STONEWATCH HIGHLANDS** | Tallow Gate | terraces, outpost | Pale stone/dust tint, dust flecks, mountain haze | Reload +5% slower |
+| **COBALT FROST** | Velvet Null | corridor, basin | Cool blue tint, pale snow vignette, falling snow | Dash cooldown +20% |
+| **VERDANT MIRE** | Thorne's Wake | outpost, corridor | Green spore haze and drifting spores | Nearby hostile dots hidden on minimap |
 
-The selected front's biome name appears in the Operation Board summary, the Sector Ledger card, and the deployment alert. The rule combines multiplicatively with armor (for example, Ash Verge turns Vanguard Issue's 0.85 reload multiplier into 0.9775). Both biome layers are drawn in screen/world space under the DOM HUD, so readability and input are unchanged; Spore Fog can still stack on top as a tactical condition.
+### Structural layouts
+
+| Layout | Structural grammar |
+| --- | --- |
+| **Basin** | Wide open central area, ring of objective anchors, loose peripheral boulders |
+| **Corridor** | Winding north-south spine with rock walls on both sides; objectives sampled along the path |
+| **Terraces** | Two broken rock barrier rows with winding gaps; objective bands above and between them |
+| **Outpost** | Fortified rock ring around a central objective with a south gate; outer objectives around the ring |
+| **Arena** | Compact defensive objective ring surrounded by deliberate cover blocks and a rim of boulders |
+
+The tests assert that every layout yields deterministic rocks and anchors in bounds, that anchors and the LZ stay clear of rocks, and that different seeds/layouts produce different fields. The Operation Board still doesn't expose a raw layout picker; it is chosen from each world's pool by seed + mission.
+
+**Still procedural placeholders:** the new biomes are distinct through biome palette/tint/haze plus layout and rules, not yet final PixelLab tilesets/props. Six proper tilesets, transition sets, biome-specific POIs and weather assets remain blocked on `PIXELLAB_API_KEY` being exported to the environment. This is recorded in [`docs/RESEARCH_AUDIT.md`](docs/RESEARCH_AUDIT.md).
+
+The selected front's biome name appears in the Operation Board summary, the Sector Ledger card, and the deployment alert. Biome rules combine multiplicatively with armor (for example, Ash Verge turns Vanguard Issue's 0.85 reload multiplier into 0.9775). Biome layers draw beneath the DOM HUD; Spore Fog can still stack as a tactical condition.
 
 ## Mission loop — Purge Protocol (default)
 
-1. **Drop** at the landing pad in the south of Sector 7G with the full three-weapon loadout, 2 stims and 3 frags.
+1. **Drop** at the generated landing pad in the south of Sector 7G with the four-weapon loadout, 2 stims and 3 frags.
 2. **Close on a Brood Spire.** Guards idle around each objective and wake when you approach or fire. Ambient wave spawns start after a short grace period.
-3. **Destroy all three Spires** (Alpha north, Beta west, Gamma east). Every broken Spire makes future waves larger and faster.
+3. **Destroy all three Spires** at their generated objective anchors. Every broken Spire makes future waves larger and faster.
 4. **Call Extraction.** The `↑ ↑ ↓ ↓` code is locked until all three are ash. Once entered, a dropship is 22 seconds out and every living hostile is alerted.
 5. **Hold the landing ring.** When the dropship arrives, stand inside the original drop-zone ring to complete the mission. If Vanguard-01 reaches 0 HP first, the run is a loss.
 
@@ -248,7 +265,7 @@ orbital-purge/
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           27 Node unit tests
+  tests/sim.test.mjs           28 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -467,15 +484,15 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 27 deterministic Node tests
+npm test --prefix orbital-purge          # 28 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 27 / 27 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. Carnage tests cover the four-gun arsenal (7-pellet Ripper, faster Grinder, Longspur semi-auto/cycle, switching and reload cancellation) and gore. Campaign tests cover all four mission objective loops, walk-over caches, conditions, threat scaling, starting weapons, boosters, ranks, Sentinel Turret, Shrieker/Burrower mechanics, worldId validation and biome field rules (Ash reload 15% slower; Cobalt dash cooldown +20%). Armory tests cover Longspur trigger latching and all three armor passives.
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads all sprites (64 px Shrieker, 80 px Burrower, 96 px sentinel, 64 px Longspur icon), four VFX sheets, blood-pool decal and four 10 × 12 combat atlases. It opens the Operation Board (4 operations / 4 threat tiers / 4 starting weapons / 5 boosters), plays the default mission through Orbital Lance, Resupply, real arrow-code Sentinel Turret auto-fire, Extraction/victory, rematch, all four weapon HUDs including Longspur 8/48 `PRECISION`, pause/manual (Sentinel and Burrower notes)/resume/mute. After the first extraction it checks profile XP and Kestrel ledger 25%, opens the Armory, buys/equips Sable Runner (deducts 80 Requisition), then opens the Sector Ledger: six worlds, Kestrel `CONTESTED — 25%`, next front locked. Setting Kestrel to 100% for the unlock test opens the link; Anvil shows ASH VERGE and can be selected, the board summary shows MORROW'S ANVIL + ASH VERGE, and the Hatch Cull game reports biome `ash`, 4 nests, 115 HP, 3 stims, 4 pips, armor `runner`, speed 1.08 and world `anvil`. No console errors or page exceptions.
-- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:34–2:38**, killing 132–250 hostiles with 96–231 damage taken. Burrower ambush waves alter the runs; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Biomes, revision 14).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900. After unlocking the local Kestrel front in profile state, choosing Morrow's Anvil set biome `ASH VERGE` and rendering the warm ash tint/haze; setting the earlier fronts to 100% and selecting Velvet Null set biome `COBALT FROST` with the blue snow drift. Both captures were taken from the live build with no console errors. Earlier revision-13 verification covered six ledger cards, 1/6 liberated and Anvil selection; revision 12 verified the Burrower.
+- **Unit suite — 28 / 28 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. Carnage tests cover the four-gun arsenal (7-pellet Ripper, faster Grinder, Longspur semi-auto/cycle, switching and reload cancellation) and gore. Campaign tests cover all four mission objective loops, walk-over caches, conditions, threat scaling, starting weapons, boosters, ranks, Sentinel Turret, Shrieker/Burrower mechanics, worldId validation and six biome field rules. Armory tests cover Longspur trigger latching and all three armor passives. Worldgen test asserts same-input determinism, in-bounds/separated anchors + LZ + rock fields, five distinct layouts and seed-driven map variation.
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads all sprites (64 px Shrieker, 80 px Burrower, 96 px sentinel, 64 px Longspur icon), four VFX sheets, blood-pool decal and four 10 × 12 combat atlases. It opens the Operation Board (4 operations / 4 threat tiers / 4 starting weapons / 5 boosters), launches the generated default world, plays through Orbital Lance, Resupply, real arrow-code Sentinel Turret auto-fire, Extraction/victory, rematch, all four weapon HUDs including Longspur 8/48 `PRECISION`, pause/manual (Sentinel and Burrower notes)/resume/mute. After the first extraction it checks profile XP and Kestrel ledger 25%, opens the Armory, buys/equips Sable Runner (deducts 80 Requisition), then opens Sector Ledger: six worlds, Kestrel `CONTESTED — 25%`, next front locked. Setting Kestrel to 100% opens the link; Anvil shows ASH VERGE and can be selected, the board summary shows MORROW'S ANVIL + ASH VERGE, and Hatch Cull on Anvil reports biome `ash`, 4 nests, 115 HP, 3 stims, 4 pips, armor `runner`, speed 1.08, world `anvil`. No console errors or page exceptions.
+- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:52–2:56**, killing 163–213 hostiles with 28–191 damage taken. The seeded worldgen layouts alter the route and spawn geometry; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
+- **Live Ember check (Worldgen, revision 15).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900. The default Kestrel drop generated `layoutId corridor`, `BASALT CANYON`, 21 rocks, 3 objective anchors and a clear LZ. After locally unlocking prior fronts and selecting Thorne, the live game generated `VERDANT MIRE` with `minimapHidden: true`, 19 rocks and its own layout, with no console errors. The revision-14 captures [`captures/ash-biome.png`](captures/ash-biome.png) and [`captures/tundra-biome.png`](captures/tundra-biome.png) remain checkable. Earlier revisions 14/13/12 verified biome visuals, Sector Ledger and Burrower.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
@@ -532,7 +549,7 @@ The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 
 ## Prototype scope
 
-Four operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters, three armor classes with passives, local Requisition unlocks, the L-7 Longspur precision rifle, the Sentinel Turret stratagem, the flying Shrieker, the Burrower ambusher, the six-world local Sector Ledger and three biome rules/visuals are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. More enemy species/bosses, a selectable stratagem loadout, operation chains, minor POIs, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
+Four operations on seeded, generated maps, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters, three armor classes with passives, local Requisition unlocks, the L-7 Longspur precision rifle, the Sentinel Turret stratagem, the flying Shrieker, the Burrower ambusher, the six-world local Sector Ledger, six biome rules/visuals and a five-layout worldgen foundation are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. Multi-mission Operation chains, minor POIs, final PixelLab biome tilesets/props, more enemy species/bosses, deeper loadout/attachment/module systems, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
 
 ## Deferred: online co-op
 
