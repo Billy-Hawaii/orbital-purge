@@ -692,6 +692,8 @@ The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 
 **Expanded-scope completion audit:** [`docs/EXPANSION_STATUS.md`](docs/EXPANSION_STATUS.md) maps every requested gameplay/system area to its implementation and verification evidence, and records the delivered PixelLab expansion art pass, verification evidence and budget.
 
+**Campaign story bible:** [`docs/CAMPAIGN_STORYLINES.md`](docs/CAMPAIGN_STORYLINES.md) — **THE LONG LEDGER**, an original four-campaign narrative arc for future development: *Fallow Crown*, *The Ripe Season*, *The Second Shift* and *The Long Audit*. It includes cast voices, operation-by-operation beats, endings, existing-system hooks and a wiki-derived structure/guardrail note.
+
 - top-down solo twin-stick combat against alien bugs, friendly fire, and drops into a hostile sector — [Helldivers on Wikipedia](https://en.wikipedia.org/wiki/Helldivers);
 - a two-step stratagem flow: arrow authorization sequence first, then a targeted call — [Destructoid's Helldivers review](https://www.destructoid.com/reviews/review-hell-divers/) describes the arrow-code then beacon-throw pattern;
 - escalating bug pressure and a timed extraction under a final swarm — [Helldivers wiki.gg enemy notes](https://helldivers.wiki.gg/wiki/Helldivers_1:Enemies) and stratagem reference snippets (Fandom returned HTTP 403 during research; no content was copied from it).
