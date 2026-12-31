@@ -10,7 +10,7 @@ import {
   ACTION_TIMERS,
   WEAPON_DEFS, WEAPON_ORDER,
   MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, WORLD_ORDER, WORLDS, BIOMES,
-  TURRET_DEF,
+  TURRET_DEF, LOADOUT_STRATAGEMS, STRATAGEM_SLOT_LIMIT,
 } from './config.js';
 
 const TAU = Math.PI * 2;
@@ -36,6 +36,7 @@ export class Game {
   constructor({
     seed = 0x071b17, missionId = 'purge', difficultyId = 'standard',
     modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard', worldId = 'kestrel', layoutId = null,
+    stratagemIds = ['orbital', 'resupply'],
   } = {}) {
     this.seed = seed;
     this.worldId = WORLD_ORDER.includes(worldId) ? worldId : WORLD_ORDER[0];
@@ -46,6 +47,10 @@ export class Game {
     this.perkDef = PERKS[perkId] ?? PERKS.standard;
     this.armorDef = ARMORS[armorId] ?? ARMORS.vanguard;
     this.requestedWeapon = WEAPON_DEFS[weaponId] ? weaponId : 'rifle';
+    const pickedStrategems = Array.isArray(stratagemIds)
+      ? [...new Set(stratagemIds.filter((id) => LOADOUT_STRATAGEMS.includes(id)))].slice(0, STRATAGEM_SLOT_LIMIT)
+      : [];
+    this.stratagemLoadout = pickedStrategems.length ? pickedStrategems : ['orbital', 'resupply'];
     this.world = generateWorld({
       seed, worldId: this.worldId, missionId: this.mission.id,
       objectiveCount: this.mission.objectives.length, layoutId,
@@ -369,6 +374,7 @@ export class Game {
     this.inputBuffer.push(dir);
     if (this.inputBuffer.length > 4) this.inputBuffer.shift();
     for (const strat of STRATAGEMS) {
+      if (strat.id !== 'extraction' && !this.stratagemLoadout.includes(strat.id)) continue;
       if (this.inputBuffer.length < strat.code.length) continue;
       if (!strat.code.every((v, i) => this.inputBuffer[this.inputBuffer.length - strat.code.length + i] === v)) continue;
       this.inputBuffer = [];

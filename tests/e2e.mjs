@@ -99,6 +99,8 @@ async function main() {
   assert.equal(await snap("document.querySelectorAll('#mission-list [data-mission]').length"), 4);
   assert.equal(await snap("document.querySelectorAll('#difficulty-list [data-difficulty]').length"), 4);
   assert.equal(await snap("document.querySelectorAll('#loadout-weapons [data-weapon]').length"), 4);
+  assert.equal(await snap("document.querySelectorAll('#stratagem-loadout [data-loadout-strat]').length"), 3);
+  assert.equal(await snap("document.querySelectorAll('#stratagem-loadout .is-selected').length"), 2);
   assert.match(await snap("document.getElementById('profile-rank').textContent"), /CADET \/\/ LEVEL 1/);
   assert.match(await snap("document.getElementById('mission-list').innerText"), /PURGE PROTOCOL[\s\S]*HATCH CULL[\s\S]*DEAD DROP[\s\S]*SILENT UPLINK/);
   await client.clickSelector('#btn-deploy');
@@ -186,6 +188,10 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.reserve'), 144);
   assert.ok(await snap('__ORBITAL_PURGE__.state.game.player.stims') >= 1);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.supplyPods.length'), 1);
+
+  console.log('LOADOUT swap Sentinel into the loadout in place of Resupply, then redeploy');
+  await snap("(() => { const S=__ORBITAL_PURGE__.state; S.deployment.stratagemIds=['orbital','sentinel']; __ORBITAL_PURGE__.startMatch({silent:true}); })()");
+  await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.time > 0.15 && __ORBITAL_PURGE__.state.game.stratagemLoadout.includes('sentinel')", { label: 'Sentinel loadout deployed' });
 
   console.log('SENTINEL ↓ → ↑ ↓ deploys the PixelLab sentry and it kills a nearby Skitter');
   await snap("(() => { const g=__ORBITAL_PURGE__.state.game; g.enemies=[]; g.projectiles=[]; g.player.x=g.lz.x; g.player.y=g.lz.y-66; g.player.dashTimer=0; })()");

@@ -327,6 +327,8 @@ export const STRATAGEMS = [
     desc: 'Unlocks after all primary objectives are cleared. Calls the dropship to the original drop zone.',
   },
 ];
+export const LOADOUT_STRATAGEMS = ['orbital', 'resupply', 'sentinel'];
+export const STRATAGEM_SLOT_LIMIT = 2;
 
 export const ENEMY_CAP = 68;
 export const WAVE_BASE_INTERVAL = 6.6;

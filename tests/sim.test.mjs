@@ -609,7 +609,8 @@ test('difficulty tiers, starting weapon, boosters and Vanguard rank thresholds w
 });
 
 test('Sentinel Turret stratagem deploys an autonomous sentry with limited lifetime and ammo', () => {
-  const g = quietGame(77);
+  const g = new Game({ seed: 77, stratagemIds: ['orbital', 'sentinel'] });
+  g.waveTimer = 9999;
   g.enemies = [];
   g.waveTimer = 99999;
   const p = g.player;
@@ -629,6 +630,18 @@ test('Sentinel Turret stratagem deploys an autonomous sentry with limited lifeti
   run(g, 24.2);
   assert.equal(g.turrets.length, 0, 'sentinel expires after its lifetime');
   assert.ok(g.drainEvents().some((e) => e.type === 'turretExpired'));
+});
+
+test('Stratagem loadout limits active codes to the selected two supports plus extraction', () => {
+  const unselected = quietGame(5);
+  input(unselected, ['down', 'right', 'up', 'down']);
+  assert.equal(unselected.turrets.length, 0, 'Sentinel code is inert when Sentinel is not equipped');
+  const selected = new Game({ seed: 5, stratagemIds: ['sentinel', 'bogus', 'extraction', 'orbital', 'resupply'] });
+  assert.deepEqual(selected.stratagemLoadout, ['sentinel', 'orbital']);
+  input(selected, ['down', 'right', 'up', 'down']);
+  assert.equal(selected.turrets.length, 1, 'equipped Sentinel code activates');
+  const empty = new Game({ seed: 5, stratagemIds: [] });
+  assert.deepEqual(empty.stratagemLoadout, ['orbital', 'resupply'], 'empty selection falls back to balanced default');
 });
 
 test('Shrieker flies over rocks to dive at the trooper and appears in nest defenders', () => {

@@ -11,6 +11,7 @@ import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
   MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, WORLDS, WORLD_ORDER, BIOMES, rankForXp,
+  LOADOUT_STRATAGEMS, STRATAGEM_SLOT_LIMIT,
 } from './config.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -28,6 +29,7 @@ const refs = {
   statTime: $('#stat-time'), statSpires: $('#stat-spires'), statKills: $('#stat-kills'), statAccuracy: $('#stat-accuracy'), statSamples: $('#stat-samples'), statDamage: $('#stat-damage'),
   profileRank: $('#profile-rank'), profileProgress: $('#profile-progress'), profileXp: $('#profile-xp'),
   missionList: $('#mission-list'), difficultyList: $('#difficulty-list'), modifierList: $('#modifier-list'), loadoutWeapons: $('#loadout-weapons'), loadoutPerks: $('#loadout-perks'), deploymentSummary: $('#deployment-summary'),
+  stratagemLoadout: $('#stratagem-loadout'),
   armoryRequisition: $('#armory-requisition'), armorList: $('#armor-list'),
   ledgerList: $('#ledger-list'), ledgerFront: $('#ledger-front'), ledgerRequisition: $('#ledger-requisition'), ledgerLiberated: $('#ledger-liberated'),
 };
@@ -54,7 +56,7 @@ const ART = {
 const audio = new AudioEngine();
 const params = new URLSearchParams(window.location.search);
 const PROFILE_KEY = 'orbital-purge-profile-v2';
-const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel' });
+const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel', stratagemIds: ['orbital', 'resupply'] });
 const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) } });
 const state = {
   game: null, renderer: null, started: false, paused: false, modal: null, manualReturn: 'title',
@@ -215,6 +217,9 @@ function renderDeployment() {
   if (!WORLDS[d.worldId] || !isWorldUnlocked(d.worldId)) {
     d.worldId = isWorldUnlocked(profile.ledger.selected) ? profile.ledger.selected : WORLD_ORDER[0];
   }
+  if (!Array.isArray(d.stratagemIds)) d.stratagemIds = ['orbital', 'resupply'];
+  d.stratagemIds = [...new Set(d.stratagemIds.filter((id) => LOADOUT_STRATAGEMS.includes(id)))].slice(0, STRATAGEM_SLOT_LIMIT);
+  if (!d.stratagemIds.length) d.stratagemIds = ['orbital', 'resupply'];
   const mission = selectedMission();
   const difficulty = DIFFICULTIES.find((x) => x.id === d.difficultyId) || DIFFICULTIES[1];
 
@@ -239,6 +244,14 @@ function renderDeployment() {
     return `<button type="button" class="modifier-btn${on ? ' is-selected' : ''}" data-modifier="${esc(m.id)}" aria-pressed="${on}"${!on && atLimit ? ' disabled' : ''}>${esc(m.name)}<small>${esc(m.brief)}</small></button>`;
   }).join('');
 
+  const stratLimit = d.stratagemIds.length >= STRATAGEM_SLOT_LIMIT;
+  refs.stratagemLoadout.innerHTML = STRATAGEMS.filter((s) => LOADOUT_STRATAGEMS.includes(s.id)).map((s) => {
+    const on = d.stratagemIds.includes(s.id);
+    return `<button type="button" class="strat-pick${on ? ' is-selected' : ''}" data-loadout-strat="${s.id}" aria-pressed="${on}"${!on && stratLimit ? ' disabled' : ''}>
+      <img src="${esc(assetUrl(s.icon))}" alt=""><span><strong>${esc(s.name)}</strong><small>${codeGlyphs(s.code)}</small></span>
+    </button>`;
+  }).join('');
+
   refs.loadoutWeapons.innerHTML = WEAPON_ORDER.map((id) => {
     const def = WEAPON_DEFS[id];
     const label = def.name.replace('PULSE RIFLE', 'PULSE');
@@ -257,7 +270,7 @@ function renderDeployment() {
 
   const conditions = d.modifiers.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   const estimate = Math.round(mission.xpBase * difficulty.xpMult * (1 + 0.15 * d.modifiers.length));
-  refs.deploymentSummary.innerHTML = `<strong>${esc(WORLDS[d.worldId].name)}</strong> // <strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)} // ${esc(BIOMES[WORLDS[d.worldId].biome].name)}<br>
+  refs.deploymentSummary.innerHTML = `<strong>${esc(WORLDS[d.worldId].name)}</strong> // <strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)} // ${esc(BIOMES[WORLDS[d.worldId].biome].name)} // SUPPORT: ${esc(d.stratagemIds.map((id) => STRATAGEMS.find((s) => s.id === id)?.short || id).join(' + '))}<br>
     ${conditions.length ? `CONDITIONS: ${esc(conditions.join(' · '))}` : 'CLEAN DROP — no tactical conditions.'} · deployment yield <strong>~${estimate} XP</strong>${profile.wins ? ` · ${profile.wins} extraction${profile.wins === 1 ? '' : 's'}` : ''}`;
 }
 
@@ -395,6 +408,14 @@ function handleDeploymentClick(event) {
     const index = state.deployment.modifiers.indexOf(id);
     if (index >= 0) state.deployment.modifiers.splice(index, 1);
     else if (state.deployment.modifiers.length < 2) state.deployment.modifiers.push(id);
+    audio.click(); renderDeployment(); return;
+  }
+  const strat = event.target.closest('[data-loadout-strat]');
+  if (strat && !strat.disabled) {
+    const id = strat.dataset.loadoutStrat;
+    const index = state.deployment.stratagemIds.indexOf(id);
+    if (index >= 0) state.deployment.stratagemIds.splice(index, 1);
+    else if (state.deployment.stratagemIds.length < STRATAGEM_SLOT_LIMIT) state.deployment.stratagemIds.push(id);
     audio.click(); renderDeployment(); return;
   }
   const weapon = event.target.closest('[data-weapon]');
@@ -622,7 +643,7 @@ function updateHud() {
   refs.weaponState.textContent = p.reloadTimer > 0 ? 'RELOADING' : p.ammo === 0 ? 'EMPTY' : def.hudState;
 
   // Stratagem cards. Rebuild only when the visible status string changes.
-  const cards = STRATAGEMS.map((strat) => {
+  const cards = STRATAGEMS.filter((strat) => strat.id === 'extraction' || g.stratagemLoadout.includes(strat.id)).map((strat) => {
     const cd = g.stratagemCd[strat.id] ?? 0;
     const locked = strat.id === 'extraction' && !ex.available;
     const cooling = cd > 0 || (strat.id === 'extraction' && ex.called && !ex.dropshipArrived);
@@ -667,6 +688,9 @@ function startMatch({ silent = false } = {}) {
   if (!WORLDS[dep.worldId] || !isWorldUnlocked(dep.worldId)) {
     dep.worldId = isWorldUnlocked(state.profile.ledger.selected) ? state.profile.ledger.selected : WORLD_ORDER[0];
   }
+  if (!Array.isArray(dep.stratagemIds)) dep.stratagemIds = ['orbital', 'resupply'];
+  dep.stratagemIds = [...new Set(dep.stratagemIds.filter((id) => LOADOUT_STRATAGEMS.includes(id)))].slice(0, STRATAGEM_SLOT_LIMIT);
+  if (!dep.stratagemIds.length) dep.stratagemIds = ['orbital', 'resupply'];
   dep.modifiers = dep.modifiers.filter((id) => MODIFIERS.some((m) => m.id === id)).slice(0, 2);
   state.profile.armorId = dep.armorId;
   state.profile.ledger.selected = dep.worldId;
@@ -675,7 +699,7 @@ function startMatch({ silent = false } = {}) {
   if (params.has('seed')) seed = Number(params.get('seed')) || seed;
   const game = new Game({
     seed, missionId: dep.missionId, difficultyId: dep.difficultyId,
-    modifiers: [...dep.modifiers], perkId: dep.perkId, weaponId: dep.weaponId, armorId: dep.armorId, worldId: dep.worldId,
+    modifiers: [...dep.modifiers], perkId: dep.perkId, weaponId: dep.weaponId, armorId: dep.armorId, worldId: dep.worldId, stratagemIds: [...dep.stratagemIds],
   });
   state.game = game;
   state.started = true; state.paused = false; state.modal = null; state.endShown = false;
