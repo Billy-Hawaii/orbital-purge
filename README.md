@@ -68,6 +68,38 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 
 ![Burrower — dashed eruption telegraph and surfaced PixelLab sprite](captures/burrower.png)
 
+## Campaign I — FALLOW CROWN (complete modest campaign)
+
+**Open it from the Operation Board → Campaign.** This is the first playable chapter of *THE LONG LEDGER*, adapted from [`docs/CAMPAIGN_STORYLINES.md`](docs/CAMPAIGN_STORYLINES.md) into four linked missions. It is a separate campaign layer on top of the existing free-play Operation Board: normal drops, Sector Ledger liberation, directives and Armory progress still work unchanged.
+
+| # | Mission | World | Base operation | Difficulty | Conditions | Briefing hook |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | **QUIET SEED** | Kestrel-9 | Purge Protocol | Standard | none | Clear the spires above the bleeding seam; do not read the miners' names aloud |
+| 2 | **THE FOUNDRY CHOIR** | Morrow's Anvil | Silent Uplink | Standard | Orbital Static | Hold relay rings and record what the foundry bells are answering |
+| 3 | **RIPE CHIMNEY** | Cinder Reach | Dead Drop | Veteran | Spore Fog | Recover four spore-valve cores before the chimney opens |
+| 4 | **FALLOW CROWN** | Cinder Reach | Hatch Cull | Veteran | Frenzied Brood | Burn four root-nests before the spore plume launches |
+
+**RIPE CHIMNEY** is an original bridge mission added to the story bible's three-operation outline so the slice has four missions and uses all four existing mission loops.
+
+### What the campaign adds
+
+- **Campaign dossier** (`src/story.js` + `#campaign-screen`): campaign premise, driving question, mission list, selected briefing, per-mission objective checklist, victory memorandum, and a five-entry **Field Archive** background panel.
+- **Campaign strip on the deployment board** showing the selected campaign operation, its briefing and objectives; normal mission/difficulty/condition/world changes clear the campaign selection.
+- **Sequential unlock progression** saved in `profile.campaign.completed`: only the next mission unlocks after the previous victory; completed missions can be replayed. Unlocking does not require prior Sector Ledger liberation, so the campaign is a complete standalone slice.
+- **Mission briefings and objectives**: each of the four missions has its own narrative briefing, two or three explicit objectives and an after-action victory memorandum shown on the end screen.
+- **Ending**: after the final victory, a **THE LEDGER REMAINS OPEN** epilogue overlay plays, followed by the normal after-action report; a hidden epilogue/next-chapter hook remains in the story bible.
+- **Credits and attribution** (title screen → **Credits**, campaign ending → **View Credits**, plus [`docs/CREDITS.md`](docs/CREDITS.md)): original-work attribution, PixelLab art provenance and generation budget, Helldivers Wiki research-only attribution/no-affiliation notice, technology licences and thanks.
+- **Four-language UI**: all new campaign UI, mission text, archive entries, ending copy and credits have English / 繁體中文 / 简体中文 / Deutsch translations in `src/i18n-catalog.js`.
+- **Persistence migration**: older profiles gain `campaign: { completed: [] }` on load; existing saves are preserved.
+
+![FALLOW CROWN campaign dossier](captures/campaign-dossier.png)
+
+![Deployment board with the selected campaign briefing and objectives](captures/campaign-board.png)
+
+![FALLOW CROWN campaign ending](captures/campaign-ending.png)
+
+![In-game credits and attribution](captures/campaign-credits.png)
+
 ## Campaign Director — operations, loadouts and progression
 
 **Begin Drop** opens the Operation Board before every deployment. The default selection is Purge Protocol / Standard / Pulse Rifle / Field Standard, so the original drop is still one click away.
@@ -395,7 +427,7 @@ orbital-purge/
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           32 Node unit tests
+  tests/sim.test.mjs           33 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -634,15 +666,17 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 32 deterministic Node tests
+npm test --prefix orbital-purge          # 33 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 32 / 32 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, extraction and determinism. Directional/action tests cover cardinal facing and action timers. Carnage tests cover the four-gun arsenal and gore. Campaign tests cover all mission loops, conditions, difficulty/biome rules, starting weapons, boosters, ranks, Sentinel, Shrieker/Burrower, six-biome/five-layout worldgen, all POIs and biome hazard placement/damage. Armory/loadout tests cover armor passives, Longspur trigger latching, 2-of-3 stratagem selection, attachments/modules and Merit/exchange data via E2E.
+- **Unit suite — 33 / 33 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, extraction and determinism. Directional/action tests cover cardinal facing and action timers. Carnage tests cover the four-gun arsenal and gore. Campaign tests cover all mission loops, conditions, difficulty/biome rules, starting weapons, boosters, ranks, Sentinel, Shrieker/Burrower, six-biome/five-layout worldgen, all POIs and biome hazard placement/damage. Armory/loadout tests cover armor passives, Longspur trigger latching, 2-of-3 stratagem selection, attachments/modules and Merit/exchange data via E2E.
 - **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It first switches the language selector through zh-Hans, de, zh-Hant and back to English, asserting translated title, board heading, mission list, deployment summary and synced selectors. It covers generated default world, Orbital Lance and Resupply, swapping Sentinel into the loadout and redeploying, Sentinel auto-fire, Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, Battle Tracker entry, Local Directive reward, opens Armory: 400 test Requisition / 20 banked samples / 12 test Merit, buys/equips Sable Runner, buys/equips Range Finder (60 REQ), installs Targeting Link (6 samples + 60 REQ), claims Muzzle Brake License from the Service Ledger, buys the 80-REQ Sample Crate through the Exchange (finishes 120 REQ / 17 samples), checks DOM states, then Sector Ledger (six worlds, two panels, Anvil ASH VERGE unlocked), selects Anvil and launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; confirms 4 nests, 115 HP, 3 stims, armor runner, speed 1.08, attachment optic, spread 0.8, world anvil, biome ash. No console errors or page exceptions.
 - **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:24–2:32**, killing 122–198 hostiles with 69–180 damage taken. Generated layouts and optional POIs alter the route; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
+- **Campaign slice verification (FALLOW CROWN).** The browser E2E now walks all four campaign missions through the Campaign dossier: it verifies sequential unlock gates, selected-world/operation overrides, campaign-aware after-action memos, the four-step `campaign.completed` profile progression, the final `THE LEDGER REMAINS OPEN` ending overlay, the Credits screen from both title and ending, and the `4 / 4 COMPLETE` campaign dossier after returning. All campaign text is also checked in the localized UI; static coverage for the new DOM/campaign strings has no missing translations.
 - **Live Ember check (Localization, revision 24).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900. Switching the title selector to zh-Hans set `<html lang="zh-Hans">`, stored `zh-Hans`, rendered `轨道 / 净化`, `开始空投`, translated the mission list (`净化协议`, `巢卵清除`, `暗投回收`, `静默上行`) and summary (`标准`, `部署产出`), and in-game HUD (`剩余 3 座尖塔`, `VK-7 脉冲步枪`, `就绪`, translated stratagem names and deployment alert). The pause-menu selector switched to German live (`MISSION PAUSIERT`, `Feuer einstellen.`, `3 SPIREN ÜBRIG`, `VK-7-PULSGEWEHR`, `BEREIT`). Switching to zh-Hant (`軌道 / 淨化`) and reloading preserved `zh-Hant`, `localStorage`, `<html lang>` and the selector value. No console errors. Captures: [`captures/i18n-title-zh-Hans.png`](captures/i18n-title-zh-Hans.png), [`captures/i18n-title-zh-Hant.png`](captures/i18n-title-zh-Hant.png), [`captures/i18n-board-zh-Hans.png`](captures/i18n-board-zh-Hans.png), [`captures/i18n-hud-zh-Hans.png`](captures/i18n-hud-zh-Hans.png), [`captures/i18n-pause-de.png`](captures/i18n-pause-de.png). Earlier rev23 verified the expansion PixelLab art; prior revisions through rev21 are recorded in `docs/EXPANSION_STATUS.md`.
+- **Live Ember check (FALLOW CROWN campaign, revision 25).** A fresh headless-Chrome profile opened the Campaign dossier on `/play/orbital-purge` at 1440 × 900: `0 / 4`, missions `QUIET SEED`, `THE FOUNDRY CHOIR`, `RIPE CHIMNEY`, `FALLOW CROWN`, with only the first unlocked. The live run completed all four missions in sequence (1/4 → 4/4), confirmed the final ending `THE LEDGER REMAINS OPEN` with 4 paragraphs, opened Credits from the ending (`Credits & attribution.`, PixelLab budget `114.56682`, Helldivers Wiki research notice and MIT notice present), and returned to the normal after-action report. No console errors. Captures: [`captures/campaign-dossier.png`](captures/campaign-dossier.png), [`captures/campaign-board.png`](captures/campaign-board.png), [`captures/campaign-ending.png`](captures/campaign-ending.png), [`captures/campaign-credits.png`](captures/campaign-credits.png), [`captures/campaign-dossier-zh-Hans.png`](captures/campaign-dossier-zh-Hans.png), [`campaign-live-credits.png`](captures/campaign-live-credits.png) (live capture). Earlier rev24 verified localization; rev23 verified art loading.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.

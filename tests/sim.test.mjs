@@ -6,10 +6,11 @@ import { CARDINAL_DIRECTIONS, directionFromAngle, directionFromVector } from '..
 import {
   PLAYER_DEF, ENEMY_DEFS, LZ, EXTRACTION_TIME, RESUPPLY_DELAY,
   STRATAGEMS, ROCKS, ORBITAL_DELAY, ORBITAL_UNIT_DAMAGE,
-  ACTION_TIMERS, WEAPON_DEFS, MISSIONS, DIFFICULTIES, PERKS, ARMORS, ARMOR_ORDER, RANKS, rankForXp,
+  ACTION_TIMERS, WEAPON_DEFS, MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, ARMOR_ORDER, RANKS, rankForXp,
   WORLDS, WORLD_ORDER,
 } from '../src/config.js';
 import { generateWorld, LAYOUTS } from '../src/worldgen.js';
+import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 
 function quietGame(seed = 12345) {
   const g = new Game({ seed });
@@ -847,4 +848,28 @@ test('Seeded biome hazards stay clear of objectives and damage the trooper when 
   assert.ok(g.player.hp < hp, 'active vent should hurt the trooper');
   assert.ok(g.stats.damageTaken > 0);
   assert.equal(h.active || !h.active, true);
+});
+
+test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {
+  assert.equal(CAMPAIGN.title, 'FALLOW CROWN');
+  assert.equal(CAMPAIGN.missions.length, 4);
+  assert.deepEqual(CAMPAIGN.missions.map((mission) => mission.id), ['quiet-seed', 'foundry-choir', 'ripe-chimney', 'fallow-crown']);
+  for (const mission of CAMPAIGN.missions) {
+    assert.ok(WORLDS[mission.worldId], `${mission.id} uses a known world`);
+    assert.ok(MISSIONS.some((item) => item.id === mission.missionId), `${mission.id} uses a known mission loop`);
+    assert.ok(DIFFICULTIES.some((item) => item.id === mission.difficultyId), `${mission.id} uses a known difficulty`);
+    for (const modifier of mission.modifiers) assert.ok(MODIFIERS.some((item) => item.id === modifier));
+    assert.ok(mission.briefing.length > 20, `${mission.id} has a briefing`);
+    assert.ok(mission.victoryMemo.length > 20, `${mission.id} has a victory memorandum`);
+    assert.ok(mission.objectives.length >= 2, `${mission.id} has explicit objectives`);
+  }
+  assert.ok(CAMPAIGN_ENDING.paragraphs.length >= 3);
+  assert.equal(isCampaignMissionUnlocked('quiet-seed', []), true);
+  assert.equal(isCampaignMissionUnlocked('foundry-choir', []), false);
+  assert.equal(isCampaignMissionUnlocked('foundry-choir', ['quiet-seed']), true);
+  assert.equal(nextCampaignMission([]).id, 'quiet-seed');
+  const complete = CAMPAIGN.missions.map((mission) => mission.id);
+  assert.equal(isCampaignComplete(complete), true);
+  assert.equal(nextCampaignMission(complete), null);
+  assert.equal(getCampaignMission('missing'), null);
 });

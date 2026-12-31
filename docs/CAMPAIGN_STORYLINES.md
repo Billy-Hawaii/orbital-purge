@@ -5,6 +5,8 @@ Status: narrative design for future campaigns. Nothing in this document is a cla
 currently implemented in the game. It is the source outline for campaign scripts, briefing cards,
 dispatches, POI lore, encounter names, rewards and later localizations.
 
+> **Implementation note — FALLOW CROWN slice:** the game now implements Campaign I as four linked missions: **QUIET SEED** (Kestrel-9, Purge), **THE FOUNDRY CHOIR** (Morrow's Anvil, Silent Uplink), **RIPE CHIMNEY** (Cinder Reach, Dead Drop — an original bridge mission added for the four-mission slice) and **FALLOW CROWN** (Cinder Reach, Hatch Cull). Mission text lives in `src/story.js`; the game adaptation uses the existing mission loops and adds sequential unlocks, briefings, objectives, an ending and credits.
+
 ## 1. Research basis
 
 This bible was written after reading the supplied Helldivers Wiki content snapshot:

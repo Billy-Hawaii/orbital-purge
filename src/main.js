@@ -10,6 +10,10 @@ import { ENEMY_ART } from './enemy-assets.js';
 import { EXPANSION_ART } from './expansion-assets.js';
 import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
 import {
+  CAMPAIGN, CAMPAIGN_ENDING, LORE_ENTRIES, getCampaignMission,
+  isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission,
+} from './story.js';
+import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
   MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, WORLDS, WORLD_ORDER, BIOMES, DIRECTIVES, rankForXp,
@@ -23,13 +27,18 @@ const refs = {
   app: $('#app'), canvas: $('#game-canvas'), minimap: $('#minimap'),
   title: $('#title-screen'), manual: $('#manual-screen'), pause: $('#pause-screen'), end: $('#end-screen'),
   deployment: $('#deployment-screen'), armory: $('#armory-screen'), ledger: $('#ledger-screen'),
+  campaign: $('#campaign-screen'), campaignStrip: $('#campaign-strip'),
+  campaignFiled: $('#campaign-filed'), campaignOverview: $('#campaign-overview'), campaignMissionList: $('#campaign-mission-list'),
+  campaignMissionDetail: $('#campaign-mission-detail'), campaignArchive: $('#campaign-archive'),
+  campaignEnding: $('#campaign-ending'), endingEyebrow: $('#ending-eyebrow'), endingTitle: $('#ending-title'), endingCopy: $('#ending-copy'),
+  credits: $('#credits-screen'),
   hudSamples: $('#hud-samples'), hudTime: $('#hud-time'), pips: [], objectiveText: $('#objective-text'), objectiveKicker: $('#objective-kicker'),
   hpText: $('#hp-text'), hpFill: $('#hp-fill'), hpBar: $('.hp-bar'), stimCount: $('#stim-count'), grenadeCount: $('#grenade-count'), dashState: $('#dash-state'),
   ammoText: $('#ammo-text'), reloadFill: $('#reload-fill'), weaponState: $('#weapon-state'),
   weaponName: $('#weapon-name'), weaponIcon: $('#weapon-icon'),
   stratList: $('#stratagem-list'), inputSlots: $('#input-slots'), extractBanner: $('#extract-banner'),
   alerts: $('#alerts'), announcement: $('#announcement'), announceKicker: $('#announcement .announce-kicker'), announceTitle: $('#announcement .announce-title'), announceBody: $('#announcement .announce-body'), toast: $('#hud-toast'),
-  btnSound: $('#btn-sound'), endTitle: $('#end-title'), endEyebrow: $('#end-eyebrow'), endSubtitle: $('#end-subtitle'), endMeta: $('#end-meta'), endProgress: $('#end-progress'),
+  btnSound: $('#btn-sound'), endTitle: $('#end-title'), endEyebrow: $('#end-eyebrow'), endSubtitle: $('#end-subtitle'), endMeta: $('#end-meta'), endProgress: $('#end-progress'), endMemo: $('#end-memo'),
   statTime: $('#stat-time'), statSpires: $('#stat-spires'), statKills: $('#stat-kills'), statAccuracy: $('#stat-accuracy'), statSamples: $('#stat-samples'), statDamage: $('#stat-damage'),
   profileRank: $('#profile-rank'), profileProgress: $('#profile-progress'), profileXp: $('#profile-xp'),
   missionList: $('#mission-list'), difficultyList: $('#difficulty-list'), modifierList: $('#modifier-list'), loadoutWeapons: $('#loadout-weapons'), loadoutPerks: $('#loadout-perks'), deploymentSummary: $('#deployment-summary'),
@@ -64,13 +73,14 @@ const ART = {
 const audio = new AudioEngine();
 const params = new URLSearchParams(window.location.search);
 const PROFILE_KEY = 'orbital-purge-profile-v2';
-const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel', stratagemIds: ['orbital', 'resupply'], attachmentId: 'none' });
-const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], attachmentId: 'none', unlockedAttachments: ['none'], modules: [], sampleBank: 0, merit: 0, ledgerClaimed: [], profileTitle: '', exchange: { cycle: null, bought: [] }, ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) }, directive: null, battleLog: [] });
+const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel', stratagemIds: ['orbital', 'resupply'], attachmentId: 'none', campaignMissionId: null });
+const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], attachmentId: 'none', unlockedAttachments: ['none'], modules: [], sampleBank: 0, merit: 0, ledgerClaimed: [], profileTitle: '', exchange: { cycle: null, bought: [] }, ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) }, directive: null, battleLog: [], campaign: { completed: [] } });
 const state = {
   game: null, renderer: null, started: false, paused: false, modal: null, manualReturn: 'title',
   keys: new Set(), firingHeld: false, mouse: { sx: 0, sy: 0, inside: false },
   endTimer: null, endShown: false, announcementTimer: null, toastTimer: null, hudClock: 0,
   deployment: defaultDeployment(), profile: defaultProfile(), pips: [], _missionShown: null,
+  dossierMissionId: null, creditsReturn: 'title', campaignRun: null,
 };
 
 function loadProfile() {
@@ -97,6 +107,7 @@ function loadProfile() {
       for (const id of WORLD_ORDER) liberation[id] = Math.max(0, Math.min(100, Number(rawLedger.liberation?.[id]) || 0));
       profile.ledger = { selected: WORLD_ORDER.includes(rawLedger.selected) ? rawLedger.selected : 'kestrel', liberation };
       profile.battleLog = Array.isArray(raw.battleLog) ? raw.battleLog.filter((e) => e && typeof e.text === 'string').slice(0, 12) : [];
+      profile.campaign = { completed: Array.isArray(raw.campaign?.completed) ? [...new Set(raw.campaign.completed.filter((id) => getCampaignMission(id)))] : [] };
       profile.directive = raw.directive && typeof raw.directive === 'object'
         ? { cycle: String(raw.directive.cycle || ''), progress: Math.max(0, Number(raw.directive.progress) || 0), claimed: Boolean(raw.directive.claimed) }
         : null;
@@ -269,7 +280,17 @@ function renderDeployment() {
   if ((PERKS[d.perkId]?.minRank || 1) > rs.rank.level) d.perkId = 'standard';
   if (!ARMORS[d.armorId] || !profile.unlockedArmor.includes(d.armorId)) d.armorId = 'vanguard';
   if (!ATTACHMENTS[d.attachmentId] || !profile.unlockedAttachments.includes(d.attachmentId)) d.attachmentId = 'none';
-  if (!WORLDS[d.worldId] || !isWorldUnlocked(d.worldId)) {
+  let campaignMission = d.campaignMissionId ? getCampaignMission(d.campaignMissionId) : null;
+  if (campaignMission && !isCampaignMissionUnlocked(campaignMission.id, profile.campaign.completed)) {
+    campaignMission = null;
+    d.campaignMissionId = null;
+  }
+  if (campaignMission) {
+    d.missionId = campaignMission.missionId;
+    d.difficultyId = campaignMission.difficultyId;
+    d.modifiers = [...campaignMission.modifiers];
+    d.worldId = campaignMission.worldId;
+  } else if (!WORLDS[d.worldId] || !isWorldUnlocked(d.worldId)) {
     d.worldId = isWorldUnlocked(profile.ledger.selected) ? profile.ledger.selected : WORLD_ORDER[0];
   }
   if (!Array.isArray(d.stratagemIds)) d.stratagemIds = ['orbital', 'resupply'];
@@ -277,6 +298,14 @@ function renderDeployment() {
   if (!d.stratagemIds.length) d.stratagemIds = ['orbital', 'resupply'];
   const mission = selectedMission();
   const difficulty = DIFFICULTIES.find((x) => x.id === d.difficultyId) || DIFFICULTIES[1];
+  refs.campaignStrip.classList.toggle('hidden', !campaignMission);
+  if (campaignMission) {
+    refs.campaignStrip.innerHTML = `<span class="eyebrow">CAMPAIGN ${esc(CAMPAIGN.order)} // ${esc(campaignMission.code)} // ${esc(campaignMission.title)}</span>
+      <strong>${esc(campaignMission.briefing)}</strong>
+      <small>${campaignMission.objectives.map((objective) => esc(objective)).join(' · ')}</small>`;
+  } else {
+    refs.campaignStrip.innerHTML = '';
+  }
 
   refs.profileRank.textContent = `${rs.rank.title} // LEVEL ${rs.rank.level}`;
   refs.profileXp.textContent = `${profile.xp} XP${profile.wins ? ` · ${profile.wins}/${profile.runs} EXTRACTIONS` : profile.runs ? ` · ${profile.runs} DROPS` : ''}`;
@@ -564,19 +593,136 @@ function handleLedgerClick(event) {
   const id = card.dataset.world;
   if (!WORLDS[id] || !isWorldUnlocked(id)) return;
   state.deployment.worldId = id;
+  state.deployment.campaignMissionId = null;
   state.profile.ledger.selected = id;
   saveProfile();
   audio.click();
   renderLedger();
 }
 
+function renderCampaign() {
+  const completed = state.profile.campaign.completed;
+  let selected = getCampaignMission(state.dossierMissionId);
+  if (!selected || !isCampaignMissionUnlocked(selected.id, completed)) {
+    selected = nextCampaignMission(completed) || CAMPAIGN.missions[CAMPAIGN.missions.length - 1];
+  }
+  state.dossierMissionId = selected.id;
+  refs.campaignFiled.textContent = `${completed.length} / ${CAMPAIGN.missions.length}`;
+  refs.campaignOverview.innerHTML = `<span class="eyebrow">CAMPAIGN ${esc(CAMPAIGN.order)} // ${esc(CAMPAIGN.title)}</span>
+    <strong>${esc(CAMPAIGN.premise)}</strong><small>${esc(CAMPAIGN.question)}</small>`;
+  refs.campaignMissionList.innerHTML = CAMPAIGN.missions.map((mission, index) => {
+    const done = completed.includes(mission.id);
+    const unlocked = isCampaignMissionUnlocked(mission.id, completed);
+    const missionDef = MISSIONS.find((item) => item.id === mission.missionId) || MISSIONS[0];
+    const stateLabel = done ? 'COMPLETE' : unlocked ? 'READY' : 'LOCKED';
+    return `<button type="button" class="campaign-mission-card${mission.id === selected.id ? ' is-selected' : ''}${done ? ' is-done' : ''}" data-campaign-mission="${mission.id}" ${unlocked ? '' : 'disabled'}>
+      <span class="campaign-index">${String(index + 1).padStart(2, '0')}</span>
+      <span class="campaign-card-copy"><small>${esc(mission.code)}</small><strong>${esc(mission.title)}</strong><span>${esc(WORLDS[mission.worldId].name)} // ${esc(missionDef.name)}</span></span>
+      <span class="campaign-card-state">${stateLabel}</span>
+    </button>`;
+  }).join('');
+  const done = completed.includes(selected.id);
+  const unlocked = isCampaignMissionUnlocked(selected.id, completed);
+  const missionDef = MISSIONS.find((item) => item.id === selected.missionId) || MISSIONS[0];
+  const difficulty = DIFFICULTIES.find((item) => item.id === selected.difficultyId) || DIFFICULTIES[1];
+  const missionConditions = selected.modifiers.map((id) => MODIFIERS.find((item) => item.id === id)?.name).filter(Boolean);
+  const buttonLabel = !unlocked ? 'LOCKED — COMPLETE PREVIOUS MISSION' : done ? 'REPLAY MISSION' : 'DEPLOY MISSION';
+  refs.campaignMissionDetail.innerHTML = `<div class="campaign-detail-head"><span class="eyebrow">${esc(selected.code)} // ${esc(selected.title)}</span><span class="campaign-detail-state">${done ? 'COMPLETE' : unlocked ? 'READY' : 'LOCKED'}</span></div>
+    <h3>${esc(selected.title)}</h3>
+    <div class="campaign-meta"><span>${esc(WORLDS[selected.worldId].name)} // ${esc(missionDef.name)} // ${esc(difficulty.name)}</span><small>${missionConditions.length ? esc(missionConditions.join(' · ')) : 'NO CONDITIONS'}</small></div>
+    <h4>BRIEFING</h4><p class="campaign-briefing">${esc(selected.briefing)}</p>
+    <h4>OBJECTIVES</h4><ul class="campaign-objectives">${selected.objectives.map((objective) => `<li class="${done ? 'is-done' : ''}">${esc(objective)}</li>`).join('')}</ul>
+    ${done ? `<p class="campaign-memo"><span>AFTER-ACTION MEMORANDUM</span>${esc(selected.victoryMemo)}</p>` : ''}
+    <button type="button" class="btn btn-primary campaign-deploy" data-campaign-deploy="${selected.id}" ${unlocked ? '' : 'disabled'}><span>${buttonLabel}</span><b>${esc(selected.code)}</b></button>`;
+  refs.campaignArchive.innerHTML = LORE_ENTRIES.map((entry) => `<article class="archive-entry"><strong>${esc(entry.title)}</strong><p>${esc(entry.text)}</p></article>`).join('');
+}
+
+function openCampaign() {
+  if (state.started || state.modal !== 'deployment') return;
+  state.modal = 'campaign';
+  refs.deployment.classList.add('hidden');
+  refs.campaign.classList.remove('hidden');
+  state.dossierMissionId = nextCampaignMission(state.profile.campaign.completed)?.id || CAMPAIGN.missions[CAMPAIGN.missions.length - 1].id;
+  audio.click();
+  renderCampaign();
+}
+
+function closeCampaign() {
+  refs.campaign.classList.add('hidden');
+  state.modal = 'deployment';
+  refs.deployment.classList.remove('hidden');
+  renderDeployment();
+}
+
+function prepareCampaignMission(mission) {
+  state.deployment.missionId = mission.missionId;
+  state.deployment.difficultyId = mission.difficultyId;
+  state.deployment.modifiers = [...mission.modifiers];
+  state.deployment.worldId = mission.worldId;
+  state.deployment.campaignMissionId = mission.id;
+  refs.campaign.classList.add('hidden');
+  refs.deployment.classList.remove('hidden');
+  state.modal = 'deployment';
+  audio.click();
+  renderDeployment();
+}
+
+function handleCampaignClick(event) {
+  const missionButton = event.target.closest('[data-campaign-mission]');
+  if (missionButton && !missionButton.disabled) {
+    state.dossierMissionId = missionButton.dataset.campaignMission;
+    audio.click();
+    renderCampaign();
+    return;
+  }
+  const deployButton = event.target.closest('[data-campaign-deploy]');
+  if (deployButton && !deployButton.disabled) {
+    const mission = getCampaignMission(deployButton.dataset.campaignDeploy);
+    if (mission) prepareCampaignMission(mission);
+  }
+}
+
+function showCampaignEnding() {
+  refs.endingEyebrow.textContent = `CAMPAIGN ${CAMPAIGN.order} // ${CAMPAIGN.title} // ENDING`;
+  refs.endingTitle.textContent = CAMPAIGN_ENDING.title;
+  refs.endingCopy.innerHTML = CAMPAIGN_ENDING.paragraphs.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('');
+  refs.campaignEnding.classList.remove('hidden');
+  state.modal = 'ending';
+}
+
+function closeCampaignEnding() {
+  refs.campaignEnding.classList.add('hidden');
+  state.modal = null;
+}
+
+function openCredits(returnTo = 'title') {
+  state.creditsReturn = returnTo;
+  state.modal = 'credits';
+  if (returnTo === 'ending') refs.campaignEnding.classList.add('hidden');
+  else refs.title.classList.add('hidden');
+  refs.credits.classList.remove('hidden');
+  audio.click();
+}
+
+function closeCredits() {
+  refs.credits.classList.add('hidden');
+  if (state.creditsReturn === 'ending') {
+    refs.campaignEnding.classList.remove('hidden');
+    state.modal = 'ending';
+  } else {
+    refs.title.classList.remove('hidden');
+    state.modal = null;
+  }
+}
+
 function handleDeploymentClick(event) {
   const mission = event.target.closest('[data-mission]');
-  if (mission) { state.deployment.missionId = mission.dataset.mission; audio.click(); renderDeployment(); return; }
+  if (mission) { state.deployment.missionId = mission.dataset.mission; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
   const difficulty = event.target.closest('[data-difficulty]');
-  if (difficulty) { state.deployment.difficultyId = difficulty.dataset.difficulty; audio.click(); renderDeployment(); return; }
+  if (difficulty) { state.deployment.difficultyId = difficulty.dataset.difficulty; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
   const modifier = event.target.closest('[data-modifier]');
   if (modifier && !modifier.disabled) {
+    state.deployment.campaignMissionId = null;
     const id = modifier.dataset.modifier;
     const index = state.deployment.modifiers.indexOf(id);
     if (index >= 0) state.deployment.modifiers.splice(index, 1);
@@ -713,6 +859,9 @@ function handleGameOver(result, reason) {
   state.endShown = true;
   const g = state.game;
   const didWin = result === 'victory';
+  const campaignMission = state.campaignRun || null;
+  const campaignWasComplete = isCampaignComplete(state.profile.campaign.completed);
+  let campaignJustCompleted = false;
   const beforeRank = rankState(state.profile.xp);
   const conditions = g.modifierIds.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   const baseXp = didWin ? g.mission.xpBase : Math.round(g.mission.xpBase * 0.3);
@@ -768,6 +917,10 @@ function handleGameOver(result, reason) {
   });
   state.profile.battleLog = state.profile.battleLog.slice(0, 12);
   ensureExchange(state.profile);
+  if (didWin && campaignMission) {
+    if (!state.profile.campaign.completed.includes(campaignMission.id)) state.profile.campaign.completed.push(campaignMission.id);
+    campaignJustCompleted = !campaignWasComplete && isCampaignComplete(state.profile.campaign.completed);
+  }
   state.profile.runs += 1;
   if (didWin) state.profile.wins += 1;
   saveProfile();
@@ -778,7 +931,7 @@ function handleGameOver(result, reason) {
   audio.stinger(result);
   if (didWin) {
     refs.end.dataset.result = 'victory';
-    refs.endEyebrow.textContent = `AFTER-ACTION REPORT // ${g.mission.name}`;
+    refs.endEyebrow.textContent = `AFTER-ACTION REPORT // ${campaignMission ? campaignMission.title : g.mission.name}`;
     refs.endTitle.textContent = 'EXTRACTION COMPLETE';
     refs.endSubtitle.textContent = 'The dropship has you. Sector 7G is quiet — for now.';
   } else {
@@ -802,9 +955,14 @@ function handleGameOver(result, reason) {
   const ledgerLine = `${world.name} LEDGER ${liberation}%${ledgerGain ? ` (+${ledgerGain}%)` : ''}${ledgerBonus ? ` · LIBERATED +${ledgerBonus} REQUISITION` : ''}${unlockedNext ? ` · NEXT FRONT ${unlockedNext}` : ''}${didWin ? ` · SAMPLES +${g.stats.samples} BANKED · MERIT +${meritGain}` : ''}`;
   const directiveLine = `${directiveDef.title} ${Math.min(directiveDef.target, state.profile.directive.progress)}/${directiveDef.target}${directiveBonus ? ` · DIRECTIVE COMPLETE +${directiveDef.rewardXp} XP / +${directiveBonus} REQ` : ''}`;
   refs.endProgress.innerHTML = `<div class="end-progress-head"><strong>${esc(afterRank.rank.title)} // LEVEL ${afterRank.rank.level}</strong><span>${didWin ? 'VANGUARD XP' : 'SURVIVAL XP'} +${xpGain}${directiveBonus ? ` (+${directiveDef.rewardXp})` : ''}${rankBanner} · REQUISITION +${reqGain}${directiveBonus ? ` (+${directiveBonus})` : ''}</span></div><div class="rank-bar"><i style="width:${Math.round(afterRank.progress * 100)}%"></i></div><small>${nextLine} · ${esc(ledgerLine)} · ${esc(directiveLine)}</small>`;
+  refs.endMemo.hidden = !campaignMission;
+  refs.endMemo.textContent = campaignMission ? (didWin ? campaignMission.victoryMemo : 'The entry remains open.') : '';
   clearTimeout(state.endTimer);
   state.endTimer = setTimeout(() => {
-    if (state.started && state.game?.status === 'ended') refs.end.classList.remove('hidden');
+    if (state.started && state.game?.status === 'ended') {
+      refs.end.classList.remove('hidden');
+      if (campaignJustCompleted) setTimeout(() => { if (state.started && state.game?.status === 'ended' && state.endShown) showCampaignEnding(); }, 450);
+    }
   }, 650);
 }
 
@@ -885,13 +1043,23 @@ function updateHud() {
 function startMatch({ silent = false } = {}) {
   if (!silent) { audio.init(); audio.click(); }
   const dep = state.deployment;
+  const campaignMission = dep.campaignMissionId ? getCampaignMission(dep.campaignMissionId) : null;
+  const campaignPlayable = Boolean(campaignMission && isCampaignMissionUnlocked(campaignMission.id, state.profile.campaign.completed));
+  if (campaignPlayable) {
+    dep.missionId = campaignMission.missionId;
+    dep.difficultyId = campaignMission.difficultyId;
+    dep.modifiers = [...campaignMission.modifiers];
+    dep.worldId = campaignMission.worldId;
+  } else {
+    dep.campaignMissionId = null;
+  }
   if (!MISSIONS.some((m) => m.id === dep.missionId)) dep.missionId = 'purge';
   if (!DIFFICULTIES.some((d) => d.id === dep.difficultyId)) dep.difficultyId = 'standard';
   if (!WEAPON_DEFS[dep.weaponId]) dep.weaponId = 'rifle';
   if ((PERKS[dep.perkId]?.minRank || 1) > rankState().rank.level) dep.perkId = 'standard';
   if (!ARMORS[dep.armorId] || !state.profile.unlockedArmor.includes(dep.armorId)) dep.armorId = 'vanguard';
   if (!ATTACHMENTS[dep.attachmentId] || !state.profile.unlockedAttachments.includes(dep.attachmentId)) dep.attachmentId = 'none';
-  if (!WORLDS[dep.worldId] || !isWorldUnlocked(dep.worldId)) {
+  if (!campaignPlayable && (!WORLDS[dep.worldId] || !isWorldUnlocked(dep.worldId))) {
     dep.worldId = isWorldUnlocked(state.profile.ledger.selected) ? state.profile.ledger.selected : WORLD_ORDER[0];
   }
   if (!Array.isArray(dep.stratagemIds)) dep.stratagemIds = ['orbital', 'resupply'];
@@ -899,8 +1067,9 @@ function startMatch({ silent = false } = {}) {
   if (!dep.stratagemIds.length) dep.stratagemIds = ['orbital', 'resupply'];
   dep.modifiers = dep.modifiers.filter((id) => MODIFIERS.some((m) => m.id === id)).slice(0, 2);
   state.profile.armorId = dep.armorId;
-  state.profile.ledger.selected = dep.worldId;
+  if (!campaignPlayable) state.profile.ledger.selected = dep.worldId;
   saveProfile();
+  state.campaignRun = campaignPlayable ? campaignMission : null;
   let seed = Date.now() & 0x7fffffff;
   if (params.has('seed')) seed = Number(params.get('seed')) || seed;
   const game = new Game({
@@ -928,6 +1097,9 @@ function startMatch({ silent = false } = {}) {
   refs.manual.classList.add('hidden');
   refs.pause.classList.add('hidden');
   refs.end.classList.add('hidden');
+  refs.campaign.classList.add('hidden');
+  refs.campaignEnding.classList.add('hidden');
+  refs.credits.classList.add('hidden');
   refs.alerts.innerHTML = '';
   refs.announcement.classList.remove('show');
   refs.extractBanner.className = 'hidden';
@@ -935,7 +1107,11 @@ function startMatch({ silent = false } = {}) {
   state.hudClock = 0;
   updateHud();
   const conditionNames = game.modifierIds.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
-  announce('VANGUARD OPS', game.mission.name, `${game.mission.brief}${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
+  if (campaignPlayable) {
+    announce('VANGUARD OPS', campaignMission.title, `${campaignMission.briefing}${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
+  } else {
+    announce('VANGUARD OPS', game.mission.name, `${game.mission.brief}${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
+  }
   pushAlert(`Vanguard-01 deployed — ${WORLDS[game.worldId].name} // ${game.biomeDef.name} // ${game.mission.name}. Weapons free.`, 'info');
   if (!silent) refs.canvas.focus({ preventScroll: true });
 }
@@ -948,11 +1124,13 @@ function returnToTitle() {
   refs.announcement.classList.remove('show');
   refs.extractBanner.className = 'hidden';
   refs.pause.classList.add('hidden'); refs.manual.classList.add('hidden'); refs.end.classList.add('hidden');
+  refs.campaign.classList.add('hidden'); refs.campaignEnding.classList.add('hidden'); refs.credits.classList.add('hidden');
   refs.deployment.classList.add('hidden');
   refs.armory.classList.add('hidden');
   refs.ledger.classList.add('hidden');
   refs.title.classList.remove('hidden');
   refs.app.dataset.mode = 'title';
+  state.campaignRun = null;
   if (state.game) state.game.setFiring(false);
 }
 
@@ -1015,6 +1193,18 @@ function handleKeyDown(e) {
   }
   if (state.modal === 'ledger') {
     if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLedger(); }
+    return;
+  }
+  if (state.modal === 'campaign') {
+    if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCampaign(); }
+    return;
+  }
+  if (state.modal === 'credits') {
+    if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCredits(); }
+    return;
+  }
+  if (state.modal === 'ending') {
+    if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCampaignEnding(); }
     return;
   }
   if (state.modal === 'manual') {
@@ -1153,6 +1343,13 @@ function wireUi() {
   $('#btn-close-armory').addEventListener('click', closeArmory);
   $('#btn-ledger').addEventListener('click', openLedger);
   $('#btn-close-ledger').addEventListener('click', closeLedger);
+  $('#btn-campaign').addEventListener('click', openCampaign);
+  $('#btn-close-campaign').addEventListener('click', closeCampaign);
+  refs.campaign.addEventListener('click', handleCampaignClick);
+  $('#btn-credits-title').addEventListener('click', () => openCredits('title'));
+  $('#btn-close-credits').addEventListener('click', closeCredits);
+  $('#btn-ending-credits').addEventListener('click', () => openCredits('ending'));
+  $('#btn-ending-continue').addEventListener('click', closeCampaignEnding);
   $('#btn-close-deployment').addEventListener('click', closeDeployment);
   $('#btn-deploy').addEventListener('click', () => {
     refs.deployment.classList.add('hidden'); state.modal = null; startMatch();
@@ -1257,7 +1454,10 @@ async function boot() {
   state.renderer.setMouse(0, 0, false);
   window.addEventListener('pointermove', onWindowPointerMove);
   updateHud();
-  window.__ORBITAL_PURGE__ = { state, assets, audio, startMatch, advanceSimulation, openDeployment, renderDeployment, setLanguage: changeLanguage };
+  window.__ORBITAL_PURGE__ = {
+    state, assets, audio, startMatch, advanceSimulation, openDeployment, renderDeployment, setLanguage: changeLanguage,
+    openCampaign, renderCampaign, showCampaignEnding, openCredits, closeCredits, CAMPAIGN,
+  };
   // Ember's player assigns a generic browser title after scripts mount.
   for (const delay of [0, 220, 850]) setTimeout(() => { document.title = t('ORBITAL PURGE — Hive Protocol'); }, delay);
   requestAnimationFrame(frame);

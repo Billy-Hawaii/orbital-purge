@@ -1,0 +1,48 @@
+# ORBITAL PURGE — Credits and attribution
+
+## ORBITAL PURGE
+
+Original game design, code, narrative, worldbuilding, interface and pixel-art
+direction: the ORBITAL PURGE project. *Vanguard Orbital Corps* is a fictional
+in-game organisation. **Campaign I — Fallow Crown** follows *THE LONG LEDGER*
+campaign bible in [`CAMPAIGN_STORYLINES.md`](CAMPAIGN_STORYLINES.md).
+
+## Art — PixelLab
+
+All runtime pixel sprites, animations, VFX frames, icons, biome swatches,
+props and hazard art were generated with **PixelLab** and integrated from
+recorded manifests. Prompt, seed, dimensions, hashes and budget records live
+under [`assets/pixellab/`](../assets/pixellab/). Eight recorded art passes
+total **114.56682 generations**; remaining balance at the last recorded pass
+is **1022.654069337044**. The current campaign uses existing sprites; the four
+Fallow Crown missions have no newly generated PixelLab art in this pass.
+
+## Research and attribution
+
+The supplied Helldivers Wiki snapshot was used for **mechanical and structural
+research only**. No Helldivers names, prose, characters, factions, images,
+audio or other protected content are included. Research notes:
+
+- [`HELLDIVERS_STUDY.md`](HELLDIVERS_STUDY.md)
+- [`RESEARCH_AUDIT.md`](RESEARCH_AUDIT.md)
+- [`CAMPAIGN_STORYLINES.md`](CAMPAIGN_STORYLINES.md) — the original campaign
+  bible, including its explicit wiki-structure / original-IP boundary.
+
+Helldivers is the property of its respective rights holders. ORBITAL PURGE is
+an unaffiliated original work and implies no endorsement.
+
+## Technology and thanks
+
+- Runtime: browser Canvas 2D, Web Audio API and vanilla ES modules.
+- Desktop shell: Electron; build tools include esbuild. Electron and esbuild
+  are used under the MIT license; their notices remain in their packages.
+- Runtime fonts are system fonts; no web fonts are bundled.
+- All sound is synthesized live; there are no third-party recordings.
+- Campaign I mission **RIPE CHIMNEY** is an original four-mission adaptation
+  of the story bible's three-operation Fallow Crown outline.
+
+Thank you to everyone who played, tested and reported issues.
+
+---
+
+*In-game version: title screen → Credits; Campaign ending → View Credits.*

@@ -91,6 +91,7 @@
         <div class="title-actions">
           <button id="btn-start" class="btn btn-primary" type="button"><span>Begin Drop</span><b>SELECT OPERATION</b></button>
           <button id="btn-manual-title" class="btn btn-ghost" type="button">Field Manual</button>
+          <button id="btn-credits-title" class="btn btn-ghost" type="button">Credits</button>
         </div>
         <div class="title-proof">
           <span><i></i> TWIN-STICK COMBAT</span>
@@ -131,10 +132,12 @@
             <div class="rank-bar"><i id="profile-progress"></i></div>
             <small id="profile-xp">0 XP</small>
           </div>
+          <button id="btn-campaign" class="btn btn-ghost btn-small" type="button">Campaign</button>
           <button id="btn-armory" class="btn btn-ghost btn-small" type="button">Armory</button>
           <button id="btn-ledger" class="btn btn-ghost btn-small" type="button">Sector Ledger</button>
           <button id="btn-close-deployment" class="btn btn-ghost btn-small" type="button">Back</button>
         </div>
+        <div id="campaign-strip" class="campaign-strip hidden"></div>
         <div class="deployment-grid">
           <section class="board-panel">
             <div class="board-title"><span>01 / OPERATION</span><small>Select objective</small></div>
@@ -213,6 +216,36 @@
           </section>
         </div>
         <div class="armory-foot">SECTOR LEDGER // ORIGINAL LOCAL CAMPAIGN · KESTREL-9 → MORROW'S ANVIL → CINDER REACH → TALLOW GATE → VELVET NULL → THORNE'S WAKE</div>
+      </div>
+    </section>
+
+    <section id="campaign-screen" class="overlay modal-screen hidden" aria-label="Campaign dossier">
+      <div class="dialog ledger-dialog campaign-dialog">
+        <div class="deployment-head">
+          <div><span class="eyebrow">VANGUARD ORBITAL CORPS // CAMPAIGN ARCHIVE</span><h2>Campaign dossier.</h2></div>
+          <div class="rank-box">
+            <span>OPERATIONS FILED</span>
+            <strong id="campaign-filed" class="requisition-count">0 / 4</strong>
+            <small>THE LONG LEDGER</small>
+          </div>
+          <button id="btn-close-campaign" class="btn btn-ghost btn-small" type="button">Back to Board</button>
+        </div>
+        <p class="armory-lead">The Long Ledger is the Compact's account of Sector 7G. Choose an unlocked operation, prepare the drop, and file the next entry.</p>
+        <div id="campaign-overview" class="campaign-overview"></div>
+        <div class="campaign-layout">
+          <div class="campaign-missions">
+            <div class="board-title"><span>CAMPAIGN I // FALLOW CROWN</span><small>4 missions</small></div>
+            <div id="campaign-mission-list" class="campaign-mission-list"></div>
+          </div>
+          <div class="campaign-brief">
+            <div id="campaign-mission-detail" class="campaign-mission-detail"></div>
+          </div>
+        </div>
+        <div class="campaign-archive">
+          <div class="board-title"><span>FIELD ARCHIVE</span><small>Recovered background</small></div>
+          <div id="campaign-archive" class="campaign-archive-list"></div>
+        </div>
+        <div class="armory-foot">THE LONG LEDGER // CAMPAIGN I: FALLOW CROWN // ORIGINAL LOCAL CAMPAIGN</div>
       </div>
     </section>
 
@@ -309,11 +342,52 @@
           <div><span>DAMAGE TAKEN</span><strong id="stat-damage">0</strong></div>
         </div>
         <div id="end-progress" class="end-progress"></div>
+        <p id="end-memo" class="end-memo hidden"></p>
         <div class="end-actions">
           <button id="btn-again" class="btn btn-primary" type="button"><span>Drop Again</span><b>REDEPLOY</b></button>
           <button id="btn-title-end" class="btn btn-ghost" type="button">Main Menu</button>
         </div>
         <div class="end-foot">ORBITAL PURGE <span>//</span> VANGUARD ORBITAL CORPS AFTER-ACTION</div>
+      </div>
+    </section>
+
+    <section id="campaign-ending" class="overlay campaign-ending hidden" aria-label="Campaign ending">
+      <div class="dialog ending-dialog">
+        <span class="eyebrow" id="ending-eyebrow">CAMPAIGN I // FALLOW CROWN // ENDING</span>
+        <h2 id="ending-title">THE LEDGER REMAINS OPEN</h2>
+        <div id="ending-copy" class="ending-copy"></div>
+        <div class="dialog-actions ending-actions">
+          <button id="btn-ending-credits" class="btn btn-ghost" type="button">View Credits</button>
+          <button id="btn-ending-continue" class="btn btn-primary" type="button"><span>Continue</span><b>AFTER-ACTION</b></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="credits-screen" class="overlay modal-screen hidden" aria-label="Credits and attribution">
+      <div class="dialog credits-dialog">
+        <div class="manual-head">
+          <div><span class="eyebrow">ORBITAL PURGE // CREDITS</span><h2>Credits &amp; attribution.</h2></div>
+          <button id="btn-close-credits" class="btn btn-ghost btn-small" type="button">Close</button>
+        </div>
+        <div class="credits-grid">
+          <section class="credits-card">
+            <span class="manual-num">01</span><h3>ORBITAL PURGE</h3>
+            <p>Original game design, code, narrative, worldbuilding, interface and pixel-art direction: the ORBITAL PURGE project. Vanguard Orbital Corps is a fictional in-game organisation. Campaign I — Fallow Crown follows THE LONG LEDGER story bible.</p>
+          </section>
+          <section class="credits-card">
+            <span class="manual-num">02</span><h3>ART — PIXELLAB</h3>
+            <p>All runtime pixel sprites, animations, VFX frames, icons, biome swatches, props and hazard art were generated with PixelLab and integrated from recorded manifests. Prompt, seed, dimensions, hashes and budget records live under assets/pixellab/. Eight recorded art passes total 114.56682 generations.</p>
+          </section>
+          <section class="credits-card">
+            <span class="manual-num">03</span><h3>RESEARCH &amp; ATTRIBUTION</h3>
+            <p>The Helldivers Wiki snapshot was used for mechanical and structural research only. No Helldivers names, prose, characters, factions, images, audio or other protected content are included. Research notes are in docs/HELLDIVERS_STUDY.md and docs/RESEARCH_AUDIT.md; the original campaign bible is docs/CAMPAIGN_STORYLINES.md. Helldivers is the property of its respective rights holders. ORBITAL PURGE is an unaffiliated original work and implies no endorsement.</p>
+          </section>
+          <section class="credits-card">
+            <span class="manual-num">04</span><h3>TECHNOLOGY &amp; THANKS</h3>
+            <p>Runtime: browser Canvas 2D, Web Audio API and vanilla ES modules. Desktop shell: Electron; build tools include esbuild. Electron and esbuild are used under the MIT license; their notices remain in their packages. Runtime fonts are system fonts. All sound is synthesized live; there are no third-party recordings. Thank you to everyone who played, tested and reported issues.</p>
+          </section>
+        </div>
+        <div class="armory-foot">ORBITAL PURGE // CAMPAIGN I: FALLOW CROWN // ORIGINAL IP • NO AFFILIATION WITH HELLDIVERS</div>
       </div>
     </section>
   </div>

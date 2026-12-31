@@ -402,6 +402,82 @@ async function main() {
   assert.equal(await snap("document.getElementById('objective-text').textContent"), '4 NESTS REMAIN');
   await snap('__ORBITAL_PURGE__.advanceSimulation(0.3)');
 
+  console.log('CAMPAIGN FALLOW CROWN — four missions, unlocks, ending, credits and attribution');
+  await client.clickSelector('#btn-pause');
+  await client.waitFor("__ORBITAL_PURGE__.state.paused === true", { label: 'pause before campaign' });
+  await client.clickSelector('#btn-title-pause');
+  await client.waitFor("__ORBITAL_PURGE__.state.started === false && !document.getElementById('title-screen').classList.contains('hidden')", { label: 'title before campaign' });
+  await client.clickSelector('#btn-credits-title');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'credits'", { label: 'credits from title' });
+  assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*Helldivers Wiki[\s\S]*MIT license/);
+  await client.clickSelector('#btn-close-credits');
+  await client.waitFor("!document.getElementById('title-screen').classList.contains('hidden')", { label: 'title after credits' });
+  await client.clickSelector('#btn-start');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'campaign board' });
+  await client.clickSelector('#btn-campaign');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'campaign'", { label: 'campaign dossier opened' });
+  assert.equal(await snap("document.getElementById('campaign-filed').innerText"), '0 / 4');
+  assert.deepEqual(await snap("[...document.querySelectorAll('[data-campaign-mission]')].map(b=>b.disabled)"), [false, true, true, true]);
+  assert.match(await snap("document.getElementById('campaign-screen').innerText"), /CAMPAIGN I \/\/ FALLOW CROWN[\s\S]*QUIET SEED[\s\S]*THE FOUNDRY CHOIR[\s\S]*RIPE CHIMNEY[\s\S]*FALLOW CROWN/);
+  assert.match(await snap("document.getElementById('campaign-mission-detail').innerText"), /BRIEFING[\s\S]*Clear three Brood Spires above the bleeding seam\.[\s\S]*OBJECTIVES[\s\S]*Destroy 3 Brood Spires above the bleeding seam\.[\s\S]*Reach the landing ring and extract\./);
+  const campaignMissions = [
+    { id: 'quiet-seed', title: 'QUIET SEED', missionId: 'purge' },
+    { id: 'foundry-choir', title: 'THE FOUNDRY CHOIR', missionId: 'uplink' },
+    { id: 'ripe-chimney', title: 'RIPE CHIMNEY', missionId: 'recovery' },
+    { id: 'fallow-crown', title: 'FALLOW CROWN', missionId: 'hatch' },
+  ];
+  for (let index = 0; index < campaignMissions.length; index++) {
+    const campaignMission = campaignMissions[index];
+    if (index > 0) {
+      await client.clickSelector('#btn-campaign');
+      await client.waitFor("__ORBITAL_PURGE__.state.modal === 'campaign'", { label: `campaign dossier before ${campaignMission.id}` });
+      assert.equal(await snap("document.getElementById('campaign-filed').innerText"), `${index} / 4`);
+      assert.equal(await snap(`document.querySelector('[data-campaign-mission="${campaignMission.id}"]').disabled`), false, `${campaignMission.id} should be unlocked`);
+      assert.equal(await snap(`document.querySelector('[data-campaign-mission="${campaignMissions[index - 1].id}"] .campaign-card-state').innerText`), 'COMPLETE');
+    }
+    await client.clickSelector(`[data-campaign-deploy="${campaignMission.id}"]`);
+    await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: `${campaignMission.id} on board` });
+    assert.equal(await snap('__ORBITAL_PURGE__.state.deployment.campaignMissionId'), campaignMission.id);
+    assert.match(await snap("document.getElementById('campaign-strip').innerText"), new RegExp(`${campaignMission.title}`));
+    await client.clickSelector('#btn-deploy');
+    await client.waitFor(`__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.time > 0.3 && __ORBITAL_PURGE__.state.campaignRun?.id === ${JSON.stringify(campaignMission.id)}`, { label: `${campaignMission.id} deployed` });
+    assert.equal(await snap('__ORBITAL_PURGE__.state.game.mission.id'), campaignMission.missionId);
+    await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; g.enemies=[]; g.waveTimer=99999; g._spawnAmbientWave=()=>{ g.waveTimer=99999; }; for(const s of g.spires){ if(!s.alive) continue; if(s.kind==='cache') g._collectCache(s); else if(s.kind==='uplink') g._completeUplink(s); else g._damageSpire(s,9999,'campaign-e2e'); } g.enemies=[]; g._spawnAmbientWave=()=>{ g.waveTimer=99999; }; g.waveTimer=99999; for(const d of ['up','up','down','down']) g.inputArrow(d); g.player.x=g.lz.x; g.player.y=g.lz.y; __ORBITAL_PURGE__.advanceSimulation(22.2); g.player.x=g.lz.x; g.player.y=g.lz.y; __ORBITAL_PURGE__.advanceSimulation(0.6); })()`);
+    await client.waitFor("__ORBITAL_PURGE__.state.game.status === 'ended'", { label: `${campaignMission.id} ends` });
+    await sleep(850);
+    assert.equal(await snap('__ORBITAL_PURGE__.state.game.result'), 'victory');
+    assert.ok(await snap(`__ORBITAL_PURGE__.state.profile.campaign.completed.includes(${JSON.stringify(campaignMission.id)})`));
+    assert.ok(await snap("document.getElementById('end-memo').innerText.length > 0"), `${campaignMission.id} should show its after-action memorandum`);
+    if (index < campaignMissions.length - 1) {
+      assert.equal(await snap("document.getElementById('campaign-ending').classList.contains('hidden')"), true, 'non-final missions must not show the campaign ending');
+      await client.clickSelector('#btn-title-end');
+      await client.waitFor("__ORBITAL_PURGE__.state.started === false", { label: `title after ${campaignMission.id}` });
+      await client.clickSelector('#btn-start');
+      await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: `board after ${campaignMission.id}` });
+    } else {
+      await client.waitFor("!document.getElementById('campaign-ending').classList.contains('hidden')", { label: 'campaign ending' });
+      assert.equal(await snap("document.getElementById('ending-title').innerText"), 'THE LEDGER REMAINS OPEN');
+      assert.match(await snap("document.getElementById('ending-copy').innerText"), /The Crown is ash[\s\S]*Spores carry memory[\s\S]*The Ledger has no column/);
+      await client.clickSelector('#btn-ending-credits');
+      await client.waitFor("__ORBITAL_PURGE__.state.modal === 'credits'", { label: 'credits from ending' });
+      assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*114\.56682[\s\S]*Helldivers Wiki[\s\S]*MIT license[\s\S]*no third-party recordings/);
+      await client.clickSelector('#btn-close-credits');
+      await client.waitFor("__ORBITAL_PURGE__.state.modal === 'ending'", { label: 'ending after credits' });
+      await client.clickSelector('#btn-ending-continue');
+      await client.waitFor("document.getElementById('campaign-ending').classList.contains('hidden') && !document.getElementById('end-screen').classList.contains('hidden')", { label: 'after-action after ending' });
+      assert.match(await snap("document.getElementById('end-memo').innerText"), /The Crown is down[\s\S]*Projected drift: Tallow Gate/);
+      await client.clickSelector('#btn-title-end');
+      await client.waitFor("__ORBITAL_PURGE__.state.started === false", { label: 'title after campaign ending' });
+      await client.clickSelector('#btn-start');
+      await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board after campaign' });
+      await client.clickSelector('#btn-campaign');
+      await client.waitFor("__ORBITAL_PURGE__.state.modal === 'campaign'", { label: 'completed campaign dossier' });
+      assert.equal(await snap("document.getElementById('campaign-filed').innerText"), '4 / 4');
+      assert.deepEqual(await snap("[...document.querySelectorAll('.campaign-mission-card .campaign-card-state')].map(e=>e.innerText)"), ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']);
+      assert.deepEqual(await snap("[...document.querySelectorAll('[data-campaign-mission]')].map(b=>b.disabled)"), [false, false, false, false]);
+    }
+  }
+
   assert.deepEqual(errors, [], 'browser log should be clean');
   console.log('PASS    Orbital Purge interactive browser smoke test');
 }
