@@ -451,10 +451,23 @@ The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 - top-down solo twin-stick combat against alien bugs, friendly fire, and drops into a hostile sector — [Helldivers on Wikipedia](https://en.wikipedia.org/wiki/Helldivers);
 - a two-step stratagem flow: arrow authorization sequence first, then a targeted call — [Destructoid's Helldivers review](https://www.destructoid.com/reviews/review-hell-divers/) describes the arrow-code then beacon-throw pattern;
 - escalating bug pressure and a timed extraction under a final swarm — [Helldivers wiki.gg enemy notes](https://helldivers.wiki.gg/wiki/Helldivers_1:Enemies) and stratagem reference snippets (Fandom returned HTTP 403 during research; no content was copied from it).
-- the Campaign Director pass read the [Helldivers Wiki home](https://helldivers.wiki.gg/), [Missions](https://helldivers.wiki.gg/wiki/Missions) and associated mechanic lists for high-level ideas (mission variety, modifiers, loadout choice and progression). ORBITAL PURGE implements original operations (Purge Protocol / Hatch Cull / Dead Drop), its own conditions, ranks, booster names and numbers; no wiki text, icons, stats, names or media were copied.
+- the Campaign Director pass read the [Helldivers Wiki home](https://helldivers.wiki.gg/), [Missions](https://helldivers.wiki.gg/wiki/Missions) and associated mechanic lists for high-level ideas (mission variety, modifiers, loadout choice and progression). ORBITAL PURGE implements original operations (Purge Protocol / Hatch Cull / Dead Drop / Silent Uplink), its own conditions, ranks, booster names and numbers; no wiki text, icons, stats, names or media were copied.
 
-**Nothing from Helldivers is reused.** No Super Earth/Terminids/SEAF names, logos, armour designs, stratagem names, icons, maps, sounds, music or lifted text. ORBITAL PURGE uses its own Vanguard Orbital Corps, Hive Protocol, Sector 7G, Brood Spires, Skitter/Spitter/Brute taxonomy, codes, sprites, low-detail PixelLab key art and synthesized sounds. Reference reading was for design understanding only.
+**Nothing from Helldivers is reused.** No Super Earth/Terminids/SEAF names, logos, armour designs, stratagem names, icons, maps, sounds, music or lifted text. ORBITAL PURGE uses its own Vanguard Orbital Corps, Hive Protocol, Sector 7G, Brood Spires, Skitter/Spitter/Brute/Shrieker taxonomy, codes, sprites, PixelLab low-detail key art and synthesized sounds. Reference reading was for design understanding only.
 
 ## Prototype scope
 
-Four operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters and the Sentinel Turret stratagem are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. Online co-op, additional enemy species, further support weapons, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
+Four operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters, the Sentinel Turret stratagem and the flying Shrieker are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. More enemy species, further support weapons, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
+
+## Deferred: online co-op
+
+Online **2–4 player co-op** was part of the original recommendation but is intentionally not shipped in this prototype. It cannot be delivered honestly as a client-only change: the Ember player and the Electron wrapper currently serve a single-player page with no authoritative multiplayer service, accounts or matchmaking. A real co-op release needs a different architecture and a separate milestone:
+
+- an authoritative room server that owns each seeded `Game` instance and accepts only player inputs, so clients cannot teleport or forge damage;
+- a lobby/join flow with room codes, ready-up, squad slot and host migration or graceful disconnect;
+- input sequence numbers, deterministic `Game.step(1/60)` lockstep or snapshots, late-join/reconnect and interpolation for latency;
+- shared difficulty and modifiers chosen by the host, individual loadouts and independent stratagem cooldowns;
+- explicit friendly-fire rules, downed/revive (or reinforcement drop) flow, shared samples and squad after-action stats;
+- abuse/rate limiting, telemetry, code signing and a hosted server to operate the service.
+
+The current `Game` class is deterministic, seeded, DOM-free and records events through `drainEvents()`, which is a solid foundation for that server. What is shipped here is **solo play only**; there is no hidden co-op code or claim of network play. The next step would be an authoritative WebSocket server plus a 2-player vertical slice before expanding to four players.
