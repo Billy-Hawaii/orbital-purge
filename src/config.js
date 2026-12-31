@@ -288,6 +288,20 @@ export const DIRECTIVES = [
   { id: 'front-shift', title: 'SHIFT THE FRONT', metric: 'liberation', target: 60, desc: 'Generate 60% local liberation across Sector Ledger fronts this cycle.', rewardXp: 60, rewardReq: 80 },
   { id: 'veteran-contract', title: 'VETERAN CONTRACT', metric: 'veteranMissions', target: 2, desc: 'Extract from 2 Veteran or higher operations this cycle.', rewardXp: 80, rewardReq: 100 },
 ];
+// Offline, non-expiring reward track — no paid tiers, no real-money currency.
+export const SERVICE_TRACK = [
+  { id: 'issue-muzzle', threshold: 2, title: 'MUZZLE BRAKE LICENSE', desc: 'Unlocks the Muzzle Brake attachment.', type: 'attachment', value: 'brake' },
+  { id: 'issue-req-1', threshold: 4, title: 'REQUISITION DRAFT', desc: '+200 Requisition.', type: 'requisition', value: 200 },
+  { id: 'issue-supply', threshold: 6, title: 'SUPPLY RIGGING LICENSE', desc: 'Unlocks the Supply Rigging ship module.', type: 'module', value: 'supply' },
+  { id: 'issue-req-2', threshold: 8, title: 'REQUISITION DRAFT II', desc: '+300 Requisition.', type: 'requisition', value: 300 },
+  { id: 'issue-targeting', threshold: 10, title: 'TARGETING LINK LICENSE', desc: 'Unlocks the Targeting Link ship module.', type: 'module', value: 'targeting' },
+  { id: 'issue-title', threshold: 12, title: 'SERVICE TITLE: LEDGER KEEPER', desc: 'A field title for your profile.', type: 'title', value: 'LEDGER KEEPER' },
+];
+export const EXCHANGE_OFFERS = [
+  { id: 'sample-crate', name: 'SAMPLE CRATE', desc: '+3 banked samples.', costReq: 80, grantSamples: 3 },
+  { id: 'requisition-draft', name: 'REQUISITION DRAFT', desc: '+50 Requisition.', costSamples: 3, grantReq: 50 },
+  { id: 'field-commission', name: 'FIELD COMMISSION', desc: '+25 Vanguard XP.', costReq: 100, grantXp: 25 },
+];
 export const BIOMES = {
   canyon: {
     id: 'canyon', name: 'BASALT CANYON',

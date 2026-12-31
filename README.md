@@ -22,6 +22,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Armory:** three original armor classes with build-defining passives — **VANGUARD ISSUE** (Medium, Steady Hands), **SABLE RUNNER** (Light, Fleetweave) and **IRON BULWARK** (Heavy, Blast Padding). Extraction awards local **Requisition** and banks **samples**; Requisition unlocks armor and weapon attachments, while banked samples + Requisition fund permanent ship modules. The **L-7 LONGSPUR** is a semi-automatic 66-damage precision rifle with 8 / 48 ammo.
 - **Sector Ledger (local campaign):** six original frontier worlds linked in a supply chain. Choose an unlocked front before dropping; each victory adds local liberation (15 + 5 × threat tier + 5 per condition), liberating a world unlocks the next and pays 60 Requisition. Progress is saved only in this profile — no fake global player count or server.
 - **Local Directive & Battle Tracker:** a weekly-rotating offline objective (missions/samples/kills/liberation/veteran operations) with XP+Requisition rewards, plus a personal last-12 extraction/signal-lost log. No global/community claim.
+- **Service Ledger & Requisition Exchange:** victory-extracted **Merit** unlocks a free six-tier reward track in the Armory (attachment/module licenses, Requisition drafts, a profile title). A once-per-week local exchange trades Requisition, samples and XP through three offers. No real-money store.
 - **Biomes & worldgen (latest):** six original biome rules/visuals across six worlds, plus five structural layouts chosen from each world's pool by seed/mission. Layout changes collideable rock grammar, decor, and objective anchor positions; biome changes tint/haze, hazard particles and field rules. Every drop calls the seeded `generateWorld()` and simulation/renderer read that game's generated rocks, landing zone, decor and objective anchors — the old fixed canyon is no longer reused.
 - **World POIs:** every generated map gets three optional places of interest — a hold-to-scan Survey Relay, a walk-over Field Cache and a destructible Brood Clutch. They pay bonus XP/Requisition on extraction, appear on the minimap, and use current PixelLab sprites/procedural markers as placeholders for dedicated biome props.
 - **Fourth stratagem — Sentinel Turret:** a PixelLab-generated autonomous twin-cannon sentry deployed with `↓ → ↑ ↓`; it acquires targets within 520 px for 24 seconds, fires 150 rounds, then expires.
@@ -140,6 +141,35 @@ Extracted samples now bank into the local profile on victory. The Armory's modul
 | **REACTIVE PLATING** | 10 samples + 80 REQ | Damage taken −8% |
 
 Modules are stored in `profile.modules` and applied in the `Game` constructor. They stack multiplicatively with armor/biome/condition multipliers (for example, Orbital Static 1.35 × Targeting Link 0.85). No real-money currency exists. The Armory shows the current Requisition total, banked sample count and the installed/equipped state of each item.
+
+### Service Ledger — free Merit track
+
+Extractions also earn **Merit** (1 for Recruit/Standard, 2 for Veteran/Legend, plus +2 for completing the weekly Local Directive). Merit unlocks a non-expiring, free **Service Ledger** in the Armory; rewards are claimed manually once their threshold is reached and never expire:
+
+| Merit | Reward |
+| ---: | --- |
+| 2 | Muzzle Brake license |
+| 4 | +200 Requisition |
+| 6 | Supply Rigging module license |
+| 8 | +300 Requisition |
+| 10 | Targeting Link module license |
+| 12 | Profile title: **LEDGER KEEPER** |
+
+Licenses add the item to the same owned inventory as direct Requisition/sample purchases; they do not bypass the Armory's equip step for attachments. No real-money tier exists.
+
+### Requisition Exchange — weekly local offers
+
+The Armory also has a local, once-per-cycle **Requisition Exchange** with three original offers (one purchase each per week):
+
+| Offer | Cost | Grant |
+| --- | ---: | --- |
+| **Sample Crate** | 80 Requisition | +3 banked samples |
+| **Requisition Draft** | 3 samples | +50 Requisition |
+| **Field Commission** | 100 Requisition | +25 Vanguard XP |
+
+The exchange cycle is stored in `profile.exchange` and resets with the same UTC-week clock as the Local Directive. It is a resource sink/source inside the local profile, not a real-money store or global market.
+
+![Service Ledger and weekly Requisition Exchange](captures/armory-service.png)
 
 ## Support stratagem loadout
 
@@ -545,9 +575,9 @@ npm run test:balance --prefix orbital-purge
 ```
 
 - **Unit suite — 31 / 31 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, extraction and determinism. Directional/action tests cover cardinal facing and action timers. Carnage tests cover the four-gun arsenal and gore. Campaign tests cover all mission loops, conditions, difficulty/biome rules, starting weapons, boosters, ranks, Sentinel, Shrieker/Burrower, worldgen and all POIs. Armory/loadout tests cover armor passives, Longspur trigger latching, 2-of-3 stratagem selection and attachments/modules modifying spread, recoil, damage, Orbital/Resupply cooldowns and damage reduction.
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It covers generated default world, Orbital Lance and Resupply, swapping Sentinel into the loadout and redeploying, Sentinel auto-fire, Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, Battle Tracker entry, Local Directive reward, opens Armory: 400 test Requisition / 20 banked samples, buys/equips Sable Runner, buys/equips Range Finder (60 REQ), installs Targeting Link (6 samples + 60 REQ) and checks sample/requisition reserves (14 samples / 200 REQ). It opens Sector Ledger (six worlds, two new panels, Anvil ASH VERGE -> unlocked), selects Anvil, launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; confirms 4 nests, 115 HP, 3 stims, armor runner, speed 1.08, attachment optic, spread 0.8, world anvil, biome ash. No console errors or page exceptions.
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It covers generated default world, Orbital Lance and Resupply, swapping Sentinel into the loadout and redeploying, Sentinel auto-fire, Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, Battle Tracker entry, Local Directive reward, opens Armory: 400 test Requisition / 20 banked samples / 12 test Merit, buys/equips Sable Runner, buys/equips Range Finder (60 REQ), installs Targeting Link (6 samples + 60 REQ), claims Muzzle Brake License from the Service Ledger, buys the 80-REQ Sample Crate through the Exchange (finishes 120 REQ / 17 samples), checks DOM states, then Sector Ledger (six worlds, two panels, Anvil ASH VERGE unlocked), selects Anvil and launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; confirms 4 nests, 115 HP, 3 stims, armor runner, speed 1.08, attachment optic, spread 0.8, world anvil, biome ash. No console errors or page exceptions.
 - **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:24–2:32**, killing 122–198 hostiles with 69–180 damage taken. Generated layouts and optional POIs alter the route; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Attachments & modules, revision 19).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900 with 400 test Requisition and 20 test banked samples. Armory showed 4 attachment cards and 3 module cards. Equipping Range Finder cost 60 REQ; installing Targeting Link cost 6 samples + 60 REQ, leaving 280 REQ / 14 samples. Launching the default drop reported attachment `optic`, spread 0.72 (Vanguard 0.9 × Range Finder 0.8), and modules `[targeting]`; no console errors. Screenshot: [`captures/armory.png`](captures/armory.png). Earlier rev18 verified Battle Tracker and Local Directive; rev17 verified stratagem loadout swap.
+- **Live Ember check (Service Ledger & Exchange, revision 20).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900 with 400 test Requisition, 20 test samples and 12 test Merit. Armory rendered 6 service rewards and 3 exchange offers. Claiming the Muzzle Brake License added `brake` to `unlockedAttachments`; buying the Sample Crate cost 80 REQ and added 3 samples, leaving 320 REQ / 23 samples, with `issue-muzzle` claimed and `sample-crate` marked bought for the cycle. No console errors. Screenshot: [`captures/armory-service.png`](captures/armory-service.png). Earlier rev19 verified attachment/module simulation effects; rev18 verified Battle Tracker and Local Directive.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.

@@ -13,6 +13,7 @@ import {
   MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, WORLDS, WORLD_ORDER, BIOMES, DIRECTIVES, rankForXp,
   LOADOUT_STRATAGEMS, STRATAGEM_SLOT_LIMIT,
   ATTACHMENTS, ATTACHMENT_ORDER, MODULES, MODULE_ORDER,
+  SERVICE_TRACK, EXCHANGE_OFFERS,
 } from './config.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -33,6 +34,7 @@ const refs = {
   stratagemLoadout: $('#stratagem-loadout'),
   armoryRequisition: $('#armory-requisition'), armorList: $('#armor-list'),
   armorySamples: $('#armory-samples'), attachmentList: $('#attachment-list'), moduleList: $('#module-list'),
+  armoryMerit: $('#armory-merit'), serviceList: $('#service-list'), exchangeList: $('#exchange-list'),
   ledgerList: $('#ledger-list'), ledgerFront: $('#ledger-front'), ledgerRequisition: $('#ledger-requisition'), ledgerLiberated: $('#ledger-liberated'),
   directiveCard: $('#directive-card'), battleLog: $('#battle-log'),
 };
@@ -60,7 +62,7 @@ const audio = new AudioEngine();
 const params = new URLSearchParams(window.location.search);
 const PROFILE_KEY = 'orbital-purge-profile-v2';
 const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel', stratagemIds: ['orbital', 'resupply'], attachmentId: 'none' });
-const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], attachmentId: 'none', unlockedAttachments: ['none'], modules: [], sampleBank: 0, ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) }, directive: null, battleLog: [] });
+const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], attachmentId: 'none', unlockedAttachments: ['none'], modules: [], sampleBank: 0, merit: 0, ledgerClaimed: [], profileTitle: '', exchange: { cycle: null, bought: [] }, ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) }, directive: null, battleLog: [] });
 const state = {
   game: null, renderer: null, started: false, paused: false, modal: null, manualReturn: 'title',
   keys: new Set(), firingHeld: false, mouse: { sx: 0, sy: 0, inside: false },
@@ -82,6 +84,11 @@ function loadProfile() {
       profile.unlockedAttachments = [...new Set(['none', ...unlockedAttachments])];
       if (!profile.unlockedAttachments.includes(profile.attachmentId) || !ATTACHMENTS[profile.attachmentId]) profile.attachmentId = 'none';
       profile.modules = Array.isArray(profile.modules) ? [...new Set(profile.modules.filter((id) => MODULES[id]))] : [];
+      profile.merit = Math.max(0, Number(profile.merit) || 0);
+      profile.ledgerClaimed = Array.isArray(profile.ledgerClaimed) ? [...new Set(profile.ledgerClaimed.filter((id) => SERVICE_TRACK.some((s) => s.id === id)))] : [];
+      profile.profileTitle = typeof profile.profileTitle === 'string' ? profile.profileTitle : '';
+      const rawExchange = raw.exchange && typeof raw.exchange === 'object' ? raw.exchange : {};
+      profile.exchange = { cycle: String(rawExchange.cycle || ''), bought: Array.isArray(rawExchange.bought) ? [...new Set(rawExchange.bought.filter((id) => EXCHANGE_OFFERS.some((o) => o.id === id)))] : [] };
       const rawLedger = profile.ledger && typeof profile.ledger === 'object' ? profile.ledger : {};
       const liberation = {};
       for (const id of WORLD_ORDER) liberation[id] = Math.max(0, Math.min(100, Number(rawLedger.liberation?.[id]) || 0));
@@ -127,6 +134,11 @@ function ensureDirective(profile) {
   const cycle = directiveCycle();
   if (!profile.directive || profile.directive.cycle !== cycle) profile.directive = { cycle, progress: 0, claimed: false };
   return directiveForCycle(cycle);
+}
+function ensureExchange(profile) {
+  const cycle = directiveCycle();
+  if (!profile.exchange || profile.exchange.cycle !== cycle) profile.exchange = { cycle, bought: [] };
+  return profile.exchange;
 }
 
 function isActive() {
@@ -337,6 +349,7 @@ function renderArmory() {
     </button>`;
   }).join('');
   refs.armorySamples.textContent = String(profile.sampleBank);
+  refs.armoryMerit.textContent = String(profile.merit);
   refs.attachmentList.innerHTML = ATTACHMENT_ORDER.map((id) => {
     const item = ATTACHMENTS[id];
     const owned = profile.unlockedAttachments.includes(id);
@@ -356,6 +369,26 @@ function renderArmory() {
     return `<button type="button" class="mod-card${owned ? ' is-own' : ''}" data-module="${id}"${!owned && !affordable ? ' disabled' : ''}>
       <span class="mod-head"><strong>${esc(item.name)}</strong><small>${esc(action)}</small></span>
       <span class="mod-desc">${esc(item.desc)}</span>
+    </button>`;
+  }).join('');
+  refs.serviceList.innerHTML = SERVICE_TRACK.map((tier) => {
+    const claimed = profile.ledgerClaimed.includes(tier.id);
+    const unlocked = profile.merit >= tier.threshold;
+    const action = claimed ? 'CLAIMED' : unlocked ? 'CLAIM REWARD' : `LOCKED — NEED ${tier.threshold} MERIT`;
+    return `<button type="button" class="mod-card${claimed ? ' is-own' : ''}" data-service="${tier.id}"${claimed || !unlocked ? ' disabled' : ''}>
+      <span class="mod-head"><strong>${esc(tier.title)}</strong><small>${esc(tier.threshold)} MERIT · ${esc(action)}</small></span>
+      <span class="mod-desc">${esc(tier.desc)}</span>
+    </button>`;
+  }).join('');
+  const exchange = ensureExchange(profile);
+  refs.exchangeList.innerHTML = EXCHANGE_OFFERS.map((offer) => {
+    const bought = exchange.bought.includes(offer.id);
+    const cost = [offer.costReq ? `${offer.costReq} REQ` : null, offer.costSamples ? `${offer.costSamples} SAMPLES` : null].filter(Boolean).join(' + ');
+    const affordable = (!offer.costReq || profile.requisition >= offer.costReq) && (!offer.costSamples || profile.sampleBank >= offer.costSamples);
+    const action = bought ? 'BOUGHT THIS WEEK' : affordable ? `BUY — ${cost}` : `NEED ${cost}`;
+    return `<button type="button" class="mod-card${bought ? ' is-own' : ''}" data-exchange="${offer.id}"${bought || !affordable ? ' disabled' : ''}>
+      <span class="mod-head"><strong>${esc(offer.name)}</strong><small>${esc(action)}</small></span>
+      <span class="mod-desc">${esc(offer.desc)}</span>
     </button>`;
   }).join('');
 }
@@ -416,6 +449,33 @@ function handleArmoryClick(event) {
     profile.sampleBank -= item.costSamples;
     profile.requisition -= item.costReq;
     profile.modules.push(id);
+    saveProfile(); audio.click(); renderArmory();
+    return;
+  }
+  const serviceCard = event.target.closest('[data-service]');
+  if (serviceCard && !serviceCard.disabled) {
+    const tier = SERVICE_TRACK.find((t) => t.id === serviceCard.dataset.service);
+    if (!tier || profile.ledgerClaimed.includes(tier.id) || profile.merit < tier.threshold) return;
+    profile.ledgerClaimed.push(tier.id);
+    if (tier.type === 'attachment' && !profile.unlockedAttachments.includes(tier.value)) profile.unlockedAttachments.push(tier.value);
+    else if (tier.type === 'module' && !profile.modules.includes(tier.value)) profile.modules.push(tier.value);
+    else if (tier.type === 'requisition') profile.requisition += tier.value;
+    else if (tier.type === 'title') profile.profileTitle = tier.value;
+    saveProfile(); audio.click(); renderArmory();
+    return;
+  }
+  const exchangeCard = event.target.closest('[data-exchange]');
+  if (exchangeCard && !exchangeCard.disabled) {
+    const offer = EXCHANGE_OFFERS.find((o) => o.id === exchangeCard.dataset.exchange);
+    const exchange = ensureExchange(profile);
+    if (!offer || exchange.bought.includes(offer.id)) return;
+    if ((offer.costReq && profile.requisition < offer.costReq) || (offer.costSamples && profile.sampleBank < offer.costSamples)) return;
+    if (offer.costReq) profile.requisition -= offer.costReq;
+    if (offer.costSamples) profile.sampleBank -= offer.costSamples;
+    if (offer.grantSamples) profile.sampleBank += offer.grantSamples;
+    if (offer.grantReq) profile.requisition += offer.grantReq;
+    if (offer.grantXp) profile.xp += offer.grantXp;
+    exchange.bought.push(offer.id);
     saveProfile(); audio.click(); renderArmory();
   }
 }
@@ -638,6 +698,11 @@ function handleGameOver(result, reason) {
   state.profile.xp += xpGain;
   state.profile.requisition += reqGain;
   if (didWin) state.profile.sampleBank += g.stats.samples;
+  let meritGain = 0;
+  if (didWin) {
+    meritGain = 1 + Math.floor((g.difficulty.tier - 1) / 2);
+    state.profile.merit += meritGain;
+  }
   const world = WORLDS[g.worldId] || WORLDS.kestrel;
   let liberation = state.profile.ledger.liberation[world.id] || 0;
   let ledgerGain = 0, ledgerBonus = 0, unlockedNext = null;
@@ -670,6 +735,8 @@ function handleGameOver(result, reason) {
       state.profile.xp += directiveDef.rewardXp;
       state.profile.requisition += directiveDef.rewardReq;
       directiveBonus = directiveDef.rewardReq;
+      state.profile.merit += 2;
+      meritGain += 2;
     }
   }
   state.profile.battleLog.unshift({
@@ -677,6 +744,7 @@ function handleGameOver(result, reason) {
     text: `${didWin ? 'Extraction' : 'Signal lost'} — ${world.name} // ${g.mission.name} // ${g.difficulty.name}`,
   });
   state.profile.battleLog = state.profile.battleLog.slice(0, 12);
+  ensureExchange(state.profile);
   state.profile.runs += 1;
   if (didWin) state.profile.wins += 1;
   saveProfile();
@@ -708,7 +776,7 @@ function handleGameOver(result, reason) {
   const nextLine = afterRank.next
     ? `${afterRank.next.minXp - state.profile.xp} XP to ${afterRank.next.title}`
     : 'Maximum rank achieved — the Corps salutes you.';
-  const ledgerLine = `${world.name} LEDGER ${liberation}%${ledgerGain ? ` (+${ledgerGain}%)` : ''}${ledgerBonus ? ` · LIBERATED +${ledgerBonus} REQUISITION` : ''}${unlockedNext ? ` · NEXT FRONT ${unlockedNext}` : ''}${didWin ? ` · SAMPLES +${g.stats.samples} BANKED` : ''}`;
+  const ledgerLine = `${world.name} LEDGER ${liberation}%${ledgerGain ? ` (+${ledgerGain}%)` : ''}${ledgerBonus ? ` · LIBERATED +${ledgerBonus} REQUISITION` : ''}${unlockedNext ? ` · NEXT FRONT ${unlockedNext}` : ''}${didWin ? ` · SAMPLES +${g.stats.samples} BANKED · MERIT +${meritGain}` : ''}`;
   const directiveLine = `${directiveDef.title} ${Math.min(directiveDef.target, state.profile.directive.progress)}/${directiveDef.target}${directiveBonus ? ` · DIRECTIVE COMPLETE +${directiveDef.rewardXp} XP / +${directiveBonus} REQ` : ''}`;
   refs.endProgress.innerHTML = `<div class="end-progress-head"><strong>${esc(afterRank.rank.title)} // LEVEL ${afterRank.rank.level}</strong><span>${didWin ? 'VANGUARD XP' : 'SURVIVAL XP'} +${xpGain}${directiveBonus ? ` (+${directiveDef.rewardXp})` : ''}${rankBanner} · REQUISITION +${reqGain}${directiveBonus ? ` (+${directiveBonus})` : ''}</span></div><div class="rank-bar"><i style="width:${Math.round(afterRank.progress * 100)}%"></i></div><small>${nextLine} · ${esc(ledgerLine)} · ${esc(directiveLine)}</small>`;
   clearTimeout(state.endTimer);
@@ -1128,6 +1196,7 @@ function advanceSimulation(seconds) {
 async function boot() {
   state.profile = loadProfile();
   ensureDirective(state.profile);
+  ensureExchange(state.profile);
   state.deployment.armorId = state.profile.armorId || 'vanguard';
   state.deployment.worldId = state.profile.ledger.selected || 'kestrel';
   hydrateAssetImages();
