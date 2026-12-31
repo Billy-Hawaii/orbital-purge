@@ -637,6 +637,14 @@ kbd {
 .campaign-strip .eyebrow { color: #ffbe70; }
 .campaign-strip strong { font-size: 12px; line-height: 1.5; color: #fff1da; }
 .campaign-strip small { font-family: var(--mono); font-size: 8px; line-height: 1.5; color: var(--muted); }
+.campaign-progress { margin: 2px 0 10px; padding: 9px 12px 8px; border: 1px solid rgba(255, 176, 87, 0.24); background: rgba(20, 15, 12, 0.55); }
+.campaign-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.campaign-progress-head .eyebrow { font-size: 8px; }
+.campaign-progress-head strong { font-family: var(--mono); font-size: 15px; letter-spacing: 0.04em; color: #fff1da; }
+.campaign-progress-bar { height: 5px; margin: 7px 0 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.campaign-progress-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb057, #c6ff78); transition: width 240ms ease; }
+.campaign-progress small { display: flex; align-items: baseline; gap: 6px; font-family: var(--mono); font-size: 7.5px; letter-spacing: 0.06em; color: var(--muted); }
+.campaign-progress small b { font-size: 9px; font-weight: 600; letter-spacing: 0.04em; color: #fff1da; }
 .campaign-active-mission { cursor: default; transform: none !important; }
 .campaign-active-mission:hover { transform: none !important; }
 .choice-btn:disabled, .modifier-btn:disabled { opacity: 0.58; cursor: not-allowed; }

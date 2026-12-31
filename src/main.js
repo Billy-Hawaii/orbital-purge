@@ -42,7 +42,7 @@ const refs = {
   btnSound: $('#btn-sound'), endTitle: $('#end-title'), endEyebrow: $('#end-eyebrow'), endSubtitle: $('#end-subtitle'), endMeta: $('#end-meta'), endProgress: $('#end-progress'), endMemo: $('#end-memo'),
   statTime: $('#stat-time'), statSpires: $('#stat-spires'), statKills: $('#stat-kills'), statAccuracy: $('#stat-accuracy'), statSamples: $('#stat-samples'), statDamage: $('#stat-damage'),
   profileRank: $('#profile-rank'), profileProgress: $('#profile-progress'), profileXp: $('#profile-xp'),
-  missionList: $('#mission-list'), difficultyList: $('#difficulty-list'), modifierList: $('#modifier-list'), loadoutWeapons: $('#loadout-weapons'), loadoutPerks: $('#loadout-perks'), deploymentSummary: $('#deployment-summary'),
+  campaignProgress: $('#campaign-progress'), missionList: $('#mission-list'), difficultyList: $('#difficulty-list'), modifierList: $('#modifier-list'), loadoutWeapons: $('#loadout-weapons'), loadoutPerks: $('#loadout-perks'), deploymentSummary: $('#deployment-summary'),
   stratagemLoadout: $('#stratagem-loadout'),
   armoryRequisition: $('#armory-requisition'), armorList: $('#armor-list'),
   armorySamples: $('#armory-samples'), attachmentList: $('#attachment-list'), moduleList: $('#module-list'),
@@ -309,6 +309,12 @@ function renderDeployment() {
   refs.profileXp.textContent = `${profile.xp} XP${profile.wins ? ` · ${profile.wins}/${profile.runs} EXTRACTIONS` : profile.runs ? ` · ${profile.runs} DROPS` : ''}`;
   refs.profileProgress.style.width = `${Math.round(rs.progress * 100)}%`;
 
+  const completedCampaignCount = profile.campaign.completed.length;
+  const upcomingMission = nextCampaignMission(profile.campaign.completed);
+  refs.campaignProgress.innerHTML = `<div class="campaign-progress-head"><span class="eyebrow">CAMPAIGN ${esc(CAMPAIGN.order)} // ${esc(CAMPAIGN.title)}</span><strong>${completedCampaignCount} / ${CAMPAIGN.missions.length}</strong></div>
+    <div class="campaign-progress-bar"><i style="width:${Math.round((completedCampaignCount / CAMPAIGN.missions.length) * 100)}%"></i></div>
+    <small>${upcomingMission ? 'NEXT MISSION' : 'CAMPAIGN COMPLETE'}<b>${upcomingMission ? esc(upcomingMission.title) : ''}</b></small>`;
+
   refs.missionList.innerHTML = CAMPAIGN.missions.map((missionEntry, index) => {
     const missionUnlocked = isCampaignMissionUnlocked(missionEntry.id, profile.campaign.completed);
     const missionDone = profile.campaign.completed.includes(missionEntry.id);
@@ -317,7 +323,7 @@ function renderDeployment() {
     <button type="button" class="mission-card${missionEntry.id === campaignMission.id ? ' is-selected' : ''}${missionDone ? ' is-done' : ''}" data-deployment-campaign="${esc(missionEntry.id)}" aria-pressed="${missionEntry.id === campaignMission.id}"${missionUnlocked ? '' : ' disabled'}>
       <strong>${esc(missionEntry.title)}</strong><span class="mission-code">${esc(missionEntry.code)}</span>
       <small>${esc(missionEntry.briefing)}</small>
-      <span class="mission-reward">${esc(WORLDS[missionEntry.worldId].name)}${missionDone ? ' · COMPLETE' : ''}</span>
+      <span class="mission-reward">${esc(WORLDS[missionEntry.worldId].name)}${missionDone ? ' · COMPLETE' : missionUnlocked ? ' · READY' : ''}</span>
       ${missionUnlocked ? '' : `<span class="mission-lock"><span>LOCKED — COMPLETE</span><strong>${esc(requiredMission.title)}</strong></span>`}
     </button>`;
   }).join('');

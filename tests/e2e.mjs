@@ -137,6 +137,7 @@ async function main() {
   assert.match(await snap("document.getElementById('profile-rank').textContent"), /CADET \/\/ LEVEL 1/);
   assert.match(await snap("document.getElementById('mission-list').innerText"), /QUIET SEED[\s\S]*THE FOUNDRY CHOIR[\s\S]*RIPE CHIMNEY[\s\S]*FALLOW CROWN/);
   assert.doesNotMatch(await snap("document.getElementById('mission-list').innerText"), /PURGE PROTOCOL|HATCH CULL|DEAD DROP|SILENT UPLINK/, 'the old four free-play mission type cards are removed from the board');
+  assert.match(await snap("document.getElementById('campaign-progress').innerText"), /0 \/ 4[\s\S]*NEXT MISSION[\s\S]*QUIET SEED/, 'board shows campaign completion progress and next mission');
   await client.clickSelector('#btn-deploy');
   await client.waitFor('__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.time > 0.15', { label: 'match start' });
   assert.equal(await snap("document.getElementById('title-screen').classList.contains('hidden')"), true);
@@ -440,6 +441,7 @@ async function main() {
   for (let index = 0; index < campaignMissions.length; index++) {
     const campaignMission = campaignMissions[index];
     if (index > 0) {
+      assert.match(await snap("document.getElementById('campaign-progress').innerText"), new RegExp(`${index} / 4`), 'board progress reflects completed missions');
       await client.clickSelector('#btn-campaign');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'campaign'", { label: `campaign dossier before ${campaignMission.id}` });
       assert.equal(await snap("document.getElementById('campaign-filed').innerText"), `${index} / 4`);
@@ -488,6 +490,7 @@ async function main() {
       await client.waitFor("__ORBITAL_PURGE__.state.started === false", { label: 'title after campaign ending' });
       await client.clickSelector('#btn-start');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board after campaign' });
+      assert.match(await snap("document.getElementById('campaign-progress').innerText"), /4 \/ 4[\s\S]*CAMPAIGN COMPLETE/, 'board shows completed campaign');
       await client.clickSelector('#btn-campaign');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'campaign'", { label: 'completed campaign dossier' });
       assert.equal(await snap("document.getElementById('campaign-filed').innerText"), '4 / 4');
