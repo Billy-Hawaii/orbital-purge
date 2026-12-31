@@ -1,0 +1,43 @@
+{
+  "name": "ORBITAL PURGE Armory pass",
+  "startedAt": "2026-12-31T08:39:19.560Z",
+  "spec": "orbital-purge/tools/pixellab-armory.mjs",
+  "balance": {
+    "previousBalance": 1048.654069337044,
+    "startingGenerations": 1048.654069337044,
+    "lastSeenGenerations": 1047.654069337044,
+    "spent": 1,
+    "checkedAt": "2026-12-31T08:39:29.650Z"
+  },
+  "assets": {
+    "weapon-longspur": {
+      "title": "L-7 Longspur precision rifle icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "armory/art/weapon-longspur.png",
+      "files": [
+        {
+          "file": "armory/art/weapon-longspur.png",
+          "bytes": 1601,
+          "sha256": "5c3b40ce0bf265f84c4c83d98d39e2ca687e2bc6d8ed57a4d4ad0c161acc64ae",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T08:39:28.197Z",
+      "seed": 96001,
+      "prompt": "Side-view pixel art weapon icon of the L-7 Longspur, a precision semi-automatic marksman rifle: long slender dark-gunmetal barrel with a narrow scope, hazard-orange stripe, pale steel receiver and skeletal olive stock. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    }
+  },
+  "files": [
+    {
+      "file": "armory/art/weapon-longspur.png",
+      "bytes": 1601,
+      "sha256": "5c3b40ce0bf265f84c4c83d98d39e2ca687e2bc6d8ed57a4d4ad0c161acc64ae",
+      "width": 64,
+      "height": 64
+    }
+  ],
+  "updatedAt": "2026-12-31T08:39:29.650Z"
+}

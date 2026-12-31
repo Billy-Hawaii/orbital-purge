@@ -98,7 +98,7 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.state.started'), false, 'board must not start the simulation');
   assert.equal(await snap("document.querySelectorAll('#mission-list [data-mission]').length"), 4);
   assert.equal(await snap("document.querySelectorAll('#difficulty-list [data-difficulty]').length"), 4);
-  assert.equal(await snap("document.querySelectorAll('#loadout-weapons [data-weapon]').length"), 3);
+  assert.equal(await snap("document.querySelectorAll('#loadout-weapons [data-weapon]').length"), 4);
   assert.match(await snap("document.getElementById('profile-rank').textContent"), /CADET \/\/ LEVEL 1/);
   assert.match(await snap("document.getElementById('mission-list').innerText"), /PURGE PROTOCOL[\s\S]*HATCH CULL[\s\S]*DEAD DROP[\s\S]*SILENT UPLINK/);
   await client.clickSelector('#btn-deploy');
@@ -220,7 +220,7 @@ async function main() {
   await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.status === 'playing' && __ORBITAL_PURGE__.state.game.time > 0.12", { label: 'rematch started' });
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.stats.kills'), 0);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.enemies.length'), 12);
-  console.log('WEAPONS 1/2/3 switches three separately ammo-tracked guns and updates the HUD');
+  console.log('WEAPONS 1/2/3/4 switches four separately ammo-tracked guns and updates the HUD');
   await client.pressKey('Digit2', '2', 50);
   await client.waitFor("__ORBITAL_PURGE__.state.game.player.weapon === 'ripper'", { label: 'Ripper selected' });
   await client.waitFor("document.getElementById('weapon-name').textContent === 'MK-2 RIPPER'", { label: 'Ripper HUD name' });
@@ -232,6 +232,13 @@ async function main() {
   await client.waitFor("document.getElementById('weapon-name').textContent === 'M-90 GRINDER'", { label: 'Grinder HUD name' });
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.ammo'), 80);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.reserve'), 320);
+  await client.pressKey('Digit4', '4', 52);
+  await client.waitFor("__ORBITAL_PURGE__.state.game.player.weapon === 'longspur'", { label: 'Longspur selected' });
+  await client.waitFor("document.getElementById('weapon-name').textContent === 'L-7 LONGSPUR'", { label: 'Longspur HUD name' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.ammo'), 8);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.reserve'), 48);
+  assert.match(await snap("document.getElementById('weapon-icon').src"), /weapon-longspur/);
+  assert.equal(await snap("document.getElementById('weapon-state').textContent"), 'PRECISION');
   await client.pressKey('Digit1', '1', 49);
   await client.waitFor("__ORBITAL_PURGE__.state.game.player.weapon === 'rifle'", { label: 'Rifle selected again' });
   await client.waitFor("document.getElementById('weapon-name').textContent === 'VK-7 PULSE RIFLE'", { label: 'Rifle HUD name' });
@@ -245,6 +252,7 @@ async function main() {
   assert.match(manualText, /ORBITAL LANCE[\s\S]*↑ → ↓[\s\S]*EXTRACTION/);
   assert.match(manualText, /SENTINEL TURRET[\s\S]*↓ → ↑ ↓/);
   assert.match(manualText, /Ripper shotgun \/ Grinder chaingun/);
+  assert.match(manualText, /L-7 LONGSPUR/);
   await client.clickSelector('#btn-close-manual');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === null && !document.getElementById('pause-screen').classList.contains('hidden')", { label: 'manual closed back to pause' });
   await client.clickSelector('#btn-resume');
@@ -265,10 +273,22 @@ async function main() {
   await client.clickSelector('#btn-title-pause');
   await client.waitFor("__ORBITAL_PURGE__.state.started === false && !document.getElementById('title-screen').classList.contains('hidden')", { label: 'back at title' });
   // Advance the profile enough to prove the first booster unlock in the real UI.
-  await snap(`(() => { const S=__ORBITAL_PURGE__.state; S.profile.xp=Math.max(S.profile.xp,120); S.profile.runs=Math.max(S.profile.runs,1); S.profile.wins=Math.max(S.profile.wins,1); localStorage.setItem('orbital-purge-profile-v2', JSON.stringify(S.profile)); })()`);
+  await snap(`(() => { const S=__ORBITAL_PURGE__.state; S.profile.xp=Math.max(S.profile.xp,120); S.profile.runs=Math.max(S.profile.runs,1); S.profile.wins=Math.max(S.profile.wins,1); S.profile.requisition=Math.max(S.profile.requisition,200); localStorage.setItem('orbital-purge-profile-v2', JSON.stringify(S.profile)); })()`);
   await client.clickSelector('#btn-start');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'second deployment board' });
   assert.match(await snap("document.getElementById('profile-rank').textContent"), /VANGUARD \/\/ LEVEL 2/);
+  console.log('ARMORY buy and equip the Sable Runner using extraction Requisition');
+  await client.clickSelector('#btn-armory');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'armory' && !document.getElementById('armory-screen').classList.contains('hidden')", { label: 'armory opened' });
+  assert.equal(await snap("document.querySelectorAll('#armor-list [data-armor]').length"), 3);
+  assert.equal(await snap("document.getElementById('armory-requisition').textContent"), '200');
+  await client.clickSelector('[data-armor="runner"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.profile.unlockedArmor.includes('runner') && __ORBITAL_PURGE__.state.deployment.armorId === 'runner'", { label: 'runner unlocked and equipped' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 120);
+  assert.match(await snap("document.getElementById('armor-list').innerText"), /SABLE RUNNER[\s\S]*EQUIPPED/);
+  await client.clickSelector('#btn-close-armory');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'back on board' });
+  assert.match(await snap("document.getElementById('deployment-summary').innerText"), /SABLE RUNNER/);
   await client.clickSelector('[data-mission="hatch"]');
   await client.clickSelector('[data-difficulty="veteran"]');
   await client.clickSelector('[data-modifier="ironhide"]');
@@ -284,6 +304,8 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.weapon'), 'grinder');
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.maxHp'), 115);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.stims'), 3);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.armorDef.id'), 'runner');
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.speedMult'), 1.08);
   assert.equal(await snap("document.getElementById('objective-kicker').textContent"), 'HATCH CULL');
   assert.equal(await snap("document.querySelectorAll('#spire-pips i').length"), 4);
   assert.equal(await snap("document.getElementById('objective-text').textContent"), '4 NESTS REMAIN');

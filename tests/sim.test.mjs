@@ -6,7 +6,7 @@ import { CARDINAL_DIRECTIONS, directionFromAngle, directionFromVector } from '..
 import {
   PLAYER_DEF, ENEMY_DEFS, LZ, EXTRACTION_TIME, RESUPPLY_DELAY,
   STRATAGEMS, ROCKS, ORBITAL_DELAY, ORBITAL_UNIT_DAMAGE,
-  ACTION_TIMERS, WEAPON_DEFS, MISSIONS, DIFFICULTIES, PERKS, RANKS, rankForXp,
+  ACTION_TIMERS, WEAPON_DEFS, MISSIONS, DIFFICULTIES, PERKS, ARMORS, ARMOR_ORDER, RANKS, rankForXp,
 } from '../src/config.js';
 
 function quietGame(seed = 12345) {
@@ -402,13 +402,14 @@ test('attack and defend action states are triggered by real gameplay beats', () 
   assert.equal(br.defendAnimTimer, 0);
 });
 
-test('three-weapon arsenal: switching, separate ammo pools, shotgun pellets and grinder fire rate', () => {
+test('four-weapon arsenal: switching, separate ammo pools, shotgun pellets, grinder fire rate and Longspur cycling', () => {
   const g = quietGame();
   g.enemies = [];
   const p = g.player;
   assert.equal(p.weapon, 'rifle');
   assert.equal(p.arsenal.ripper.ammo, WEAPON_DEFS.ripper.magSize);
   assert.equal(p.arsenal.grinder.reserve, WEAPON_DEFS.grinder.reserveMax);
+  assert.equal(p.arsenal.longspur.ammo, WEAPON_DEFS.longspur.magSize);
   g.setAim(p.x + 200, p.y);
   g.setFiring(true); run(g, 0.08); g.setFiring(false);
   assert.ok(p.ammo < 24);
@@ -439,7 +440,9 @@ test('three-weapon arsenal: switching, separate ammo pools, shotgun pellets and 
   g.setFiring(true); run(g, 0.5); g.setFiring(false);
   assert.ok(g.stats.shotsFired - shotsBeforeGrinder >= 4, 'the grinder fires much faster than a rifle');
   assert.equal(g.cycleWeapon(1), true);
-  assert.equal(p.weapon, 'rifle', 'wheel/Q cycles back to rifle after grinder');
+  assert.equal(p.weapon, 'longspur', 'wheel/Q cycles grinder → longspur');
+  assert.equal(g.cycleWeapon(1), true);
+  assert.equal(p.weapon, 'rifle', 'wheel/Q cycles longspur → rifle');
   // Switching away from a reload cancels it without losing the stored magazine.
   g.switchWeapon('ripper'); p.ammo = 1; g.startReload();
   assert.ok(p.reloadTimer > 0);
@@ -643,4 +646,44 @@ test('Shrieker flies over rocks to dive at the trooper and appears in nest defen
   hatch.enemies = []; hatch.waveTimer = 99999;
   hatch._damageSpire(hatch.spires[0], 999, 'test');
   assert.ok(hatch.enemies.some((e) => e.type === 'shrieker'), 'Hatch Cull nest defenders include a Shrieker');
+});
+
+test('L-7 Longspur is a semi-automatic high-damage marksman rifle', () => {
+  const g = new Game({ seed: 321, weaponId: 'longspur' });
+  g.enemies = []; g.waveTimer = 99999;
+  const p = g.player;
+  assert.equal(p.weapon, 'longspur');
+  assert.equal(p.ammo, 8);
+  assert.equal(p.reserve, 48);
+  assert.equal(WEAPON_DEFS.longspur.damage, 66);
+  assert.equal(WEAPON_DEFS.longspur.semi, true);
+  g.setAim(p.x + 200, p.y);
+  g.setFiring(true); run(g, 0.55);
+  assert.equal(p.ammo, 7, 'holding the trigger fires only one precision shot');
+  g.setFiring(false); g.step(1 / 60); g.setFiring(true); g.step(1 / 60);
+  assert.equal(p.ammo, 6, 'releasing and pulling again fires the next shot');
+  g.setFiring(false);
+});
+
+test('Armory armor passives: Vanguard reload/spread, Sable Runner speed/dash, Iron Bulwark damage reduction', () => {
+  const base = new Game({ seed: 11, armorId: 'vanguard' });
+  base.enemies = []; base.waveTimer = 99999;
+  const p = base.player;
+  assert.equal(p.armorDef.id, 'vanguard');
+  assert.equal(p.speedMult, 1);
+  assert.equal(p.reloadMult, 0.85);
+  assert.equal(p.spreadMult, 0.9);
+  p.ammo = 0; p.reserve = 100;
+  base.startReload();
+  assert.ok(Math.abs(p.reloadTimer - WEAPON_DEFS.rifle.reloadTime * 0.85) < 1e-9, 'Vanguard Issue reloads faster');
+  const runner = new Game({ seed: 11, armorId: 'runner' });
+  assert.equal(runner.player.speedMult, 1.08);
+  assert.equal(runner.player.dashCooldownMult, 0.8);
+  const bulwark = new Game({ seed: 11, armorId: 'bulwark' });
+  assert.equal(bulwark.player.damageTakenMult, 0.8);
+  assert.equal(bulwark.player.speedMult, 0.92);
+  const hpBefore = bulwark.player.hp;
+  bulwark.damagePlayer(20, bulwark.player.x, bulwark.player.y, 'test');
+  assert.equal(hpBefore - bulwark.player.hp, 16, 'Iron Bulwark reduces incoming damage by 20%');
+  assert.ok(ARMOR_ORDER.length === 3 && ARMORS.vanguard.cost === 0 && ARMORS.runner.cost > 0);
 });

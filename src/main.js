@@ -10,14 +10,14 @@ import { ENEMY_ART } from './enemy-assets.js';
 import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
-  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, rankForXp,
+  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, rankForXp,
 } from './config.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const refs = {
   app: $('#app'), canvas: $('#game-canvas'), minimap: $('#minimap'),
   title: $('#title-screen'), manual: $('#manual-screen'), pause: $('#pause-screen'), end: $('#end-screen'),
-  deployment: $('#deployment-screen'),
+  deployment: $('#deployment-screen'), armory: $('#armory-screen'),
   hudSamples: $('#hud-samples'), hudTime: $('#hud-time'), pips: [], objectiveText: $('#objective-text'), objectiveKicker: $('#objective-kicker'),
   hpText: $('#hp-text'), hpFill: $('#hp-fill'), hpBar: $('.hp-bar'), stimCount: $('#stim-count'), grenadeCount: $('#grenade-count'), dashState: $('#dash-state'),
   ammoText: $('#ammo-text'), reloadFill: $('#reload-fill'), weaponState: $('#weapon-state'),
@@ -28,6 +28,7 @@ const refs = {
   statTime: $('#stat-time'), statSpires: $('#stat-spires'), statKills: $('#stat-kills'), statAccuracy: $('#stat-accuracy'), statSamples: $('#stat-samples'), statDamage: $('#stat-damage'),
   profileRank: $('#profile-rank'), profileProgress: $('#profile-progress'), profileXp: $('#profile-xp'),
   missionList: $('#mission-list'), difficultyList: $('#difficulty-list'), modifierList: $('#modifier-list'), loadoutWeapons: $('#loadout-weapons'), loadoutPerks: $('#loadout-perks'), deploymentSummary: $('#deployment-summary'),
+  armoryRequisition: $('#armory-requisition'), armorList: $('#armor-list'),
 };
 
 const assetOverride = window.__ORBITAL_PURGE_ASSETS__ || null;
@@ -51,8 +52,8 @@ const ART = {
 const audio = new AudioEngine();
 const params = new URLSearchParams(window.location.search);
 const PROFILE_KEY = 'orbital-purge-profile-v2';
-const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard' });
-const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0 });
+const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard' });
+const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'] });
 const state = {
   game: null, renderer: null, started: false, paused: false, modal: null, manualReturn: 'title',
   keys: new Set(), firingHeld: false, mouse: { sx: 0, sy: 0, inside: false },
@@ -63,7 +64,14 @@ const state = {
 function loadProfile() {
   try {
     const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
-    if (raw && Number.isFinite(raw.xp)) return { ...defaultProfile(), ...raw, xp: Math.max(0, raw.xp) };
+    if (raw && Number.isFinite(raw.xp)) {
+      const profile = { ...defaultProfile(), ...raw, xp: Math.max(0, raw.xp) };
+      profile.requisition = Math.max(0, Number(profile.requisition) || 0);
+      const unlocked = Array.isArray(profile.unlockedArmor) ? profile.unlockedArmor.filter((id) => ARMORS[id]) : [];
+      profile.unlockedArmor = [...new Set(['vanguard', ...unlocked])];
+      if (!profile.unlockedArmor.includes(profile.armorId) || !ARMORS[profile.armorId]) profile.armorId = 'vanguard';
+      return profile;
+    }
   } catch { /* localStorage may be unavailable in a restricted embed */ }
   return defaultProfile();
 }
@@ -192,6 +200,7 @@ function renderDeployment() {
   const profile = state.profile;
   const rs = rankState();
   if ((PERKS[d.perkId]?.minRank || 1) > rs.rank.level) d.perkId = 'standard';
+  if (!ARMORS[d.armorId] || !profile.unlockedArmor.includes(d.armorId)) d.armorId = 'vanguard';
   const mission = selectedMission();
   const difficulty = DIFFICULTIES.find((x) => x.id === d.difficultyId) || DIFFICULTIES[1];
 
@@ -220,7 +229,7 @@ function renderDeployment() {
     const def = WEAPON_DEFS[id];
     const label = def.name.replace('PULSE RIFLE', 'PULSE');
     return `<button type="button" class="loadout-weapon${id === d.weaponId ? ' is-selected' : ''}" data-weapon="${esc(id)}" aria-pressed="${id === d.weaponId}">
-      <img src="${esc(assetUrl(def.icon))}" alt=""><strong>${esc(label)}</strong><small>${id === 'rifle' ? 'AUTO' : id === 'ripper' ? 'SPREAD' : 'HEAVY'}</small>
+      <img src="${esc(assetUrl(def.icon))}" alt=""><strong>${esc(label)}</strong><small>${esc(def.hudState)}</small>
     </button>`;
   }).join('');
 
@@ -234,7 +243,7 @@ function renderDeployment() {
 
   const conditions = d.modifiers.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   const estimate = Math.round(mission.xpBase * difficulty.xpMult * (1 + 0.15 * d.modifiers.length));
-  refs.deploymentSummary.innerHTML = `<strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)}<br>
+  refs.deploymentSummary.innerHTML = `<strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)}<br>
     ${conditions.length ? `CONDITIONS: ${esc(conditions.join(' · '))}` : 'CLEAN DROP — no tactical conditions.'} · deployment yield <strong>~${estimate} XP</strong>${profile.wins ? ` · ${profile.wins} extraction${profile.wins === 1 ? '' : 's'}` : ''}`;
 }
 
@@ -253,6 +262,58 @@ function closeDeployment() {
   refs.deployment.classList.add('hidden');
   if (state.modal === 'deployment') state.modal = null;
   if (!state.started) refs.title.classList.remove('hidden');
+}
+
+function renderArmory() {
+  const profile = state.profile;
+  refs.armoryRequisition.textContent = String(profile.requisition);
+  refs.armorList.innerHTML = ARMOR_ORDER.map((id) => {
+    const armor = ARMORS[id];
+    const owned = profile.unlockedArmor.includes(id);
+    const selected = state.deployment.armorId === id;
+    const affordable = owned || profile.requisition >= armor.cost;
+    const action = owned ? (selected ? 'EQUIPPED' : 'EQUIP') : (affordable ? `UNLOCK — ${armor.cost} REQ` : `NEED ${armor.cost} REQ`);
+    return `<button type="button" class="armor-card armor-${id}${selected ? ' is-selected' : ''}" data-armor="${id}" aria-pressed="${selected}"${!affordable ? ' disabled' : ''}>
+      <span class="armor-card-head"><strong>${esc(armor.name)}</strong><em>${esc(armor.className)}</em></span>
+      <span class="armor-passive">${esc(armor.passive)}</span>
+      <span class="armor-desc">${esc(armor.desc)}</span>
+      <span class="armor-action">${esc(action)}</span>
+    </button>`;
+  }).join('');
+}
+
+function openArmory() {
+  if (state.started || state.modal !== 'deployment') return;
+  state.modal = 'armory';
+  refs.deployment.classList.add('hidden');
+  refs.armory.classList.remove('hidden');
+  renderArmory();
+}
+
+function closeArmory() {
+  refs.armory.classList.add('hidden');
+  state.modal = 'deployment';
+  refs.deployment.classList.remove('hidden');
+  renderDeployment();
+}
+
+function handleArmoryClick(event) {
+  const card = event.target.closest('[data-armor]');
+  if (!card || card.disabled) return;
+  const id = card.dataset.armor;
+  const armor = ARMORS[id];
+  const profile = state.profile;
+  if (!armor) return;
+  if (!profile.unlockedArmor.includes(id)) {
+    if (profile.requisition < armor.cost) return;
+    profile.requisition -= armor.cost;
+    profile.unlockedArmor.push(id);
+  }
+  state.deployment.armorId = id;
+  profile.armorId = id;
+  saveProfile();
+  audio.click();
+  renderArmory();
 }
 
 function handleDeploymentClick(event) {
@@ -319,7 +380,9 @@ function handleEvents(events) {
           ? 'MK-2 RIPPER — seven-pellet close-range shredder. Expect gore.'
           : event.weapon === 'grinder'
             ? 'M-90 GRINDER — heavy rotary cannon. Hold the trigger.'
-            : 'VK-7 PULSE RIFLE — balanced automatic.';
+            : event.weapon === 'longspur'
+              ? 'L-7 LONGSPUR — precision marksman rifle. One shot per trigger pull.'
+              : 'VK-7 PULSE RIFLE — balanced automatic.';
         toast(line);
         break;
       }
@@ -376,7 +439,9 @@ function handleGameOver(result, reason) {
   const conditions = g.modifierIds.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   const baseXp = didWin ? g.mission.xpBase : Math.round(g.mission.xpBase * 0.3);
   const xpGain = Math.round(baseXp * g.difficulty.xpMult * (1 + 0.15 * g.modifierIds.length)) + (didWin ? g.stats.samples * 5 : 0);
+  const reqGain = Math.round((didWin ? 30 + g.mission.xpBase * 0.25 : 5) * g.difficulty.xpMult * (1 + 0.15 * g.modifierIds.length));
   state.profile.xp += xpGain;
+  state.profile.requisition += reqGain;
   state.profile.runs += 1;
   if (didWin) state.profile.wins += 1;
   saveProfile();
@@ -408,7 +473,7 @@ function handleGameOver(result, reason) {
   const nextLine = afterRank.next
     ? `${afterRank.next.minXp - state.profile.xp} XP to ${afterRank.next.title}`
     : 'Maximum rank achieved — the Corps salutes you.';
-  refs.endProgress.innerHTML = `<div class="end-progress-head"><strong>${esc(afterRank.rank.title)} // LEVEL ${afterRank.rank.level}</strong><span>${didWin ? 'VANGUARD XP' : 'SURVIVAL XP'} +${xpGain}${rankBanner}</span></div><div class="rank-bar"><i style="width:${Math.round(afterRank.progress * 100)}%"></i></div><small>${nextLine}</small>`;
+  refs.endProgress.innerHTML = `<div class="end-progress-head"><strong>${esc(afterRank.rank.title)} // LEVEL ${afterRank.rank.level}</strong><span>${didWin ? 'VANGUARD XP' : 'SURVIVAL XP'} +${xpGain}${rankBanner} · REQUISITION +${reqGain}</span></div><div class="rank-bar"><i style="width:${Math.round(afterRank.progress * 100)}%"></i></div><small>${nextLine}</small>`;
   clearTimeout(state.endTimer);
   state.endTimer = setTimeout(() => {
     if (state.started && state.game?.status === 'ended') refs.end.classList.remove('hidden');
@@ -496,12 +561,15 @@ function startMatch({ silent = false } = {}) {
   if (!DIFFICULTIES.some((d) => d.id === dep.difficultyId)) dep.difficultyId = 'standard';
   if (!WEAPON_DEFS[dep.weaponId]) dep.weaponId = 'rifle';
   if ((PERKS[dep.perkId]?.minRank || 1) > rankState().rank.level) dep.perkId = 'standard';
+  if (!ARMORS[dep.armorId] || !state.profile.unlockedArmor.includes(dep.armorId)) dep.armorId = 'vanguard';
   dep.modifiers = dep.modifiers.filter((id) => MODIFIERS.some((m) => m.id === id)).slice(0, 2);
+  state.profile.armorId = dep.armorId;
+  saveProfile();
   let seed = Date.now() & 0x7fffffff;
   if (params.has('seed')) seed = Number(params.get('seed')) || seed;
   const game = new Game({
     seed, missionId: dep.missionId, difficultyId: dep.difficultyId,
-    modifiers: [...dep.modifiers], perkId: dep.perkId, weaponId: dep.weaponId,
+    modifiers: [...dep.modifiers], perkId: dep.perkId, weaponId: dep.weaponId, armorId: dep.armorId,
   });
   state.game = game;
   state.started = true; state.paused = false; state.modal = null; state.endShown = false;
@@ -518,6 +586,7 @@ function startMatch({ silent = false } = {}) {
   state.mouse.inside = false;
   refs.title.classList.add('hidden');
   refs.deployment.classList.add('hidden');
+  refs.armory.classList.add('hidden');
   refs.manual.classList.add('hidden');
   refs.pause.classList.add('hidden');
   refs.end.classList.add('hidden');
@@ -542,6 +611,7 @@ function returnToTitle() {
   refs.extractBanner.className = 'hidden';
   refs.pause.classList.add('hidden'); refs.manual.classList.add('hidden'); refs.end.classList.add('hidden');
   refs.deployment.classList.add('hidden');
+  refs.armory.classList.add('hidden');
   refs.title.classList.remove('hidden');
   refs.app.dataset.mode = 'title';
   if (state.game) state.game.setFiring(false);
@@ -600,6 +670,10 @@ function handleKeyDown(e) {
     else if (e.code === 'Enter') { e.preventDefault(); e.stopPropagation(); state.modal = null; startMatch(); }
     return;
   }
+  if (state.modal === 'armory') {
+    if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeArmory(); }
+    return;
+  }
   if (state.modal === 'manual') {
     if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); closeManual(); }
     return;
@@ -622,7 +696,7 @@ function handleKeyDown(e) {
   if (state.paused) return;
   if (state.game.status !== 'playing') return;
   if (e.code === 'KeyM' && !e.repeat) { toggleSound(); e.preventDefault(); return; }
-  const weaponKeys = { Digit1: 'rifle', Digit2: 'ripper', Digit3: 'grinder' };
+  const weaponKeys = { Digit1: 'rifle', Digit2: 'ripper', Digit3: 'grinder', Digit4: 'longspur' };
   if (weaponKeys[e.code] && !e.repeat) {
     e.preventDefault(); e.stopPropagation();
     state.game.switchWeapon(weaponKeys[e.code]);
@@ -730,6 +804,9 @@ function onWindowPointerMove(e) {
 function wireUi() {
   $('#btn-start').addEventListener('click', openDeployment);
   refs.deployment.addEventListener('click', handleDeploymentClick);
+  refs.armory.addEventListener('click', handleArmoryClick);
+  $('#btn-armory').addEventListener('click', openArmory);
+  $('#btn-close-armory').addEventListener('click', closeArmory);
   $('#btn-close-deployment').addEventListener('click', closeDeployment);
   $('#btn-deploy').addEventListener('click', () => {
     refs.deployment.classList.add('hidden'); state.modal = null; startMatch();
@@ -795,6 +872,7 @@ function advanceSimulation(seconds) {
 
 async function boot() {
   state.profile = loadProfile();
+  state.deployment.armorId = state.profile.armorId || 'vanguard';
   hydrateAssetImages();
   wireUi(); wireInput();
   const assets = await loadArt();

@@ -170,6 +170,24 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Armory pass: L-7 Longspur precision rifle icon.
+  const armoryMetaFile = path.join(ROOT, 'assets', 'pixellab', 'armory', 'manifest.json');
+  if (fs.existsSync(armoryMetaFile)) {
+    const armoryMeta = JSON.parse(fs.readFileSync(armoryMetaFile, 'utf8'));
+    for (const file of armoryMeta.files ?? []) {
+      const rel = file.file;
+      if (!/\.(png|gif)$/i.test(rel)) continue;
+      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

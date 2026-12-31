@@ -8,7 +8,7 @@ import {
   RESUPPLY_DELAY,
   ACTION_TIMERS,
   WEAPON_DEFS, WEAPON_ORDER,
-  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS,
+  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS,
   TURRET_DEF,
 } from './config.js';
 
@@ -34,13 +34,14 @@ function wrapAngle(a) {
 export class Game {
   constructor({
     seed = 0x071b17, missionId = 'purge', difficultyId = 'standard',
-    modifiers = [], perkId = 'standard', weaponId = 'rifle',
+    modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard',
   } = {}) {
     this.seed = seed;
     this.mission = MISSIONS.find((m) => m.id === missionId) ?? MISSIONS[0];
     this.difficulty = DIFFICULTIES.find((d) => d.id === difficultyId) ?? DIFFICULTIES[1];
     this.modifierIds = Array.isArray(modifiers) ? modifiers.filter((id) => MODIFIERS.some((m) => m.id === id)).slice(0, 2) : [];
     this.perkDef = PERKS[perkId] ?? PERKS.standard;
+    this.armorDef = ARMORS[armorId] ?? ARMORS.vanguard;
     this.requestedWeapon = WEAPON_DEFS[weaponId] ? weaponId : 'rifle';
     this.rand = mulberry32(seed);
     this.time = 0;
@@ -101,13 +102,21 @@ export class Game {
 
   _applyLoadout() {
     const p = this.player;
+    const armor = this.armorDef;
+    p.armorDef = armor;
+    p.speedMult = (p.speedMult || 1) * (armor.speedMult || 1);
+    p.dashCooldownMult = (p.dashCooldownMult || 1) * (armor.dashCooldownMult || 1);
+    p.reloadMult = armor.reloadMult || 1;
+    p.spreadMult = armor.spreadMult || 1;
+    p.damageTakenMult = armor.damageTakenMult || 1;
+    p.semiLatch = false;
     if (this.perkDef.id === 'fieldMedic') {
       p.maxHp += 15;
       p.hp = p.maxHp;
       p.stims += 1;
     } else if (this.perkDef.id === 'fleetfoot') {
-      p.speedMult = 1.05;
-      p.dashCooldownMult = 0.75;
+      p.speedMult *= 1.05;
+      p.dashCooldownMult *= 0.75;
     }
     // Keep the active weapon snapshot consistent with the chosen start gun.
     p.weapon = this.requestedWeapon;
@@ -239,7 +248,9 @@ export class Game {
   }
 
   setFiring(firing) {
-    this.firing = Boolean(firing);
+    const next = Boolean(firing);
+    if (!next) this.player.semiLatch = false;
+    this.firing = next;
   }
 
   _storeWeaponAmmo() {
@@ -256,6 +267,7 @@ export class Game {
     p.reserve = p.arsenal[id].reserve;
     p.reloadTimer = 0;
     p.fireCooldown = Math.max(p.fireCooldown, 0.18);
+    p.semiLatch = false;
     this._push('weaponSwitched', { weapon: id });
     return true;
   }
@@ -271,7 +283,7 @@ export class Game {
     const p = this.player;
     const def = WEAPON_DEFS[p.weapon];
     if (this.status !== 'playing' || p.reloadTimer > 0 || p.ammo >= def.magSize || p.reserve <= 0) return false;
-    p.reloadTimer = def.reloadTime;
+    p.reloadTimer = def.reloadTime * (p.reloadMult || 1);
     this._push('reloadStarted');
     return true;
   }
@@ -413,9 +425,10 @@ export class Game {
     const p = this.player;
     const def = WEAPON_DEFS[p.weapon];
     const pellets = def.pellets || 1;
+    const spread = def.spread * (p.spreadMult || 1);
     const mx = p.x + Math.cos(p.angle) * 24, my = p.y + Math.sin(p.angle) * 24;
     for (let i = 0; i < pellets; i++) {
-      const a = p.angle + (this.rand() - 0.5) * 2 * def.spread;
+      const a = p.angle + (this.rand() - 0.5) * 2 * spread;
       this.projectiles.push({
         x: mx, y: my, px: mx, py: my,
         vx: Math.cos(a) * def.bulletSpeed, vy: Math.sin(a) * def.bulletSpeed,
@@ -472,7 +485,12 @@ export class Game {
       }
     }
     if (this.firing && p.fireCooldown <= 0 && p.reloadTimer <= 0 && p.dashTimer <= 0) {
-      if (p.ammo > 0) this._firePlayer();
+      const semiWaiting = WEAPON_DEFS[p.weapon].semi && p.semiLatch;
+      if (semiWaiting) { /* wait for trigger release */ }
+      else if (p.ammo > 0) {
+        this._firePlayer();
+        if (WEAPON_DEFS[p.weapon].semi) p.semiLatch = true;
+      }
       else if (p.reserve > 0) this.startReload();
       else if (!this._dryFireWarned || this.time - this._dryFireWarned > 0.35) {
         this._dryFireWarned = this.time;
@@ -750,6 +768,7 @@ export class Game {
   damagePlayer(amount, sourceX = this.player.x, sourceY = this.player.y, source = 'enemy') {
     const p = this.player;
     if (this.status !== 'playing' || p.invuln > 0 || amount <= 0) return false;
+    amount = Math.max(1, Math.round(amount * (p.damageTakenMult || 1)));
     p.hp -= amount;
     p.invuln = Math.max(p.invuln, 0.1);
     p.hitFlash = 0.18;

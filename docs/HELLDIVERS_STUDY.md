@@ -53,7 +53,9 @@ I have now reviewed the top-level overview pages for the categories the user lis
 
 ## 3. What I would build next (priority translated for a solo browser/Electron game)
 
-### Milestone A — Armory (next)
+### Milestone A — Armory (shipped in revision 11)
+
+The original-IP armory is now live: Vanguard Issue (Medium, Steady Hands), Sable Runner (Light, Fleetweave) and Iron Bulwark (Heavy, Blast Padding); extraction Requisition unlocks and equips suits; L-7 Longspur is the fourth weapon with a PixelLab-generated icon. The remaining A-list ideas (support-weapon slot, weapon upgrade ranks, cosmetic wardrobe, real-money-free service ledgers) are still future work.
 
 1. Three original armor classes: **Runner** (fast, light), **Vanguard** (balanced), **Bulwark** (heavy, slow, blast-resistant).
 2. Three original passives with visible HUD feedback: e.g. **Blast Padding** (−30% self-explosion/acid damage), **Quick Hands** (+25% reload speed), **Steady Servo** (−20% spread while moving).

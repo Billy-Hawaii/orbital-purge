@@ -55,8 +55,14 @@ export const WEAPON_DEFS = {
     bulletSpeed: 1100, bulletLife: 0.8, bulletRadius: 2.4, pellets: 1, spread: 0.085,
     gore: 1.45, knockback: 0, muzzle: 0.04, shake: 0.85,
   },
+  longspur: {
+    name: 'L-7 LONGSPUR', short: 'LONGSPUR', icon: 'armory/art/weapon-longspur.png', hudState: 'PRECISION',
+    magSize: 8, reserveMax: 48, damage: 66, fireDelay: 0.36, reloadTime: 1.8,
+    bulletSpeed: 1280, bulletLife: 1.05, bulletRadius: 3, pellets: 1, spread: 0.012,
+    gore: 1.6, knockback: 45, muzzle: 0.075, shake: 2.6, semi: true,
+  },
 };
-export const WEAPON_ORDER = ['rifle', 'ripper', 'grinder'];
+export const WEAPON_ORDER = ['rifle', 'ripper', 'grinder', 'longspur'];
 
 export const ENEMY_DEFS = {
   skitter: {
@@ -195,6 +201,24 @@ export const PERKS = {
   scavenger: { id: 'scavenger', name: 'SCAVENGER', desc: 'Enemy sample drop chance +50%.', minRank: 3 },
 };
 export const PERK_ORDER = ['standard', 'butcher', 'fleetfoot', 'fieldMedic', 'scavenger'];
+export const ARMORS = {
+  vanguard: {
+    id: 'vanguard', name: 'VANGUARD ISSUE', className: 'MEDIUM', passive: 'STEADY HANDS', cost: 0,
+    desc: 'Reload 15% faster. Spread −10%. The balanced all-purpose suit.',
+    reloadMult: 0.85, spreadMult: 0.9,
+  },
+  runner: {
+    id: 'runner', name: 'SABLE RUNNER', className: 'LIGHT', passive: 'FLEETWEAVE', cost: 80,
+    desc: 'Move speed +8%. Dash cooldown −20%. Thin plates, quick boots.',
+    speedMult: 1.08, dashCooldownMult: 0.8,
+  },
+  bulwark: {
+    id: 'bulwark', name: 'IRON BULWARK', className: 'HEAVY', passive: 'BLAST PADDING', cost: 120,
+    desc: 'Damage taken −20%. Move speed −8%. Heavy plating for loud exits.',
+    speedMult: 0.92, damageTakenMult: 0.8,
+  },
+};
+export const ARMOR_ORDER = ['vanguard', 'runner', 'bulwark'];
 export function rankForXp(xp) {
   let current = RANKS[0];
   for (const rank of RANKS) if (xp >= rank.minXp) current = rank;

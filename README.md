@@ -15,10 +15,11 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 ## At a glance
 
 - **Canvas 2D** at 60 Hz deterministic simulation, `1 / 60 s` fixed timestep, 2400 × 1700 world, no game framework and no server state.
-- **Controls:** WASD + mouse twin-stick combat, quick dash, a three-weapon arsenal, reload, frags, stims, and arrow-key stratagem codes.
+- **Controls:** WASD + mouse twin-stick combat, quick dash, a four-weapon arsenal, reload, frags, stims, and arrow-key stratagem codes.
 - **Four original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, telegraphed charging **Brutes**, and winged **Shriekers** that fly over boulders to dive at Vanguard-01.
 - **Four operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each), **Dead Drop** (recover 4 walk-over data caches) and **Silent Uplink** (hold 3 relay rings while the swarm closes in). Each is a different objective loop on the same procedural canyon.
 - **Campaign Director:** deployment board with 4 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.
+- **Armory (latest):** three original armor classes with build-defining passives — **VANGUARD ISSUE** (Medium, Steady Hands), **SABLE RUNNER** (Light, Fleetweave) and **IRON BULWARK** (Heavy, Blast Padding). Extraction now awards local **Requisition** to unlock and equip armor. The new **L-7 LONGSPUR** is a semi-automatic 66-damage precision rifle with 8 / 48 ammo.
 - **Fourth stratagem — Sentinel Turret:** a PixelLab-generated autonomous twin-cannon sentry deployed with `↓ → ↑ ↓`; it acquires targets within 520 px for 24 seconds, fires 150 rounds, then expires.
 - **Four stratagems:** Orbital Lance, Resupply, Sentinel Turret and the mission-gated Extraction dropship.
 - **A full extraction beat:** clear the operation's primary objectives → enter `↑ ↑ ↓ ↓` → survive the 22-second inbound countdown → stand in the green landing ring to board.
@@ -26,8 +27,8 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Complete shell:** title poster, field manual, tactical minimap, pixel HUD, pause, victory/defeat after-action report, rematch and synthesized Web Audio.
 - **Directional character art:** the Vanguard and all three Brood NPCs have north / south / east / west stills and generated 9-frame walk loops. The trooper faces the cursor; enemies face their target/facing.
 - **Attack + defend animations:** every actor also has a generated **attack** and **defend** animation in all four cardinal directions, wired to real gameplay beats.
-- **Carnage pass:** three switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
-- **Budget PixelLab art:** **88.56682 generations total** across six passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2 + Brood Ecology pass 1. The remaining balance is **1048.654069337044**.
+- **Carnage pass:** four switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun / Longspur precision rifle), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
+- **Budget PixelLab art:** **89.56682 generations total** across seven passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2 + Brood Ecology pass 1 + Armory pass 1. The remaining balance is **1047.654069337044**.
 - **Desktop export:** Electron 45 window app for Windows/macOS/Linux. Windows portable EXE + ZIP are in `dist-desktop/`; a GitHub Actions matrix builds macOS DMG/ZIP and Linux AppImage/tar.gz. See [`desktop/README.md`](desktop/README.md).
 
 ![Initial gameplay HUD](captures/gameplay.png)
@@ -39,6 +40,10 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 ![Carnage update in the live build — Ripper shotgun, gore bursts, blood decals and red screen feedback](captures/carnage.png)
 
 ![Campaign Director deployment board — pick operation, threat, conditions, weapon and Vanguard booster](captures/deployment.png)
+
+![Armory — unlock armor classes with extraction Requisition](captures/armory.png)
+
+![L-7 Longspur precision rifle in the live HUD](captures/longspur.png)
 
 ![Hatch Cull in the live build — four nests, Veteran threat and Ironhide condition](captures/hatch-cull.png)
 
@@ -83,6 +88,20 @@ Pick **up to two tactical conditions**:
 
 Ranks are **Cadet** 0 XP → **Vanguard** 120 → **Sergeant** 320 → **Specter** 650 → **Purger** 1,100. A successful extraction awards `mission base XP × threat multiplier × (1 + 0.15 per condition) + 5 XP per sample`; a failed drop still banks 30% of base mission XP. Progress is stored in `localStorage` under `orbital-purge-profile-v2` and is displayed on the board and after-action report. It is local to that browser/Electron profile — there are no accounts or cloud saves.
 
+## Armory — suits, passives and Requisition
+
+The deployment board's **Armory** button opens the armor locker. Armor is a build choice with a real passive, not a cosmetic; helmets and capes remain purely cosmetic (cosmetic wardrobe itself is not built yet). The selected suit and unlocked list are saved in the local profile.
+
+| Suit | Class | Passive | Effect | Unlock |
+| --- | --- | --- | --- | ---: |
+| **VANGUARD ISSUE** | Medium | Steady Hands | Reload 15% faster; spread −10% | Free / default |
+| **SABLE RUNNER** | Light | Fleetweave | Move speed +8%; dash cooldown −20% | 80 Requisition |
+| **IRON BULWARK** | Heavy | Blast Padding | Damage taken −20%; move speed −8% | 120 Requisition |
+
+Extractions bank **Requisition**: `round(base(req) × threat multiplier × (1 + 0.15 per condition))`, where base is `30 + mission XP base × 0.25` for a win and 5 for a failed drop. Requisition is displayed in the Armory and included in the after-action report. Purchases deduct it immediately, and there is no real-money currency — only the in-game unlock.
+
+The **L-7 LONGSPUR** joins the arsenal on every drop and can be chosen as the starting weapon. It is a semi-automatic precision rifle: 8 / 48 ammo, 66 damage per shot, 0.36 s cadence, 1.8 s reload, 1,280 px/s rounds with a 1.05 s lifetime, very low spread, 45 knockback and a 0.075 s muzzle flash. Hold-to-fire discharges only one shot per trigger pull; release and click again for the next. It has its own PixelLab-generated icon and HUD state `PRECISION`. Use **`1` `2` `3` `4`** or wheel/Q to cycle.
+
 ## Mission loop — Purge Protocol (default)
 
 1. **Drop** at the landing pad in the south of Sector 7G with the full three-weapon loadout, 2 stims and 3 frags.
@@ -100,7 +119,7 @@ Samples from Brutes and Spires are optional score. The HUD/minimap keeps the rem
 | **W A S D** | Move |
 | **Mouse** | Aim the active weapon; the trooper's four-way facing follows the cursor |
 | **Left mouse (hold)** | Fire the active weapon |
-| **1 / 2 / 3** | VK-7 pulse rifle / MK-2 Ripper shotgun / M-90 Grinder chaingun |
+| **1 / 2 / 3 / 4** | VK-7 pulse rifle / MK-2 Ripper shotgun / M-90 Grinder chaingun / L-7 Longspur precision rifle |
 | **Q**, **Shift+Q** or **mouse wheel** | Cycle active weapon |
 | **R** | Reload the active weapon from its own reserve |
 | **Space** | Dash in the movement direction (short i-frames; 1.25 s cooldown) |
@@ -117,15 +136,16 @@ Samples from Brutes and Spires are optional score. The HUD/minimap keeps the rem
 
 ## Weapons
 
-All three guns are in the loadout from the drop. They keep separate magazines and reserves; switching cancels a reload, and Resupply refills all three. The HUD weapon panel swaps its generated icon, name, ammo, fire-mode tag and reload bar when you switch.
+All four guns are in the loadout from the drop. They keep separate magazines and reserves; switching cancels a reload, and Resupply refills all four. The HUD weapon panel swaps its generated icon, name, ammo, fire-mode tag and reload bar when you switch.
 
 | Weapon | Magazine / reserve | Damage & handling | Gore bias |
 | --- | --- | --- | --- |
 | **VK-7 Pulse Rifle** | 24 / 144 | 24 dmg automatic; 0.125 s cadence, 1.25 s reload. Balanced all-rounder. | Baseline |
 | **MK-2 Ripper** | 7 / 42 | 7 pellets × 14 dmg, 0.19 rad spread, 0.62 s pump cadence, 1.7 s reload, short 0.34 s pellet life, knockback. Point-blank shredder. | +58% gib chance on Skitter/Spitter, +25% on Brute |
 | **M-90 Grinder** | 80 / 320 | 13 dmg heavy automatic; 0.06 s cadence, 0.085 rad spread, 2.6 s reload, 1,100 px/s bullets, 0.8 s life. Hold the trigger. | +26% gib on Skitter/Spitter, +12% on Brute |
+| **L-7 Longspur** | 8 / 48 | 66 dmg semi-automatic precision rifle; one shot per trigger pull, 0.36 s cadence, 1.8 s reload, 1,280 px/s rounds, 0.012 rad spread, 1.05 s life, 45 knockback. | Gore factor 1.6; default gib roll |
 
-The Ripper's seven pellets each count toward accuracy; the Grinder fires 16.7 rounds/s and visibly churns the HUD reserve. A `shot` event includes the active weapon id so the Web Audio layer gives each gun its own report.
+The Ripper's seven pellets each count toward accuracy; the Grinder fires 16.7 rounds/s and visibly churns the HUD reserve; the Longspur's trigger latch requires release between shots. A `shot` event includes the active weapon id so the Web Audio layer gives each gun its own report (the Longspur reuses the pulse-rifle report pitch until a bespoke cue is added).
 
 ## Gore, blood and gibs
 
@@ -189,12 +209,13 @@ orbital-purge/
   tools/pixellab-carnage.mjs        weapon icons, blood decal, lite gore/blood VFX
   tools/pixellab-support.mjs        Sentinel Turret icon + deployed-sentry sprite
   tools/pixellab-enemies.mjs        Shrieker flying-enemy source sprite
+  tools/pixellab-armory.mjs         L-7 Longspur precision-rifle icon
   tools/compose-sprites.py          exact-size RGBA frame strip compositor
   tools/compose-character-atlas.py  four-row walk atlas compositor
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           23 Node unit tests
+  tests/sim.test.mjs           25 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -344,7 +365,7 @@ The Sentinel Turret update adds a new PixelLab pack under [`assets/pixellab/comb
 - The world sprite is drawn rotated toward its target with a cyan range ring, turret lifetime bar and muzzle flash. The UI icon is loaded through the new combat manifest by `build-ember.mjs`.
 - Rebuild/resume: `npm run art:support --prefix orbital-purge`.
 
-### Brood Ecology pass (latest)
+### Brood Ecology pass
 
 The Shrieker update adds the first new enemy species since launch:
 
@@ -357,6 +378,20 @@ The Shrieker update adds the first new enemy species since launch:
 - **All six passes combined: 88.56682 generations spent; 1048.654069337044 remaining.**
 - Manifest: [`assets/pixellab/enemies/manifest.json`](assets/pixellab/enemies/manifest.json) records the prompt, seed, timestamp, usage, sha256 and dimensions. `src/enemy-assets.js` is GENERATED with the runtime path; `build-ember.mjs` uploads the new file.
 - Rebuild/resume: `npm run art:enemies --prefix orbital-purge`.
+
+### Armory pass (latest)
+
+The Armory update adds one PixelLab-generated weapon icon:
+
+| Asset | Kind / settings | Dimensions | Generations |
+| --- | --- | --- | ---: |
+| `armory/art/weapon-longspur.png` — L-7 Longspur | Pixen low-detail side-view icon, transparent | 64 × 64 RGBA | 1 |
+| **Armory pass total** | | | **1** |
+
+- Balance: **1048.654069337044 → 1047.654069337044**, exactly **1 generation** spent.
+- **All seven passes combined: 89.56682 generations spent; 1047.654069337044 remaining.**
+- Manifest: [`assets/pixellab/armory/manifest.json`](assets/pixellab/armory/manifest.json); runtime path: [`src/armory-assets.js`](src/armory-assets.js). `build-ember.mjs` uploads the icon from the manifest.
+- Rebuild/resume: `npm run art:armory --prefix orbital-purge`.
 
 ### Provenance and rebuild
 
@@ -383,6 +418,8 @@ npm run art:carnage --prefix orbital-purge
 npm run art:support --prefix orbital-purge
 # Shrieker flying-enemy source sprite
 npm run art:enemies --prefix orbital-purge
+# L-7 Longspur precision-rifle icon
+npm run art:armory --prefix orbital-purge
 ```
 
 Useful flags: `--only player,brute`, `--force`, `--kind pixen|vfx`. The generator writes each response/download under `assets/pixellab/` and never stores the key. Do not pass `--starting-generations` on normal budget resumes; the manifest retains the first recorded start balance.
@@ -396,15 +433,15 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 23 deterministic Node tests
+npm test --prefix orbital-purge          # 25 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 23 / 23 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. The carnage tests cover the three-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, switching/cycle and reload cancellation) and gore (orbital gib, generated gore/blood VFX, crimson sparks, persistent decals, player bleed). Campaign tests cover all four mission objective loops (including hold-ring partial progress, decay and relay completion), walk-over cache behavior, Ironhide/jammer/Dry Vaults/frenzy effects, threat-tier HP/damage/tempo scaling, starting weapons, all boosters, rank thresholds, Sentinel Turret deployment, target acquisition, ammo/lifetime and accuracy isolation. Shrieker test verifies 32 HP, obstacle-ignoring flight over a boulder, attack behavior and its appearance in nest defender packs.
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads the base sprites, the 64 px PixelLab Shrieker sprite and 96 px sentinel world sprite, all four VFX sheets (orbital 13, ichor 8, gore 9, blood 12 frames), the 96 px blood-pool decal and all four 10 × 12 combat atlases (idle/walk, attack, defend). It opens the Operation Board, checks 4 operations / 4 threat tiers / 3 starting weapons / 5 boosters, then launches the default contract. It plays through movement, dash, rifle, reload, stim, frag, Orbital Lance (cluster kills, gore VFX, decals, gib stats), Resupply and the real arrow-code Sentinel Turret deployment (1.1 s auto-fire damages a Skitter; no player-accuracy inflation), real arrow-code Extraction and victory; rematch; real `1` / `2` / `3` presses switch rifle → Ripper (7/42, `SPREAD`, generated icon) → Grinder (80/320, `HEAVY`) → rifle; pause/manual (including Sentinel code and Shrieker note) /resume/mute. It then verifies persistent Vanguard XP and wins, raises the test profile to rank 2, selects Hatch Cull + Veteran + Ironhide + Grinder + Field Medic, launches, and confirms 4 nests, 115 max HP, 3 stims, 4 objective pips and the Hatch Cull HUD. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
-- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:19–2:03**, killing 109–173 hostiles with 0–180 damage taken. The Shrieker and carnage RNG alter wave/sample rolls; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Brood Ecology, revision 10).** The published `/play/orbital-purge` page loaded the 64 px PixelLab Shrieker sprite in a fresh headless-Chrome profile at 1440 × 900. It selected Hatch Cull and deployed; clearing one nest produced live defenders `['skitter', 'shrieker', 'spitter']` and decreased remaining nests to 3. No console errors or exceptions. Screenshot: [`captures/shrieker.png`](captures/shrieker.png). The prior revision-9 check verified Silent Uplink, the 96 px sentinel sprite, `UPLINK A — HOLD 56%`, and a deployed sentinel; revision 8 verified Hatch Cull + Veteran + Ironhide and Dead Drop + Spore Fog.
+- **Unit suite — 25 / 25 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. Carnage tests cover the four-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, Longspur semi-auto/cycle, switching and reload cancellation) and gore. Campaign tests cover all four mission objective loops (including hold-ring partial progress, decay and relay completion), walk-over cache behavior, Ironhide/jammer/Dry Vaults/frenzy effects, threat-tier HP/damage/tempo scaling, starting weapons, all boosters, rank thresholds, Sentinel Turret deployment/auto-fire and Shrieker flight/nest spawns. Two new Armory tests cover Longspur trigger latching and all three armor passives (reload/spread, speed/dash, damage reduction).
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads all sprites (including the 64 px Shrieker, 96 px sentinel and 64 px Longspur icon), four VFX sheets, blood-pool decal and four 10 × 12 combat atlases. It opens the Operation Board (4 operations / 4 threat tiers / 4 starting weapons / 5 boosters), plays the default mission through Orbital Lance, Resupply, real arrow-code Sentinel Turret auto-fire, Extraction/victory, rematch, all four weapon HUDs including Longspur 8/48 `PRECISION`, pause/manual/resume/mute. After the first extraction it checks profile XP, then opens the Armory, uses 200 test Requisition to buy and equip Sable Runner (deducts 80), closes the Armory and launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; the live game confirms 4 nests, 115 HP, 3 stims, 4 pips, armor `runner`, speed 1.08 and Hatch Cull HUD. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
+- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:21–2:35**, killing 130–222 hostiles with 85–136 damage taken. The Vanguard default armor and Shrieker RNG alter the runs; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
+- **Live Ember check (Armory, revision 11).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900. The board reported 4 starting weapons and an Armory button. Setting the local profile to 100 test Requisition and opening the Armory showed three suits; equipping **Sable Runner** deducted 80 and left 20, then closing the Armory and choosing **L-7 Longspur** deployed successfully: HUD `L-7 LONGSPUR`, `8 / 48`, armor `runner`, speed 1.08, **no console errors**. Screenshots: [`captures/armory.png`](captures/armory.png) and [`captures/longspur.png`](captures/longspur.png). Earlier revision 10 verified the Shrieker nest pack; revision 9 verified Silent Uplink/Sentinel.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
@@ -459,7 +496,7 @@ The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 
 ## Prototype scope
 
-Four operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters, the Sentinel Turret stratagem and the flying Shrieker are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. More enemy species, further support weapons, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
+Four operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice, five boosters, three armor classes with passives, local Requisition unlocks, the L-7 Longspur precision rifle, the Sentinel Turret stratagem and the flying Shrieker are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. More enemy species, a selectable stratagem loadout, local campaign/biome variants, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
 
 ## Deferred: online co-op
 
