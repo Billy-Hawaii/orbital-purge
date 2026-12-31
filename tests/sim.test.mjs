@@ -644,6 +644,31 @@ test('Stratagem loadout limits active codes to the selected two supports plus ex
   assert.deepEqual(empty.stratagemLoadout, ['orbital', 'resupply'], 'empty selection falls back to balanced default');
 });
 
+test('Weapon attachments and ship modules modify spread, recoil, damage and stratagem cooldowns', () => {
+  const base = new Game({ seed: 19 });
+  const optic = new Game({ seed: 19, attachmentId: 'optic' });
+  assert.ok(Math.abs(optic.player.spreadMult - base.player.spreadMult * 0.8) < 1e-9);
+  const brake = new Game({ seed: 19, attachmentId: 'brake' });
+  assert.equal(brake.player.shakeMult, 0.65);
+  const match = new Game({ seed: 19, attachmentId: 'match' });
+  match.enemies = []; match.waveTimer = 99999; match.setAim(match.player.x + 200, match.player.y);
+  match.setFiring(true); match.step(1 / 60);
+  assert.ok(Math.abs(match.projectiles[0].damage - WEAPON_DEFS.rifle.damage * 1.1) < 1e-9);
+
+  const targeting = new Game({ seed: 19, moduleIds: ['targeting'] });
+  targeting.enemies = []; targeting.waveTimer = 99999;
+  input(targeting, ['up', 'right', 'down']); targeting.callOrbital(800, 900);
+  assert.ok(Math.abs(targeting.stratagemCd.orbital - 18 * 0.85) < 1e-9);
+  const supply = new Game({ seed: 19, moduleIds: ['supply'] });
+  supply.enemies = []; supply.waveTimer = 99999;
+  input(supply, ['down', 'down', 'up', 'right']);
+  assert.ok(Math.abs(supply.stratagemCd.resupply - 30 * 0.85) < 1e-9);
+  const plating = new Game({ seed: 19, moduleIds: ['plating'] });
+  const hp = plating.player.hp;
+  plating.damagePlayer(20, plating.player.x, plating.player.y, 'test');
+  assert.equal(hp - plating.player.hp, Math.round(20 * 0.92));
+});
+
 test('Shrieker flies over rocks to dive at the trooper and appears in nest defenders', () => {
   const g = quietGame(88);
   g.enemies = [];

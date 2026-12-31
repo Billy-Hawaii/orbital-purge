@@ -12,6 +12,7 @@ import {
   WEAPON_DEFS, WEAPON_ORDER,
   MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, WORLDS, WORLD_ORDER, BIOMES, DIRECTIVES, rankForXp,
   LOADOUT_STRATAGEMS, STRATAGEM_SLOT_LIMIT,
+  ATTACHMENTS, ATTACHMENT_ORDER, MODULES, MODULE_ORDER,
 } from './config.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -31,6 +32,7 @@ const refs = {
   missionList: $('#mission-list'), difficultyList: $('#difficulty-list'), modifierList: $('#modifier-list'), loadoutWeapons: $('#loadout-weapons'), loadoutPerks: $('#loadout-perks'), deploymentSummary: $('#deployment-summary'),
   stratagemLoadout: $('#stratagem-loadout'),
   armoryRequisition: $('#armory-requisition'), armorList: $('#armor-list'),
+  armorySamples: $('#armory-samples'), attachmentList: $('#attachment-list'), moduleList: $('#module-list'),
   ledgerList: $('#ledger-list'), ledgerFront: $('#ledger-front'), ledgerRequisition: $('#ledger-requisition'), ledgerLiberated: $('#ledger-liberated'),
   directiveCard: $('#directive-card'), battleLog: $('#battle-log'),
 };
@@ -57,8 +59,8 @@ const ART = {
 const audio = new AudioEngine();
 const params = new URLSearchParams(window.location.search);
 const PROFILE_KEY = 'orbital-purge-profile-v2';
-const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel', stratagemIds: ['orbital', 'resupply'] });
-const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) }, directive: null, battleLog: [] });
+const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel', stratagemIds: ['orbital', 'resupply'], attachmentId: 'none' });
+const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, armorId: 'vanguard', unlockedArmor: ['vanguard'], attachmentId: 'none', unlockedAttachments: ['none'], modules: [], sampleBank: 0, ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) }, directive: null, battleLog: [] });
 const state = {
   game: null, renderer: null, started: false, paused: false, modal: null, manualReturn: 'title',
   keys: new Set(), firingHeld: false, mouse: { sx: 0, sy: 0, inside: false },
@@ -75,6 +77,11 @@ function loadProfile() {
       const unlocked = Array.isArray(profile.unlockedArmor) ? profile.unlockedArmor.filter((id) => ARMORS[id]) : [];
       profile.unlockedArmor = [...new Set(['vanguard', ...unlocked])];
       if (!profile.unlockedArmor.includes(profile.armorId) || !ARMORS[profile.armorId]) profile.armorId = 'vanguard';
+      profile.sampleBank = Math.max(0, Number(profile.sampleBank) || 0);
+      const unlockedAttachments = Array.isArray(profile.unlockedAttachments) ? profile.unlockedAttachments.filter((id) => ATTACHMENTS[id]) : [];
+      profile.unlockedAttachments = [...new Set(['none', ...unlockedAttachments])];
+      if (!profile.unlockedAttachments.includes(profile.attachmentId) || !ATTACHMENTS[profile.attachmentId]) profile.attachmentId = 'none';
+      profile.modules = Array.isArray(profile.modules) ? [...new Set(profile.modules.filter((id) => MODULES[id]))] : [];
       const rawLedger = profile.ledger && typeof profile.ledger === 'object' ? profile.ledger : {};
       const liberation = {};
       for (const id of WORLD_ORDER) liberation[id] = Math.max(0, Math.min(100, Number(rawLedger.liberation?.[id]) || 0));
@@ -232,6 +239,7 @@ function renderDeployment() {
   const rs = rankState();
   if ((PERKS[d.perkId]?.minRank || 1) > rs.rank.level) d.perkId = 'standard';
   if (!ARMORS[d.armorId] || !profile.unlockedArmor.includes(d.armorId)) d.armorId = 'vanguard';
+  if (!ATTACHMENTS[d.attachmentId] || !profile.unlockedAttachments.includes(d.attachmentId)) d.attachmentId = 'none';
   if (!WORLDS[d.worldId] || !isWorldUnlocked(d.worldId)) {
     d.worldId = isWorldUnlocked(profile.ledger.selected) ? profile.ledger.selected : WORLD_ORDER[0];
   }
@@ -288,7 +296,10 @@ function renderDeployment() {
 
   const conditions = d.modifiers.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   const estimate = Math.round(mission.xpBase * difficulty.xpMult * (1 + 0.15 * d.modifiers.length));
+  const attachmentLabel = ATTACHMENTS[d.attachmentId].name;
+  const moduleLabel = profile.modules.length ? profile.modules.map((id) => MODULES[id].name).join(' + ') : 'NO MODULES';
   refs.deploymentSummary.innerHTML = `<strong>${esc(WORLDS[d.worldId].name)}</strong> // <strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)} // ${esc(BIOMES[WORLDS[d.worldId].biome].name)} // SUPPORT: ${esc(d.stratagemIds.map((id) => STRATAGEMS.find((s) => s.id === id)?.short || id).join(' + '))}<br>
+    ${esc(attachmentLabel)} // MODULES: ${esc(moduleLabel)}<br>
     ${conditions.length ? `CONDITIONS: ${esc(conditions.join(' · '))}` : 'CLEAN DROP — no tactical conditions.'} · deployment yield <strong>~${estimate} XP</strong>${profile.wins ? ` · ${profile.wins} extraction${profile.wins === 1 ? '' : 's'}` : ''}`;
 }
 
@@ -325,6 +336,28 @@ function renderArmory() {
       <span class="armor-action">${esc(action)}</span>
     </button>`;
   }).join('');
+  refs.armorySamples.textContent = String(profile.sampleBank);
+  refs.attachmentList.innerHTML = ATTACHMENT_ORDER.map((id) => {
+    const item = ATTACHMENTS[id];
+    const owned = profile.unlockedAttachments.includes(id);
+    const selected = state.deployment.attachmentId === id;
+    const affordable = owned || profile.requisition >= item.cost;
+    const action = owned ? (selected ? 'EQUIPPED' : 'EQUIP') : (affordable ? `UNLOCK — ${item.cost} REQ` : `NEED ${item.cost} REQ`);
+    return `<button type="button" class="mod-card${selected ? ' is-selected' : ''}" data-attachment="${id}" aria-pressed="${selected}"${!affordable ? ' disabled' : ''}>
+      <span class="mod-head"><strong>${esc(item.name)}</strong><small>${esc(action)}</small></span>
+      <span class="mod-desc">${esc(item.desc)}</span>
+    </button>`;
+  }).join('');
+  refs.moduleList.innerHTML = MODULE_ORDER.map((id) => {
+    const item = MODULES[id];
+    const owned = profile.modules.includes(id);
+    const affordable = profile.sampleBank >= item.costSamples && profile.requisition >= item.costReq;
+    const action = owned ? 'INSTALLED' : (affordable ? `INSTALL — ${item.costSamples} S / ${item.costReq} REQ` : `NEED ${item.costSamples} S + ${item.costReq} REQ`);
+    return `<button type="button" class="mod-card${owned ? ' is-own' : ''}" data-module="${id}"${!owned && !affordable ? ' disabled' : ''}>
+      <span class="mod-head"><strong>${esc(item.name)}</strong><small>${esc(action)}</small></span>
+      <span class="mod-desc">${esc(item.desc)}</span>
+    </button>`;
+  }).join('');
 }
 
 function openArmory() {
@@ -343,22 +376,48 @@ function closeArmory() {
 }
 
 function handleArmoryClick(event) {
-  const card = event.target.closest('[data-armor]');
-  if (!card || card.disabled) return;
-  const id = card.dataset.armor;
-  const armor = ARMORS[id];
   const profile = state.profile;
-  if (!armor) return;
-  if (!profile.unlockedArmor.includes(id)) {
-    if (profile.requisition < armor.cost) return;
-    profile.requisition -= armor.cost;
-    profile.unlockedArmor.push(id);
+  const armorCard = event.target.closest('[data-armor]');
+  if (armorCard && !armorCard.disabled) {
+    const id = armorCard.dataset.armor;
+    const armor = ARMORS[id];
+    if (!armor) return;
+    if (!profile.unlockedArmor.includes(id)) {
+      if (profile.requisition < armor.cost) return;
+      profile.requisition -= armor.cost;
+      profile.unlockedArmor.push(id);
+    }
+    state.deployment.armorId = id;
+    profile.armorId = id;
+    saveProfile(); audio.click(); renderArmory();
+    return;
   }
-  state.deployment.armorId = id;
-  profile.armorId = id;
-  saveProfile();
-  audio.click();
-  renderArmory();
+  const attachmentCard = event.target.closest('[data-attachment]');
+  if (attachmentCard && !attachmentCard.disabled) {
+    const id = attachmentCard.dataset.attachment;
+    const item = ATTACHMENTS[id];
+    if (!item) return;
+    if (!profile.unlockedAttachments.includes(id)) {
+      if (profile.requisition < item.cost) return;
+      profile.requisition -= item.cost;
+      profile.unlockedAttachments.push(id);
+    }
+    state.deployment.attachmentId = id;
+    profile.attachmentId = id;
+    saveProfile(); audio.click(); renderArmory();
+    return;
+  }
+  const moduleCard = event.target.closest('[data-module]');
+  if (moduleCard && !moduleCard.disabled) {
+    const id = moduleCard.dataset.module;
+    const item = MODULES[id];
+    if (!item || profile.modules.includes(id)) return;
+    if (profile.sampleBank < item.costSamples || profile.requisition < item.costReq) return;
+    profile.sampleBank -= item.costSamples;
+    profile.requisition -= item.costReq;
+    profile.modules.push(id);
+    saveProfile(); audio.click(); renderArmory();
+  }
 }
 
 function renderLedger() {
@@ -578,6 +637,7 @@ function handleGameOver(result, reason) {
   const reqGain = Math.round((didWin ? 30 + g.mission.xpBase * 0.25 : 5) * g.difficulty.xpMult * (1 + 0.15 * g.modifierIds.length)) + (didWin ? g.stats.poisFound * 10 : 0);
   state.profile.xp += xpGain;
   state.profile.requisition += reqGain;
+  if (didWin) state.profile.sampleBank += g.stats.samples;
   const world = WORLDS[g.worldId] || WORLDS.kestrel;
   let liberation = state.profile.ledger.liberation[world.id] || 0;
   let ledgerGain = 0, ledgerBonus = 0, unlockedNext = null;
@@ -648,7 +708,7 @@ function handleGameOver(result, reason) {
   const nextLine = afterRank.next
     ? `${afterRank.next.minXp - state.profile.xp} XP to ${afterRank.next.title}`
     : 'Maximum rank achieved — the Corps salutes you.';
-  const ledgerLine = `${world.name} LEDGER ${liberation}%${ledgerGain ? ` (+${ledgerGain}%)` : ''}${ledgerBonus ? ` · LIBERATED +${ledgerBonus} REQUISITION` : ''}${unlockedNext ? ` · NEXT FRONT ${unlockedNext}` : ''}`;
+  const ledgerLine = `${world.name} LEDGER ${liberation}%${ledgerGain ? ` (+${ledgerGain}%)` : ''}${ledgerBonus ? ` · LIBERATED +${ledgerBonus} REQUISITION` : ''}${unlockedNext ? ` · NEXT FRONT ${unlockedNext}` : ''}${didWin ? ` · SAMPLES +${g.stats.samples} BANKED` : ''}`;
   const directiveLine = `${directiveDef.title} ${Math.min(directiveDef.target, state.profile.directive.progress)}/${directiveDef.target}${directiveBonus ? ` · DIRECTIVE COMPLETE +${directiveDef.rewardXp} XP / +${directiveBonus} REQ` : ''}`;
   refs.endProgress.innerHTML = `<div class="end-progress-head"><strong>${esc(afterRank.rank.title)} // LEVEL ${afterRank.rank.level}</strong><span>${didWin ? 'VANGUARD XP' : 'SURVIVAL XP'} +${xpGain}${directiveBonus ? ` (+${directiveDef.rewardXp})` : ''}${rankBanner} · REQUISITION +${reqGain}${directiveBonus ? ` (+${directiveBonus})` : ''}</span></div><div class="rank-bar"><i style="width:${Math.round(afterRank.progress * 100)}%"></i></div><small>${nextLine} · ${esc(ledgerLine)} · ${esc(directiveLine)}</small>`;
   clearTimeout(state.endTimer);
@@ -739,6 +799,7 @@ function startMatch({ silent = false } = {}) {
   if (!WEAPON_DEFS[dep.weaponId]) dep.weaponId = 'rifle';
   if ((PERKS[dep.perkId]?.minRank || 1) > rankState().rank.level) dep.perkId = 'standard';
   if (!ARMORS[dep.armorId] || !state.profile.unlockedArmor.includes(dep.armorId)) dep.armorId = 'vanguard';
+  if (!ATTACHMENTS[dep.attachmentId] || !state.profile.unlockedAttachments.includes(dep.attachmentId)) dep.attachmentId = 'none';
   if (!WORLDS[dep.worldId] || !isWorldUnlocked(dep.worldId)) {
     dep.worldId = isWorldUnlocked(state.profile.ledger.selected) ? state.profile.ledger.selected : WORLD_ORDER[0];
   }
@@ -754,6 +815,7 @@ function startMatch({ silent = false } = {}) {
   const game = new Game({
     seed, missionId: dep.missionId, difficultyId: dep.difficultyId,
     modifiers: [...dep.modifiers], perkId: dep.perkId, weaponId: dep.weaponId, armorId: dep.armorId, worldId: dep.worldId, stratagemIds: [...dep.stratagemIds],
+    attachmentId: dep.attachmentId, moduleIds: [...state.profile.modules],
   });
   state.game = game;
   state.started = true; state.paused = false; state.modal = null; state.endShown = false;

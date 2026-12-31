@@ -508,9 +508,22 @@ kbd {
 .armor-runner { background-image: linear-gradient(155deg, rgba(39, 42, 27, 0.92), rgba(7, 12, 20, 0.86)); }
 .armor-bulwark { background-image: linear-gradient(155deg, rgba(44, 30, 26, 0.92), rgba(7, 12, 20, 0.86)); }
 .armory-foot { margin-top: 17px; font-family: var(--mono); font-size: 8px; letter-spacing: 0.11em; color: var(--dim); }
+.armory-subhead { margin-top: 17px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.mod-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+#module-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mod-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 11px; min-height: 92px; text-align: left; font: inherit; color: var(--text); border: 1px solid rgba(160, 190, 200, 0.2); background: rgba(10, 17, 27, 0.7); cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.mod-card:hover:not(:disabled) { border-color: rgba(255, 176, 87, 0.68); }
+.mod-card.is-selected, .mod-card.is-own { border-color: #b8ff59; background: rgba(38, 55, 29, 0.56); }
+.mod-card:disabled { opacity: 0.5; cursor: not-allowed; }
+.mod-head { display: flex; flex-direction: column; gap: 3px; }
+.mod-head strong { font-family: var(--mono); font-size: 9px; letter-spacing: 0.05em; color: #fff1da; }
+.mod-head small { font-family: var(--mono); font-size: 7.5px; line-height: 1.35; letter-spacing: 0.02em; color: #b8ff59; }
+.mod-card:disabled .mod-head small { color: #ffb057; }
+.mod-desc { font-size: 11px; line-height: 1.45; color: var(--muted); }
 @media (max-width: 980px) {
   .armor-list { grid-template-columns: 1fr; }
   .armory-dialog { padding: 22px 18px 18px; }
+  .mod-grid, #module-list { grid-template-columns: 1fr 1fr; }
 }
 
 /* ── Sector Ledger local campaign ─────────────────────────────────────────── */

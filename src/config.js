@@ -225,6 +225,19 @@ export const ARMORS = {
   },
 };
 export const ARMOR_ORDER = ['vanguard', 'runner', 'bulwark'];
+export const ATTACHMENTS = {
+  none: { id: 'none', name: 'FACTORY SETTING', cost: 0, desc: 'No weapon attachment equipped.', spreadMult: 1, shakeMult: 1, damageMult: 1 },
+  optic: { id: 'optic', name: 'RANGE FINDER', cost: 60, desc: 'Weapon spread −20%.', spreadMult: 0.8, shakeMult: 1, damageMult: 1 },
+  brake: { id: 'brake', name: 'MUZZLE BRAKE', cost: 70, desc: 'Firing shake/recoil −35%.', spreadMult: 1, shakeMult: 0.65, damageMult: 1 },
+  match: { id: 'match', name: 'MATCH ROUNDS', cost: 90, desc: 'Weapon damage +10%.', spreadMult: 1, shakeMult: 1, damageMult: 1.1 },
+};
+export const ATTACHMENT_ORDER = ['none', 'optic', 'brake', 'match'];
+export const MODULES = {
+  targeting: { id: 'targeting', name: 'TARGETING LINK', costSamples: 6, costReq: 60, desc: 'Orbital Lance and Sentinel cooldowns −15%.' },
+  supply: { id: 'supply', name: 'SUPPLY RIGGING', costSamples: 8, costReq: 70, desc: 'Resupply cooldown −15%.' },
+  plating: { id: 'plating', name: 'REACTIVE PLATING', costSamples: 10, costReq: 80, desc: 'Damage taken −8%.' },
+};
+export const MODULE_ORDER = ['targeting', 'supply', 'plating'];
 // Original local campaign layer. No live community backend: progress lives in
 // the player's profile and is deliberately labelled as a local Sector Ledger.
 export const WORLDS = {

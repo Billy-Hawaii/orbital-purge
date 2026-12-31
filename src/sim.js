@@ -10,7 +10,7 @@ import {
   ACTION_TIMERS,
   WEAPON_DEFS, WEAPON_ORDER,
   MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, WORLD_ORDER, WORLDS, BIOMES,
-  TURRET_DEF, LOADOUT_STRATAGEMS, STRATAGEM_SLOT_LIMIT,
+  TURRET_DEF, LOADOUT_STRATAGEMS, STRATAGEM_SLOT_LIMIT, ATTACHMENTS, MODULES,
 } from './config.js';
 
 const TAU = Math.PI * 2;
@@ -36,7 +36,7 @@ export class Game {
   constructor({
     seed = 0x071b17, missionId = 'purge', difficultyId = 'standard',
     modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard', worldId = 'kestrel', layoutId = null,
-    stratagemIds = ['orbital', 'resupply'],
+    stratagemIds = ['orbital', 'resupply'], attachmentId = 'none', moduleIds = [],
   } = {}) {
     this.seed = seed;
     this.worldId = WORLD_ORDER.includes(worldId) ? worldId : WORLD_ORDER[0];
@@ -51,6 +51,8 @@ export class Game {
       ? [...new Set(stratagemIds.filter((id) => LOADOUT_STRATAGEMS.includes(id)))].slice(0, STRATAGEM_SLOT_LIMIT)
       : [];
     this.stratagemLoadout = pickedStrategems.length ? pickedStrategems : ['orbital', 'resupply'];
+    this.attachmentDef = ATTACHMENTS[attachmentId] ?? ATTACHMENTS.none;
+    this.moduleIds = Array.isArray(moduleIds) ? [...new Set(moduleIds.filter((id) => MODULES[id]))] : [];
     this.world = generateWorld({
       seed, worldId: this.worldId, missionId: this.mission.id,
       objectiveCount: this.mission.objectives.length, layoutId,
@@ -127,11 +129,18 @@ export class Game {
     const p = this.player;
     const armor = this.armorDef;
     p.armorDef = armor;
+    p.attachmentDef = this.attachmentDef;
     p.speedMult = (p.speedMult || 1) * (armor.speedMult || 1);
     p.dashCooldownMult = (p.dashCooldownMult || 1) * (armor.dashCooldownMult || 1);
     p.reloadMult = armor.reloadMult || 1;
     p.spreadMult = armor.spreadMult || 1;
     p.damageTakenMult = armor.damageTakenMult || 1;
+    p.spreadMult = (p.spreadMult || 1) * (this.attachmentDef.spreadMult || 1);
+    p.shakeMult = this.attachmentDef.shakeMult || 1;
+    p.damageMult = this.attachmentDef.damageMult || 1;
+    p.orbitalCooldownMult = this.moduleIds.includes('targeting') ? 0.85 : 1;
+    p.resupplyCooldownMult = this.moduleIds.includes('supply') ? 0.85 : 1;
+    if (this.moduleIds.includes('plating')) p.damageTakenMult *= 0.92;
     p.reloadMult *= this.biomeDef.reloadMult || 1;
     p.dashCooldownMult *= this.biomeDef.dashCooldownMult || 1;
     p.semiLatch = false;
@@ -396,13 +405,13 @@ export class Game {
       return { ok: true, id: 'orbital', armed: true };
     }
     if (strat.id === 'resupply') {
-      this.stratagemCd.resupply = strat.cooldown * (this.hasModifier('jammer') ? 1.35 : 1);
+      this.stratagemCd.resupply = strat.cooldown * (this.hasModifier('jammer') ? 1.35 : 1) * (this.player.resupplyCooldownMult || 1);
       this.pendingResupply = { timer: RESUPPLY_DELAY, x: this.player.x, y: this.player.y };
       this._push('resupplyCalled', { x: this.player.x, y: this.player.y });
       return { ok: true, id: 'resupply' };
     }
     if (strat.id === 'sentinel') {
-      this.stratagemCd.sentinel = strat.cooldown * (this.hasModifier('jammer') ? 1.35 : 1);
+      this.stratagemCd.sentinel = strat.cooldown * (this.hasModifier('jammer') ? 1.35 : 1) * (this.player.orbitalCooldownMult || 1);
       const p = this.player;
       const q = this._openPointNear(p.x + Math.cos(p.angle) * 42, p.y + Math.sin(p.angle) * 42, TURRET_DEF.radius, 120);
       const turret = {
@@ -448,7 +457,7 @@ export class Game {
     const tx = clamp(x, this.worldMargin, this.worldWidth - this.worldMargin);
     const ty = clamp(y, this.worldMargin, this.worldHeight - this.worldMargin);
     this.targeting = null;
-    this.stratagemCd.orbital = STRATAGEMS.find((s) => s.id === 'orbital').cooldown * (this.hasModifier('jammer') ? 1.35 : 1);
+    this.stratagemCd.orbital = STRATAGEMS.find((s) => s.id === 'orbital').cooldown * (this.hasModifier('jammer') ? 1.35 : 1) * (this.player.orbitalCooldownMult || 1);
     this.strikes.push({ x: tx, y: ty, timer: ORBITAL_DELAY, radius: ORBITAL_RADIUS });
     this.stats.orbitalsCalled++;
     this._push('orbitalCalled', { x: tx, y: ty });
@@ -466,7 +475,7 @@ export class Game {
       this.projectiles.push({
         x: mx, y: my, px: mx, py: my,
         vx: Math.cos(a) * def.bulletSpeed, vy: Math.sin(a) * def.bulletSpeed,
-        life: def.bulletLife, damage: def.damage, radius: def.bulletRadius,
+        life: def.bulletLife, damage: def.damage * (p.damageMult || 1), radius: def.bulletRadius,
         source: p.weapon, gore: def.gore, knockback: def.knockback,
       });
     }
@@ -476,7 +485,7 @@ export class Game {
     p.muzzle = def.muzzle;
     this._triggerAttack(p, 'player');
     this.stats.shotsFired += pellets;
-    this.shake = Math.max(this.shake, def.shake);
+    this.shake = Math.max(this.shake, def.shake * (p.shakeMult || 1));
     this._alertNear(p.x, p.y, 560);
     this._push('shot', { x: mx, y: my, angle: p.angle, weapon: p.weapon, pellets });
   }

@@ -283,7 +283,7 @@ async function main() {
   await client.clickSelector('#btn-title-pause');
   await client.waitFor("__ORBITAL_PURGE__.state.started === false && !document.getElementById('title-screen').classList.contains('hidden')", { label: 'back at title' });
   // Advance the profile enough to prove the first booster unlock in the real UI.
-  await snap(`(() => { const S=__ORBITAL_PURGE__.state; S.profile.xp=Math.max(S.profile.xp,120); S.profile.runs=Math.max(S.profile.runs,1); S.profile.wins=Math.max(S.profile.wins,1); S.profile.requisition=Math.max(S.profile.requisition,200); localStorage.setItem('orbital-purge-profile-v2', JSON.stringify(S.profile)); })()`);
+  await snap(`(() => { const S=__ORBITAL_PURGE__.state; S.profile.xp=Math.max(S.profile.xp,120); S.profile.runs=Math.max(S.profile.runs,1); S.profile.wins=Math.max(S.profile.wins,1); S.profile.requisition=400; S.profile.sampleBank=20; localStorage.setItem('orbital-purge-profile-v2', JSON.stringify(S.profile)); })()`);
   await client.clickSelector('#btn-start');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'second deployment board' });
   assert.match(await snap("document.getElementById('profile-rank').textContent"), /VANGUARD \/\/ LEVEL 2/);
@@ -291,14 +291,26 @@ async function main() {
   await client.clickSelector('#btn-armory');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'armory' && !document.getElementById('armory-screen').classList.contains('hidden')", { label: 'armory opened' });
   assert.equal(await snap("document.querySelectorAll('#armor-list [data-armor]').length"), 3);
-  assert.equal(await snap("document.getElementById('armory-requisition').textContent"), '200');
+  assert.equal(await snap("document.getElementById('armory-requisition').textContent"), '400');
   await client.clickSelector('[data-armor="runner"]');
   await client.waitFor("__ORBITAL_PURGE__.state.profile.unlockedArmor.includes('runner') && __ORBITAL_PURGE__.state.deployment.armorId === 'runner'", { label: 'runner unlocked and equipped' });
-  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 120);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 320);
   assert.match(await snap("document.getElementById('armor-list').innerText"), /SABLE RUNNER[\s\S]*EQUIPPED/);
+  assert.equal(await snap("document.querySelectorAll('#attachment-list [data-attachment]').length"), 4);
+  assert.equal(await snap("document.querySelectorAll('#module-list [data-module]').length"), 3);
+  await client.clickSelector('[data-attachment="optic"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.profile.unlockedAttachments.includes('optic') && __ORBITAL_PURGE__.state.deployment.attachmentId === 'optic'", { label: 'optic attachment equipped' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 260);
+  await client.clickSelector('[data-module="targeting"]');
+  await client.waitFor("__ORBITAL_PURGE__.state.profile.modules.includes('targeting')", { label: 'targeting module installed' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.requisition'), 200);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.sampleBank'), 14);
+  assert.match(await snap("document.getElementById('attachment-list').innerText"), /RANGE FINDER[\s\S]*EQUIPPED/);
+  assert.match(await snap("document.getElementById('module-list').innerText"), /TARGETING LINK[\s\S]*INSTALLED/);
   await client.clickSelector('#btn-close-armory');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'back on board' });
   assert.match(await snap("document.getElementById('deployment-summary').innerText"), /SABLE RUNNER/);
+  assert.match(await snap("document.getElementById('deployment-summary').innerText"), /RANGE FINDER[\s\S]*TARGETING LINK/);
   console.log('LEDGER local campaign progress, unlock chain and choosing the next front');
   await client.clickSelector('#btn-ledger');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'ledger' && !document.getElementById('ledger-screen').classList.contains('hidden')", { label: 'ledger opened' });
@@ -339,6 +351,9 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.stims'), 3);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.armorDef.id'), 'runner');
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.speedMult'), 1.08);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.attachmentDef.id'), 'optic');
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.spreadMult'), 0.8);
+  assert.ok(await snap("__ORBITAL_PURGE__.state.game.moduleIds.includes('targeting')"));
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.worldId'), 'anvil');
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.biomeDef.id'), 'ash');
   assert.equal(await snap("document.getElementById('objective-kicker').textContent"), 'HATCH CULL');

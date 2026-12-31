@@ -19,7 +19,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Five original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, telegraphed charging **Brutes**, winged **Shriekers** that fly over boulders to dive at Vanguard-01, and **Burrowers** that tunnel untargetable, mark a dashed eruption ring and expose themselves only after surfacing.
 - **Four operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each), **Dead Drop** (recover 4 walk-over data caches) and **Silent Uplink** (hold 3 relay rings while the swarm closes in). Each is a different objective loop, now generated into a seeded biome/layout instead of one fixed canyon.
 - **Campaign Director:** deployment board with 4 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, **2-of-3 support stratagem loadout**, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.
-- **Armory:** three original armor classes with build-defining passives — **VANGUARD ISSUE** (Medium, Steady Hands), **SABLE RUNNER** (Light, Fleetweave) and **IRON BULWARK** (Heavy, Blast Padding). Extraction now awards local **Requisition** to unlock and equip armor. The new **L-7 LONGSPUR** is a semi-automatic 66-damage precision rifle with 8 / 48 ammo.
+- **Armory:** three original armor classes with build-defining passives — **VANGUARD ISSUE** (Medium, Steady Hands), **SABLE RUNNER** (Light, Fleetweave) and **IRON BULWARK** (Heavy, Blast Padding). Extraction awards local **Requisition** and banks **samples**; Requisition unlocks armor and weapon attachments, while banked samples + Requisition fund permanent ship modules. The **L-7 LONGSPUR** is a semi-automatic 66-damage precision rifle with 8 / 48 ammo.
 - **Sector Ledger (local campaign):** six original frontier worlds linked in a supply chain. Choose an unlocked front before dropping; each victory adds local liberation (15 + 5 × threat tier + 5 per condition), liberating a world unlocks the next and pays 60 Requisition. Progress is saved only in this profile — no fake global player count or server.
 - **Local Directive & Battle Tracker:** a weekly-rotating offline objective (missions/samples/kills/liberation/veteran operations) with XP+Requisition rewards, plus a personal last-12 extraction/signal-lost log. No global/community claim.
 - **Biomes & worldgen (latest):** six original biome rules/visuals across six worlds, plus five structural layouts chosen from each world's pool by seed/mission. Layout changes collideable rock grammar, decor, and objective anchor positions; biome changes tint/haze, hazard particles and field rules. Every drop calls the seeded `generateWorld()` and simulation/renderer read that game's generated rocks, landing zone, decor and objective anchors — the old fixed canyon is no longer reused.
@@ -115,6 +115,31 @@ The deployment board's **Armory** button opens the armor locker. Armor is a buil
 Extractions bank **Requisition**: `round(base(req) × threat multiplier × (1 + 0.15 per condition))`, where base is `30 + mission XP base × 0.25` for a win and 5 for a failed drop. Requisition is displayed in the Armory and included in the after-action report. Purchases deduct it immediately, and there is no real-money currency — only the in-game unlock.
 
 The **L-7 LONGSPUR** joins the arsenal on every drop and can be chosen as the starting weapon. It is a semi-automatic precision rifle: 8 / 48 ammo, 66 damage per shot, 0.36 s cadence, 1.8 s reload, 1,280 px/s rounds with a 1.05 s lifetime, very low spread, 45 knockback and a 0.075 s muzzle flash. Hold-to-fire discharges only one shot per trigger pull; release and click again for the next. It has its own PixelLab-generated icon and HUD state `PRECISION`. Use **`1` `2` `3` `4`** or wheel/Q to cycle.
+
+### Weapon attachments
+
+The Armory now carries one global weapon attachment slot, shared across the four guns. Unlock with Requisition and equip one:
+
+| Attachment | Cost | Effect |
+| --- | ---: | --- |
+| **FACTORY SETTING** | Free | No modifier |
+| **RANGE FINDER** | 60 REQ | Weapon spread −20% |
+| **MUZZLE BRAKE** | 70 REQ | Firing shake/recoil −35% |
+| **MATCH ROUNDS** | 90 REQ | Weapon damage +10% |
+
+The spread factor multiplies armor and biome factors; the recoil factor scales `_firePlayer` shake; Match Rounds scales every player projectile's damage. Attachments do not change orbital/sentry damage. The attachment is saved to the local profile and carried into the next drop.
+
+### Ship modules
+
+Extracted samples now bank into the local profile on victory. The Armory's module bay sells three permanent, always-on upgrades using **samples + Requisition**:
+
+| Module | Cost | Effect |
+| --- | --- | --- |
+| **TARGETING LINK** | 6 samples + 60 REQ | Orbital Lance and Sentinel cooldowns −15% |
+| **SUPPLY RIGGING** | 8 samples + 70 REQ | Resupply cooldown −15% |
+| **REACTIVE PLATING** | 10 samples + 80 REQ | Damage taken −8% |
+
+Modules are stored in `profile.modules` and applied in the `Game` constructor. They stack multiplicatively with armor/biome/condition multipliers (for example, Orbital Static 1.35 × Targeting Link 0.85). No real-money currency exists. The Armory shows the current Requisition total, banked sample count and the installed/equipped state of each item.
 
 ## Support stratagem loadout
 
@@ -295,7 +320,7 @@ orbital-purge/
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           30 Node unit tests
+  tests/sim.test.mjs           31 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -514,15 +539,15 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 30 deterministic Node tests
+npm test --prefix orbital-purge          # 31 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 30 / 30 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. Carnage tests cover the four-gun arsenal (7-pellet Ripper, faster Grinder, Longspur semi-auto/cycle, switching and reload cancellation) and gore. Campaign tests cover all four mission objective loops, walk-over caches, conditions, threat scaling, starting weapons, boosters, ranks, Sentinel Turret, Shrieker/Burrower, worldId and six biome rules. Armory tests cover Longspur trigger latching and all armor passives. Worldgen tests cover five layouts, seed determinism, anchors/LZ/rock clearance and all three POIs. Loadout test covers 2-of-3 validation, inert unequipped codes and the balanced default.
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads all sprites, VFX sheets, blood-pool decal and four combat atlases. The Operation Board checks 4 missions / 4 threats / 4 starting weapons / 5 boosters and 3 support stratagems with 2 selected. It launches the generated default world, exercises Orbital Lance then Resupply, swaps Sentinel into the loadout in place of Resupply and redeploys (active HUD = Orbital + Sentinel + Extraction; Sentinel code auto-fire kills a Skitter), then Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, profile Battle Tracker entry `Extraction — KESTREL-9`, opens Armory and buys/equips Sable Runner (deducts 80 Requisition), then opens Sector Ledger: six worlds, Kestrel CONTESTED — 25%, Local Directive reward and Battle Tracker DOM, locked next front. Setting Kestrel to 100% opens Anvil (ASH VERGE), selects it and launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner on Anvil; confirms 4 nests, 115 HP, 3 stims, 4 pips, armor runner, speed 1.08, world anvil, biome ash. No console errors or page exceptions.
+- **Unit suite — 31 / 31 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, extraction and determinism. Directional/action tests cover cardinal facing and action timers. Carnage tests cover the four-gun arsenal and gore. Campaign tests cover all mission loops, conditions, difficulty/biome rules, starting weapons, boosters, ranks, Sentinel, Shrieker/Burrower, worldgen and all POIs. Armory/loadout tests cover armor passives, Longspur trigger latching, 2-of-3 stratagem selection and attachments/modules modifying spread, recoil, damage, Orbital/Resupply cooldowns and damage reduction.
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It covers generated default world, Orbital Lance and Resupply, swapping Sentinel into the loadout and redeploying, Sentinel auto-fire, Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, Battle Tracker entry, Local Directive reward, opens Armory: 400 test Requisition / 20 banked samples, buys/equips Sable Runner, buys/equips Range Finder (60 REQ), installs Targeting Link (6 samples + 60 REQ) and checks sample/requisition reserves (14 samples / 200 REQ). It opens Sector Ledger (six worlds, two new panels, Anvil ASH VERGE -> unlocked), selects Anvil, launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; confirms 4 nests, 115 HP, 3 stims, armor runner, speed 1.08, attachment optic, spread 0.8, world anvil, biome ash. No console errors or page exceptions.
 - **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:24–2:32**, killing 122–198 hostiles with 69–180 damage taken. Generated layouts and optional POIs alter the route; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Directive & tracker, revision 18).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900 and played a staged real extraction on Kestrel-9 after clearing generated defenders. The victory recorded `Extraction — KESTREL-9 // PURGE PROTOCOL // STANDARD` in the Battle Tracker, advanced the live Local Directive (`CLEAN SWEEP 1/3`, `REWARD +60 XP +80 REQ`), and produced 100 XP / 55 Requisition; opening Sector Ledger showed both panels and no console errors. Screenshot: [`captures/ledger.png`](captures/ledger.png). Prior revision-17 verified stratagem picker/swapping and HUD filtering; revision-16 verified generated POIs.
+- **Live Ember check (Attachments & modules, revision 19).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900 with 400 test Requisition and 20 test banked samples. Armory showed 4 attachment cards and 3 module cards. Equipping Range Finder cost 60 REQ; installing Targeting Link cost 6 samples + 60 REQ, leaving 280 REQ / 14 samples. Launching the default drop reported attachment `optic`, spread 0.72 (Vanguard 0.9 × Range Finder 0.8), and modules `[targeting]`; no console errors. Screenshot: [`captures/armory.png`](captures/armory.png). Earlier rev18 verified Battle Tracker and Local Directive; rev17 verified stratagem loadout swap.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
