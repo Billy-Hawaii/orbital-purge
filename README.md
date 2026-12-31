@@ -521,6 +521,8 @@ The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 
 **Research notes:** [`docs/HELLDIVERS_STUDY.md`](docs/HELLDIVERS_STUDY.md) records the pre-study self-audit, the wiki system model, what is implemented today, and the original-IP roadmap for the remaining armory, enemy ecology, local campaign and biome work. It is a design reference, not a copy of wiki content.
 
+**Expanded-scope research gate:** [`docs/RESEARCH_AUDIT.md`](docs/RESEARCH_AUDIT.md) adds confidence ratings for every requested wiki section, the system-connection model, the concrete gap between the current build and the new multi-biome/multi-layout/deeper-loadout requirement, and the worldgen migration plan. It is the Phase-0 artifact that must be read before the expanded map-generator work begins.
+
 - top-down solo twin-stick combat against alien bugs, friendly fire, and drops into a hostile sector — [Helldivers on Wikipedia](https://en.wikipedia.org/wiki/Helldivers);
 - a two-step stratagem flow: arrow authorization sequence first, then a targeted call — [Destructoid's Helldivers review](https://www.destructoid.com/reviews/review-hell-divers/) describes the arrow-code then beacon-throw pattern;
 - escalating bug pressure and a timed extraction under a final swarm — [Helldivers wiki.gg enemy notes](https://helldivers.wiki.gg/wiki/Helldivers_1:Enemies) and stratagem reference snippets (Fandom returned HTTP 403 during research; no content was copied from it).
