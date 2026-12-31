@@ -1,0 +1,372 @@
+# ORBITAL PURGE
+
+**HIVE PROTOCOL // SECTOR 7G**  
+*Drop. Purge. Extract.*
+
+An original-IP, top-down **twin-stick extraction shooter** built for the browser and packed into Ember. One Vanguard trooper drops into a toxic canyon, burns out three Brood Spires, survives the escalating swarm, and calls a dropship home. The loop is inspired by Helldivers; the setting, faction names, sprites, UI and rules are original.
+
+**Play the live Ember build:** <https://47.79.253.61.nip.io/play/orbital-purge>
+
+![ORBITAL PURGE title screen](../captures/orbital-purge/title.png)
+
+![Orbital Lance impact during a live Ember session](../captures/orbital-purge/orbital.png)
+
+## At a glance
+
+- **Canvas 2D** at 60 Hz deterministic simulation, `1 / 60 s` fixed timestep, 2400 × 1700 world, no game framework and no server state.
+- **Controls:** WASD + mouse twin-stick combat, quick dash, a three-weapon arsenal, reload, frags, stims, and arrow-key stratagem codes.
+- **Three original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, and telegraphed charging **Brutes**.
+- **Three destructible Brood Spires**, each with 420 HP. Each destroyed Spire drops a sample, releases defenders, raises ambient pressure and moves the mission forward.
+- **Three stratagems:** Orbital Lance, Resupply and the mission-gated Extraction dropship.
+- **A full extraction beat:** all Spires down → enter `↑ ↑ ↓ ↓` → survive the 22-second inbound countdown → stand in the green landing ring to board.
+- **Friendly fire:** your own Orbital Lance and frags hurt you. Dash gives a brief i-frame window for dodging acid, bites and your own bad targeting.
+- **Complete shell:** title poster, field manual, tactical minimap, pixel HUD, pause, victory/defeat after-action report, rematch and synthesized Web Audio.
+- **Directional character art:** the Vanguard and all three Brood NPCs have north / south / east / west stills and generated 9-frame walk loops. The trooper faces the cursor; enemies face their target/facing.
+- **Attack + defend animations:** every actor also has a generated **attack** and **defend** animation in all four cardinal directions, wired to real gameplay beats.
+- **Carnage pass (latest):** three switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
+- **Budget PixelLab art:** **85.56682 generations total** across four passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9. The remaining balance is **1051.654069337044**.
+- **Desktop export:** Electron 45 window app for Windows/macOS/Linux. Windows portable EXE + ZIP are in `dist-desktop/`; a GitHub Actions matrix builds macOS DMG/ZIP and Linux AppImage/tar.gz. See [`desktop/README.md`](desktop/README.md).
+
+![Initial gameplay HUD](../captures/orbital-purge/gameplay.png)
+
+![Directional character pack — four characters × four directions × walk frames](../captures/orbital-purge/directional-pack.png)
+
+![Attack and defend animation pack — all four actors](../captures/orbital-purge/action-pack.png)
+
+![Carnage update in the live build — Ripper shotgun, gore bursts, blood decals and red screen feedback](../captures/orbital-purge/carnage.png)
+
+## Mission loop
+
+1. **Drop** at the landing pad in the south of Sector 7G with the full three-weapon loadout, 2 stims and 3 frags.
+2. **Close on a Brood Spire.** Guards idle around each objective and wake when you approach or fire. Ambient wave spawns start after a short grace period.
+3. **Destroy all three Spires** (Alpha north, Beta west, Gamma east). Every broken Spire makes future waves larger and faster.
+4. **Call Extraction.** The `↑ ↑ ↓ ↓` code is locked until all three are ash. Once entered, a dropship is 22 seconds out and every living hostile is alerted.
+5. **Hold the landing ring.** When the dropship arrives, stand inside the original drop-zone ring to complete the mission. If Vanguard-01 reaches 0 HP first, the run is a loss.
+
+Samples from Brutes and Spires are optional score. The HUD/minimap keeps the remaining Spires, their distance, the drop zone and nearby hostiles in view; off-screen markers point to objectives.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| **W A S D** | Move |
+| **Mouse** | Aim the active weapon; the trooper's four-way facing follows the cursor |
+| **Left mouse (hold)** | Fire the active weapon |
+| **1 / 2 / 3** | VK-7 pulse rifle / MK-2 Ripper shotgun / M-90 Grinder chaingun |
+| **Q**, **Shift+Q** or **mouse wheel** | Cycle active weapon |
+| **R** | Reload the active weapon from its own reserve |
+| **Space** | Dash in the movement direction (short i-frames; 1.25 s cooldown) |
+| **G** | Throw a frag toward the cursor (0.68 s fuse, 88 px blast radius, self-damage) |
+| **H** | Use a stim (48 HP, up to 3 held) |
+| **Arrow keys** | Enter stratagem codes — ↑ → ↓ ←, separate from WASD movement |
+| **Left mouse while armed** | Mark an Orbital Lance target (reticle shows the 108 px blast radius) |
+| **Right mouse / Esc** | Cancel Orbital targeting / pause the mission |
+| **P / Esc** | Pause or resume |
+| **M** | Toggle all audio |
+| **Enter** on title | Same as Begin Drop |
+
+`Esc` while paused returns to play; the pause dialog also has Field Manual, Restart Drop and Abort to Menu. The manual is available from the title and pause screens.
+
+## Weapons
+
+All three guns are in the loadout from the drop. They keep separate magazines and reserves; switching cancels a reload, and Resupply refills all three. The HUD weapon panel swaps its generated icon, name, ammo, fire-mode tag and reload bar when you switch.
+
+| Weapon | Magazine / reserve | Damage & handling | Gore bias |
+| --- | --- | --- | --- |
+| **VK-7 Pulse Rifle** | 24 / 144 | 24 dmg automatic; 0.125 s cadence, 1.25 s reload. Balanced all-rounder. | Baseline |
+| **MK-2 Ripper** | 7 / 42 | 7 pellets × 14 dmg, 0.19 rad spread, 0.62 s pump cadence, 1.7 s reload, short 0.34 s pellet life, knockback. Point-blank shredder. | +58% gib chance on Skitter/Spitter, +25% on Brute |
+| **M-90 Grinder** | 80 / 320 | 13 dmg heavy automatic; 0.06 s cadence, 0.085 rad spread, 2.6 s reload, 1,100 px/s bullets, 0.8 s life. Hold the trigger. | +26% gib on Skitter/Spitter, +12% on Brute |
+
+The Ripper's seven pellets each count toward accuracy; the Grinder fires 16.7 rounds/s and visibly churns the HUD reserve. A `shot` event includes the active weapon id so the Web Audio layer gives each gun its own report.
+
+## Gore, blood and gibs
+
+The Carnage pass is deliberately gory, stylised pixel violence for an adult audience. It remains insects-versus-power-armour fiction; there is no realistic human-on-human violence.
+
+- **Every kill** fires the generated lime **ichor-burst** plus the generated crimson **blood-spurt** VFX, sprays crimson and toxic-lime sparks, and leaves a persistent generated **blood-pool** decal where the body fell.
+- **Dismemberment/gib roll** is deterministic per seed. Orbital Lance and frag kills always gib. The Ripper adds +58% gib chance on Skitter/Spitter (+25% on Brute); the Grinder adds +26% / +12%; the rifle has baseline 10% / 16% / 28% by species. A gib spawns the 9-frame generated **gore-burst** (chunks, viscera, chitin and blood), adds an ichor decal, extra crimson sparks, a bigger screen shake and a deeper wet-squelch audio layer. `stats.gibs` records the count.
+- **Wounded Vanguard:** every hit spawns arterial blood at the player, crimson particles and a blood decal. The generated blood-spurt also fires on death, followed by a gore burst and a large pool. The screen gets a red edge flash on each hit and a pulsing dark-red vignette below 35 HP.
+- **Persistence:** up to 220 decals are kept per mission and rendered under characters (the world remains readable); they reset on rematch. The blood/gore VFX are short-lived world-space animations layered above characters.
+- **Audio:** kills got a low wet burst, gibs add a three-layer squelch/thump, and the Ripper/Grinder have distinct gunshots. All are procedural Web Audio; no sound files were added.
+
+## Stratagem uplink
+
+Codes are read as the latest arrow inputs and fire immediately on a complete suffix match. Inputs are buffered up to four arrows; a full code clears the buffer even if it is denied by cooldown or objective lock.
+
+| Stratagem | Code | Cost / lock | Effect |
+| --- | --- | --- | --- |
+| **ORBITAL LANCE** | `↑ → ↓` | 18 s cooldown; armed after code entry, cooldown starts on confirmation | A 1.0 s delayed, 108 px-radius strike for 190 damage to enemies and 125 to Spires. **42 self-damage** inside the ring. |
+| **RESUPPLY** | `↓ ↓ ↑ →` | 30 s cooldown | Canister lands on your position after 0.85 s; refills the current magazine and reserve to 24 / 144, adds +1 stim and +1 frag (capped at 3 each), and clears a reload. |
+| **EXTRACTION** | `↑ ↑ ↓ ↓` | Locked until 3 / 3 Spires are destroyed; one call per mission | Starts a 22 s dropship countdown at the original landing ring. All living enemies are alerted and waves arrive quicker. |
+
+The right-hand uplink shows each icon, code, status (`READY`, cooldown seconds, `LOCKED`, `INBOUND`, `TARGETING`, `ON STATION`) and the current four-slot input buffer.
+
+## Enemies and hazards
+
+| Enemy | HP | Behaviour |
+| --- | --- | --- |
+| **Skitter** | 26 | Fast melee swarmer; 8 damage per bite. Dies to two rifle hits. |
+| **Spitter** | 52 | Keeps ~255 px range and lobs 13-damage acid orbs (2.15 s attack cooldown). Projectiles collide with rocks and Spires. |
+| **Brute** | 240 | Slow armored charger. A red dashed lane telegraphs its 0.55 s windup; then it charges for up to 0.43 s at 545 speed for 26 damage. Three-second effective cooldown. Always drops a sample. |
+
+The map also has 15 solid boulders, 14 glowing spore pods for cover/landmarking, the drop pod, supply pods, sample crystals and the extraction dropship. Rocks are circular solid obstacles for movement and bullets; Spires are solid, targetable objectives. Terrain is a procedural canyon map with toxic rills, trails, rim lighting and seeded grit.
+
+Waves scale with destroyed Spires: 2–7 Skitters per wave with Spitters/Brutes mixed in, 6.6 s base interval falling to 2.5 s. During extraction the wave timer is compressed further. Spire destruction also spawns an immediate five-bug defender pack. The enemy cap is 68.
+
+## Project layout
+
+```text
+orbital-purge/
+  index.html, styles.css       pixel-poster shell, HUD, manual, pause, reports
+  src/directions.js            angle → east / south / west / north facing helper
+  src/directional-assets.js    GENERATED runtime map of the four character atlases
+  src/carnage-assets.js        GENERATED gore/blood VFX metadata + icon/art paths
+  src/config.js                tunables, map coordinates, enemy defs, weapons, codes
+  src/sim.js                   deterministic Game class; no DOM/browser imports
+  src/renderer.js              Canvas terrain, sprites, VFX sheets, minimap, HUD markers
+  src/audio.js                 fully procedural Web Audio engine (no sound files)
+  src/main.js                  asset loading, input, HUD sync, game flow
+  server.mjs                   zero-dependency local static server
+  desktop/main.cjs             Electron window, loopback asset server, menu, navigation guard
+  desktop/launch.mjs           desktop dev launcher (strips ELECTRON_RUN_AS_NODE)
+  desktop/README.md            Windows/macOS/Linux build and signing instructions
+  desktop/build-resources/     app icon PNG/ICO derived from the PixelLab emblem
+  dist-desktop/                built Windows exe/zip (generated, gitignored)
+  assets/pixellab/             PixelLab outputs + prompt/usage manifest + previews
+  tools/pixellab-assets.{json,mjs}   budget art generator with resume and dry-run
+  tools/pixellab-directions.mjs     directional rotations + PixMiniMax walk generator
+  tools/pixellab-actions.mjs        attack + defend PixMiniMax generator
+  tools/pixellab-carnage.mjs        weapon icons, blood decal, lite gore/blood VFX
+  tools/compose-sprites.py          exact-size RGBA frame strip compositor
+  tools/compose-character-atlas.py  four-row walk atlas compositor
+  tools/compose-combat-atlas.py     twelve-row combat atlas compositor
+  tools/write-directional-runtime.mjs  generated runtime-state exporter
+  tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
+  tests/sim.test.mjs           18 Node unit tests
+  tests/e2e.mjs                real Chrome + CDP interaction test
+  tests/cdp-client.mjs         dependency-free minimal CDP client
+  tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
+```
+
+The simulation owns all game state. Rendering reads it; input calls small methods such as `setMove`, `setAim`, `setFiring`, `dash`, `startReload`, `throwGrenade`, `inputArrow` and `callOrbital`. `Game.step(dt)` never reads wall-clock time, DOM or Math.random: seeded `mulberry32` drives drops, wave placement and enemy variation. Events are drained by the browser layer for audio, toasts, announcements, stats and end screens. This is what lets the Node tests, balance probe and browser use exactly the same rules.
+
+## PixelLab budget art
+
+### Base pack (first pass)
+
+All bitmap art in the game — characters, enemies, environment objects, title illustration, UI icons and VFX — was generated with PixelLab v2. No third-party game sprites, photos or downloaded audio are used.
+
+| Category | Assets | Settings | Generations |
+| --- | --- | --- | ---: |
+| Characters | `player`, `skitter`, `spitter`, `brute` | Pixen, `low detail`, `high top-down`, transparent background; 48–96 px | 4 |
+| Objects | `hive-spire`, `drop-pod`, `dropship`, `supply-pod`, `sample`, `boulder`, `spore-pod` | Pixen, `low detail`, 48–128 px, transparent | 7 |
+| Title illustration | `title-art` | Pixen, `low detail`, 512 × 288, opaque | 1 |
+| UI icons | `orbital`, `resupply`, `extraction`, `stim`, `ammo`, `sample`, `grenade`, `emblem` | Pixen, `low detail`, 64 × 64, transparent | 8 |
+| VFX | `orbital-impact`, `ichor-burst` | `POST /vfx`, artist `lite`, one-shot, transparent PNG sheet + GIF + JSON | 2 |
+| **Total** | **22 assets** | | **22** |
+
+**Base-pack budget:** started at **1137.220889337044** generations and ended at **1115.220889337044** — exactly **22 generations** spent. Only the cheapest Pixen detail tier and the `lite` VFX artist were used for this first pass. Balance and request metadata are recorded in the manifest; the API key was never written to disk.
+
+### Directional animation pass
+
+The four actor/NPC sprites — **Vanguard trooper**, **Skitter**, **Spitter**, **Brute** — were extended from one east-facing Pixen still each into a complete top-down directional set:
+
+| Step | Endpoint / settings | Jobs | Generations |
+| --- | --- | --- | ---: |
+| Eight-view rotation from the existing east-facing reference | `POST /generate-8-rotations-v3`, `first_frame_direction: "east"`, transparent, seed | 4 (player=1, skitter=1, spitter=1, brute=2) | 5 |
+| Walk loops | `POST /animate-pixminimax`, `frame_count: 8`, `high top-down`, all four cardinal `direction` captions, no prompt enhancement | 16 (four directions × four characters, 1 each) | 16 |
+| **Paid asset jobs** | | **20** | **21** |
+| Exploratory direction checks | eight `POST /image-to-text` classification questions | 8 | 0.56682 |
+| Unused named-direction pilot | one `POST /create-character-v3` reference-mode pilot (lower-detail 4-way set, not shipped) | 1 | 1 |
+| **Directional pass total** | | | **22.56682** |
+
+- Balance at start of this pass: **1115.220889337044**.
+- Balance after the final animation settled: **1092.654069337044**.
+- Pass spend (paid assets + research questions + unused pilot): **22.56682 generations**. Paid asset jobs alone: **21**.
+- **After the directional pass: 44.56682 generations spent; 1092.654069337044 remaining.**
+
+Artifacts:
+
+- [`assets/pixellab/directions/manifest.json`](assets/pixellab/directions/manifest.json) — per-character provider job IDs, seeds, usage, file hashes, frame sizes/counts, prompt text, the verified direction-index mapping, exploration cost notes and balance. `jobs/` inside that folder holds the sanitized PixelLab job records.
+- [`src/directional-assets.js`](src/directional-assets.js) — GENERATED runtime mapping from character → atlas path / cell / direction order / per-state row block, frame count and fps. Both the standalone build and the Ember bundle import it directly. After the attack/defend pass it points at each actor's combat atlas.
+- `assets/pixellab/directions/<character>/stills/{east,south,west,north}.png` — 16 cardinal stills.
+- `assets/pixellab/directions/<character>/walk/{east,south,west,north}.png` — **16 horizontal walk strips × 9 frames = 144 frames**. `frame_count: 8` on PixMiniMax returns the input frame plus 8 generated frames; all 9 play as the loop. Frame sizes: player 64, skitter 48, spitter 64, brute 96. Looping speeds: 11 / 15 / 8 / 7 fps.
+- `assets/pixellab/directions/<character>/atlas.png` — intermediate walk atlases packed by `tools/compose-character-atlas.py`: 4 direction rows; column 0 is the still and columns 1–9 are the walk cycle. The combat atlases below supersede these at runtime.
+- `assets/pixellab/directions/<character>/rotations/raw-0..7.png` — raw eight-rotation results, kept for provenance; not shipped in the game.
+- [`captures/orbital-purge/directional-pack.png`](../captures/orbital-purge/directional-pack.png) — preview showing all four directions and sample walk frames for each character.
+
+The v3 rotator returned an array for this account. Comparing it with an independently named `create-character-v3` pilot showed the order for an east-facing reference is `[east-source, east-generated, north-east, north, north-west, west, south-west, south]` — the two east frames are the original plus a generated same-facing variant, and a separate south-east frame is not returned. The four verified cardinal indices used are **east 0, north 3, west 5, south 7**. Only those four are shipped. A separate pilot that regenerated four views under a named character lowered the detail level and was intentionally discarded; its cost is still included above.
+
+Runtime behaviour:
+
+- `src/directions.js` quantizes `atan2(dy, dx)` to the nearest cardinal. The player's angle is the exact mouse-aim vector; enemies use their current facing/target angle (Spitters keep facing the target while strafing, Brutes face their charge lane).
+- `Renderer._drawCharacter` picks the direction row from the angle, uses column 0 (the generated still) while an actor is idle and columns 1–9 while `player.moving` / `enemy.moving` is true. Enemy walk cycles are phase-offset so a swarm does not march in lockstep. The later attack/defend pass overrides the walk row while an action timer is active.
+- The former single-sprite rotation path (`ctx.rotate`) remains only as a fallback if directional assets are absent. The rendered sizes were nudged up slightly (player 60, Skitter 40, Spitter 52, Brute 84) for readability; hitboxes and simulation tuning are unchanged.
+
+To regenerate or resume the directional pass:
+
+```powershell
+$env:PIXELLAB_API_KEY = '<your key>'
+npm run art:directions --prefix orbital-purge
+# optional: node orbital-purge/tools/pixellab-directions.mjs --only player
+```
+
+The generator skips completed stills/animations, resumes any `processing` job id from the manifest, writes `src/directional-assets.js`, and uses `tools/compose-sprites.py` plus `tools/compose-character-atlas.py` (Pillow) to assemble the frame strips and final atlases. The same API key is only read from the environment.
+
+### Attack + defend pass
+
+Each actor received a custom PixMiniMax **attack** and **defend** motion in all four cardinal directions, started from that direction's generated still:
+
+| Animation | Per-character motion | Settings | Jobs | Generations |
+| --- | --- | --- | ---: | ---: |
+| **Attack** | Player: aimed rifle burst with muzzle flash and recoil. Skitter: mandible bite lunge. Spitter: acid sac pulse + snout spit. Brute: heavy claws-forward charge/melee. | `POST /animate-pixminimax`, `frame_count: 8` → 9 returned frames, `high top-down`, transparent, all four directions | 16 | 16 |
+| **Defend** | Player: quick evasive guard/brace used for the dash. Skitter: hit hunker. Spitter: hit tuck. Brute: heavy windup brace. | `POST /animate-pixminimax`, `frame_count: 4` → 5 returned frames, same captions and four directions | 16 | 16 |
+| **Total** | | | **32** | **32** |
+
+- Action-pass balance: **1092.654069337044 → 1060.654069337044**, exactly **32 generations** for 32 paid jobs.
+- **All three passes combined: 76.56682 generations spent; 1060.654069337044 remaining.**
+- New files: `directions/<character>/actions/attack/<direction>.png` — **16 attack strips × 9 frames**; `directions/<character>/actions/defend/<direction>.png` — **16 defend strips × 5 frames**. Frame sizes match the actor: 64 / 48 / 64 / 96 px. Fps: attack 12 / 14 / 10 / 10; defend 16 / 16 / 12 / 10 for player / Skitter / Spitter / Brute.
+- New runtime files: `directions/<character>/combat-atlas.png` — **4 atlases, 12 rows × 10 columns each**: rows 0–3 idle/walk, rows 4–7 attack, rows 8–11 defend, with east/south/west/north inside each state block. Sizes: player 640 × 768, skitter 480 × 576, spitter 640 × 768, brute 960 × 1152. The browser still fetches only one PNG per actor.
+- [`captures/orbital-purge/action-pack.png`](../captures/orbital-purge/action-pack.png) — preview of every attack/defend strip (east-facing; all four directions exist). [`captures/orbital-purge/attack-live.png`](../captures/orbital-purge/attack-live.png) is a live Ember firing capture.
+
+How the actions are driven (visual timers only — damage/cooldowns are unchanged):
+
+- **Player:** firing refreshes the attack timer; dash refreshes the defend/evade timer. Attack loops while the trigger is held, then falls back to walk or idle.
+- **Skitter:** a bite triggers attack; surviving a hit triggers the defensive hunker.
+- **Spitter:** each acid shot triggers attack; surviving a hit triggers the defensive tuck.
+- **Brute:** entering the charge plays attack (melee hits also refresh it); the telegraphed windup plays the defensive brace.
+- `Renderer._drawCharacter` state priority is **defend → attack → walk → idle** using the generated frames. At the 0.125 s rifle cadence, the player attack timer stays refreshed so a held burst plays continuously; a new burst after the timer expires starts from frame 0. Timers live in `src/config.js` (`ACTION_TIMERS`) and are decremented deterministically in `src/sim.js`.
+
+Regenerate/resume the action pass after the directional pass:
+
+```powershell
+$env:PIXELLAB_API_KEY = '<your key>'
+npm run art:actions --prefix orbital-purge
+# optional: node orbital-purge/tools/pixellab-actions.mjs --only skitter
+```
+
+`pixellab-actions.mjs` skips completed jobs, resumes `processing` job ids from the manifest, composes strips via `compose-sprites.py`, builds each actor's combat atlas via `compose-combat-atlas.py`, and calls `write-directional-runtime.mjs`. Per-action job ids, seeds, usage, fps, frame counts, hashes, `actionBudget` and the atlas layout are recorded in the same [direction manifest](assets/pixellab/directions/manifest.json).
+
+### Carnage pass (latest)
+
+The gore/weapons/VFX update adds a new PixelLab pack under [`assets/pixellab/carnage/`](assets/pixellab/carnage/manifest.json):
+
+| Asset | Kind / settings | Frames | Generations |
+| --- | --- | --- | ---: |
+| `weapon-ripper.png` | Pixen, low detail, side-view icon, 64 × 64 RGBA | 1 | 1 |
+| `weapon-grinder.png` | Pixen, low detail, side-view icon, 64 × 64 RGBA | 1 | 1 |
+| `blood-pool.png` | Pixen, low detail, top-down transparent decal, 96 × 96 | 1 | 1 |
+| `gore-burst` (`alien-gore-burst.{png,gif,json}`) | `/vfx`, artist `lite`, 227 × 203 cells, 9 frames | 9 | 2 |
+| `blood-spurt` (`arterial-blood-spurt.{png,gif,json}`) | `/vfx`, artist `lite`, 128 × 128 cells, 12 frames | 12 | 1 |
+| **Final asset set** | | | **6** |
+| VFX re-roll | The first generator run's manifest-skip check missed completed VFX. Running it again re-submitted both VFX jobs once before the bug was fixed; both rounds were billed. | — | 3 |
+| **Carnage pass total** | | | **9** |
+
+- Carnage balance: **1060.654069337044 → 1051.654069337044**, **9 generations** spent.
+- **All four passes combined: 85.56682 generations spent; 1051.654069337044 remaining.**
+- The manifest records the balance, all final prompts/job ids/sha256 hashes, the frame metadata, and an explicit note about the 3-generation re-roll. `pixellab-carnage.mjs` now skips completed VFX when its files exist, so a normal resume costs nothing.
+- `src/carnage-assets.js` is GENERATED: it inlines both VFX JSONs and their atlas paths, plus the blood-pool/icon paths. `main.js` loads `gore` and `blood` into `assets.vfx` and `bloodPool` into the renderer sprites. `build-ember.mjs` uploads the carnage PNG/GIF files from the carnage manifest (JSON stays inlined).
+- Runtime use: `sim.js` pushes VFX kinds `gore` and `blood`, creates persistent `decals`, and tracks `stats.gibs`; `renderer.js` draws the generated sheets in `_drawVfx`, the generated blood pool in `_drawDecals`, crimson sparks, larger weapon muzzle flashes and the low-HP blood vignette; `audio.js` adds weapon-specific firing sounds and a gib-squelch layer.
+- Preview: [`captures/orbital-purge/carnage.png`](../captures/orbital-purge/carnage.png) is the staged live-build capture showing the Ripper HUD (7 / 42), nine gibbed enemies, generated gore bursts, crimson decals and the red hit vignette.
+
+Rebuild/resume:
+
+```powershell
+$env:PIXELLAB_API_KEY = '<your key>'
+npm run art:carnage --prefix orbital-purge
+```
+
+### Provenance and rebuild
+
+- [`assets/pixellab/manifest.json`](assets/pixellab/manifest.json) — complete prompt/spec list, per-asset `kind`, request details, dimensions, byte sizes, SHA-256, generated timestamp, usage count, VFX job id/frame metadata, run history and starting/ending balance.
+- [`assets/pixellab/preview-sprites.png`](assets/pixellab/preview-sprites.png) — nearest-neighbour contact sheet of the sprites and icons.
+- [`assets/pixellab/jobs/`](assets/pixellab/jobs) — the two raw VFX background-job records.
+- [`assets/pixellab/art/title-art.png`](assets/pixellab/art/title-art.png) — original low-detail key illustration.
+
+Re-running the generator skips completed assets and resumes pending VFX jobs:
+
+```powershell
+# from the repo root; put the key only in the shell environment
+$env:PIXELLAB_API_KEY = '<your key>'
+node orbital-purge/tools/pixellab-assets.mjs --kind pixen
+node orbital-purge/tools/pixellab-assets.mjs --kind vfx
+node orbital-purge/tools/pixellab-assets.mjs --dry-run
+# directional stills + walk loops (separate manifest + generator)
+npm run art:directions --prefix orbital-purge
+# attack + defend strips and final combat atlases
+npm run art:actions --prefix orbital-purge
+# weapon icons, blood decal, gore/blood VFX and carnage runtime metadata
+npm run art:carnage --prefix orbital-purge
+```
+
+Useful flags: `--only player,brute`, `--force`, `--kind pixen|vfx`. The generator writes each response/download under `assets/pixellab/` and never stores the key. Do not pass `--starting-generations` on normal budget resumes; the manifest retains the first recorded start balance.
+
+The **VFX JSON** is Aseprite-style: each frame has `frame.{x,y,w,h}` and `duration` in ms; `meta.anchor` marks the ground/impact origin. `renderer.js` converts those frame durations, maps the anchor to the world effect position and advances one-shot frames. Ember's asset endpoint rejects JSON uploads, so `build-ember.mjs` uploads the PNG/GIF and inlines this small JSON metadata in the bundled runtime. Standalone serves it by `fetch`.
+
+What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, shadows, crosshair, bullets, acid orbs, spark pixels, health bars and all DOM/CSS UI are drawn procedurally at runtime. Audio is generated through Web Audio oscillators/noise — there are zero audio files. The favicon is a tiny local SVG.
+
+## Testing and verification
+
+From the repo root:
+
+```powershell
+npm test --prefix orbital-purge          # 18 deterministic Node tests
+npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
+npm run test:balance --prefix orbital-purge
+```
+
+- **Unit suite — 18 / 18 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute behaviour, VFX triggers, friendly fire, all three stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. The two new carnage tests cover the three-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, switching/cycle and reload cancellation) and gore (orbital gib, generated gore/blood VFX, crimson sparks, persistent decals, player bleed).
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads the base sprites, all four VFX sheets (orbital 13, ichor 8, gore 9, blood 12 frames), the 96 px blood-pool decal and all four 10 × 12 combat atlases (idle/walk, attack, defend). It plays through movement, dash, rifle, reload, stim, frag, Orbital Lance (cluster kills, gore VFX, decals, gib stats), Resupply, real arrow-code Extraction and victory; rematch; real `1` / `2` / `3` presses switch rifle → Ripper (7/42, `SPREAD`, generated icon) → Grinder (80/320, `HEAVY`) → rifle; pause/manual (weapon notes included)/resume/mute. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
+- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:33–2:19**, killing 134–218 hostiles with 59–165 damage taken. The carnage RNG changes sample drops slightly; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
+- **Live Ember check (carnage build, revision 7).** The published `/play/orbital-purge` page was loaded in headless Chrome at 1440 × 900. It loaded `gore-burst` (9 frames, sheet 681 px wide), `blood-spurt` (12 frames, 512 px wide) and the 96 px blood-pool decal; all four directional/action combat atlases remained intact. Real `2` / `3` presses switched the live HUD to MK-2 RIPPER (7 / 42, generated icon, SPREAD) and M-90 GRINDER (80 / 320, 64 px icon, HEAVY). A staged live overload kill registered **9 gibs**, **19 persistent decals**, and both generated gore + blood VFX with the player at 93 HP and the red hit vignette visible. No page exceptions or console errors. Screenshot: [`captures/orbital-purge/carnage.png`](../captures/orbital-purge/carnage.png).
+
+The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
+
+## Run locally and publish to Ember
+
+```powershell
+# local standalone
+npm install --prefix orbital-purge
+npm start --prefix orbital-purge
+# → http://127.0.0.1:4180 (append ?autostart=1&seed=12345 to skip the title)
+
+# publish / update the Ember build
+node orbital-purge/tools/build-ember.mjs
+```
+
+Ember's runtime only stores a 3D scene document with an attached script. `build-ember.mjs`:
+
+1. esbuild-bundles `src/main.js` into one IIFE and minifies it;
+2. uploads every PixelLab PNG/GIF — including the four combat character atlases from `directions/manifest.json` and the weapon icons, blood decal and gore/blood sheets from `carnage/manifest.json` — as an Ember project asset and maps relative asset paths to returned URLs;
+3. prepends a small prelude that overwrites/inserts `#app`, our `<style>` and `window.__ORBITAL_PURGE_ASSETS__` / `window.__ORBITAL_PURGE_VFX_META__`;
+4. validates and publishes the single-script document to slug `orbital-purge`.
+
+It defaults to Ember host `https://47.79.253.61.nip.io`, creates one guest session if `.ember-orbital-token.json` is absent, and caches project state in `.ember-orbital-build.json` (both are gitignored, along with other workspace credentials). Override with `EMBER_BASE` or `ORBITAL_SLUG`. The published project is `c7a816be-7988-4b9a-960e-c667c6ea2846`, the published page is <https://47.79.253.61.nip.io/play/orbital-purge>, and the publish record is the ignored `.ember-orbital-build.json` in the workspace root.
+
+The game document uses `kind: "3d"`, a single runtime-script entity, zero gravity and a fixed `1/60` timestep. The bundled app mounts itself as a full-viewport overlay so Ember's player chrome never obscures the HUD; `document.title` is restored to `ORBITAL PURGE — Hive Protocol` after mount.
+
+## Desktop window builds
+
+The same standalone game also runs offline as a native Electron desktop window.
+
+| Target | Build command (on that OS) | Output |
+| --- | --- | --- |
+| Windows x64 | `npm run dist:win --prefix orbital-purge` | `dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.exe` + `.zip` |
+| macOS x64 + arm64 | `npm run dist:mac --prefix orbital-purge` | `.dmg` + `.zip` for both architectures |
+| Linux x64 | `npm run dist:linux --prefix orbital-purge` | `.AppImage` + `.tar.gz` |
+
+Run from source with `npm run desktop --prefix orbital-purge`. The Windows artifacts are built and the unpacked app was launched from the generated ZIP: title, local game runtime, all four VFX sets and the weapon HUD switch were verified inside the Electron window. The builds are unsigned; macOS/Linux outputs must be produced by their native builders (the included GitHub Actions matrix does this). Full instructions, signing notes and Gatekeeper/FUSE caveats are in [`desktop/README.md`](desktop/README.md).
+
+## Design lineage and original-IP boundary
+
+The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
+
+- top-down solo twin-stick combat against alien bugs, friendly fire, and drops into a hostile sector — [Helldivers on Wikipedia](https://en.wikipedia.org/wiki/Helldivers);
+- a two-step stratagem flow: arrow authorization sequence first, then a targeted call — [Destructoid's Helldivers review](https://www.destructoid.com/reviews/review-hell-divers/) describes the arrow-code then beacon-throw pattern;
+- escalating bug pressure and a timed extraction under a final swarm — [Helldivers wiki.gg enemy notes](https://helldivers.wiki.gg/wiki/Helldivers_1:Enemies) and stratagem reference snippets (Fandom returned HTTP 403 during research; no content was copied from it).
+
+**Nothing from Helldivers is reused.** No Super Earth/Terminids/SEAF names, logos, armour designs, stratagem names, icons, maps, sounds, music or lifted text. ORBITAL PURGE uses its own Vanguard Orbital Corps, Hive Protocol, Sector 7G, Brood Spires, Skitter/Spitter/Brute taxonomy, codes, sprites, low-detail PixelLab key art and synthesized sounds. Reference reading was for design understanding only.
+
+## Prototype scope
+
+One hand-tuned mission on one procedurally textured map, solo play only, keyboard/mouse only. No progression economy, upgrade tree, user accounts, touch controls or gamepad mapping. Samples and accuracy are recorded for the after-action report but not persisted after a rematch. The current focus is a polished, verifiable 2–4 minute action loop with enough threat to make extraction tense and enough friendly-fire/system depth to feel like its own thing.

@@ -1,0 +1,73 @@
+name: Orbital Purge Desktop Builds
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'orbital-purge-v*'
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows x64
+            script: dist:win
+            artifact: orbital-purge-windows
+            files: |
+              dist-desktop/*.exe
+              dist-desktop/*.zip
+          - os: macos-latest
+            label: macOS x64 + arm64
+            script: dist:mac
+            artifact: orbital-purge-macos
+            files: |
+              dist-desktop/*.dmg
+              dist-desktop/*.zip
+          - os: ubuntu-latest
+            label: Linux x64
+            script: dist:linux
+            artifact: orbital-purge-linux
+            files: |
+              dist-desktop/*.AppImage
+              dist-desktop/*.tar.gz
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libarchive-tools fakeroot rpm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Game logic tests
+        run: npm test
+
+      - name: Build desktop bundle
+        run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Upload desktop artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 30

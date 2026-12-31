@@ -1,0 +1,308 @@
+{
+  "name": "ORBITAL PURGE - budget PixelLab pack",
+  "outputDir": "orbital-purge/assets/pixellab",
+  "qualityPolicy": "Lowest-cost paths only: Pixen at low detail (1 generation per image) and VFX lite (1 generation per effect). No Pro image generation.",
+  "assets": [
+    {
+      "id": "player",
+      "title": "Vanguard trooper",
+      "kind": "pixen",
+      "output": "art/player.png",
+      "request": {
+        "description": "Top-down pixel art game sprite of a lone sci-fi shock trooper seen from directly above, facing right. Ivory ceramic armor with vivid burnt-orange shoulder pads and chevron stripes, dark gunmetal under-suit, rounded helmet with glowing amber visor, compact pulse rifle held toward the right, small thruster pack. Strong readable silhouette, bold dark outline, flat shading, limited palette, low detail pixel art, transparent background, no text, no scenery, no shadow.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90001
+      }
+    },
+    {
+      "id": "skitter",
+      "title": "Hive Skitter - small melee bug",
+      "kind": "pixen",
+      "output": "art/skitter.png",
+      "request": {
+        "description": "Top-down low detail pixel art game sprite of a small fast alien insectoid bug facing right. Toxic lime and chartreuse carapace, low flat cockroach-like body, six spiky splayed legs, two glowing orange eyes and small mandibles. Simple readable shapes, bold dark outline, flat shading, limited palette, transparent background, no text, no ground shadow, no scenery.",
+        "image_size": { "width": 48, "height": 48 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90002
+      }
+    },
+    {
+      "id": "spitter",
+      "title": "Hive Spitter - ranged acid bug",
+      "kind": "pixen",
+      "output": "art/spitter.png",
+      "request": {
+        "description": "Top-down low detail pixel art game sprite of a hunched acid-spitting alien bug facing right. Bulbous glowing neon-green acid sac on its back, dark violet and teal chitin shell, four bony legs, long tubular snout and orange eyes. Simple readable shapes, bold dark outline, flat shading, limited palette, transparent background, no text, no ground shadow, no scenery.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90003
+      }
+    },
+    {
+      "id": "brute",
+      "title": "Hive Brute - armored charger",
+      "kind": "pixen",
+      "output": "art/brute.png",
+      "request": {
+        "description": "Top-down low detail pixel art game sprite of a massive armored charging alien beetle brute facing right. Thick ochre-brown chitin plates, huge curved scythe claws, glowing toxic-green vents on its back, six stocky legs and tiny orange eyes. Clear bulky silhouette, bold dark outline, flat shading, limited palette, transparent background, no text, no ground shadow, no scenery.",
+        "image_size": { "width": 96, "height": 96 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90004
+      }
+    },
+    {
+      "id": "hive-spire",
+      "title": "Brood Spire - destructible objective",
+      "kind": "pixen",
+      "output": "art/hive-spire.png",
+      "request": {
+        "description": "Top-down low detail pixel art game object of an organic alien hive spire objective. Twisted dark-violet chitin tower rising from a cluster of swollen glowing lime-green egg sacs, three curved tendrils, orange bioluminescent vents, toxic green glow at its base. No characters, no scenery, bold silhouette, dark outline, flat shading, transparent background, no text.",
+        "image_size": { "width": 96, "height": 96 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90005
+      }
+    },
+    {
+      "id": "drop-pod",
+      "title": "Vanguard drop pod",
+      "kind": "pixen",
+      "output": "art/drop-pod.png",
+      "request": {
+        "description": "Top-down low detail pixel art game object of a Vanguard orbital drop pod. Boxy ivory steel capsule with scuffed burnt-orange armor panels and hazard stripes, four open stabilizer petals, dark scorched circular base and a small amber beacon light. Heavy readable silhouette, bold dark outline, flat shading, transparent background, no text, no scenery.",
+        "image_size": { "width": 96, "height": 96 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90006
+      }
+    },
+    {
+      "id": "dropship",
+      "title": "Osprey-class extraction dropship",
+      "kind": "pixen",
+      "output": "art/dropship.png",
+      "request": {
+        "description": "Top-down low detail pixel art game object of an Osprey-class orbital dropship facing right. Chunky ivory and burnt-orange twin-thruster landing craft, wide stubby wings, dark glass cockpit, rear open troop bay, small teal running lights and amber engine glow. Heavy readable silhouette, bold dark outline, flat shading, transparent background, no text, no scenery, no ground shadow.",
+        "image_size": { "width": 128, "height": 96 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90109
+      }
+    },
+    {
+      "id": "supply-pod",
+      "title": "Orbital resupply pod",
+      "kind": "pixen",
+      "output": "art/supply-pod.png",
+      "request": {
+        "description": "Top-down low detail pixel art game object of an orbital resupply pod. Small square ivory and burnt-orange armored canister with open lid, brass shell casings, green medical pack, blue ammo cell visible inside and a yellow beacon light. Bold dark outline, flat shading, transparent background, no text, no scenery.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90007
+      }
+    },
+    {
+      "id": "sample",
+      "title": "Alien crystal sample pickup",
+      "kind": "pixen",
+      "output": "art/sample.png",
+      "request": {
+        "description": "Top-down low detail pixel art game pickup of a glowing alien crystal sample in a tiny field container. Faceted cyan and violet crystal shard hovering over a small brass ring capsule, bright teal sparkle and lime-green glow. Clear simple silhouette, bold dark outline, flat shading, transparent background, no text, no scenery.",
+        "image_size": { "width": 48, "height": 48 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90008
+      }
+    },
+    {
+      "id": "boulder",
+      "title": "Basalt rock obstacle",
+      "kind": "pixen",
+      "output": "art/boulder.png",
+      "request": {
+        "description": "Top-down low detail pixel art game environment object of a jagged dark basalt rock formation with a few acid-green moss patches and tiny purple crystals. Irregular ellipsoid boulder, strong silhouette, bold dark outline, flat shading, limited palette, transparent background, no text, no scenery.",
+        "image_size": { "width": 96, "height": 96 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90009
+      }
+    },
+    {
+      "id": "spore-pod",
+      "title": "Toxic spore pod",
+      "kind": "pixen",
+      "output": "art/spore-pod.png",
+      "request": {
+        "description": "Top-down low detail pixel art game environment object of a pustulent alien spore plant. A cluster of three bulbous toxic chartreuse pods with dark violet stems, small drifting lime spores and vivid green glow. Simple readable shapes, bold dark outline, transparent background, no text, no scenery, no ground shadow.",
+        "image_size": { "width": 48, "height": 48 },
+        "detail": "low detail",
+        "view": "high top-down",
+        "no_background": true,
+        "seed": 90010
+      }
+    },
+    {
+      "id": "title-art",
+      "title": "Orbital Purge key illustration",
+      "kind": "pixen",
+      "output": "art/title-art.png",
+      "request": {
+        "description": "Low detail pixel art key illustration for an original sci-fi action game called ORBITAL PURGE. Wide dramatic top-down view of a lone ivory-and-orange armored shock trooper firing a pulse rifle into a seething horde of glowing lime-green insectoid bugs across a dark purple alien canyon. A blazing orange orbital beam strikes from the deep indigo sky above, casting hard rim light and sparks. Distant alien hive spires, toxic green spores and smoke. Strong silhouettes, limited palette of deep purple, charcoal, orange, ivory and acid lime, bold flat shapes, no text, no letters, no logos, no watermark, 16:9 landscape.",
+        "image_size": { "width": 512, "height": 288 },
+        "detail": "low detail",
+        "no_background": false,
+        "seed": 90011
+      }
+    },
+    {
+      "id": "ui-orbital",
+      "title": "Stratagem icon - Orbital Lance",
+      "kind": "pixen",
+      "output": "ui/orbital.png",
+      "request": {
+        "description": "Low detail pixel art sci-fi game UI icon of an orbital laser strike: an orange-white beam descends from the upper left onto a bright starburst impact at lower right, small cyan tactical crosshair accent. Simple bold shapes, dark thick outline, transparent background, no text, no frame.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "side",
+        "no_background": true,
+        "seed": 90101
+      }
+    },
+    {
+      "id": "ui-resupply",
+      "title": "Stratagem icon - Resupply",
+      "kind": "pixen",
+      "output": "ui/resupply.png",
+      "request": {
+        "description": "Low detail pixel art sci-fi game UI icon of a resupply drop pod with stacked ammo crates, orange canister, small green medical cross and yellow beacon. Simple bold shapes, dark thick outline, transparent background, no text, no frame, no scenery.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "side",
+        "no_background": true,
+        "seed": 90102
+      }
+    },
+    {
+      "id": "ui-extraction",
+      "title": "Stratagem icon - Extraction",
+      "kind": "pixen",
+      "output": "ui/extraction.png",
+      "request": {
+        "description": "Low detail pixel art sci-fi game UI icon of a dropship ascending: squat ivory and orange troop transport silhouette lifting upward with two bright downward thruster flames and an upward chevron, small teal accent. Simple bold shapes, dark thick outline, transparent background, no text, no frame, no scenery.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "side",
+        "no_background": true,
+        "seed": 90103
+      }
+    },
+    {
+      "id": "ui-stim",
+      "title": "Equipment icon - Combat Stim",
+      "kind": "pixen",
+      "output": "ui/stim.png",
+      "request": {
+        "description": "Low detail pixel art sci-fi game UI icon of a combat stim injector: slim ivory auto-injector syringe with a glowing green medical cross, orange cap and small steel needle, angled toward the upper right. Simple bold shapes, dark thick outline, transparent background, no text, no frame, no scenery.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "side",
+        "no_background": true,
+        "seed": 90104
+      }
+    },
+    {
+      "id": "ui-ammo",
+      "title": "Equipment icon - Rifle Ammo",
+      "kind": "pixen",
+      "output": "ui/ammo.png",
+      "request": {
+        "description": "Low detail pixel art sci-fi game UI icon of rifle ammunition: two brass cartridges and a dark rectangular magazine with an orange stripe, angled toward the upper right. Simple bold shapes, dark thick outline, transparent background, no text, no frame, no scenery.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "side",
+        "no_background": true,
+        "seed": 90105
+      }
+    },
+    {
+      "id": "ui-sample",
+      "title": "HUD icon - Rare Sample",
+      "kind": "pixen",
+      "output": "ui/sample.png",
+      "request": {
+        "description": "Low detail pixel art sci-fi game UI icon of a rare alien sample: jagged violet and cyan crystal cluster held in a brass ring capsule, glowing teal sparkle. Simple bold shapes, dark thick outline, transparent background, no text, no frame, no scenery.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "side",
+        "no_background": true,
+        "seed": 90106
+      }
+    },
+    {
+      "id": "ui-grenade",
+      "title": "Equipment icon - Frag Grenade",
+      "kind": "pixen",
+      "output": "ui/grenade.png",
+      "request": {
+        "description": "Low detail pixel art sci-fi game UI icon of a fragmentation grenade: dark gunmetal segmented grenade body with an orange band, pale ivory fuse lever and amber glow. Simple bold shapes, dark thick outline, transparent background, no text, no frame, no scenery.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "side",
+        "no_background": true,
+        "seed": 90107
+      }
+    },
+    {
+      "id": "ui-emblem",
+      "title": "Vanguard orbital corps emblem",
+      "kind": "pixen",
+      "output": "ui/emblem.png",
+      "request": {
+        "description": "Low detail pixel art emblem for an original sci-fi orbital strike corps: circular charcoal badge with a bright orange ring, a white-ivory downward chevron over a stylized orange orbital drop pod and three tiny ivory stars. Bold simple shapes, dark outline, transparent background outside the circular badge, no text, no letters.",
+        "image_size": { "width": 64, "height": 64 },
+        "detail": "low detail",
+        "view": "side",
+        "no_background": true,
+        "seed": 90108
+      }
+    },
+    {
+      "id": "vfx-orbital-impact",
+      "title": "VFX - Orbital Impact",
+      "kind": "vfx",
+      "outputDir": "vfx/orbital-impact",
+      "request": {
+        "description": "An orbital kinetic lance impact seen from above: a thin brilliant orange-white beam snaps down from the upper left and slams into the ground, erupting into a fierce golden-white fireball, expanding orange shockwave ring, jagged electric sparks and drifting embers. One-shot effect, about 0.8 seconds, bright center, transparent background, crisp pixel art.",
+        "artist": "lite",
+        "name": "Orbital Impact"
+      }
+    },
+    {
+      "id": "vfx-ichor-burst",
+      "title": "VFX - Ichor Burst",
+      "kind": "vfx",
+      "outputDir": "vfx/ichor-burst",
+      "request": {
+        "description": "A small alien bug death burst seen from above: a burst of toxic neon lime and acid-green ichor splashing outward with a few dark violet chitin shards, tiny droplets and a brief yellow-green glow. One-shot effect, about half a second, transparent background, centered, crisp pixel art.",
+        "artist": "lite",
+        "name": "Ichor Burst"
+      }
+    }
+  ]
+}

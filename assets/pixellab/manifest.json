@@ -1,0 +1,440 @@
+{
+  "name": "ORBITAL PURGE - budget PixelLab pack",
+  "spec": "orbital-purge/tools/pixellab-assets.json",
+  "assets": {
+    "player": {
+      "title": "Vanguard trooper",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/player.png",
+          "bytes": 2393,
+          "sha256": "e1cb604f80f4e4a78272bf1cd0213f4cb7d4c91166ccdf9ecb9070bfaa24fbf9",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:04:54.052Z"
+    },
+    "skitter": {
+      "title": "Hive Skitter - small melee bug",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/skitter.png",
+          "bytes": 1410,
+          "sha256": "2bbfd8c19aef47d6fb1bf7f70851dcbf6f08f7b7b2033486e617210c57ac4a48",
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:05:00.364Z"
+    },
+    "spitter": {
+      "title": "Hive Spitter - ranged acid bug",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/spitter.png",
+          "bytes": 2736,
+          "sha256": "bb182149392e951e8126a054fdf1d2d90daed0aee898c6540518aef79e1f2e5a",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:05:06.917Z"
+    },
+    "brute": {
+      "title": "Hive Brute - armored charger",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/brute.png",
+          "bytes": 4772,
+          "sha256": "5541087cd5e3913ad92e460709f987334cc976cac2f389222b03e26781dc7398",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:05:13.697Z"
+    },
+    "hive-spire": {
+      "title": "Brood Spire - destructible objective",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/hive-spire.png",
+          "bytes": 5089,
+          "sha256": "288bde95e30358a58f50a25f59de7a66846e5ee43c6aea7bf96fd2edfd940cbf",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:05:21.158Z"
+    },
+    "drop-pod": {
+      "title": "Vanguard drop pod",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/drop-pod.png",
+          "bytes": 3465,
+          "sha256": "56d3d7ab4a53f556b1cc856907c2b53c9704ef67d17967ef5ab2931e0d83eeae",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:05:31.103Z"
+    },
+    "supply-pod": {
+      "title": "Orbital resupply pod",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/supply-pod.png",
+          "bytes": 1962,
+          "sha256": "ae805f7b0642937200a9d00beac1097db7ff739260f34294535067ee77969305",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:05:39.449Z"
+    },
+    "sample": {
+      "title": "Alien crystal sample pickup",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/sample.png",
+          "bytes": 1443,
+          "sha256": "892b59adcd26a6392e4c8495e80aa4d3027b528dda556cb4388ca25d8f689b7f",
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:05:47.635Z"
+    },
+    "boulder": {
+      "title": "Basalt rock obstacle",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/boulder.png",
+          "bytes": 4318,
+          "sha256": "524178fcf42551cd4847f20c0e0418b5495628b7d1623acf5560f2c21d12e1f2",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:05:56.195Z"
+    },
+    "spore-pod": {
+      "title": "Toxic spore pod",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/spore-pod.png",
+          "bytes": 1572,
+          "sha256": "41e94358c0436f79e3956c0b297ca34936dcacf4953fdf2338e2c1a16d8a6974",
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:06:04.555Z"
+    },
+    "title-art": {
+      "title": "Orbital Purge key illustration",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/title-art.png",
+          "bytes": 75885,
+          "sha256": "dfb7fdf3cd22133f173a28d27b261b6f260dea2c1888ccf00f3ab563ecbf44f6",
+          "width": 512,
+          "height": 288
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:06:20.551Z"
+    },
+    "ui-orbital": {
+      "title": "Stratagem icon - Orbital Lance",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "ui/orbital.png",
+          "bytes": 1431,
+          "sha256": "65091e313fc349c2907ef3fe271e75a28f4d7f0144385f8bb439264355239be7",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:06:27.386Z"
+    },
+    "ui-resupply": {
+      "title": "Stratagem icon - Resupply",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "ui/resupply.png",
+          "bytes": 2036,
+          "sha256": "234dad863a69b3901f1606584a59e5b58020ad33e0d2f0f5b1146766a4c13860",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:06:34.527Z"
+    },
+    "ui-extraction": {
+      "title": "Stratagem icon - Extraction",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "ui/extraction.png",
+          "bytes": 1718,
+          "sha256": "608f7e5292b2444cc5f8dec15436bbbd956dcb6530b59d189d7a5a1f5ac59704",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:06:42.364Z"
+    },
+    "ui-stim": {
+      "title": "Equipment icon - Combat Stim",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "ui/stim.png",
+          "bytes": 1312,
+          "sha256": "6de263c833b55dd2cbb5a85d4c80db6893a2c921a5943ea45762dc419c503a36",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:06:51.988Z"
+    },
+    "ui-ammo": {
+      "title": "Equipment icon - Rifle Ammo",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "ui/ammo.png",
+          "bytes": 1667,
+          "sha256": "9afe4f4cb802671a216d2c1614ad367b03fee6e37267013c54e82ab1c423a1c9",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:07:00.928Z"
+    },
+    "ui-sample": {
+      "title": "HUD icon - Rare Sample",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "ui/sample.png",
+          "bytes": 2122,
+          "sha256": "e002ab6e25560d96eeb070fa07c3e2f062a4d0f3b0c0d8e48b7c3e6cf36620c0",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:07:08.001Z"
+    },
+    "ui-grenade": {
+      "title": "Equipment icon - Frag Grenade",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "ui/grenade.png",
+          "bytes": 2079,
+          "sha256": "ef1719ee2d367f76c3cac88e89b9cedbeb5f1e09a8dc0ccf00d71888c596a671",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:07:16.442Z"
+    },
+    "ui-emblem": {
+      "title": "Vanguard orbital corps emblem",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "ui/emblem.png",
+          "bytes": 2518,
+          "sha256": "662c3f488ebd33146fecbfd5e8d74bf6c66a2aab27897531bcb89271240c866e",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:07:24.473Z"
+    },
+    "dropship": {
+      "title": "Osprey-class extraction dropship",
+      "kind": "pixen",
+      "status": "completed",
+      "files": [
+        {
+          "file": "art/dropship.png",
+          "bytes": 4266,
+          "sha256": "e3355fa77bf54992af709c344fb79c11f9fd0561768a62e90d7737f10de2e511",
+          "width": 128,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:07:39.383Z"
+    },
+    "vfx-orbital-impact": {
+      "title": "VFX - Orbital Impact",
+      "kind": "vfx",
+      "status": "completed",
+      "files": [
+        {
+          "file": "vfx/orbital-impact/orbital-impact.gif",
+          "bytes": 9605,
+          "sha256": "779dab00534c41ac413b0961df3c8e855858afdcd5bb99806c8d464481c3ba4c"
+        },
+        {
+          "file": "vfx/orbital-impact/orbital-impact.png",
+          "bytes": 18330,
+          "sha256": "697864b37c4b4b5630588245531b8cd749758df6dcdeda29ac38e70ca918dc42",
+          "width": 604,
+          "height": 656
+        },
+        {
+          "file": "vfx/orbital-impact/orbital-impact.json",
+          "bytes": 5470,
+          "sha256": "236c0783a0df259f18a4f52e9dbd873b21e7caf9fe44133371cb077ac8e2b956"
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:08:24.878Z",
+      "providerJobId": "e5736944-4d34-4afc-865d-34ca25e6582e",
+      "jobFile": "jobs/e5736944-4d34-4afc-865d-34ca25e6582e.json",
+      "effectId": "b08687c0-68e5-4e56-86b3-1604cdae83fb",
+      "frames": 13,
+      "fps": 16,
+      "loop": false,
+      "canvas": {
+        "h": 164,
+        "w": 151
+      },
+      "anchor": {
+        "x": 75,
+        "y": 61,
+        "kind": "origin"
+      },
+      "message": "A thin orange-white beam drops from the upper left onto a point, bursting into a golden-white fireball with a fast orange shockwave ring, jagged white arcs and drifting sparks and embers. It runs about 0.8 seconds in 13 frames on a transparent background. To tune it, try the ring size and the fireball's brightness, or lengthen the beam by moving its start point."
+    },
+    "vfx-ichor-burst": {
+      "title": "VFX - Ichor Burst",
+      "kind": "vfx",
+      "status": "completed",
+      "files": [
+        {
+          "file": "vfx/ichor-burst/ichor-burst.gif",
+          "bytes": 2516,
+          "sha256": "f9a2eb02e1a436a2706964a91e48db6f9e9bcbaaed9d8857551fffe41cb4f9de"
+        },
+        {
+          "file": "vfx/ichor-burst/ichor-burst.png",
+          "bytes": 4104,
+          "sha256": "284c57988ecb8aa39964bf9a4164dc7273d14151af824c564205f7f4911da67c",
+          "width": 249,
+          "height": 363
+        },
+        {
+          "file": "vfx/ichor-burst/ichor-burst.json",
+          "bytes": 3451,
+          "sha256": "3e20f59f1db66575d9e3b8642aa8db536af21daff38800a9ebc373017188e59a"
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:09:03.316Z",
+      "providerJobId": "4d22027c-9651-4556-9f89-2933fba1eb82",
+      "jobFile": "jobs/4d22027c-9651-4556-9f89-2933fba1eb82.json",
+      "effectId": "8495ecf2-8c63-4e5f-8d49-01d7953eaff7",
+      "frames": 8,
+      "fps": 16,
+      "loop": false,
+      "canvas": {
+        "h": 121,
+        "w": 83
+      },
+      "anchor": {
+        "x": 46,
+        "y": 28,
+        "kind": "origin"
+      },
+      "message": "A one-shot alien bug death burst, about half a second at 16 fps on a transparent background: a neon lime flash and ring, a splat of acid-green ichor that bursts and fades, flying ichor droplets, dark violet chitin shards and a few yellow-green sparks. The canvas is 83x121 so the falling droplets and shards aren't cut off. Try the Droplets and Shards sliders for how far they fly, or the Ring width in the layers if you want a bolder shockwave."
+    }
+  },
+  "runs": [
+    {
+      "at": "2026-12-30T18:07:24.751Z",
+      "generated": 19,
+      "skipped": 0,
+      "balanceBefore": 1137.220889337044,
+      "balanceAfter": 1118.220889337044
+    },
+    {
+      "at": "2026-12-30T18:07:39.634Z",
+      "generated": 1,
+      "skipped": 0,
+      "balanceBefore": 1118.220889337044,
+      "balanceAfter": 1117.220889337044
+    },
+    {
+      "at": "2026-12-30T18:09:03.752Z",
+      "generated": 2,
+      "skipped": 0,
+      "balanceBefore": 1117.220889337044,
+      "balanceAfter": 1115.220889337044
+    }
+  ],
+  "balance": {
+    "startingGenerations": 1137.220889337044,
+    "lastSeenGenerations": 1115.220889337044,
+    "lastCheckedAt": "2026-12-30T18:09:03.752Z",
+    "spentSinceStart": 22
+  },
+  "updatedAt": "2026-12-30T18:09:03.752Z"
+}

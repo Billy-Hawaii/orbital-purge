@@ -1,0 +1,116 @@
+{
+  "name": "orbital-purge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ORBITAL PURGE — an original-IP top-down pixel extraction shooter inspired by Helldivers.",
+  "author": "Vanguard Orbital Corps",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "desktop": "node desktop/launch.mjs",
+    "desktop:dev": "node desktop/launch.mjs --devtools",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:mac": "electron-builder --mac --x64 --arm64 --publish never",
+    "dist:linux": "electron-builder --linux --x64 --publish never",
+    "dist": "electron-builder --publish never",
+    "test": "node --test tests/sim.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:balance": "node tests/balance-probe.mjs",
+    "art:directions": "node tools/pixellab-directions.mjs",
+    "art:actions": "node tools/pixellab-actions.mjs",
+    "art:carnage": "node tools/pixellab-carnage.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
+  },
+  "build": {
+    "appId": "com.vanguardorbital.orbitalpurge",
+    "productName": "ORBITAL PURGE",
+    "copyright": "Copyright © 2026 Vanguard Orbital Corps",
+    "directories": {
+      "output": "dist-desktop",
+      "buildResources": "desktop/build-resources"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "index.html",
+      "styles.css",
+      "favicon.svg",
+      "src/**/*",
+      "assets/pixellab/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "win": {
+      "icon": "desktop/build-resources/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ORBITAL-PURGE-${version}-win-${arch}.${ext}"
+    },
+    "mac": {
+      "icon": "desktop/build-resources/icon.png",
+      "category": "public.app-category.action-games",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "ORBITAL-PURGE-${version}-mac-${arch}.${ext}",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "LSMinimumSystemVersion": "11.0"
+      }
+    },
+    "linux": {
+      "icon": "desktop/build-resources/icon.png",
+      "category": "Game",
+      "executableName": "orbital-purge",
+      "maintainer": "Vanguard Orbital Corps",
+      "synopsis": "Gory top-down pixel extraction shooter",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ORBITAL-PURGE-${version}-linux-${arch}.${ext}"
+    }
+  }
+}

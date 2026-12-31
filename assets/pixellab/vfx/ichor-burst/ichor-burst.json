@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "ichor-burst 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 83,
+    "h": 121
+   },
+   "pivot": {
+    "x": 0.5542168674698795,
+    "y": 0.23140495867768596
+   },
+   "duration": 63
+  },
+  {
+   "filename": "ichor-burst 1.png",
+   "frame": {
+    "x": 83,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 83,
+    "h": 121
+   },
+   "pivot": {
+    "x": 0.5542168674698795,
+    "y": 0.23140495867768596
+   },
+   "duration": 63
+  },
+  {
+   "filename": "ichor-burst 2.png",
+   "frame": {
+    "x": 166,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 83,
+    "h": 121
+   },
+   "pivot": {
+    "x": 0.5542168674698795,
+    "y": 0.23140495867768596
+   },
+   "duration": 63
+  },
+  {
+   "filename": "ichor-burst 3.png",
+   "frame": {
+    "x": 0,
+    "y": 121,
+    "w": 83,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 83,
+    "h": 121
+   },
+   "pivot": {
+    "x": 0.5542168674698795,
+    "y": 0.23140495867768596
+   },
+   "duration": 63
+  },
+  {
+   "filename": "ichor-burst 4.png",
+   "frame": {
+    "x": 83,
+    "y": 121,
+    "w": 83,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 83,
+    "h": 121
+   },
+   "pivot": {
+    "x": 0.5542168674698795,
+    "y": 0.23140495867768596
+   },
+   "duration": 63
+  },
+  {
+   "filename": "ichor-burst 5.png",
+   "frame": {
+    "x": 166,
+    "y": 121,
+    "w": 83,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 83,
+    "h": 121
+   },
+   "pivot": {
+    "x": 0.5542168674698795,
+    "y": 0.23140495867768596
+   },
+   "duration": 63
+  },
+  {
+   "filename": "ichor-burst 6.png",
+   "frame": {
+    "x": 0,
+    "y": 242,
+    "w": 83,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 83,
+    "h": 121
+   },
+   "pivot": {
+    "x": 0.5542168674698795,
+    "y": 0.23140495867768596
+   },
+   "duration": 63
+  },
+  {
+   "filename": "ichor-burst 7.png",
+   "frame": {
+    "x": 83,
+    "y": 242,
+    "w": 83,
+    "h": 121
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 83,
+    "h": 121
+   },
+   "sourceSize": {
+    "w": 83,
+    "h": 121
+   },
+   "pivot": {
+    "x": 0.5542168674698795,
+    "y": 0.23140495867768596
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "ichor-burst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 249,
+   "h": 363
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 46,
+   "y": 28
+  },
+  "frameTags": [
+   {
+    "name": "ichor-burst",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

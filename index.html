@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d17">
+  <meta name="description" content="ORBITAL PURGE — an original-IP top-down pixel extraction shooter. Drop into Sector 7G, purge three Brood Spires, and call the dropship before the swarm closes in.">
+  <title>ORBITAL PURGE — Hive Protocol</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" data-mode="title">
+    <canvas id="game-canvas" tabindex="0" aria-label="ORBITAL PURGE battlefield. WASD moves, mouse aims, left click fires."></canvas>
+
+    <div id="hud">
+      <header id="topbar">
+        <div class="brand">
+          <img data-asset="ui/emblem.png" alt="">
+          <div class="brand-copy"><strong>ORBITAL PURGE</strong><span>VANGUARD ORBITAL CORPS // SECTOR 7G</span></div>
+        </div>
+        <div id="objective-strip">
+          <span class="objective-kicker">HIVE PROTOCOL</span>
+          <div id="spire-pips" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span id="objective-text">3 SPIRES REMAIN</span>
+        </div>
+        <div class="top-stats">
+          <div class="mini-stat"><img data-asset="ui/sample.png" alt=""><span>SAMPLES</span><b id="hud-samples">0</b></div>
+          <div class="mini-stat time-stat"><span>T+</span><b id="hud-time">00:00</b></div>
+          <button id="btn-manual" class="icon-btn" type="button" title="Field manual" aria-label="Open field manual">?</button>
+          <button id="btn-sound" class="icon-btn" type="button" title="Toggle audio" aria-label="Toggle audio">&#9834;</button>
+          <button id="btn-pause" class="icon-btn" type="button" title="Pause mission" aria-label="Pause mission">&#8545;</button>
+        </div>
+      </header>
+
+      <aside id="side-panel">
+        <div class="panel-head"><span>TACTICAL LINK</span><span class="online"><i></i> ONLINE</span></div>
+        <div class="minimap-wrap">
+          <canvas id="minimap" width="480" height="340" aria-label="Tactical minimap"></canvas>
+          <span class="map-corner tl"></span><span class="map-corner tr"></span><span class="map-corner bl"></span><span class="map-corner br"></span>
+        </div>
+        <div class="uplink-head"><span>STRATAGEM UPLINK</span><span>ARROW KEYS</span></div>
+        <div id="stratagem-list"></div>
+        <div class="input-row"><span>INPUT BUFFER</span><div id="input-slots" aria-live="polite"></div></div>
+        <div class="side-hint">Type codes cleanly. Orbital Lance requires a ground click after arming.</div>
+      </aside>
+
+      <section id="vitals-panel" class="corner-panel" aria-label="Vanguard status">
+        <div class="portrait-frame"><img data-asset="art/player.png" alt=""></div>
+        <div class="vitals-main">
+          <div class="vitals-head"><span>VANGUARD-01</span><b id="hp-text">100</b></div>
+          <div class="hp-bar"><i id="hp-fill"></i></div>
+          <div class="vitals-row">
+            <div class="vital-chip"><img data-asset="ui/stim.png" alt=""><span>STIMS</span><b id="stim-count">2</b><kbd>H</kbd></div>
+            <div class="vital-chip"><img data-asset="ui/grenade.png" alt=""><span>FRAGS</span><b id="grenade-count">3</b><kbd>G</kbd></div>
+            <div class="vital-chip dash-chip"><span>DASH</span><b id="dash-state">READY</b><kbd>SPACE</kbd></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="weapon-panel" class="corner-panel" aria-label="Weapon status">
+        <div class="weapon-icon"><img id="weapon-icon" data-asset="ui/ammo.png" alt=""></div>
+        <div class="weapon-main">
+          <div class="weapon-head"><span id="weapon-name">VK-7 PULSE RIFLE</span><b id="ammo-text">24 <small>/ 144</small></b></div>
+          <div class="reload-bar"><i id="reload-fill"></i></div>
+          <div class="weapon-sub"><span id="weapon-state">AUTO</span><span><kbd>1–3</kbd> SWAP</span><span><kbd>R</kbd> RELOAD</span><span><kbd>LMB</kbd> FIRE</span></div>
+        </div>
+      </section>
+
+      <div id="announcement" aria-live="polite">
+        <span class="announce-kicker"></span>
+        <strong class="announce-title"></strong>
+        <span class="announce-body"></span>
+      </div>
+      <div id="alerts" aria-live="polite"></div>
+      <div id="extract-banner" class="hidden"></div>
+      <div id="hud-toast" role="status"></div>
+    </div>
+
+    <section id="title-screen" class="overlay title-screen" aria-label="Main menu">
+      <div class="title-glow tglow-a"></div>
+      <div class="title-glow tglow-b"></div>
+      <div class="title-content">
+        <div class="title-kicker"><span></span> VANGUARD ORBITAL CORPS // TACTICAL DROP SIMULATION</div>
+        <div class="logo-row">
+          <img class="title-emblem" data-asset="ui/emblem.png" alt="">
+          <h1 class="title-logo">ORBITAL <em>PURGE</em></h1>
+        </div>
+        <p class="title-tagline">DROP. <span>PURGE.</span> EXTRACT.</p>
+        <p class="title-desc">One trooper. One hostile valley. Three alien Brood Spires are seeding the darkness below. Burn them out, survive the swarm, and call your own ride home.</p>
+        <div class="title-actions">
+          <button id="btn-start" class="btn btn-primary" type="button"><span>Begin Drop</span><b>ENTER HIVE</b></button>
+          <button id="btn-manual-title" class="btn btn-ghost" type="button">Field Manual</button>
+        </div>
+        <div class="title-proof">
+          <span><i></i> TWIN-STICK COMBAT</span>
+          <span><i></i> ARROW-CODE STRATAGEMS</span>
+          <span><i></i> EXTRACTION PRESSURE</span>
+        </div>
+        <div class="title-controls-hint"><kbd>WASD</kbd> move <b>·</b> <kbd>MOUSE</kbd> aim / fire <b>·</b> <kbd>ARROWS</kbd> stratagem codes <b>·</b> <kbd>SPACE</kbd> dash</div>
+      </div>
+      <div class="title-art-frame">
+        <img id="title-art" data-asset="art/title-art.png" alt="An ivory-and-orange Vanguard trooper faces a lime-green alien swarm as an orbital beam strikes an ancient canyon.">
+        <span class="art-corner ac-tl"></span><span class="art-corner ac-tr"></span><span class="art-corner ac-bl"></span><span class="art-corner ac-br"></span>
+        <div class="art-caption"><span>MISSION 01 // HIVE PROTOCOL</span><span>SECTOR 7G</span></div>
+      </div>
+      <div class="title-brief">
+        <span class="brief-index">FIELD BRIEF / 01</span>
+        <div class="brief-line"><b>01</b><span>Destroy the <strong>3 Brood Spires</strong> across the valley.</span></div>
+        <div class="brief-line"><b>02</b><span>Keep moving. The swarm gets louder with every Spire you break.</span></div>
+        <div class="brief-line"><b>03</b><span>Enter the extraction code, reach the drop zone, and board the dropship.</span></div>
+      </div>
+      <div class="title-version">PROTOTYPE 0.1 <span>//</span> BUILT ON EMBER</div>
+    </section>
+
+    <section id="manual-screen" class="overlay modal-screen hidden" aria-label="Field manual">
+      <div class="dialog manual-dialog">
+        <div class="manual-head">
+          <div><span class="eyebrow">VANGUARD FIELD MANUAL</span><h2>Purge protocol.</h2></div>
+          <button id="btn-close-manual" class="btn btn-ghost btn-small" type="button">Close</button>
+        </div>
+        <div class="manual-grid">
+          <section class="manual-card">
+            <span class="manual-num">01</span>
+            <h3>Move &amp; fight</h3>
+            <ul class="key-list">
+              <li><span><kbd>WASD</kbd></span><span>Move Vanguard-01</span></li>
+              <li><span><kbd>MOUSE</kbd></span><span>Aim the active weapon</span></li>
+              <li><span><kbd>LMB</kbd></span><span>Fire while held</span></li>
+              <li><span><kbd>R</kbd> / <kbd>SPACE</kbd></span><span>Reload / dash with brief i-frames</span></li>
+              <li><span><kbd>G</kbd> / <kbd>H</kbd></span><span>Throw frag / use combat stim</span></li>
+              <li><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> / wheel</span><span>Pulse rifle / Ripper shotgun / Grinder chaingun</span></li>
+              <li><span><kbd>ESC</kbd> / <kbd>P</kbd></span><span>Cancel target / pause</span></li>
+            </ul>
+            <p class="manual-tip">MK-2 RIPPER: seven-pellet close-range shotgun. M-90 GRINDER: heavy 80-round rotary cannon. Each gun keeps its own magazine and reserve; Resupply refills all three. High-gore kills gib enemies and leave blood pools.</p>
+          </section>
+          <section class="manual-card">
+            <span class="manual-num">02</span>
+            <h3>Stratagem codes</h3>
+            <p>Press the <strong>arrow keys</strong> in sequence. A full code fires immediately. Codes use the arrow keys, not WASD.</p>
+            <div class="manual-codes">
+              <div><img data-asset="ui/orbital.png" alt=""><span><b>ORBITAL LANCE</b><em>↑ → ↓</em></span><small>Click a target after arming. 18 s cooldown.</small></div>
+              <div><img data-asset="ui/resupply.png" alt=""><span><b>RESUPPLY</b><em>↓ ↓ ↑ →</em></span><small>Drops at your feet. 30 s cooldown.</small></div>
+              <div><img data-asset="ui/extraction.png" alt=""><span><b>EXTRACTION</b><em>↑ ↑ ↓ ↓</em></span><small>Unlocks after all 3 Spires fall.</small></div>
+            </div>
+          </section>
+          <section class="manual-card">
+            <span class="manual-num">03</span>
+            <h3>The swarm</h3>
+            <p><strong class="lime">Skitters</strong> are fast, fragile melee bugs. Keep them off you or dash through the gap.</p>
+            <p><strong class="orange">Spitters</strong> keep their distance and launch acid. Close the gap or break line of sight with rocks.</p>
+            <p><strong class="orange">Brutes</strong> telegraph a straight-line charge with a red lane, then commit. Sidestep it.</p>
+            <p class="manual-tip">Every destroyed Spire draws defenders and raises ambient pressure.</p>
+          </section>
+          <section class="manual-card">
+            <span class="manual-num">04</span>
+            <h3>Extraction</h3>
+            <p>Once all 3 Spires are dead, the arrows <strong>↑ ↑ ↓ ↓</strong> call a dropship to the original landing ring.</p>
+            <p>A <strong>22-second</strong> countdown begins. Survive the final push, then stand inside the green ring until the dropship opens its bay.</p>
+            <p class="manual-tip">Friendly fire is always active: your own Orbital Lance and frag grenades can hurt you. A dash grants brief invulnerability.</p>
+          </section>
+        </div>
+        <div class="manual-foot">Destroy all three <strong>Brood Spires</strong> → call Extraction → reach the landing zone. Samples are optional score, not required.</div>
+      </div>
+    </section>
+
+    <section id="pause-screen" class="overlay modal-screen hidden" aria-label="Mission paused">
+      <div class="dialog pause-dialog">
+        <span class="eyebrow">MISSION PAUSED</span>
+        <h2>Hold your fire.</h2>
+        <p>The swarm is still out there.</p>
+        <div class="dialog-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button"><span>Resume Mission</span><b>ESC</b></button>
+          <button id="btn-manual-pause" class="btn btn-ghost" type="button">Field Manual</button>
+          <button id="btn-restart-pause" class="btn btn-ghost" type="button">Restart Drop</button>
+          <button id="btn-title-pause" class="btn btn-quiet" type="button">Abort to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="end-screen" class="overlay end-screen hidden" aria-label="Mission result">
+      <div class="end-glow"></div>
+      <div class="end-wrap">
+        <span class="eyebrow" id="end-eyebrow">AFTER-ACTION REPORT // HIVE PROTOCOL</span>
+        <h2 id="end-title">EXTRACTION COMPLETE</h2>
+        <p id="end-subtitle">The dropship has you. Sector 7G is quiet — for now.</p>
+        <div class="end-stats">
+          <div><span>MISSION TIME</span><strong id="stat-time">00:00</strong></div>
+          <div><span>SPIRES PURGED</span><strong id="stat-spires">3 / 3</strong></div>
+          <div><span>SWARM KILLED</span><strong id="stat-kills">0</strong></div>
+          <div><span>ACCURACY</span><strong id="stat-accuracy">0%</strong></div>
+          <div><span>RARE SAMPLES</span><strong id="stat-samples">0</strong></div>
+          <div><span>DAMAGE TAKEN</span><strong id="stat-damage">0</strong></div>
+        </div>
+        <div class="end-actions">
+          <button id="btn-again" class="btn btn-primary" type="button"><span>Drop Again</span><b>REDEPLOY</b></button>
+          <button id="btn-title-end" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+        <div class="end-foot">ORBITAL PURGE <span>//</span> VANGUARD ORBITAL CORPS AFTER-ACTION</div>
+      </div>
+    </section>
+  </div>
+  <noscript>ORBITAL PURGE needs JavaScript to run its pixel combat simulation.</noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+// ORBITAL PURGE — original-IP twin-stick extraction shooter.
+// All names, factions, visuals and rules are original. Helldivers is a
+// mechanical reference, not a source of assets or lore.
+
+export const GAME_TITLE = 'ORBITAL PURGE';
+export const MISSION_NAME = 'HIVE PROTOCOL';
+export const SECTOR_NAME = 'SECTOR 7G';
+
+export const WORLD = { width: 2400, height: 1700, margin: 34 };
+
+export const PLAYER_DEF = {
+  maxHp: 100,
+  speed: 218,
+  radius: 12,
+  magSize: 24,
+  startReserve: 144,
+  damage: 24,
+  fireDelay: 0.125,
+  bulletSpeed: 980,
+  bulletLife: 0.86,
+  reloadTime: 1.25,
+  dashSpeed: 720,
+  dashTime: 0.16,
+  dashCooldown: 1.25,
+  invulnTime: 0.24,
+  startStims: 2,
+  startGrenades: 3,
+  maxStims: 3,
+  maxGrenades: 3,
+  stimHeal: 48,
+  grenadeDamage: 90,
+  grenadeRadius: 88,
+  grenadeFuse: 0.68,
+  grenadeRange: 270,
+};
+
+// Three-weapon loadout. Number keys / mouse wheel switch between them; each
+// keeps its own magazine and reserve. `gore` biases the dismemberment roll.
+export const WEAPON_DEFS = {
+  rifle: {
+    name: 'VK-7 PULSE RIFLE', short: 'RIFLE', icon: 'ui/ammo.png', hudState: 'AUTO',
+    magSize: 24, reserveMax: 144, damage: 24, fireDelay: 0.125, reloadTime: 1.25,
+    bulletSpeed: 980, bulletLife: 0.86, bulletRadius: 3, pellets: 1, spread: 0.035,
+    gore: 1.0, knockback: 0, muzzle: 0.055, shake: 1.25,
+  },
+  ripper: {
+    name: 'MK-2 RIPPER', short: 'RIPPER', icon: 'carnage/art/weapon-ripper.png', hudState: 'SPREAD',
+    magSize: 7, reserveMax: 42, damage: 14, fireDelay: 0.62, reloadTime: 1.7,
+    bulletSpeed: 900, bulletLife: 0.34, bulletRadius: 2.5, pellets: 7, spread: 0.19,
+    gore: 2.5, knockback: 70, muzzle: 0.085, shake: 4.4,
+  },
+  grinder: {
+    name: 'M-90 GRINDER', short: 'GRINDER', icon: 'carnage/art/weapon-grinder.png', hudState: 'HEAVY',
+    magSize: 80, reserveMax: 320, damage: 13, fireDelay: 0.06, reloadTime: 2.6,
+    bulletSpeed: 1100, bulletLife: 0.8, bulletRadius: 2.4, pellets: 1, spread: 0.085,
+    gore: 1.45, knockback: 0, muzzle: 0.04, shake: 0.85,
+  },
+};
+export const WEAPON_ORDER = ['rifle', 'ripper', 'grinder'];
+
+export const ENEMY_DEFS = {
+  skitter: {
+    id: 'skitter', name: 'Skitter', hp: 26, speed: 136, radius: 11, damage: 8,
+    attackCooldown: 0.72, aggro: 310, sprite: 'art/skitter.png', spriteSize: 40,
+    score: 1, dropChance: 0.08,
+  },
+  spitter: {
+    id: 'spitter', name: 'Spitter', hp: 52, speed: 86, radius: 14, damage: 13,
+    attackCooldown: 2.15, aggro: 380, preferredRange: 255, projectileSpeed: 315,
+    sprite: 'art/spitter.png', spriteSize: 52, score: 2, dropChance: 0.16,
+  },
+  brute: {
+    id: 'brute', name: 'Brute', hp: 240, speed: 98, radius: 24, damage: 22,
+    attackCooldown: 0.95, aggro: 460, chargeRange: 345, chargeSpeed: 545,
+    chargeWindup: 0.55, chargeTime: 0.43, chargeCooldown: 3.3,
+    sprite: 'art/brute.png', spriteSize: 84, score: 5, dropChance: 1,
+  },
+};
+
+export const ENEMY_LABELS = {
+  skitter: 'Skitter', spitter: 'Spitter', brute: 'Brute',
+};
+
+export const SPIRES = [
+  { id: 'spire-alpha', name: 'Brood Spire Alpha', short: 'ALPHA', x: 1180, y: 390, hp: 420, radius: 42 },
+  { id: 'spire-beta', name: 'Brood Spire Beta', short: 'BETA', x: 560, y: 840, hp: 420, radius: 42 },
+  { id: 'spire-gamma', name: 'Brood Spire Gamma', short: 'GAMMA', x: 1840, y: 840, hp: 420, radius: 42 },
+];
+
+export const LZ = { x: 1200, y: 1465, radius: 96 };
+export const DROP_POD = { x: LZ.x, y: LZ.y - 10, spriteSize: 80 };
+
+// Solid natural obstacles. Enemies and the player slide around these.
+export const ROCKS = [
+  { x: 845, y: 1125, r: 44, size: 84 }, { x: 1510, y: 1150, r: 52, size: 92 },
+  { x: 660, y: 600, r: 46, size: 84 }, { x: 1610, y: 565, r: 50, size: 90 },
+  { x: 1130, y: 825, r: 36, size: 68 }, { x: 1950, y: 1270, r: 42, size: 80 },
+  { x: 390, y: 1245, r: 38, size: 74 }, { x: 2110, y: 500, r: 44, size: 82 },
+  { x: 1345, y: 1010, r: 34, size: 64 }, { x: 395, y: 430, r: 42, size: 80 },
+  { x: 1960, y: 1410, r: 36, size: 72 }, { x: 570, y: 1345, r: 40, size: 76 },
+  { x: 1720, y: 300, r: 36, size: 72 }, { x: 800, y: 300, r: 34, size: 68 },
+  { x: 2160, y: 980, r: 37, size: 74 },
+];
+
+export const SPORE_DECOR = [
+  { x: 930, y: 560, size: 38 }, { x: 1460, y: 500, size: 36 }, { x: 300, y: 1000, size: 40 },
+  { x: 735, y: 1020, size: 36 }, { x: 1680, y: 1080, size: 40 }, { x: 2070, y: 760, size: 38 },
+  { x: 1045, y: 1285, size: 36 }, { x: 1590, y: 1380, size: 40 }, { x: 2250, y: 1320, size: 36 },
+  { x: 470, y: 1530, size: 36 }, { x: 1830, y: 580, size: 34 }, { x: 1010, y: 1520, size: 34 },
+  { x: 1370, y: 330, size: 34 }, { x: 260, y: 670, size: 36 },
+];
+
+export const ARROW_GLYPH = { up: '↑', right: '→', down: '↓', left: '←' };
+
+export const STRATAGEMS = [
+  {
+    id: 'orbital', name: 'ORBITAL LANCE', short: 'LANCE', icon: 'ui/orbital.png',
+    code: ['up', 'right', 'down'], cooldown: 18,
+    desc: 'Precision beam. Heavy area damage on a marked target. The blast can hurt you.',
+    target: true, hotkey: '',
+  },
+  {
+    id: 'resupply', name: 'RESUPPLY', short: 'SUPPLY', icon: 'ui/resupply.png',
+    code: ['down', 'down', 'up', 'right'], cooldown: 30,
+    desc: 'Orbital canister. Restores rifle ammunition, one stim and one grenade.',
+  },
+  {
+    id: 'extraction', name: 'EXTRACTION', short: 'EXTRACT', icon: 'ui/extraction.png',
+    code: ['up', 'up', 'down', 'down'], cooldown: 0,
+    desc: 'Unlocks after all three Brood Spires fall. Calls the dropship to the original drop zone.',
+  },
+];
+
+export const ENEMY_CAP = 68;
+export const WAVE_BASE_INTERVAL = 6.6;
+export const EXTRACTION_TIME = 22;
+export const ORBITAL_DELAY = 1.0;
+export const ORBITAL_RADIUS = 108;
+export const ORBITAL_UNIT_DAMAGE = 190;
+export const ORBITAL_SPIRE_DAMAGE = 125;
+export const ORBITAL_SELF_DAMAGE = 42;
+export const RESUPPLY_DELAY = 0.85;
+export const SUPPLY_COOLDOWN = 30;
+
+// How long the generated one-shot/looping action poses stay active.
+// Frame counts and playback rates live in src/directional-assets.js.
+export const ACTION_TIMERS = {
+  player: { attack: 0.76, defend: 0.34 },
+  skitter: { attack: 0.66, defend: 0.34 },
+  spitter: { attack: 0.9, defend: 0.44 },
+  brute: { attack: 0.9, defend: 0.52 },
+};

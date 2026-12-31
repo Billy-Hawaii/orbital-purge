@@ -1,0 +1,43 @@
+{
+  "usage": {
+    "type": "usd",
+    "usd": 0
+  },
+  "id": "4d22027c-9651-4556-9f89-2933fba1eb82",
+  "status": "completed",
+  "created_at": "2026-12-30T18:08:23.775945+00:00",
+  "last_response": {
+    "fps": 16,
+    "kind": "new",
+    "loop": false,
+    "name": "Ichor Burst",
+    "files": {
+      "ichor-burst.gif": "https://api.pixellab.ai/mcp/pixel-tools/1226fcea-4875-4c79-b188-d185289c38f7/ichor-burst.gif",
+      "ichor-burst.png": "https://api.pixellab.ai/mcp/pixel-tools/1226fcea-4875-4c79-b188-d185289c38f7/ichor-burst.png",
+      "ichor-burst.json": "https://api.pixellab.ai/mcp/pixel-tools/1226fcea-4875-4c79-b188-d185289c38f7/ichor-burst.json"
+    },
+    "parts": [],
+    "anchor": {
+      "x": 46,
+      "y": 28,
+      "kind": "origin"
+    },
+    "artist": "lite",
+    "canvas": {
+      "h": 121,
+      "w": 83
+    },
+    "frames": 8,
+    "message": "A one-shot alien bug death burst, about half a second at 16 fps on a transparent background: a neon lime flash and ring, a splat of acid-green ichor that bursts and fades, flying ichor droplets, dark violet chitin shards and a few yellow-green sparks. The canvas is 83x121 so the falling droplets and shards aren't cut off. Try the Droplets and Shards sliders for how far they fly, or the Ring width in the layers if you want a bolder shockwave.",
+    "edit_url": "https://pixellab.ai/create-vfx?effect=8495ecf2-8c63-4e5f-8d49-01d7953eaff7",
+    "effect_id": "8495ecf2-8c63-4e5f-8d49-01d7953eaff7",
+    "gif_exact": true,
+    "result_id": "1226fcea-4875-4c79-b188-d185289c38f7",
+    "conversation": "q_YeZxzcWhrIMNVeRhvtzw.e062f1d7337d2e23b2289e4321a9fa0d27c34cbb6dd7a748a7b6eb31d7fee78e",
+    "generation_id": "9fa07537-c9d8-4eb9-84e9-d4fab7ec3e87",
+    "billing_charged": true,
+    "generation_mode": "vfx",
+    "pixel_tools_image": true,
+    "quoted_generations": 1
+  }
+}

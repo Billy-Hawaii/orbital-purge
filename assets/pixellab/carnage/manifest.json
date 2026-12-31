@@ -1,0 +1,206 @@
+{
+  "name": "ORBITAL PURGE Carnage pass",
+  "startedAt": "2026-12-30T18:52:55.333Z",
+  "spec": "orbital-purge/tools/pixellab-carnage.mjs",
+  "balance": {
+    "previousBalance": 1060.654069337044,
+    "startingGenerations": 1060.654069337044,
+    "lastSeenGenerations": 1051.654069337044,
+    "spent": 9,
+    "checkedAt": "2026-12-30T18:56:15.643Z"
+  },
+  "assets": {
+    "weapon-ripper": {
+      "title": "MK-2 Ripper weapon icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "carnage/art/weapon-ripper.png",
+      "files": [
+        {
+          "file": "carnage/art/weapon-ripper.png",
+          "bytes": 1355,
+          "sha256": "f0020b1234af362e6d86c28430d460878cff644607517abea2bba10aa42faafd",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:53:03.613Z",
+      "seed": 93001,
+      "prompt": "Side-view pixel art weapon icon of the MK-2 Ripper, a brutal compact pump-action sci-fi shotgun. Chunky dark gunmetal twin barrel with a hazard-orange stripe, brown stock and an under-barrel ripping blade, heavy readable silhouette, bold dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    },
+    "weapon-grinder": {
+      "title": "M-90 Grinder weapon icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "carnage/art/weapon-grinder.png",
+      "files": [
+        {
+          "file": "carnage/art/weapon-grinder.png",
+          "bytes": 1828,
+          "sha256": "2f040be8c13c5a3e6934aeb6dea6765dd9be6ebfd60a574a00bf6d5a78c1945c",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:53:10.401Z",
+      "seed": 93002,
+      "prompt": "Side-view pixel art weapon icon of the M-90 Grinder, a heavy triple-barrel rotary chaingun. Chunky dark gunmetal body with bright hazard-orange warning stripes, exposed barrels and a small glowing ammo drum, heavy readable silhouette, bold dark outline, flat shading, transparent background, centered, no hands, no text, no scenery."
+    },
+    "blood-pool": {
+      "title": "Fresh crimson blood pool decal",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "carnage/art/blood-pool.png",
+      "files": [
+        {
+          "file": "carnage/art/blood-pool.png",
+          "bytes": 4224,
+          "sha256": "53aaf00ca62abdcab8063c93ae344d209c6498b28316f066988dbb776b0de2b4",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:53:19.974Z",
+      "seed": 93003,
+      "prompt": "Top-down pixel art game decal of an irregular fresh crimson blood pool and arterial splatter. Bright red wet center, darker red edges, a few satellite droplets, ragged organic puddle shape, transparent background, no scenery, no shadow, no text."
+    },
+    "gore-burst": {
+      "title": "VFX — Alien gore burst",
+      "kind": "vfx",
+      "status": "completed",
+      "providerJobId": "7be865a6-ad71-414f-ad31-a7032a894504",
+      "usageGenerations": 2,
+      "generatedAt": "2026-12-30T18:55:45.787Z",
+      "files": [
+        {
+          "file": "carnage/vfx/gore-burst/alien-gore-burst.gif",
+          "bytes": 7251,
+          "sha256": "80f62298443d55d2b5359098ab7975129f4057692819061c7ddaec263be5c787"
+        },
+        {
+          "file": "carnage/vfx/gore-burst/alien-gore-burst.png",
+          "bytes": 14351,
+          "sha256": "f49ca173048fd0cefa7e9e39c7d093a2b5cf2e02232f83a8ad0eef8cb048075b",
+          "width": 681,
+          "height": 609
+        },
+        {
+          "file": "carnage/vfx/gore-burst/alien-gore-burst.json",
+          "bytes": 3909,
+          "sha256": "9c81070e3bd981b699a04ddb9962db6b0bfa8e09fe993712fc15e5342416069d"
+        }
+      ],
+      "jobFile": "carnage/jobs/7be865a6-ad71-414f-ad31-a7032a894504.json",
+      "effectId": "87de6926-c08b-4372-a9be-1a05faeb0ec4",
+      "frames": 9,
+      "fps": 14,
+      "loop": false,
+      "canvas": {
+        "h": 203,
+        "w": 227
+      },
+      "anchor": {
+        "x": 175,
+        "y": 165,
+        "kind": "origin"
+      },
+      "prompt": "A violent one-shot alien gore explosion seen from above: bright crimson arterial blood and neon lime ichor blast outward together with torn lime-green and dark violet chitin shards, ragged purple viscera, wet chunks and fine red droplets. Dense hot center, fast expansion, fades into splatter. Transparent background, crisp pixel art, no ground, no text."
+    },
+    "blood-spurt": {
+      "title": "VFX — Arterial blood spurt",
+      "kind": "vfx",
+      "status": "completed",
+      "providerJobId": "05abf293-64d6-4a39-98ab-6d8e9f3abd7a",
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-30T18:56:13.864Z",
+      "files": [
+        {
+          "file": "carnage/vfx/blood-spurt/arterial-blood-spurt.gif",
+          "bytes": 2290,
+          "sha256": "62b37ac754b75a177af0482104d3b75f5d3b6346eb7959723a4bf809d902018c"
+        },
+        {
+          "file": "carnage/vfx/blood-spurt/arterial-blood-spurt.png",
+          "bytes": 4211,
+          "sha256": "6dfef5730065734500df117867af73ba2c8ca86e2f0127374f78e9b9bf7ab640",
+          "width": 512,
+          "height": 384
+        },
+        {
+          "file": "carnage/vfx/blood-spurt/arterial-blood-spurt.json",
+          "bytes": 4801,
+          "sha256": "273ae2e72272c1551c84efe55f26493640d4ad76a6a8b35d109186fd9e306531"
+        }
+      ],
+      "jobFile": "carnage/jobs/05abf293-64d6-4a39-98ab-6d8e9f3abd7a.json",
+      "effectId": "307da403-f27c-4427-8d1e-2b17a3880d6d",
+      "frames": 12,
+      "fps": 14,
+      "loop": false,
+      "canvas": {
+        "h": 128,
+        "w": 128
+      },
+      "anchor": {
+        "x": 64,
+        "y": 64,
+        "kind": "origin"
+      },
+      "prompt": "A fast violent crimson blood spurt seen from above: a sharp jet of bright red arterial blood with dark droplets and fine red mist bursting outward, splattering and dissipating. One-shot, transparent background, crisp pixel art, no character, no ground, no text."
+    }
+  },
+  "files": [
+    {
+      "file": "carnage/art/weapon-ripper.png",
+      "bytes": 1355,
+      "sha256": "f0020b1234af362e6d86c28430d460878cff644607517abea2bba10aa42faafd",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "carnage/art/weapon-grinder.png",
+      "bytes": 1828,
+      "sha256": "2f040be8c13c5a3e6934aeb6dea6765dd9be6ebfd60a574a00bf6d5a78c1945c",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "carnage/art/blood-pool.png",
+      "bytes": 4224,
+      "sha256": "53aaf00ca62abdcab8063c93ae344d209c6498b28316f066988dbb776b0de2b4",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "carnage/vfx/gore-burst/alien-gore-burst.gif",
+      "bytes": 7251,
+      "sha256": "80f62298443d55d2b5359098ab7975129f4057692819061c7ddaec263be5c787"
+    },
+    {
+      "file": "carnage/vfx/gore-burst/alien-gore-burst.png",
+      "bytes": 14351,
+      "sha256": "f49ca173048fd0cefa7e9e39c7d093a2b5cf2e02232f83a8ad0eef8cb048075b",
+      "width": 681,
+      "height": 609
+    },
+    {
+      "file": "carnage/vfx/blood-spurt/arterial-blood-spurt.gif",
+      "bytes": 2290,
+      "sha256": "62b37ac754b75a177af0482104d3b75f5d3b6346eb7959723a4bf809d902018c"
+    },
+    {
+      "file": "carnage/vfx/blood-spurt/arterial-blood-spurt.png",
+      "bytes": 4211,
+      "sha256": "6dfef5730065734500df117867af73ba2c8ca86e2f0127374f78e9b9bf7ab640",
+      "width": 512,
+      "height": 384
+    }
+  ],
+  "updatedAt": "2026-12-30T18:56:15.643Z",
+  "notes": [
+    "The first VFX pass cost 6 generations (gore-burst2, blood-spurt1, three Pixen images). A manifest rewrite bug caused both completed VFX jobs to be re-run once, costing 3 more generations and overwriting the VFX files with equivalent outputs. Both rounds are included in the 9-generation carnage balance."
+  ]
+}

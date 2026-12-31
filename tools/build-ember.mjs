@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+// Bundle ORBITAL PURGE into a single Ember script document, upload PixelLab
+// assets + VFX, validate and publish to the supplied Ember host.
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REPO = path.resolve(ROOT, '..');
+const STATE_FILE = path.join(REPO, '.ember-orbital-build.json');
+const TOKEN_FILE = path.join(REPO, '.ember-orbital-token.json');
+const ORIGIN = (process.env.EMBER_BASE ?? 'https://47.79.253.61.nip.io').replace(/\/$/, '');
+const SLUG = process.env.ORBITAL_SLUG ?? 'orbital-purge';
+const PROJECT_NAME = 'Orbital Purge';
+const DESCRIPTION = 'ORBITAL PURGE — an original-IP top-down pixel extraction shooter. Purge three Brood Spires and call the dropship.';
+const COVER = 'linear-gradient(135deg,#2d1a3f 0%,#0b1220 48%,#ff7b42 100%)';
+
+process.env.EMBER_BASE = ORIGIN;
+process.env.EMBER_TOKEN_FILE = TOKEN_FILE;
+const { api } = await import('../../tools/ember-api.mjs');
+
+function absoluteUrl(url) {
+  if (/^https?:\/\//i.test(url)) return url;
+  return new URL(url, ORIGIN + '/').href;
+}
+function mimeFor(file) {
+  if (file.endsWith('.png')) return 'image/png';
+  if (file.endsWith('.json')) return 'application/json';
+  if (file.endsWith('.gif')) return 'image/gif';
+  return 'application/octet-stream';
+}
+function extractTemplate(html) {
+  const start = html.indexOf('<div id="app"');
+  const end = html.indexOf('<noscript>', start);
+  if (start < 0 || end < 0) throw new Error('Could not find #app template in index.html');
+  return html.slice(start, end).trimEnd();
+}
+async function bundleApp() {
+  const result = await build({
+    entryPoints: [path.join(ROOT, 'src', 'main.js')], bundle: true, format: 'iife',
+    platform: 'browser', target: 'es2020', minify: true, legalComments: 'none',
+    write: false, logLevel: 'silent',
+  });
+  return result.outputFiles[0].text;
+}
+async function ensureAccount() {
+  if (fs.existsSync(TOKEN_FILE)) return;
+  console.log('No token found — creating a new guest session for Orbital Purge.');
+  const res = await api.guest('Orbital Purge Team');
+  fs.writeFileSync(TOKEN_FILE, JSON.stringify({ token: res.token, user: res.user }, null, 2));
+}
+async function ensureProject() {
+  let state = fs.existsSync(STATE_FILE) ? JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) : { slug: SLUG };
+  if (state.projectId) {
+    try { return { state, project: await api.getProject(state.projectId) }; } catch {}
+  }
+  const stub = {
+    schemaVersion: 1, kind: '3d', settings: {}, startSceneId: 'scene_orbitalpurge',
+    scenes: [{ id: 'scene_orbitalpurge', name: 'ORBITAL PURGE', mode: '3d', backgroundColor: '#090c15', entities: [] }], scripts: [],
+  };
+  const project = await api.createProject({ name: PROJECT_NAME, description: DESCRIPTION, coverGradient: COVER, document: stub });
+  state = { projectId: project.id, slug: SLUG };
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  console.log('created Ember project', project.id);
+  return { state, project };
+}
+
+async function main() {
+  await ensureAccount();
+  let { state, project } = await ensureProject();
+  console.log('project', project.id, 'revision', project.revision);
+  const pack = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', 'manifest.json'), 'utf8'));
+  const existing = new Map((project.assets ?? []).map((a) => [a.name, a]));
+  const urls = {};
+  const assetIds = [];
+  const vfxMeta = {};
+  let uploadedCount = 0;
+  for (const asset of Object.values(pack.assets)) {
+    for (const file of asset.files ?? []) {
+      const rel = file.file;
+      if (rel.endsWith('.json')) {
+        // Ember asset storage does not accept JSON uploads. VFX frame metadata
+        // is inlined into the bundle instead (the PNG/GIF files still upload).
+        if (asset.kind === 'vfx') vfxMeta[rel.split('/')[1]] = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel), 'utf8'));
+        continue;
+      }
+      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
+  // Directional character pack: cardinal stills + generated walk strips.
+  const dirMetaFile = path.join(ROOT, 'assets', 'pixellab', 'directions', 'manifest.json');
+  if (fs.existsSync(dirMetaFile)) {
+    const dirMeta = JSON.parse(fs.readFileSync(dirMetaFile, 'utf8'));
+    const records = Object.values(dirMeta.characters ?? {}).flatMap((ch) => ch.files ?? []);
+    for (const file of records) {
+      const rel = file.file;
+      if (!rel.endsWith('.png')) continue;
+      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
+  // Carnage pass: new weapon icons, blood decal and gore/blood VFX sheets.
+  const carnageMetaFile = path.join(ROOT, 'assets', 'pixellab', 'carnage', 'manifest.json');
+  if (fs.existsSync(carnageMetaFile)) {
+    const carnageMeta = JSON.parse(fs.readFileSync(carnageMetaFile, 'utf8'));
+    for (const file of carnageMeta.files ?? []) {
+      const rel = file.file;
+      if (!/\.(png|gif)$/i.test(rel)) continue;
+      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
+  const bundle = await bundleApp();
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const template = extractTemplate(html);
+  const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+  const prelude = [
+    '(function () {',
+    "  var oldStyle=document.getElementById('orbital-purge-embedded-style'); if(oldStyle) oldStyle.remove();",
+    "  var oldApp=document.getElementById('app'); if(oldApp) oldApp.remove();",
+    "  document.title='ORBITAL PURGE — Hive Protocol';",
+    '  window.__ORBITAL_PURGE_ASSETS__ = ' + JSON.stringify(urls) + ';',
+    '  window.__ORBITAL_PURGE_VFX_META__ = ' + JSON.stringify(vfxMeta) + ';',
+    "  var style=document.createElement('style'); style.id='orbital-purge-embedded-style'; style.textContent=" + JSON.stringify(css) + '; document.head.appendChild(style);',
+    '  document.body.insertAdjacentHTML("beforeend", ' + JSON.stringify(template) + ');',
+    '})();',
+  ].join('\n');
+  const source = prelude + '\n' + bundle;
+  console.log('uploaded', uploadedCount, 'new files | asset URLs', Object.keys(urls).length, '| bundle', Math.round(bundle.length / 1024), 'KB | script', Math.round(source.length / 1024), 'KB');
+  const doc = {
+    schemaVersion: 1, kind: '3d', startSceneId: 'scene_orbitalpurge',
+    settings: { gravity3d: 0, fixedTimestep: 1 / 60, coverGradient: COVER, pixelRatio: 1, showFps: false, locale: 'en' },
+    scenes: [{
+      id: 'scene_orbitalpurge', name: 'ORBITAL PURGE // HIVE PROTOCOL', mode: '3d', backgroundColor: '#090c15',
+      ambientColor: '#ffffff', ambientIntensity: 0.6, gravity: 0,
+      entities: [{
+        id: 'ent_orbitalpurge_runtime', name: 'ORBITAL PURGE Runtime', parentId: null, enabled: true, tags: ['runtime', 'pixel-shooter'],
+        transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } },
+        components: [{ type: 'script', scriptId: 'script_orbitalpurge', enabled: true }],
+      }],
+    }],
+    scripts: [{ id: 'script_orbitalpurge', name: 'ORBITAL PURGE Runtime', language: 'javascript', source, updatedAt: new Date().toISOString() }],
+  };
+  project = await api.getProject(project.id);
+  project = await api.updateProject(project.id, { revision: project.revision, name: PROJECT_NAME, description: DESCRIPTION, coverGradient: COVER, document: doc });
+  console.log('saved revision', project.revision);
+  const report = await api.validateProject(project.id);
+  console.log('validate', JSON.stringify({ valid: report.valid, errors: report.errors?.length ?? 0, warnings: report.warnings?.length ?? 0, stats: report.stats }));
+  if (!report.valid) throw new Error('Ember validation failed: ' + JSON.stringify(report.errors));
+  const published = await api.publish(project.id, state.slug ?? SLUG);
+  const slug = published.publishedSlug ?? state.slug ?? SLUG;
+  const playUrl = `${ORIGIN}/play/${slug}`;
+  fs.writeFileSync(STATE_FILE, JSON.stringify({
+    projectId: project.id, slug, revision: project.revision, published: true, playUrl,
+    assetIds: [...new Set(assetIds)], builtAt: new Date().toISOString(),
+    bundleBytes: Buffer.byteLength(source), bundleSha256: crypto.createHash('sha256').update(source).digest('hex'),
+  }, null, 2) + '\n');
+  console.log('published', playUrl);
+}
+main().catch((error) => { console.error(error?.stack || error); process.exit(1); });

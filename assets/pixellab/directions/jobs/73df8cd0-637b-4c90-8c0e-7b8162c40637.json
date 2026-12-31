@@ -1,0 +1,83 @@
+{
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "id": "73df8cd0-637b-4c90-8c0e-7b8162c40637",
+  "status": "completed",
+  "created_at": "2026-12-30T18:48:44.684155+00:00",
+  "last_response": {
+    "seed": 81303,
+    "type": "message_done",
+    "action": "finalizing",
+    "images": [
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<omitted>",
+        "height": 96
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<omitted>",
+        "height": 96
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<omitted>",
+        "height": 96
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<omitted>",
+        "height": 96
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<omitted>",
+        "height": 96
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<omitted>",
+        "height": 96
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<omitted>",
+        "height": 96
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<omitted>",
+        "height": 96
+      },
+      {
+        "type": "base64",
+        "width": 96,
+        "base64": "<omitted>",
+        "height": 96
+      }
+    ],
+    "status": "initializing",
+    "progress": 0.925,
+    "flow_kind": "animation",
+    "billing_usage": {
+      "usd": 0,
+      "type": "generations",
+      "generations": 1
+    },
+    "generation_id": "580c7b10-cb72-44d5-a71b-927b3e072c6d",
+    "queue_position": 0,
+    "billing_charged": true,
+    "generation_started_at": "2026-12-30T18:48:44.790618+00:00",
+    "estimated_wait_seconds": 0
+  }
+}

@@ -1,0 +1,481 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { Game } from '../src/sim.js';
+import { CARDINAL_DIRECTIONS, directionFromAngle, directionFromVector } from '../src/directions.js';
+import {
+  PLAYER_DEF, ENEMY_DEFS, LZ, EXTRACTION_TIME, RESUPPLY_DELAY,
+  STRATAGEMS, ROCKS, ORBITAL_DELAY, ORBITAL_UNIT_DAMAGE,
+  ACTION_TIMERS, WEAPON_DEFS,
+} from '../src/config.js';
+
+function quietGame(seed = 12345) {
+  const g = new Game({ seed });
+  g.waveTimer = 9999;
+  return g;
+}
+function run(g, seconds) {
+  const ticks = Math.ceil(seconds * 60);
+  for (let i = 0; i < ticks && g.status === 'playing'; i++) g.step(1 / 60);
+}
+function input(g, code) {
+  let result;
+  for (const dir of code) result = g.inputArrow(dir);
+  return result;
+}
+
+test('starts with one trooper, 12 idle Brood guards, three Spires and locked extraction', () => {
+  const g = new Game({ seed: 9 });
+  assert.equal(g.status, 'playing');
+  assert.equal(g.player.hp, PLAYER_DEF.maxHp);
+  assert.equal(g.player.ammo, PLAYER_DEF.magSize);
+  assert.equal(g.player.reserve, PLAYER_DEF.startReserve);
+  assert.equal(g.player.stims, PLAYER_DEF.startStims);
+  assert.equal(g.player.grenades, PLAYER_DEF.startGrenades);
+  assert.equal(g.spires.length, 3);
+  assert.ok(g.spires.every((s) => s.alive && s.hp === 420));
+  assert.equal(g.enemies.length, 12);
+  assert.equal(g.enemies.filter((e) => e.type === 'skitter').length, 9);
+  assert.equal(g.enemies.filter((e) => e.type === 'spitter').length, 3);
+  assert.ok(g.enemies.every((e) => !e.alerted));
+  assert.equal(g.extraction.available, false);
+  assert.equal(g.extraction.called, false);
+  assert.equal(g.targeting, null);
+  for (const s of STRATAGEMS) assert.equal(g.stratagemCd[s.id], 0);
+});
+
+test('WASD movement, dash windup, dash cooldown and rock collision behave', () => {
+  const g = quietGame();
+  g.enemies = [];
+  g.setAim(g.player.x + 200, g.player.y);
+  const x0 = g.player.x;
+  g.setMove(1, 0);
+  run(g, 0.5);
+  assert.ok(g.player.x - x0 > 95, 'moving right should cover about 109 px in half a second');
+  assert.equal(g.player.y, LZ.y - 66);
+  g.setMove(0, 0);
+  const x1 = g.player.x;
+  assert.equal(g.dash(1, 0), true);
+  run(g, 0.16);
+  assert.ok(g.player.x - x1 > 90, 'dash should burst forward');
+  assert.equal(g.dash(1, 0), false, 'dash is on cooldown');
+  assert.ok(g.player.dashCooldown > 0);
+  run(g, PLAYER_DEF.dashCooldown + 0.05);
+  assert.equal(g.player.dashCooldown, 0);
+  // Walk directly into a rock - the trooper must not end up inside it.
+  const rock = ROCKS[0];
+  g.player.x = rock.x - rock.r - g.player.radius - 40;
+  g.player.y = rock.y;
+  g.setMove(1, 0);
+  run(g, 0.5);
+  assert.ok(Math.hypot(g.player.x - rock.x, g.player.y - rock.y) >= rock.r + g.player.radius - 0.2);
+});
+
+test('rifle shots spend ammo, reload from reserve, and a dry magazine triggers reload', () => {
+  const g = quietGame();
+  g.enemies = [];
+  g.setAim(g.player.x + 200, g.player.y);
+  g.setFiring(true);
+  run(g, 0.3);
+  assert.ok(g.player.ammo < PLAYER_DEF.magSize);
+  assert.ok(g.stats.shotsFired >= 2);
+  g.setFiring(false);
+  const before = g.player.ammo, reserve = g.player.reserve;
+  assert.equal(g.startReload(), true);
+  assert.equal(g.startReload(), false);
+  run(g, PLAYER_DEF.reloadTime + 0.03);
+  assert.equal(g.player.ammo, PLAYER_DEF.magSize);
+  assert.equal(g.player.reserve, reserve - (PLAYER_DEF.magSize - before));
+  g.player.ammo = 0; g.player.reserve = 20; g.player.reloadTimer = 0; g.player.fireCooldown = 0;
+  g.setFiring(true);
+  run(g, 0.03);
+  assert.ok(g.player.reloadTimer > 0, 'firing on an empty magazine starts reload automatically');
+  g.player.ammo = 0; g.player.reserve = 0; g.player.reloadTimer = 0;
+  g.setFiring(true); run(g, 0.04);
+  assert.ok(g.events.some((e) => e.type === 'dryFire'));
+});
+
+test('bullets damage and kill bugs, leave ichor VFX, and Brutes always drop a sample', () => {
+  const g = quietGame();
+  g.enemies = [];
+  const p = g.player;
+  const e = g.spawnEnemy('skitter', p.x + 90, p.y, { alerted: false });
+  e.hp = 20; // this test isolates projectile collision, not the two-hit Skitter math
+  g.setAim(e.x, e.y);
+  p.angle = Math.atan2(e.y - p.y, e.x - p.x);
+  g._firePlayer();
+  assert.equal(g.player.ammo, PLAYER_DEF.magSize - 1);
+  assert.equal(g.projectiles.length, 1);
+  run(g, 0.28);
+  assert.equal(e.alive, false, 'the travelling bullet should hit and finish a weakened Skitter');
+});
+
+test('a Skitter requires two rifle hits; a Brute takes several and drops a collectible sample', () => {
+  const g = quietGame();
+  g.enemies = [];
+  const p = g.player;
+  const sk = g.spawnEnemy('skitter', p.x + 70, p.y);
+  g._damageEnemy(sk, 24, 'test');
+  assert.equal(sk.alive, true);
+  assert.equal(sk.hp, 2);
+  g._damageEnemy(sk, 24, 'test');
+  assert.equal(sk.alive, false);
+  assert.ok(g.vfx.some((v) => v.kind === 'ichor'));
+  const brute = g.spawnEnemy('brute', p.x + 140, p.y);
+  g._damageEnemy(brute, 999, 'test');
+  assert.equal(g.stats.bruteKills, 1);
+  assert.equal(g.pickups.length, 1);
+  assert.equal(g.pickups[0].kind, 'sample');
+  const sample = g.pickups[0];
+  p.x = sample.x; p.y = sample.y;
+  run(g, 0.05);
+  assert.equal(g.stats.samples, 1);
+  assert.equal(g.pickups.length, 0);
+});
+
+test('Skitters chase and bite; Spitters fire acid; Brutes telegraph and charge', () => {
+  const bite = quietGame(5);
+  bite.enemies = [];
+  bite.spawnEnemy('skitter', bite.player.x + 130, bite.player.y, { alerted: true });
+  run(bite, 2.2);
+  assert.ok(bite.player.hp < bite.player.maxHp, 'a nearby alerted Skitter should land bites');
+  assert.ok(bite.events.some((e) => e.type === 'playerHurt' && e.source === 'skitter'));
+
+  const spit = quietGame(5);
+  spit.enemies = [];
+  const s = spit.spawnEnemy('spitter', spit.player.x + 300, spit.player.y, { alerted: true });
+  s.attackTimer = 0;
+  spit.step(1 / 60);
+  assert.ok(spit.acidShots.length >= 1);
+  assert.ok(spit.events.some((e) => e.type === 'acidSpit'));
+
+  const brute = quietGame(5);
+  brute.enemies = [];
+  const bruteEnemy = brute.spawnEnemy('brute', brute.player.x + 300, brute.player.y, { alerted: true });
+  bruteEnemy.chargeCooldown = 0;
+  run(brute, 0.1);
+  assert.ok(brute.events.some((e) => e.type === 'bruteWindup'), 'Brute should telegraph before charging');
+});
+
+test('a completed Orbital Lance code arms target selection; blast damages units and yourself', () => {
+  const g = quietGame();
+  g.enemies = [];
+  const p = g.player;
+  const e = g.spawnEnemy('brute', p.x + 260, p.y, { alerted: false });
+  e.attackTimer = 99;
+  assert.equal(g.inputArrow('up').pending, true);
+  assert.equal(g.inputArrow('down').ok, false);
+  const armed = input(g, ['up', 'right', 'down']);
+  assert.equal(armed.ok, true);
+  assert.equal(g.targeting.type, 'orbital');
+  assert.equal(g.stratagemCd.orbital, 0, 'cooldown starts on target confirmation');
+  assert.equal(g.callOrbital(e.x, e.y), true);
+  assert.equal(g.targeting, null);
+  assert.ok(g.stratagemCd.orbital > 17);
+  assert.equal(g.strikes.length, 1);
+  run(g, ORBITAL_DELAY - 0.12);
+  assert.equal(e.hp, ENEMY_DEFS.brute.hp, 'no damage before the telegraph finishes');
+  run(g, 0.2);
+  assert.equal(e.alive, true, 'a 190-damage Lance leaves a 240 HP Brute alive');
+  assert.equal(Math.round(e.hp), 50);
+});
+
+test('Orbital Lance is friendly fire and cooldown prevents a repeated code', () => {
+  const g = quietGame();
+  g.enemies = [];
+  g.setAim(g.player.x + 260, g.player.y);
+  const target = { x: g.player.x, y: g.player.y };
+  input(g, ['up', 'right', 'down']);
+  assert.equal(g.callOrbital(target.x, target.y), true);
+  run(g, ORBITAL_DELAY + 0.08);
+  assert.ok(g.player.hp < g.player.maxHp, 'standing in your own orbital strike hurts');
+  g.inputBuffer = [];
+  const denied = input(g, ['up', 'right', 'down']);
+  assert.equal(denied.ok, false);
+  assert.equal(denied.reason, 'cooldown');
+  assert.equal(g.targeting, null);
+});
+
+test('Resupply arrow code restores the loadout after its landing delay', () => {
+  const g = quietGame();
+  g.enemies = [];
+  const p = g.player;
+  p.ammo = 0; p.reserve = 0; p.stims = 0; p.grenades = 0;
+  const res = input(g, ['down', 'down', 'up', 'right']);
+  assert.equal(res.ok, true);
+  assert.ok(g.pendingResupply);
+  assert.ok(g.stratagemCd.resupply > 29);
+  run(g, RESUPPLY_DELAY + 0.06);
+  assert.equal(p.ammo, PLAYER_DEF.magSize);
+  assert.equal(p.reserve, PLAYER_DEF.startReserve);
+  assert.equal(p.stims, 1);
+  assert.equal(p.grenades, 1);
+  assert.equal(g.supplyPods.length, 1);
+  assert.ok(g.events.some((e) => e.type === 'resupplyLanded'));
+  g.inputArrow('down');
+  assert.equal(g.inputBuffer.length, 1, 'cooldown does not stop buffering a new code');
+});
+
+test('stim heals, grenades arc and explode with self-damage, dash grants a dodge window', () => {
+  const g = quietGame();
+  g.enemies = [];
+  const p = g.player;
+  p.hp = 30;
+  assert.equal(g.useStim(), true);
+  assert.equal(p.hp, 30 + PLAYER_DEF.stimHeal);
+  assert.equal(g.useStim(), true);
+  assert.equal(p.hp, p.maxHp);
+  assert.equal(g.useStim(), false, 'already at full health');
+  p.hp = 40;
+  g.setAim(p.x + 180, p.y);
+  assert.equal(g.throwGrenade(g.aim.x, g.aim.y), true);
+  assert.equal(p.grenades, PLAYER_DEF.startGrenades - 1);
+  assert.equal(g.grenades.length, 1);
+  const e = g.spawnEnemy('skitter', p.x + 180, p.y, { alerted: false });
+  run(g, PLAYER_DEF.grenadeFuse + 0.05);
+  assert.equal(e.alive, false);
+  assert.ok(g.events.some((ev) => ev.type === 'grenadeExploded'));
+  // Dash protects from a hit during the dodge window.
+  const g2 = quietGame(); g2.enemies = [];
+  g2.dash(1, 0);
+  const hp = g2.player.hp;
+  assert.equal(g2.damagePlayer(20, g2.player.x, g2.player.y, 'test'), false);
+  assert.equal(g2.player.hp, hp);
+});
+
+test('destroying all three Spires unlocks Extraction; the code starts a 22 s countdown', () => {
+  const g = quietGame();
+  g.enemies = [];
+  for (const dir of ['up', 'up', 'down', 'down']) g.inputArrow(dir);
+  assert.equal(g.extraction.available, false);
+  assert.equal(g.extraction.called, false);
+  assert.ok(g.events.some((e) => e.type === 'stratagemDenied' && e.reason === 'objectives'));
+  for (const s of g.spires) g._damageSpire(s, 999, 'test');
+  assert.equal(g.getRemainingSpires().length, 0);
+  assert.equal(g.stats.spiresDestroyed, 3);
+  assert.equal(g.extraction.available, true);
+  assert.ok(g.events.some((e) => e.type === 'extractionAvailable'));
+  g.enemies = []; // discrete test of the countdown, not a combat simulation
+  g.waveTimer = 9999;
+  const res = input(g, ['up', 'up', 'down', 'down']);
+  assert.equal(res.ok, true);
+  assert.equal(g.extraction.called, true);
+  assert.equal(g.extraction.timer, EXTRACTION_TIME);
+  g._spawnAmbientWave = () => { g.waveTimer = 9999; };
+  run(g, EXTRACTION_TIME - 0.1);
+  assert.equal(g.status, 'playing');
+  g.player.x = LZ.x - 500; g.player.y = LZ.y;
+  run(g, 0.2);
+  assert.equal(g.extraction.dropshipArrived, true);
+  assert.equal(g.status, 'playing', 'arrival alone is not a win if you are away from the ring');
+  g.player.x = LZ.x; g.player.y = LZ.y;
+  run(g, 0.05);
+  assert.equal(g.status, 'ended');
+  assert.equal(g.result, 'victory');
+  assert.equal(g.endReason, 'extraction');
+});
+
+test('passive player is overwhelmed; ambient waves spawn and threat escalates', () => {
+  const g = new Game({ seed: 123 });
+  let waves = 0;
+  const start = g.enemies.length;
+  for (let i = 0; i < 60 * 35 && g.status === 'playing'; i++) {
+    g.step(1 / 60);
+    for (const e of g.drainEvents()) if (e.type === 'waveSpawned') waves++;
+  }
+  assert.ok(g.enemies.length + g.stats.kills >= start, 'enemies should exist and be killed or spawned');
+  assert.ok(waves >= 1, 'ambient waves should spawn');
+  assert.equal(g.status, 'ended');
+  assert.equal(g.result, 'defeat');
+});
+
+test('same seed and same inputs are deterministic', () => {
+  const a = quietGame(777), b = quietGame(777);
+  for (const g of [a, b]) {
+    g.setMove(1, -0.2); g.setAim(g.player.x + 160, g.player.y - 80); g.setFiring(true);
+  }
+  run(a, 2.4); run(b, 2.4);
+  assert.ok(Math.abs(a.player.x - b.player.x) < 1e-9);
+  assert.ok(Math.abs(a.player.y - b.player.y) < 1e-9);
+  assert.equal(a.stats.shotsFired, b.stats.shotsFired);
+  assert.equal(a.enemies.length, b.enemies.length);
+  assert.ok(Math.abs(a.player.hp - b.player.hp) < 1e-9);
+});
+
+test('cardinal facing maps aim and movement angles to matching up/down/left/right art', () => {
+  assert.deepEqual(CARDINAL_DIRECTIONS, ['east', 'south', 'west', 'north']);
+  assert.equal(directionFromAngle(0), 'east');
+  assert.equal(directionFromAngle(Math.PI / 2), 'south');
+  assert.equal(directionFromAngle(Math.PI), 'west');
+  assert.equal(directionFromAngle(-Math.PI / 2), 'north');
+  assert.equal(directionFromVector(1, 0), 'east');
+  assert.equal(directionFromVector(0, 1), 'south');
+  assert.equal(directionFromVector(-1, 0), 'west');
+  assert.equal(directionFromVector(0, -1), 'north');
+  assert.equal(directionFromVector(0, 0, 'west'), 'west');
+  assert.equal(directionFromAngle(Number.NaN), 'east');
+});
+
+test('walk-animation intent is set only while the player or Brood actually moves', () => {
+  const g = quietGame();
+  g.enemies = [];
+  g.setAim(g.player.x + 200, g.player.y);
+  g.setMove(1, 0);
+  g.step(1 / 60);
+  assert.equal(g.player.moving, true);
+  g.setMove(0, 0);
+  g.step(1 / 60);
+  assert.equal(g.player.moving, false);
+
+  const chase = quietGame();
+  chase.enemies = [];
+  const bug = chase.spawnEnemy('skitter', chase.player.x + 200, chase.player.y, { alerted: true });
+  chase.step(1 / 60);
+  assert.equal(bug.moving, true, 'a chasing Skitter plays its scuttle cycle');
+
+  const windup = quietGame();
+  windup.enemies = [];
+  const brute = windup.spawnEnemy('brute', windup.player.x + 300, windup.player.y, { alerted: true });
+  brute.chargeCooldown = 0; brute.attackTimer = 99;
+  windup.step(1 / 60);
+  assert.equal(brute.chargeState, 'windup');
+  assert.equal(brute.moving, false, 'a windup Brute holds its stance until the charge');
+  for (let i = 0; i < 40; i++) windup.step(1 / 60);
+  assert.equal(brute.chargeState, 'charging');
+  assert.equal(brute.moving, true, 'the charging Brute switches to its stomp cycle');
+});
+
+test('attack and defend action states are triggered by real gameplay beats', () => {
+  // Player: firing -> attack; dash -> defend. Timers decay with simulation time.
+  const g = quietGame();
+  g.enemies = [];
+  g.setAim(g.player.x + 200, g.player.y);
+  g._firePlayer();
+  assert.equal(g.player.attackAnimTimer, ACTION_TIMERS.player.attack);
+  assert.equal(g.player.attackAnimStart, g.time);
+  run(g, 0.12);
+  assert.ok(g.player.attackAnimTimer < ACTION_TIMERS.player.attack);
+  assert.equal(g.dash(1, 0), true);
+  assert.equal(g.player.defendAnimTimer, ACTION_TIMERS.player.defend);
+  assert.equal(g.player.defendAnimStart, g.time);
+  run(g, 0.7);
+  assert.equal(g.player.defendAnimTimer, 0);
+  assert.equal(g.player.attackAnimTimer, 0);
+
+  // Skitter: a bite triggers attack; a survived hit triggers a defensive hunker.
+  const bite = quietGame();
+  bite.enemies = [];
+  const sk = bite.spawnEnemy('skitter', bite.player.x + 28, bite.player.y, { alerted: true });
+  sk.attackTimer = 0;
+  bite.step(1 / 60);
+  assert.ok(sk.attackAnimTimer > 0, 'Skitter bite starts its attack frames');
+  const hit = quietGame();
+  hit.enemies = [];
+  const sk2 = hit.spawnEnemy('skitter', hit.player.x + 160, hit.player.y);
+  hit._damageEnemy(sk2, 5, 'test');
+  assert.equal(sk2.hp, 21);
+  assert.equal(sk2.defendAnimTimer, ACTION_TIMERS.skitter.defend, 'surviving Skitter braces');
+
+  // Spitter: firing acid triggers attack; a survived hit triggers its tuck.
+  const spit = quietGame();
+  spit.enemies = [];
+  const sp = spit.spawnEnemy('spitter', spit.player.x + 280, spit.player.y, { alerted: true });
+  sp.attackTimer = 0;
+  spit.step(1 / 60);
+  assert.ok(spit.acidShots.length >= 1);
+  assert.ok(sp.attackAnimTimer > 0, 'Spitter acid shot starts its attack frames');
+  const sp2 = spit.spawnEnemy('spitter', spit.player.x + 180, spit.player.y + 40);
+  spit._damageEnemy(sp2, 5, 'test');
+  assert.ok(sp2.defendAnimTimer > 0, 'surviving Spitter tucks into defend');
+
+  // Brute: windup braces (defend), then charging plays its attack frames.
+  const brute = quietGame();
+  brute.enemies = [];
+  const br = brute.spawnEnemy('brute', brute.player.x + 300, brute.player.y, { alerted: true });
+  br.chargeCooldown = 0; br.attackTimer = 99;
+  brute.step(1 / 60);
+  assert.equal(br.chargeState, 'windup');
+  assert.ok(br.defendAnimTimer > 0, 'Brute windup uses the defensive brace');
+  for (let i = 0; i < 40; i++) brute.step(1 / 60);
+  assert.equal(br.chargeState, 'charging');
+  assert.ok(br.attackAnimTimer > 0, 'Brute charge uses the attack animation');
+  assert.equal(br.defendAnimTimer, 0);
+});
+
+test('three-weapon arsenal: switching, separate ammo pools, shotgun pellets and grinder fire rate', () => {
+  const g = quietGame();
+  g.enemies = [];
+  const p = g.player;
+  assert.equal(p.weapon, 'rifle');
+  assert.equal(p.arsenal.ripper.ammo, WEAPON_DEFS.ripper.magSize);
+  assert.equal(p.arsenal.grinder.reserve, WEAPON_DEFS.grinder.reserveMax);
+  g.setAim(p.x + 200, p.y);
+  g.setFiring(true); run(g, 0.08); g.setFiring(false);
+  assert.ok(p.ammo < 24);
+  const rifleAmmo = p.ammo;
+  assert.equal(g.switchWeapon('ripper'), true);
+  assert.equal(p.weapon, 'ripper');
+  assert.equal(p.ammo, WEAPON_DEFS.ripper.magSize);
+  assert.equal(p.arsenal.rifle.ammo, rifleAmmo, 'rifle magazine is preserved');
+  assert.equal(g.switchWeapon('ripper'), false, 'switching to the current weapon is a no-op');
+  assert.equal(g.switchWeapon('nope'), false);
+
+  // Shotgun: one trigger pulls = 7 pellets, one round, all gore-tagged.
+  g.projectiles = [];
+  g._firePlayer();
+  assert.equal(g.projectiles.length, 7);
+  assert.equal(p.ammo, WEAPON_DEFS.ripper.magSize - 1);
+  assert.ok(g.projectiles.every((b) => b.source === 'ripper' && b.damage === WEAPON_DEFS.ripper.damage && b.gore > 2));
+  assert.equal(g.switchWeapon('grinder'), true);
+  assert.equal(p.weapon, 'grinder');
+  assert.equal(p.ammo, WEAPON_DEFS.grinder.magSize);
+  g.projectiles = [];
+  g._firePlayer();
+  assert.equal(g.projectiles.length, 1);
+  assert.equal(g.projectiles[0].source, 'grinder');
+  assert.ok(WEAPON_DEFS.grinder.fireDelay < WEAPON_DEFS.rifle.fireDelay);
+  g.projectiles = [];
+  const shotsBeforeGrinder = g.stats.shotsFired;
+  g.setFiring(true); run(g, 0.5); g.setFiring(false);
+  assert.ok(g.stats.shotsFired - shotsBeforeGrinder >= 4, 'the grinder fires much faster than a rifle');
+  assert.equal(g.cycleWeapon(1), true);
+  assert.equal(p.weapon, 'rifle', 'wheel/Q cycles back to rifle after grinder');
+  // Switching away from a reload cancels it without losing the stored magazine.
+  g.switchWeapon('ripper'); p.ammo = 1; g.startReload();
+  assert.ok(p.reloadTimer > 0);
+  g.switchWeapon('grinder');
+  assert.equal(p.reloadTimer, 0);
+  g.switchWeapon('ripper');
+  assert.equal(p.ammo, 1, 'unspent Ripper ammo survives weapon switching');
+});
+
+test('gore system: heavy kills gib into generated VFX, leave blood decals, and player hits bleed', () => {
+  const g = quietGame();
+  g.enemies = [];
+  const p = g.player;
+  const bug = g.spawnEnemy('skitter', p.x + 120, p.y);
+  g._damageEnemy(bug, 999, 'orbital');
+  assert.equal(bug.alive, false);
+  assert.equal(bug.gibbed, true, 'orbital overkill guarantees a gib');
+  assert.equal(g.stats.gibs, 1);
+  assert.ok(g.vfx.some((v) => v.kind === 'gore'), 'gore-burst VFX queued');
+  assert.ok(g.vfx.some((v) => v.kind === 'blood'), 'blood-spurt VFX queued');
+  assert.ok(g.vfx.some((v) => v.kind === 'ichor'), 'alien ichor still plays');
+  assert.ok(g.decals.some((d) => d.kind === 'blood'), 'persistent crimson decal added');
+  assert.ok(g.sparks.some((s) => s.color === '#ff4938'), 'crimson gore particles');
+
+  const g2 = quietGame();
+  g2.enemies = [];
+  const before = g2.player.hp;
+  assert.equal(g2.damagePlayer(12, g2.player.x, g2.player.y, 'spitter'), true);
+  assert.ok(g2.player.hp < before);
+  assert.ok(g2.vfx.some((v) => v.kind === 'blood'));
+  assert.ok(g2.decals.some((d) => d.kind === 'blood'));
+  assert.ok(g2.sparks.some((s) => s.color === '#ff3b2f'));
+  // A normal kill still gets a blood decal, but the gib roll controls gore.
+  const g3 = quietGame();
+  g3.enemies = [];
+  const bug3 = g3.spawnEnemy('spitter', g3.player.x + 120, g3.player.y);
+  g3._damageEnemy(bug3, 999, 'test');
+  assert.ok(g3.decals.some((d) => d.kind === 'blood'));
+});

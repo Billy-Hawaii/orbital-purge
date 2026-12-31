@@ -1,0 +1,256 @@
+#!/usr/bin/env node
+// Real-browser smoke test for ORBITAL PURGE. Starts its own server and Chrome.
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CdpClient } from './cdp-client.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const HTTP_PORT = Number(process.env.E2E_HTTP_PORT || 4185);
+const CDP_PORT = Number(process.env.E2E_CDP_PORT || 9365);
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome', '/usr/bin/chromium',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+].filter(Boolean);
+const chromePath = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
+if (!chromePath) { console.error('No Chrome/Edge executable found. Set CHROME_PATH.'); process.exit(2); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'orbital-purge-e2e-'));
+let server = null, chrome = null, client = null, failed = false;
+
+async function pagePoint(wx, wy) {
+  return client.evaluate(`(() => { const S=__ORBITAL_PURGE__.state; const p=S.renderer.worldToScreen(${wx},${wy}); const r=document.getElementById('game-canvas').getBoundingClientRect(); return {x:p.x+r.left,y:p.y+r.top}; })()`);
+}
+async function snap(expr) { return client.evaluate(expr); }
+async function arrow(dir) {
+  const map = { up: ['ArrowUp', 38], right: ['ArrowRight', 39], down: ['ArrowDown', 40], left: ['ArrowLeft', 37] };
+  const [key, vk] = map[dir];
+  await client.pressKey(key, key, vk);
+}
+async function code(...dirs) { for (const d of dirs) await arrow(d); }
+
+async function main() {
+  server = spawn(process.execPath, ['server.mjs'], { cwd: ROOT, env: { ...process.env, PORT: String(HTTP_PORT), HOST: '127.0.0.1' }, stdio: 'ignore' });
+  let healthy = false;
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(`http://127.0.0.1:${HTTP_PORT}/api/health`)).ok) { healthy = true; break; } } catch {}
+    await sleep(100);
+  }
+  assert.ok(healthy, 'local server did not start');
+  chrome = spawn(chromePath, [
+    '--headless=new', `--remote-debugging-port=${CDP_PORT}`, '--remote-allow-origins=*', '--disable-gpu', '--hide-scrollbars',
+    '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--force-device-scale-factor=1',
+    '--window-size=1440,900', `--user-data-dir=${profile}`, 'about:blank',
+  ], { stdio: 'ignore' });
+  client = await CdpClient.attach(CDP_PORT);
+  await client.init();
+  const errors = [];
+  client.on('Runtime.exceptionThrown', (e) => errors.push('EXCEPTION: ' + (e.exceptionDetails.exception?.description || e.exceptionDetails.text)));
+  client.on('Runtime.consoleAPICalled', (e) => { if (e.type === 'error') errors.push('CONSOLE: ' + e.args.map((a) => a.value ?? a.description).join(' ')); });
+  client.on('Log.entryAdded', (e) => { if (e.entry.level === 'error') errors.push('LOG: ' + e.entry.text); });
+
+  console.log('BOOT    title, emblem, low-detail art and VFX sheets');
+  await client.navigate(`http://127.0.0.1:${HTTP_PORT}/?seed=12345`);
+  await client.waitFor('window.__ORBITAL_PURGE__ && document.readyState === "complete"', { label: 'game boot' });
+  await sleep(550);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.started'), false);
+  assert.equal(await snap("document.getElementById('title-screen').classList.contains('hidden')"), false);
+  assert.ok(await snap("document.querySelector('#title-art').naturalWidth") === 512);
+  const sprites = await snap(`Object.fromEntries(Object.entries(__ORBITAL_PURGE__.state.renderer.assets).map(([k,v])=>[k,v?.naturalWidth||0]))`);
+  for (const [key, width] of Object.entries({ player: 64, skitter: 48, spitter: 64, brute: 96, spire: 96, dropPod: 96, dropship: 128, supplyPod: 64, sample: 48, boulder: 96, sporePod: 48 })) {
+    assert.equal(sprites[key], width, `${key} sprite should load`);
+  }
+  assert.equal(await snap('__ORBITAL_PURGE__.assets.vfx.orbital.frames.length'), 13);
+  assert.equal(await snap('__ORBITAL_PURGE__.assets.vfx.ichor.frames.length'), 8);
+  assert.equal(await snap('__ORBITAL_PURGE__.assets.vfx.gore.frames.length'), 9);
+  assert.equal(await snap('__ORBITAL_PURGE__.assets.vfx.blood.frames.length'), 12);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.renderer.assets.bloodPool.naturalWidth'), 96);
+  assert.ok(await snap('__ORBITAL_PURGE__.assets.vfx.orbital.image.naturalWidth') > 100);
+  const directional = await snap(`(() => { const d=__ORBITAL_PURGE__.assets.directional; return Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{cell:v.cell,columns:v.columns,rows:v.rows,dirs:v.dirs,states:v.states,width:v.atlas?.naturalWidth||0,height:v.atlas?.naturalHeight||0}]))})()`);
+  assert.deepEqual(Object.keys(directional).sort(), ['brute', 'player', 'skitter', 'spitter']);
+  for (const [id, pack] of Object.entries(directional)) {
+    const expectedCell = { brute: 96, player: 64, skitter: 48, spitter: 64 }[id];
+    assert.deepEqual(pack.dirs, ['east', 'south', 'west', 'north'], `${id} atlas rows cover all cardinals`);
+    assert.equal(pack.cell, expectedCell, `${id} cell size`);
+    assert.equal(pack.columns, 10, `${id} atlas columns = still + 9 walk frames`);
+    assert.equal(pack.rows, 12, `${id} atlas rows = idle/walk + attack + defend blocks`);
+    assert.equal(pack.width, expectedCell * 10, `${id} atlas width loaded`);
+    assert.equal(pack.height, expectedCell * 12, `${id} atlas height loaded`);
+    assert.equal(pack.states.idle.walkFrameCount, 9, `${id} nine walk frames`);
+    assert.equal(pack.states.idle.rowStart, 0, `${id} idle block`);
+    assert.equal(pack.states.idle.columnStart, 1, `${id} idle still column 0 / walk starts column 1`);
+    assert.equal(pack.states.attack.rowStart, 4, `${id} attack block row`);
+    assert.equal(pack.states.attack.frameCount, 9, `${id} nine attack frames`);
+    assert.equal(pack.states.defend.rowStart, 8, `${id} defend block row`);
+    assert.equal(pack.states.defend.frameCount, 5, `${id} five defend frames`);
+    for (const state of ['idle', 'attack', 'defend']) assert.ok(pack.states[state].fps > 0, `${id}/${state} fps`);
+  }
+
+  console.log('START   Begin Drop button starts a clean mission');
+  await client.clickSelector('#btn-start');
+  await client.waitFor('__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.time > 0.15', { label: 'match start' });
+  assert.equal(await snap("document.getElementById('title-screen').classList.contains('hidden')"), true);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.spires.length'), 3);
+  assert.ok(await snap('__ORBITAL_PURGE__.audio.ctx !== null'));
+  // Isolate movement/input tests from the ambient swarm.
+  await snap("(() => { const g=__ORBITAL_PURGE__.state.game; g.waveTimer=99999; g.enemies=[]; })()");
+
+  console.log('MOVE    hold W then dash with Space');
+  const p0 = await snap('({x:__ORBITAL_PURGE__.state.game.player.x,y:__ORBITAL_PURGE__.state.game.player.y})');
+  await client.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyW', key: 'w', windowsVirtualKeyCode: 87, nativeVirtualKeyCode: 87 });
+  await sleep(300);
+  await client.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyW', key: 'w', windowsVirtualKeyCode: 87, nativeVirtualKeyCode: 87 });
+  const p1 = await snap('({x:__ORBITAL_PURGE__.state.game.player.x,y:__ORBITAL_PURGE__.state.game.player.y})');
+  assert.ok(p0.y - p1.y > 20, 'W should move the trooper up');
+  await client.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyD', key: 'd', windowsVirtualKeyCode: 68, nativeVirtualKeyCode: 68 });
+  await client.pressKey('Space', ' ', 32);
+  await sleep(230);
+  await client.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyD', key: 'd', windowsVirtualKeyCode: 68, nativeVirtualKeyCode: 68 });
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.player.dashCooldown') > 0, 'Space should trigger a dash');
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.player.x') > p1.x, 'dash should move the trooper right');
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.player.defendAnimStart') > 0, 'dash triggers the defend animation state');
+
+  console.log('FIRE    real mouse hold hits a Brute; R reloads; G throws grenade; H stims');
+  await sleep(1400); // dash cooldown and camera settle
+  const targetId = await snap(`(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; const e=g.spawnEnemy('brute', p.x+125, p.y, {alerted:false}); e.attackTimer=99; e.chargeCooldown=99; return e.id; })()`);
+  const br = await snap(`(() => { const e=__ORBITAL_PURGE__.state.game.enemies.find(e=>e.id===${JSON.stringify(targetId)}); return {x:e.x,y:e.y}; })()`);
+  const tp = await pagePoint(br.x, br.y);
+  await client.mouseMove(tp.x, tp.y);
+  await client.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: tp.x, y: tp.y, button: 'left', buttons: 1, clickCount: 1 });
+  await sleep(400);
+  await client.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: tp.x, y: tp.y, button: 'left', buttons: 0, clickCount: 1 });
+  await sleep(130);
+  const fireState = await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; const e=g.enemies.find(e=>e.id===${JSON.stringify(targetId)}); return {shots:g.stats.shotsFired,ammo:g.player.ammo,bruteHp:e?.hp??0}; })()`);
+  assert.ok(fireState.shots >= 2, 'holding the mouse should fire repeatedly');
+  assert.ok(fireState.ammo < 24, 'shots spend ammo');
+  assert.ok(fireState.bruteHp < 240, 'bullets should damage the Brute');
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.player.attackAnimStart') > 0, 'firing triggers the attack animation state');
+  const ammoBefore = fireState.ammo;
+  await client.pressKey('KeyR', 'r', 82);
+  await client.waitFor('__ORBITAL_PURGE__.state.game.player.reloadTimer > 0', { label: 'reload started' });
+  await snap('__ORBITAL_PURGE__.advanceSimulation(1.35)');
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.ammo'), 24);
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.player.reserve') < 144);
+  // Clear the test Brute before utility checks.
+  await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; g.enemies.forEach(e=>e.alive=false); g.enemies=[]; g.acidShots=[]; g.player.hp=40; })()`);
+  await client.pressKey('KeyH', 'h', 72);
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.player.hp') > 40, 'H should use a stim');
+  await client.mouseMove(tp.x + 80, tp.y + 30);
+  await sleep(100);
+  const grenadesBefore = await snap('__ORBITAL_PURGE__.state.game.player.grenades');
+  await client.pressKey('KeyG', 'g', 71);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.grenades'), grenadesBefore - 1);
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.grenades.length') === 1);
+
+  console.log('STRATAGEM ↑ → ↓ arms Orbital Lance; click marks a cluster');
+  const cluster = await snap(`(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; const t={x:p.x+300,y:p.y-20}; for(let i=0;i<9;i++){ const e=g.spawnEnemy('skitter',t.x+Math.cos(i*1.8)*30,t.y+Math.sin(i*1.8)*30,{alerted:false}); e.hp=20; e.attackTimer=99; } g.waveTimer=99999; return t; })()`);
+  await code('up', 'right', 'down');
+  await client.waitFor("__ORBITAL_PURGE__.state.game.targeting?.type === 'orbital'", { label: 'Orbital armed by arrow code' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.firing'), false);
+  const killBefore = await snap('__ORBITAL_PURGE__.state.game.stats.kills');
+  const cp = await pagePoint(cluster.x, cluster.y);
+  await client.click(cp.x, cp.y);
+  await client.waitFor('__ORBITAL_PURGE__.state.game.strikes.length === 1', { label: 'Orbital target marked' });
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.stratagemCd.orbital') > 17);
+  await snap('__ORBITAL_PURGE__.advanceSimulation(1.12)');
+  await sleep(120);
+  const killAfter = await snap('__ORBITAL_PURGE__.state.game.stats.kills');
+  assert.ok(killAfter >= killBefore + 3, `Orbital Lance should purge the clustered Skitters (${killBefore} -> ${killAfter})`);
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.vfx.some(v=>v.kind==="orbital")'), 'Orbital VFX sprite is active');
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.vfx.some(v=>v.kind==="gore")'), 'Orbital overkill produces generated gore VFX');
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.decals.some(d=>d.kind==="blood")'), 'Persistent blood decals were left behind');
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.stats.gibs') >= 1, 'Heavy overkill registers gibs');
+  await client.screenshot(path.join(os.tmpdir(), 'orbital-purge-e2e-orbital.png'));
+  await snap('__ORBITAL_PURGE__.advanceSimulation(0.4)');
+
+  console.log('RESUPPLY ↓ ↓ ↑ → refills the trooper');
+  await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; g.enemies=[]; g.acidShots=[]; const p=g.player; p.ammo=1; p.reserve=2; p.stims=0; p.grenades=0; })()`);
+  await code('down', 'down', 'up', 'right');
+  await client.waitFor('__ORBITAL_PURGE__.state.game.pendingResupply !== null', { label: 'resupply called' });
+  await snap('__ORBITAL_PURGE__.advanceSimulation(0.95)');
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.ammo'), 24);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.reserve'), 144);
+  assert.ok(await snap('__ORBITAL_PURGE__.state.game.player.stims') >= 1);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.supplyPods.length'), 1);
+
+  console.log('EXTRACT destroy spires, enter ↑ ↑ ↓ ↓, wait out dropship and board');
+  await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; for(const s of g.spires) if(s.alive) g._damageSpire(s,9999,'e2e'); g.enemies=[]; g._spawnAmbientWave=()=>{ g.waveTimer=99999; }; })()`);
+  await client.waitFor('__ORBITAL_PURGE__.state.game.extraction.available === true', { label: 'extraction available' });
+  await client.waitFor("!document.getElementById('extract-banner').classList.contains('hidden')", { label: 'extraction banner visible' });
+  await code('up', 'up', 'down', 'down');
+  await client.waitFor('__ORBITAL_PURGE__.state.game.extraction.called === true', { label: 'extraction called' });
+  await snap('(() => { const g=__ORBITAL_PURGE__.state.game; g.player.x=880; g.player.y=1465; })()');
+  await snap('__ORBITAL_PURGE__.advanceSimulation(22.15)');
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.extraction.dropshipArrived'), true);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.status'), 'playing', 'must reach the pad to board');
+  await snap('(() => { const g=__ORBITAL_PURGE__.state.game; g.player.x=1200; g.player.y=1465; })()');
+  await client.waitFor("__ORBITAL_PURGE__.state.game.status === 'ended' && __ORBITAL_PURGE__.state.game.result === 'victory'", { label: 'extraction victory' });
+  await client.waitFor("!document.getElementById('end-screen').classList.contains('hidden')", { timeout: 5000, label: 'after-action report' });
+  await sleep(700);
+  assert.equal(await snap("document.getElementById('end-title').textContent"), 'EXTRACTION COMPLETE');
+  assert.match(await snap("document.getElementById('end-screen').innerText"), /SWARM KILLED[\s\S]*Drop Again/);
+
+  console.log('REMATCH / PAUSE / MANUAL / MUTE');
+  await client.clickSelector('#btn-again');
+  await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.status === 'playing' && __ORBITAL_PURGE__.state.game.time > 0.12", { label: 'rematch started' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.stats.kills'), 0);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.enemies.length'), 12);
+  console.log('WEAPONS 1/2/3 switches three separately ammo-tracked guns and updates the HUD');
+  await client.pressKey('Digit2', '2', 50);
+  await client.waitFor("__ORBITAL_PURGE__.state.game.player.weapon === 'ripper'", { label: 'Ripper selected' });
+  await client.waitFor("document.getElementById('weapon-name').textContent === 'MK-2 RIPPER'", { label: 'Ripper HUD name' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.ammo'), 7);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.reserve'), 42);
+  assert.match(await snap("document.getElementById('weapon-icon').src"), /weapon-ripper|\.png/);
+  await client.pressKey('Digit3', '3', 51);
+  await client.waitFor("__ORBITAL_PURGE__.state.game.player.weapon === 'grinder'", { label: 'Grinder selected' });
+  await client.waitFor("document.getElementById('weapon-name').textContent === 'M-90 GRINDER'", { label: 'Grinder HUD name' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.ammo'), 80);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.reserve'), 320);
+  await client.pressKey('Digit1', '1', 49);
+  await client.waitFor("__ORBITAL_PURGE__.state.game.player.weapon === 'rifle'", { label: 'Rifle selected again' });
+  await client.waitFor("document.getElementById('weapon-name').textContent === 'VK-7 PULSE RIFLE'", { label: 'Rifle HUD name' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.ammo'), 24);
+  await client.pressKey('Escape', 'Escape', 27);
+  await client.waitFor('__ORBITAL_PURGE__.state.paused === true', { label: 'paused' });
+  assert.equal(await snap("document.getElementById('pause-screen').classList.contains('hidden')"), false);
+  await client.clickSelector('#btn-manual-pause');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'manual'", { label: 'manual opened' });
+  const manualText = await snap("document.getElementById('manual-screen').innerText");
+  assert.match(manualText, /ORBITAL LANCE[\s\S]*↑ → ↓[\s\S]*EXTRACTION/);
+  assert.match(manualText, /Ripper shotgun \/ Grinder chaingun/);
+  await client.clickSelector('#btn-close-manual');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === null && !document.getElementById('pause-screen').classList.contains('hidden')", { label: 'manual closed back to pause' });
+  await client.clickSelector('#btn-resume');
+  await client.waitFor('__ORBITAL_PURGE__.state.paused === false', { label: 'resumed' });
+  await client.pressKey('KeyM', 'm', 77);
+  await sleep(80);
+  assert.equal(await snap('__ORBITAL_PURGE__.audio.muted'), true);
+  await client.pressKey('KeyM', 'm', 77);
+  await sleep(80);
+  assert.equal(await snap('__ORBITAL_PURGE__.audio.muted'), false);
+  assert.deepEqual(errors, [], 'browser log should be clean');
+  console.log('PASS    Orbital Purge interactive browser smoke test');
+}
+
+try { await main(); }
+catch (error) {
+  failed = true; console.error(error?.stack || error);
+  try { if (client) await client.screenshot(path.join(os.tmpdir(), 'orbital-purge-e2e-failure.png')); } catch {}
+} finally {
+  try { client?.close(); } catch {}
+  if (chrome?.pid) {
+    if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(chrome.pid), '/T', '/F'], { stdio: 'ignore' });
+    else chrome.kill('SIGTERM');
+  }
+  try { server?.kill(); } catch {}
+  await sleep(250);
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+}
+if (failed) process.exit(1);

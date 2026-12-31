@@ -1,0 +1,48 @@
+{
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "id": "8b8c840c-5ecf-4868-943a-d8318a082588",
+  "status": "completed",
+  "created_at": "2026-12-30T18:54:13.902252+00:00",
+  "last_response": {
+    "fps": 14,
+    "kind": "new",
+    "loop": false,
+    "name": "Arterial Blood Spurt",
+    "files": {
+      "arterial-blood-spurt.gif": "https://api.pixellab.ai/mcp/pixel-tools/a1a52f43-a774-4c5b-9d66-e75130af7144/arterial-blood-spurt.gif",
+      "arterial-blood-spurt.png": "https://api.pixellab.ai/mcp/pixel-tools/a1a52f43-a774-4c5b-9d66-e75130af7144/arterial-blood-spurt.png",
+      "arterial-blood-spurt.json": "https://api.pixellab.ai/mcp/pixel-tools/a1a52f43-a774-4c5b-9d66-e75130af7144/arterial-blood-spurt.json"
+    },
+    "parts": [],
+    "anchor": {
+      "x": 43,
+      "y": 77,
+      "kind": "origin"
+    },
+    "artist": "lite",
+    "canvas": {
+      "h": 156,
+      "w": 157
+    },
+    "frames": 14,
+    "message": "A one-shot crimson arterial spurt from above: a bright flash, a sharp jet of red streaks shooting out to the upper right, dark droplets flying in every direction and a fine red mist that spreads and thins out. It runs about one second over 14 frames, with no character, ground or text. The jet direction and speed are the first things to change if you want it aimed differently or faster.",
+    "edit_url": "https://pixellab.ai/create-vfx?effect=56e2c340-0caf-4be5-82fb-c8a07b54e2af",
+    "effect_id": "56e2c340-0caf-4be5-82fb-c8a07b54e2af",
+    "gif_exact": true,
+    "result_id": "a1a52f43-a774-4c5b-9d66-e75130af7144",
+    "conversation": "3t2EW8T2c3YpUSPAGcrovw.6a3d85f857f8bc79c154673a4426db5fb0bc2f0bb345de72870066b1df4a3fe4",
+    "billing_usage": {
+      "usd": 0,
+      "type": "generations",
+      "generations": 1
+    },
+    "generation_id": "c9d0794b-3e9e-4369-a4ec-9128d312510d",
+    "billing_charged": true,
+    "generation_mode": "vfx",
+    "pixel_tools_image": true,
+    "quoted_generations": 1
+  }
+}

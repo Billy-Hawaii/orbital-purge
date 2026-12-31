@@ -1,0 +1,967 @@
+// ORBITAL PURGE — deterministic simulation core.
+// No DOM/browser code lives here; Node tests drive the same rules as the game.
+
+import {
+  WORLD, PLAYER_DEF, ENEMY_DEFS, SPIRES, LZ, ROCKS,
+  STRATAGEMS, ENEMY_CAP, WAVE_BASE_INTERVAL, EXTRACTION_TIME, ORBITAL_DELAY,
+  ORBITAL_RADIUS, ORBITAL_UNIT_DAMAGE, ORBITAL_SPIRE_DAMAGE, ORBITAL_SELF_DAMAGE,
+  RESUPPLY_DELAY,
+  ACTION_TIMERS,
+  WEAPON_DEFS, WEAPON_ORDER,
+} from './config.js';
+
+const TAU = Math.PI * 2;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+
+export function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function wrapAngle(a) {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+
+export class Game {
+  constructor({ seed = 0x071b17 } = {}) {
+    this.seed = seed;
+    this.rand = mulberry32(seed);
+    this.time = 0;
+    this.status = 'playing'; // playing | ended
+    this.result = null; // victory | defeat
+    this.endReason = null;
+    this.nextId = 1;
+    this.events = [];
+    this.vfx = [];
+    this.sparks = [];
+    this.shake = 0;
+    this.moveInput = { x: 0, y: 0 };
+    this.aim = { x: LZ.x + 200, y: LZ.y - 100 };
+    this.firing = false;
+    this.inputBuffer = [];
+    this.targeting = null;
+    this.stratagemCd = Object.fromEntries(STRATAGEMS.map((s) => [s.id, 0]));
+    this.waveTimer = 4.2;
+    this.pendingResupply = null;
+    this.supplyPods = [];
+    this.pickups = [];
+    this.enemies = [];
+    this.projectiles = [];
+    this.acidShots = [];
+    this.grenades = [];
+    this.strikes = [];
+    this.decals = [];
+    this.spires = SPIRES.map((s) => ({
+      ...s, kind: 'spire', alive: true, hitFlash: 0, pulse: this.rand() * TAU,
+    }));
+    this.player = {
+      id: 'player', kind: 'player', x: LZ.x, y: LZ.y - 66, radius: PLAYER_DEF.radius,
+      hp: PLAYER_DEF.maxHp, maxHp: PLAYER_DEF.maxHp, angle: -Math.PI / 2,
+      ammo: PLAYER_DEF.magSize, reserve: PLAYER_DEF.startReserve,
+      weapon: 'rifle',
+      arsenal: Object.fromEntries(WEAPON_ORDER.map((id) => [id, { ammo: WEAPON_DEFS[id].magSize, reserve: WEAPON_DEFS[id].reserveMax }])),
+      reloadTimer: 0, fireCooldown: 0, dashCooldown: 0, dashTimer: 0,
+      dashDir: { x: 1, y: 0 }, invuln: 0, hitFlash: 0, muzzle: 0,
+      stims: PLAYER_DEF.startStims, grenades: PLAYER_DEF.startGrenades, alive: true,
+      walkPhase: 0, moving: false,
+      attackAnimTimer: 0, attackAnimStart: 0, defendAnimTimer: 0, defendAnimStart: 0,
+    };
+    this.extraction = {
+      available: false, called: false, timer: 0, maxTimer: EXTRACTION_TIME,
+      dropshipArrived: false,
+    };
+    this.stats = {
+      shotsFired: 0, shotsHit: 0, kills: 0, skitterKills: 0, spitterKills: 0,
+      bruteKills: 0, spiresDestroyed: 0, samples: 0, damageTaken: 0,
+      grenadesThrown: 0, orbitalsCalled: 0, score: 0,
+      gibs: 0,
+    };
+    this._spawnInitialPatrols();
+  }
+
+  _push(type, data = {}) {
+    this.events.push({ type, time: this.time, ...data });
+  }
+
+  _triggerAttack(entity, key) {
+    if (!(entity.attackAnimTimer > 0)) entity.attackAnimStart = this.time;
+    entity.attackAnimTimer = ACTION_TIMERS[key].attack;
+  }
+
+  _triggerDefend(entity, key) {
+    if (!(entity.defendAnimTimer > 0)) entity.defendAnimStart = this.time;
+    entity.defendAnimTimer = ACTION_TIMERS[key].defend;
+  }
+
+  drainEvents() {
+    return this.events.splice(0, this.events.length);
+  }
+
+  _aliveSpires() {
+    return this.spires.filter((s) => s.alive);
+  }
+
+  _spawnInitialPatrols() {
+    for (let i = 0; i < this.spires.length; i++) {
+      const s = this.spires[i];
+      for (let j = 0; j < 3; j++) {
+        const a = j * (TAU / 3) + i * 0.93;
+        const r = 142 + this.rand() * 26;
+        const p = this._openPointNear(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, 16, 60);
+        this.spawnEnemy('skitter', p.x, p.y, { alerted: false, homeX: p.x, homeY: p.y });
+      }
+      const a = 1.3 + i * 1.47;
+      const p = this._openPointNear(s.x + Math.cos(a) * 235, s.y + Math.sin(a) * 235, 18, 80);
+      this.spawnEnemy('spitter', p.x, p.y, { alerted: false, homeX: p.x, homeY: p.y });
+    }
+  }
+
+  _blocked(x, y, radius) {
+    if (x < WORLD.margin + radius || y < WORLD.margin + radius || x > WORLD.width - WORLD.margin - radius || y > WORLD.height - WORLD.margin - radius) return true;
+    for (const r of ROCKS) if (dist(x, y, r.x, r.y) < radius + r.r) return true;
+    for (const s of this.spires) if (s.alive && dist(x, y, s.x, s.y) < radius + s.radius) return true;
+    return false;
+  }
+
+  _openPointNear(x, y, radius = 16, spread = 90) {
+    x = clamp(x, WORLD.margin + radius, WORLD.width - WORLD.margin - radius);
+    y = clamp(y, WORLD.margin + radius, WORLD.height - WORLD.margin - radius);
+    if (!this._blocked(x, y, radius)) return { x, y };
+    for (let i = 0; i < 30; i++) {
+      const a = this.rand() * TAU;
+      const r = spread * (0.3 + this.rand() * 0.7);
+      const nx = clamp(x + Math.cos(a) * r, WORLD.margin + radius, WORLD.width - WORLD.margin - radius);
+      const ny = clamp(y + Math.sin(a) * r, WORLD.margin + radius, WORLD.height - WORLD.margin - radius);
+      if (!this._blocked(nx, ny, radius)) return { x: nx, y: ny };
+    }
+    return { x, y };
+  }
+
+  _tryMove(entity, dx, dy, radius) {
+    const ox = entity.x, oy = entity.y;
+    const nx = clamp(ox + dx, WORLD.margin + radius, WORLD.width - WORLD.margin - radius);
+    const ny = clamp(oy + dy, WORLD.margin + radius, WORLD.height - WORLD.margin - radius);
+    if (!this._blocked(nx, ny, radius)) { entity.x = nx; entity.y = ny; return true; }
+    if (!this._blocked(nx, oy, radius)) { entity.x = nx; return true; }
+    if (!this._blocked(ox, ny, radius)) { entity.y = ny; return true; }
+    return false;
+  }
+
+  spawnEnemy(type, x, y, { alerted = false, homeX = x, homeY = y } = {}) {
+    if (this.enemies.length >= ENEMY_CAP) return null;
+    const def = ENEMY_DEFS[type];
+    if (!def) throw new Error(`Unknown enemy type: ${type}`);
+    const e = {
+      id: `e${this.nextId++}`, kind: 'enemy', type, def,
+      x, y, homeX, homeY, radius: def.radius, hp: def.hp, maxHp: def.hp,
+      alive: true, angle: this.rand() * TAU, alerted, hitFlash: 0,
+      attackTimer: 0.35 + this.rand() * def.attackCooldown,
+      wanderPhase: this.rand() * TAU,
+      chargeState: null, chargeTimer: 0, chargeCooldown: 0.8 + this.rand() * 1.8,
+      chargeDir: { x: 1, y: 0 }, chargeHit: false,
+      moving: false,
+      attackAnimTimer: 0, attackAnimStart: 0, defendAnimTimer: 0, defendAnimStart: 0,
+    };
+    this.enemies.push(e);
+    return e;
+  }
+
+  _alertNear(x, y, radius) {
+    let count = 0;
+    for (const e of this.enemies) {
+      if (!e.alive || e.alerted) continue;
+      if (dist(e.x, e.y, x, y) <= radius) { e.alerted = true; count++; }
+    }
+    if (count) this._push('enemyAlerted', { count });
+    return count;
+  }
+
+  setMove(x, y) {
+    const len = Math.hypot(x, y);
+    this.moveInput = len > 0.001 ? { x: x / len, y: y / len } : { x: 0, y: 0 };
+  }
+
+  setAim(x, y) {
+    this.aim.x = x;
+    this.aim.y = y;
+  }
+
+  setFiring(firing) {
+    this.firing = Boolean(firing);
+  }
+
+  _storeWeaponAmmo() {
+    const p = this.player;
+    p.arsenal[p.weapon] = { ammo: p.ammo, reserve: p.reserve };
+  }
+
+  switchWeapon(id) {
+    const p = this.player;
+    if (this.status !== 'playing' || !WEAPON_DEFS[id] || p.weapon === id) return false;
+    this._storeWeaponAmmo();
+    p.weapon = id;
+    p.ammo = p.arsenal[id].ammo;
+    p.reserve = p.arsenal[id].reserve;
+    p.reloadTimer = 0;
+    p.fireCooldown = Math.max(p.fireCooldown, 0.18);
+    this._push('weaponSwitched', { weapon: id });
+    return true;
+  }
+
+  cycleWeapon(direction = 1) {
+    const p = this.player;
+    const index = WEAPON_ORDER.indexOf(p.weapon);
+    const next = WEAPON_ORDER[(index + direction + WEAPON_ORDER.length) % WEAPON_ORDER.length];
+    return this.switchWeapon(next);
+  }
+
+  startReload() {
+    const p = this.player;
+    const def = WEAPON_DEFS[p.weapon];
+    if (this.status !== 'playing' || p.reloadTimer > 0 || p.ammo >= def.magSize || p.reserve <= 0) return false;
+    p.reloadTimer = def.reloadTime;
+    this._push('reloadStarted');
+    return true;
+  }
+
+  dash(dx, dy) {
+    const p = this.player;
+    if (this.status !== 'playing' || p.dashCooldown > 0 || p.dashTimer > 0) return false;
+    let len = Math.hypot(dx, dy);
+    if (len < 0.001) { dx = Math.cos(p.angle); dy = Math.sin(p.angle); len = 1; }
+    p.dashDir = { x: dx / len, y: dy / len };
+    p.dashTimer = PLAYER_DEF.dashTime;
+    p.dashCooldown = PLAYER_DEF.dashCooldown;
+    p.invuln = Math.max(p.invuln, PLAYER_DEF.dashTime + 0.08);
+    this._triggerDefend(p, 'player');
+    this._push('dash', { x: p.x, y: p.y });
+    return true;
+  }
+
+  useStim() {
+    const p = this.player;
+    if (this.status !== 'playing' || p.stims <= 0 || p.hp >= p.maxHp) return false;
+    p.hp = Math.min(p.maxHp, p.hp + PLAYER_DEF.stimHeal);
+    p.stims--;
+    this._push('stimUsed', { hp: p.hp, x: p.x, y: p.y });
+    return true;
+  }
+
+  throwGrenade(targetX, targetY) {
+    const p = this.player;
+    if (this.status !== 'playing' || p.grenades <= 0) return false;
+    let dx = targetX - p.x, dy = targetY - p.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 0.001) { dx = Math.cos(p.angle); dy = Math.sin(p.angle); }
+    else { dx /= d; dy /= d; }
+    const range = Math.min(d || 160, PLAYER_DEF.grenadeRange);
+    const target = { x: p.x + dx * range, y: p.y + dy * range };
+    this.grenades.push({
+      id: `g${this.nextId++}`, startX: p.x, startY: p.y,
+      targetX: target.x, targetY: target.y, x: p.x, y: p.y,
+      t: 0, flight: Math.max(0.2, Math.min(0.56, range / 680)), fuse: PLAYER_DEF.grenadeFuse,
+    });
+    p.grenades--;
+    this.stats.grenadesThrown++;
+    this._push('grenadeThrown');
+    return true;
+  }
+
+  getRemainingSpires() {
+    return this.spires.filter((s) => s.alive);
+  }
+
+  inputArrow(dir) {
+    if (this.status !== 'playing' || this.targeting) return { ok: false, reason: 'busy' };
+    if (!['up', 'right', 'down', 'left'].includes(dir)) return { ok: false, reason: 'bad-direction' };
+    this.inputBuffer.push(dir);
+    if (this.inputBuffer.length > 4) this.inputBuffer.shift();
+    for (const strat of STRATAGEMS) {
+      if (this.inputBuffer.length < strat.code.length) continue;
+      if (!strat.code.every((v, i) => this.inputBuffer[this.inputBuffer.length - strat.code.length + i] === v)) continue;
+      this.inputBuffer = [];
+      return this._activateStratagem(strat);
+    }
+    return { ok: false, pending: true };
+  }
+
+  _activateStratagem(strat) {
+    const cd = this.stratagemCd[strat.id] ?? 0;
+    if (cd > 0) {
+      this._push('stratagemDenied', { id: strat.id, reason: 'cooldown', remaining: cd });
+      return { ok: false, id: strat.id, reason: 'cooldown' };
+    }
+    if (strat.id === 'orbital') {
+      this.targeting = { type: 'orbital' };
+      this.firing = false;
+      this._push('orbitalArmed');
+      return { ok: true, id: 'orbital', armed: true };
+    }
+    if (strat.id === 'resupply') {
+      this.stratagemCd.resupply = strat.cooldown;
+      this.pendingResupply = { timer: RESUPPLY_DELAY, x: this.player.x, y: this.player.y };
+      this._push('resupplyCalled', { x: this.player.x, y: this.player.y });
+      return { ok: true, id: 'resupply' };
+    }
+    if (strat.id === 'extraction') {
+      if (!this.extraction.available) {
+        this._push('stratagemDenied', { id: 'extraction', reason: 'objectives' });
+        return { ok: false, id: 'extraction', reason: 'objectives' };
+      }
+      if (this.extraction.called) {
+        this._push('stratagemDenied', { id: 'extraction', reason: 'already-called' });
+        return { ok: false, id: 'extraction', reason: 'already-called' };
+      }
+      this.extraction.called = true;
+      this.extraction.timer = EXTRACTION_TIME;
+      this.waveTimer = Math.min(this.waveTimer, 1.2);
+      for (const e of this.enemies) if (e.alive) e.alerted = true;
+      this._push('extractionCalled', { x: LZ.x, y: LZ.y, timer: EXTRACTION_TIME });
+      return { ok: true, id: 'extraction' };
+    }
+    return { ok: false, reason: 'unknown' };
+  }
+
+  cancelTargeting() {
+    if (this.targeting) {
+      this.targeting = null;
+      this._push('targetingCancelled');
+      return true;
+    }
+    return false;
+  }
+
+  callOrbital(x, y) {
+    if (this.status !== 'playing' || this.targeting?.type !== 'orbital') return false;
+    if (this.stratagemCd.orbital > 0) return false;
+    const tx = clamp(x, WORLD.margin, WORLD.width - WORLD.margin);
+    const ty = clamp(y, WORLD.margin, WORLD.height - WORLD.margin);
+    this.targeting = null;
+    this.stratagemCd.orbital = STRATAGEMS.find((s) => s.id === 'orbital').cooldown;
+    this.strikes.push({ x: tx, y: ty, timer: ORBITAL_DELAY, radius: ORBITAL_RADIUS });
+    this.stats.orbitalsCalled++;
+    this._push('orbitalCalled', { x: tx, y: ty });
+    return true;
+  }
+
+  _firePlayer() {
+    const p = this.player;
+    const def = WEAPON_DEFS[p.weapon];
+    const pellets = def.pellets || 1;
+    const mx = p.x + Math.cos(p.angle) * 24, my = p.y + Math.sin(p.angle) * 24;
+    for (let i = 0; i < pellets; i++) {
+      const a = p.angle + (this.rand() - 0.5) * 2 * def.spread;
+      this.projectiles.push({
+        x: mx, y: my, px: mx, py: my,
+        vx: Math.cos(a) * def.bulletSpeed, vy: Math.sin(a) * def.bulletSpeed,
+        life: def.bulletLife, damage: def.damage, radius: def.bulletRadius,
+        source: p.weapon, gore: def.gore, knockback: def.knockback,
+      });
+    }
+    p.ammo--;
+    this._storeWeaponAmmo();
+    p.fireCooldown = def.fireDelay;
+    p.muzzle = def.muzzle;
+    this._triggerAttack(p, 'player');
+    this.stats.shotsFired += pellets;
+    this.shake = Math.max(this.shake, def.shake);
+    this._alertNear(p.x, p.y, 560);
+    this._push('shot', { x: mx, y: my, angle: p.angle, weapon: p.weapon, pellets });
+  }
+
+  _updatePlayer(dt) {
+    const p = this.player;
+    p.fireCooldown = Math.max(0, p.fireCooldown - dt);
+    p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+    p.invuln = Math.max(0, p.invuln - dt);
+    p.hitFlash = Math.max(0, p.hitFlash - dt);
+    p.muzzle = Math.max(0, p.muzzle - dt);
+    p.attackAnimTimer = Math.max(0, p.attackAnimTimer - dt);
+    p.defendAnimTimer = Math.max(0, p.defendAnimTimer - dt);
+    const aimAngle = Math.atan2(this.aim.y - p.y, this.aim.x - p.x);
+    if (Number.isFinite(aimAngle)) p.angle = aimAngle;
+    if (p.reloadTimer > 0) {
+      p.reloadTimer -= dt;
+      if (p.reloadTimer <= 0) {
+        p.reloadTimer = 0;
+        const need = WEAPON_DEFS[p.weapon].magSize - p.ammo;
+        const take = Math.min(need, p.reserve);
+        p.ammo += take;
+        p.reserve -= take;
+        this._storeWeaponAmmo();
+        this._push('reloaded');
+      }
+    }
+    if (p.dashTimer > 0) {
+      p.dashTimer -= dt;
+      this._tryMove(p, p.dashDir.x * PLAYER_DEF.dashSpeed * dt, p.dashDir.y * PLAYER_DEF.dashSpeed * dt, p.radius);
+      p.moving = true;
+      if (p.dashTimer <= 0) p.dashTimer = 0;
+    } else {
+      const ix = this.moveInput.x, iy = this.moveInput.y;
+      p.moving = Math.abs(ix) + Math.abs(iy) > 0.01;
+      if (p.moving) {
+        this._tryMove(p, ix * PLAYER_DEF.speed * dt, iy * PLAYER_DEF.speed * dt, p.radius);
+        p.walkPhase += dt * 12;
+      }
+    }
+    if (this.firing && p.fireCooldown <= 0 && p.reloadTimer <= 0 && p.dashTimer <= 0) {
+      if (p.ammo > 0) this._firePlayer();
+      else if (p.reserve > 0) this.startReload();
+      else if (!this._dryFireWarned || this.time - this._dryFireWarned > 0.35) {
+        this._dryFireWarned = this.time;
+        this._push('dryFire');
+      }
+    }
+  }
+
+  _updateCooldowns(dt) {
+    for (const id of Object.keys(this.stratagemCd)) this.stratagemCd[id] = Math.max(0, this.stratagemCd[id] - dt);
+  }
+
+  _updateProjectiles(dt) {
+    const keep = [];
+    for (const b of this.projectiles) {
+      b.px = b.x; b.py = b.y;
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      if (b.life <= 0 || b.x < 0 || b.y < 0 || b.x > WORLD.width || b.y > WORLD.height) continue;
+      let hit = false;
+      for (const rock of ROCKS) {
+        if (dist(b.x, b.y, rock.x, rock.y) < rock.r + b.radius) {
+          this._sparks(b.x, b.y, '#ffd27a', 5, 150);
+          hit = true; break;
+        }
+      }
+      if (hit) continue;
+      for (const s of this.spires) {
+        if (!s.alive) continue;
+        if (dist(b.x, b.y, s.x, s.y) < s.radius + b.radius) {
+          this.stats.shotsHit++;
+          this._damageSpire(s, b.damage, b.source || 'rifle');
+          this._sparks(b.x, b.y, '#b8ff59', 6, 170);
+          hit = true; break;
+        }
+      }
+      if (hit) continue;
+      let target = null, best = Infinity;
+      for (const e of this.enemies) {
+        if (!e.alive) continue;
+        const d = dist(b.x, b.y, e.x, e.y);
+        if (d < e.radius + b.radius && d < best) { target = e; best = d; }
+      }
+      if (target) {
+        this.stats.shotsHit++;
+        this._damageEnemy(target, b.damage, b.source || 'rifle');
+        if (b.knockback && target.alive) {
+          const len = Math.hypot(b.vx, b.vy) || 1;
+          this._tryMove(target, (b.vx / len) * b.knockback * 0.04, (b.vy / len) * b.knockback * 0.04, target.radius);
+        }
+        this._sparks(b.x, b.y, target.type === 'brute' ? '#ffbd70' : '#b8ff59', target.type === 'brute' ? 8 : 5, 170);
+        this._sparks(b.x, b.y, '#ff4938', target.type === 'brute' ? 5 : 4, 190);
+        continue;
+      }
+      keep.push(b);
+    }
+    this.projectiles = keep;
+  }
+
+  _damageEnemy(e, amount, source = 'rifle') {
+    if (!e.alive) return;
+    e.hp -= amount;
+    e.hitFlash = 0.12;
+    e.alerted = true;
+    if (e.hp <= 0) this._killEnemy(e, source);
+    else {
+      if (e.type !== 'brute') this._triggerDefend(e, e.type);
+      this._push('enemyHit', { x: e.x, y: e.y, enemyType: e.type, source });
+    }
+  }
+
+  _shouldGib(e, source) {
+    let chance = e.type === 'brute' ? 0.28 : e.type === 'spitter' ? 0.16 : 0.10;
+    if (source === 'ripper' || source === 'shotgun') chance += e.type === 'brute' ? 0.25 : 0.58;
+    else if (source === 'grinder') chance += e.type === 'brute' ? 0.12 : 0.26;
+    else if (source === 'orbital' || source === 'grenade') chance = 1;
+    return this.rand() < Math.min(1, chance);
+  }
+
+  _addBloodDecal(x, y, kind = 'blood', scale = 1) {
+    if (this.decals.length >= 220) this.decals.shift();
+    this.decals.push({
+      id: `d${this.nextId++}`, kind, scale,
+      x: x + (this.rand() - 0.5) * 22 * scale,
+      y: y + (this.rand() - 0.5) * 22 * scale,
+      angle: this.rand() * TAU,
+    });
+  }
+
+  _killEnemy(e, source) {
+    if (!e.alive) return;
+    e.alive = false;
+    const gibbed = this._shouldGib(e, source);
+    e.gibbed = gibbed;
+    this.stats.kills++;
+    if (gibbed) this.stats.gibs++;
+    this.stats.score += e.def.score;
+    if (e.type === 'skitter') this.stats.skitterKills++;
+    else if (e.type === 'spitter') this.stats.spitterKills++;
+    else if (e.type === 'brute') this.stats.bruteKills++;
+    const scale = e.type === 'brute' ? 1.65 : e.type === 'spitter' ? 1.1 : 0.8;
+    this.vfx.push({ kind: 'ichor', x: e.x, y: e.y, age: 0, duration: 0.62, scale });
+    this.vfx.push({ kind: 'blood', x: e.x, y: e.y, age: 0, duration: 0.46, scale: gibbed ? 1.15 : 0.8, angle: this.rand() * TAU });
+    if (gibbed) this.vfx.push({ kind: 'gore', x: e.x, y: e.y, age: 0, duration: 0.82, scale: e.type === 'brute' ? 1.55 : e.type === 'spitter' ? 1.15 : 1.0, angle: this.rand() * TAU });
+    this._sparks(e.x, e.y, '#b8ff59', gibbed ? 15 : 9, 230);
+    this._sparks(e.x, e.y, '#ff4938', gibbed ? 22 : 9, gibbed ? 320 : 240);
+    this._addBloodDecal(e.x, e.y, 'blood', gibbed ? 1.45 : 0.9);
+    if (gibbed) this._addBloodDecal(e.x + (this.rand() - 0.5) * 30, e.y + (this.rand() - 0.5) * 30, 'ichor', 1.05);
+    if (gibbed) this.shake = Math.max(this.shake, e.type === 'brute' ? 11 : 6.5);
+    if (this.rand() < e.def.dropChance) this._dropSample(e.x, e.y);
+    this._push('enemyKilled', { enemyType: e.type, x: e.x, y: e.y, source, gibbed });
+  }
+
+  _dropSample(x, y) {
+    const p = this._openPointNear(x, y, 10, 45);
+    this.pickups.push({ id: `p${this.nextId++}`, kind: 'sample', x: p.x, y: p.y, radius: 10, age: this.rand() * TAU });
+  }
+
+  _damageSpire(s, amount, source) {
+    if (!s.alive) return;
+    s.hp -= amount;
+    s.hitFlash = 0.14;
+    this._alertNear(s.x, s.y, 560);
+    if (s.hp <= 0) this._destroySpire(s, source);
+  }
+
+  _destroySpire(s, source) {
+    if (!s.alive) return;
+    s.alive = false;
+    s.hp = 0;
+    this.stats.spiresDestroyed++;
+    this.stats.score += 25;
+    this.vfx.push({ kind: 'ichor', x: s.x, y: s.y, age: 0, duration: 0.8, scale: 2.1 });
+    this.vfx.push({ kind: 'spireExplosion', x: s.x, y: s.y, age: 0, duration: 0.8 });
+    this._sparks(s.x, s.y, '#b8ff59', 22, 360);
+    this._addBloodDecal(s.x, s.y, 'ichor', 2.2);
+    this._addBloodDecal(s.x + 34, s.y + 24, 'blood', 1.15);
+    this.shake = Math.max(this.shake, 9);
+    this._dropSample(s.x, s.y);
+    this._spawnDefenders(s);
+    this._push('spireDestroyed', { id: s.id, name: s.name, remaining: this.getRemainingSpires().length, x: s.x, y: s.y, source });
+    if (this.getRemainingSpires().length === 0) {
+      this.extraction.available = true;
+      this._push('extractionAvailable');
+    }
+  }
+
+  _spawnDefenders(s) {
+    const slots = Math.min(5, ENEMY_CAP - this.enemies.length);
+    for (let i = 0; i < slots; i++) {
+      const type = i === 4 ? 'brute' : 'skitter';
+      const a = i * 1.23 + 0.4;
+      const p = this._openPointNear(s.x + Math.cos(a) * 96, s.y + Math.sin(a) * 96, ENEMY_DEFS[type].radius + 2, 70);
+      this.spawnEnemy(type, p.x, p.y, { alerted: true, homeX: p.x, homeY: p.y });
+    }
+  }
+
+  damagePlayer(amount, sourceX = this.player.x, sourceY = this.player.y, source = 'enemy') {
+    const p = this.player;
+    if (this.status !== 'playing' || p.invuln > 0 || amount <= 0) return false;
+    p.hp -= amount;
+    p.invuln = Math.max(p.invuln, 0.1);
+    p.hitFlash = 0.18;
+    this.stats.damageTaken += amount;
+    this.shake = Math.max(this.shake, 5.2);
+    this.vfx.push({ kind: 'blood', x: p.x, y: p.y, age: 0, duration: 0.42, scale: 0.82, angle: this.rand() * TAU });
+    this._sparks(p.x, p.y, '#ff3b2f', 12, 230);
+    this._addBloodDecal(p.x, p.y, 'blood', p.hp <= 0 ? 1.7 : 0.68);
+    this._push('playerHurt', { amount, x: p.x, y: p.y, hp: p.hp, source });
+    if (p.hp <= 0) {
+      p.hp = 0;
+      p.alive = false;
+      this.vfx.push({ kind: 'gore', x: p.x, y: p.y, age: 0, duration: 0.85, scale: 1.15, angle: this.rand() * TAU });
+      this._addBloodDecal(p.x, p.y, 'blood', 2);
+      this.finish(false, source);
+    }
+    return true;
+  }
+
+  _updateAcid(dt) {
+    const keep = [];
+    const p = this.player;
+    for (const a of this.acidShots) {
+      a.x += a.vx * dt; a.y += a.vy * dt; a.life -= dt;
+      if (a.life <= 0 || a.x < 0 || a.y < 0 || a.x > WORLD.width || a.y > WORLD.height) continue;
+      let blocked = false;
+      for (const r of ROCKS) if (dist(a.x, a.y, r.x, r.y) < r.r + a.radius) { blocked = true; break; }
+      if (!blocked) for (const s of this.spires) if (s.alive && dist(a.x, a.y, s.x, s.y) < s.radius + a.radius) { blocked = true; break; }
+      if (blocked) { this._sparks(a.x, a.y, '#b8ff59', 5, 130); continue; }
+      if (dist(a.x, a.y, p.x, p.y) < p.radius + a.radius) {
+        const hurt = this.damagePlayer(a.damage, a.x, a.y, 'spitter');
+        this._sparks(a.x, a.y, '#c8ff55', 8, 180);
+        if (hurt) this._push('acidHit', { x: a.x, y: a.y });
+        continue;
+      }
+      keep.push(a);
+    }
+    this.acidShots = keep;
+  }
+
+  _enemyMoveToward(e, tx, ty, speed, dt, strafe = 0) {
+    const dx = tx - e.x, dy = ty - e.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 0.001) return;
+    e.moving = true;
+    let angle = Math.atan2(dy, dx) + strafe;
+    // Steer around a solid rock/spire that sits ahead of us.
+    let avoid = 0;
+    for (const r of ROCKS) {
+      const ox = r.x - e.x, oy = r.y - e.y;
+      const od = Math.hypot(ox, oy);
+      const reach = e.radius + r.r + 76;
+      if (od > 0 && od < reach) {
+        const diff = wrapAngle(Math.atan2(oy, ox) - angle);
+        if (Math.abs(diff) < 1.0) {
+          const urgency = (1 - od / reach) * (1 - Math.abs(diff));
+          avoid -= Math.sign(diff || 1) * urgency * 1.45;
+        }
+      }
+    }
+    for (const s of this.spires) {
+      if (!s.alive) continue;
+      const ox = s.x - e.x, oy = s.y - e.y;
+      const od = Math.hypot(ox, oy);
+      const reach = e.radius + s.radius + 64;
+      if (od > 0 && od < reach) {
+        const diff = wrapAngle(Math.atan2(oy, ox) - angle);
+        if (Math.abs(diff) < 1.0) {
+          avoid -= Math.sign(diff || 1) * (1 - od / reach) * (1 - Math.abs(diff)) * 1.3;
+        }
+      }
+    }
+    angle += avoid;
+    let mx = Math.cos(angle) * speed * dt, my = Math.sin(angle) * speed * dt;
+    // Light separation keeps hordes readable and prevents perfect stacking.
+    let sepX = 0, sepY = 0;
+    for (const o of this.enemies) {
+      if (o === e || !o.alive) continue;
+      const ox = e.x - o.x, oy = e.y - o.y;
+      const od = Math.hypot(ox, oy);
+      const min = e.radius + o.radius + 2;
+      if (od > 0.01 && od < min) {
+        const k = (min - od) / min;
+        sepX += (ox / od) * k * speed * 0.9 * dt;
+        sepY += (oy / od) * k * speed * 0.9 * dt;
+      }
+    }
+    e.angle = Math.atan2(my, mx);
+    const moved = this._tryMove(e, mx + sepX, my + sepY, e.radius);
+    if (!moved) {
+      // Slide sideways around a blocking shape.
+      const tangent = e.wanderPhase > Math.PI ? 1 : -1;
+      this._tryMove(e, Math.cos(angle + tangent * 1.1) * speed * dt, Math.sin(angle + tangent * 1.1) * speed * dt, e.radius);
+    }
+  }
+
+  _updateEnemies(dt) {
+    const p = this.player;
+    for (const e of this.enemies) {
+      if (!e.alive) continue;
+      e.moving = false;
+      e.hitFlash = Math.max(0, e.hitFlash - dt);
+      e.attackTimer = Math.max(0, e.attackTimer - dt);
+      e.chargeCooldown = Math.max(0, e.chargeCooldown - dt);
+      e.attackAnimTimer = Math.max(0, e.attackAnimTimer - dt);
+      e.defendAnimTimer = Math.max(0, e.defendAnimTimer - dt);
+      const d = dist(e.x, e.y, p.x, p.y);
+      if (!e.alerted) {
+        const awake = d < e.def.aggro;
+        if (awake) {
+          e.alerted = true;
+          this._push('enemyAlerted', { count: 1, enemyType: e.type });
+        } else {
+          // Lazy idle patrol around its birth point.
+          const wig = Math.sin(this.time * 0.45 + e.wanderPhase) * 0.75;
+          const ang = e.wanderPhase + wig;
+          const home = dist(e.x, e.y, e.homeX, e.homeY);
+          if (home > 58) this._enemyMoveToward(e, e.homeX, e.homeY, 28, dt);
+          else {
+            e.angle = ang;
+            this._enemyMoveToward(e, e.x + Math.cos(ang) * 20, e.y + Math.sin(ang) * 20, 24, dt);
+          }
+          continue;
+        }
+      }
+      if (e.type === 'skitter') {
+        this._enemyMoveToward(e, p.x, p.y, e.def.speed, dt);
+        if (dist(e.x, e.y, p.x, p.y) <= e.radius + p.radius + 9 && e.attackTimer <= 0) {
+          this.damagePlayer(e.def.damage, e.x, e.y, 'skitter');
+          this._triggerAttack(e, e.type);
+          e.attackTimer = e.def.attackCooldown * (0.86 + this.rand() * 0.28);
+        }
+      } else if (e.type === 'spitter') {
+        const toPlayer = Math.atan2(p.y - e.y, p.x - e.x);
+        if (d > e.def.preferredRange + 28) this._enemyMoveToward(e, p.x, p.y, e.def.speed, dt);
+        else if (d < e.def.preferredRange - 35) this._enemyMoveToward(e, p.x, p.y, e.def.speed * 0.9, dt, Math.PI);
+        else {
+          const side = e.id.charCodeAt(e.id.length - 1) % 2 ? 1 : -1;
+          e.angle = toPlayer;
+          this._enemyMoveToward(e, p.x, p.y, e.def.speed * 0.55, dt, side * Math.PI / 2);
+        }
+        e.angle = toPlayer;
+        if (e.attackTimer <= 0 && d < 560) {
+          e.attackTimer = e.def.attackCooldown * (0.86 + this.rand() * 0.3);
+          const sx = e.x + Math.cos(toPlayer) * 18, sy = e.y + Math.sin(toPlayer) * 18;
+          this.acidShots.push({
+            x: sx, y: sy, vx: Math.cos(toPlayer) * e.def.projectileSpeed,
+            vy: Math.sin(toPlayer) * e.def.projectileSpeed, life: 2.5, damage: e.def.damage, radius: 5,
+          });
+          this._triggerAttack(e, e.type);
+          this._push('acidSpit', { x: sx, y: sy });
+        }
+      } else if (e.type === 'brute') {
+        if (e.chargeState === 'windup') {
+          e.chargeTimer -= dt;
+          if (e.chargeTimer <= 0) {
+            e.chargeState = 'charging';
+            e.chargeTimer = e.def.chargeTime;
+            e.chargeHit = false;
+            e.chargeCooldown = e.def.chargeCooldown;
+            this._triggerAttack(e, e.type);
+            this._push('bruteCharge', { x: e.x, y: e.y });
+          }
+          continue;
+        }
+        if (e.chargeState === 'charging') {
+          e.chargeTimer -= dt;
+          e.moving = true;
+          const moved = this._tryMove(e, e.chargeDir.x * e.def.chargeSpeed * dt, e.chargeDir.y * e.def.chargeSpeed * dt, e.radius);
+          if (!e.chargeHit && dist(e.x, e.y, p.x, p.y) <= e.radius + p.radius + 10) {
+            e.chargeHit = true;
+            this.damagePlayer(e.def.damage + 4, e.x, e.y, 'brute');
+          }
+          if (e.chargeTimer <= 0 || !moved) {
+            e.chargeState = 'recover';
+            e.chargeTimer = 0.7;
+          }
+          continue;
+        }
+        if (e.chargeState === 'recover') {
+          e.chargeTimer -= dt;
+          if (e.chargeTimer <= 0) e.chargeState = null;
+          continue;
+        }
+        if (d <= e.radius + p.radius + 10 && e.attackTimer <= 0) {
+          this.damagePlayer(e.def.damage, e.x, e.y, 'brute');
+          this._triggerAttack(e, e.type);
+          e.attackTimer = e.def.attackCooldown;
+        } else if (e.chargeCooldown <= 0 && d < e.def.chargeRange && d > 70) {
+          e.chargeState = 'windup';
+          e.chargeTimer = e.def.chargeWindup;
+          e.chargeDir = { x: (p.x - e.x) / Math.max(d, 0.01), y: (p.y - e.y) / Math.max(d, 0.01) };
+          this._triggerDefend(e, e.type);
+          this._push('bruteWindup', { x: e.x, y: e.y, tx: p.x, ty: p.y });
+        } else {
+          this._enemyMoveToward(e, p.x, p.y, e.def.speed, dt);
+        }
+      }
+    }
+    if (this.enemies.some((e) => !e.alive)) this.enemies = this.enemies.filter((e) => e.alive);
+  }
+
+  _updateGrenades(dt) {
+    const live = [];
+    for (const g of this.grenades) {
+      g.t += dt;
+      const f = clamp(g.t / g.flight, 0, 1);
+      g.x = g.startX + (g.targetX - g.startX) * f;
+      g.y = g.startY + (g.targetY - g.startY) * f;
+      if (g.t >= g.fuse) {
+        const radius = PLAYER_DEF.grenadeRadius;
+        for (const e of this.enemies) if (e.alive && dist(g.x, g.y, e.x, e.y) <= radius + e.radius) this._damageEnemy(e, PLAYER_DEF.grenadeDamage, 'grenade');
+        for (const s of this.spires) if (s.alive && dist(g.x, g.y, s.x, s.y) <= radius + s.radius) this._damageSpire(s, 72, 'grenade');
+        if (dist(g.x, g.y, this.player.x, this.player.y) <= radius + this.player.radius) this.damagePlayer(26, g.x, g.y, 'grenade');
+        this.vfx.push({ kind: 'grenadeExplosion', x: g.x, y: g.y, age: 0, duration: 0.5 });
+        this.shake = Math.max(this.shake, 10);
+        this._sparks(g.x, g.y, '#ffbd64', 18, 320);
+        this._push('grenadeExploded', { x: g.x, y: g.y });
+      } else live.push(g);
+    }
+    this.grenades = live;
+  }
+
+  _updateStrikes(dt) {
+    const ready = [];
+    for (const s of this.strikes) {
+      s.timer -= dt;
+      if (s.timer <= 0) ready.push(s);
+    }
+    if (ready.length) this.strikes = this.strikes.filter((s) => !ready.includes(s));
+    for (const s of ready) {
+      let kills = 0;
+      const killBefore = this.stats.kills;
+      for (const e of [...this.enemies]) {
+        if (!e.alive) continue;
+        if (dist(s.x, s.y, e.x, e.y) <= s.radius + e.radius) this._damageEnemy(e, ORBITAL_UNIT_DAMAGE, 'orbital');
+      }
+      for (const spire of this.spires) if (spire.alive && dist(s.x, s.y, spire.x, spire.y) <= s.radius + spire.radius) this._damageSpire(spire, ORBITAL_SPIRE_DAMAGE, 'orbital');
+      if (dist(s.x, s.y, this.player.x, this.player.y) <= s.radius + this.player.radius) this.damagePlayer(ORBITAL_SELF_DAMAGE, s.x, s.y, 'orbital');
+      kills = this.stats.kills - killBefore;
+      this.vfx.push({ kind: 'orbital', x: s.x, y: s.y, age: 0, duration: 1.05 });
+      this.shake = Math.max(this.shake, 20);
+      this._sparks(s.x, s.y, '#ffd27a', 32, 420);
+      this._push('orbitalImpact', { x: s.x, y: s.y, kills });
+    }
+  }
+
+  _updateResupply(dt) {
+    for (const pod of this.supplyPods) pod.age += dt;
+    if (!this.pendingResupply) return;
+    this.pendingResupply.timer -= dt;
+    if (this.pendingResupply.timer > 0) return;
+    const { x, y } = this.pendingResupply;
+    const p = this.player;
+    for (const id of WEAPON_ORDER) p.arsenal[id] = { ammo: WEAPON_DEFS[id].magSize, reserve: WEAPON_DEFS[id].reserveMax };
+    p.ammo = p.arsenal[p.weapon].ammo;
+    p.reserve = p.arsenal[p.weapon].reserve;
+    p.stims = Math.min(PLAYER_DEF.maxStims, p.stims + 1);
+    p.grenades = Math.min(PLAYER_DEF.maxGrenades, p.grenades + 1);
+    p.reloadTimer = 0;
+    this.supplyPods.push({ x, y, age: 0 });
+    this.pendingResupply = null;
+    this.vfx.push({ kind: 'resupplyFlash', x, y, age: 0, duration: 0.7 });
+    this._push('resupplyLanded', { x, y });
+  }
+
+  _updatePickups(dt) {
+    const p = this.player;
+    const keep = [];
+    for (const it of this.pickups) {
+      it.age += dt;
+      if (dist(it.x, it.y, p.x, p.y) <= p.radius + it.radius + 13) {
+        this.stats.samples++;
+        this.stats.score += 5;
+        this.vfx.push({ kind: 'samplePickup', x: it.x, y: it.y, age: 0, duration: 0.65 });
+        this._push('sampleCollected', { x: it.x, y: it.y, count: this.stats.samples });
+      } else keep.push(it);
+    }
+    this.pickups = keep;
+  }
+
+  _sparks(x, y, color, count = 5, speed = 180) {
+    for (let i = 0; i < count; i++) {
+      const a = this.rand() * TAU;
+      const v = speed * (0.35 + this.rand() * 0.75);
+      this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.25 + this.rand() * 0.3, maxLife: 0.55, color, size: 1.4 + this.rand() * 1.8 });
+    }
+    if (this.sparks.length > 350) this.sparks.splice(0, this.sparks.length - 350);
+  }
+
+  _updateVfx(dt) {
+    for (const v of this.vfx) v.age += dt;
+    if (this.vfx.some((v) => v.age >= v.duration)) this.vfx = this.vfx.filter((v) => v.age < v.duration);
+    for (const s of this.sparks) {
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      s.vx *= Math.pow(0.06, dt); s.vy *= Math.pow(0.06, dt);
+      s.life -= dt;
+    }
+    if (this.sparks.some((s) => s.life <= 0)) this.sparks = this.sparks.filter((s) => s.life > 0);
+    this.shake = Math.max(0, this.shake - dt * 38);
+  }
+
+  _spawnAmbientWave() {
+    const destroyed = this.stats.spiresDestroyed;
+    const extractionBoost = this.extraction.called ? 2 : 0;
+    if (this.enemies.length >= ENEMY_CAP) {
+      this.waveTimer = Math.max(1.2, WAVE_BASE_INTERVAL - destroyed * 0.8);
+      return;
+    }
+    const p = this.player;
+    let cx = p.x, cy = p.y;
+    for (let i = 0; i < 28; i++) {
+      const a = this.rand() * TAU;
+      const r = 540 + this.rand() * 170;
+      const x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
+      if (x < WORLD.margin + 90 || y < WORLD.margin + 90 || x > WORLD.width - WORLD.margin - 90 || y > WORLD.height - WORLD.margin - 90) continue;
+      if (this._blocked(x, y, 34)) continue;
+      cx = x; cy = y; break;
+    }
+    const count = Math.min(7, 2 + destroyed + extractionBoost);
+    let added = 0;
+    for (let i = 0; i < count; i++) {
+      const a = this.rand() * TAU, r = this.rand() * 36;
+      const x = clamp(cx + Math.cos(a) * r, WORLD.margin + 16, WORLD.width - WORLD.margin - 16);
+      const y = clamp(cy + Math.sin(a) * r, WORLD.margin + 16, WORLD.height - WORLD.margin - 16);
+      if (this.spawnEnemy('skitter', x, y, { alerted: true })) added++;
+    }
+    if (this.enemies.length < ENEMY_CAP && (destroyed >= 1 || this.time > 30 || extractionBoost)) {
+      const a = this.rand() * TAU, r = 58;
+      const type = (destroyed >= 2 || this.extraction.called) && this.rand() < 0.55 ? 'brute' : 'spitter';
+      const sp = this._openPointNear(cx + Math.cos(a) * r, cy + Math.sin(a) * r, ENEMY_DEFS[type].radius + 2, 65);
+      if (this.spawnEnemy(type, sp.x, sp.y, { alerted: true })) added++;
+    }
+    if (this.enemies.length < ENEMY_CAP && (destroyed >= 1 || this.time > 50) && this.rand() < 0.55) {
+      const a = this.rand() * TAU, r = 78;
+      const sp = this._openPointNear(cx + Math.cos(a) * r, cy + Math.sin(a) * r, ENEMY_DEFS.brute.radius + 2, 65);
+      if (this.spawnEnemy('brute', sp.x, sp.y, { alerted: true })) added++;
+    }
+    this.waveTimer = Math.max(2.5, WAVE_BASE_INTERVAL - destroyed * 0.8 - (this.extraction.called ? 1.4 : 0)) * (0.82 + this.rand() * 0.36);
+    if (added) this._push('waveSpawned', { count: added, x: cx, y: cy });
+  }
+
+  _updateSpawner(dt) {
+    this.waveTimer -= dt;
+    if (this.waveTimer <= 0) this._spawnAmbientWave();
+  }
+
+  _updateExtraction(dt) {
+    if (!this.extraction.called) return;
+    if (this.extraction.timer > 0) {
+      this.extraction.timer -= dt;
+      if (this.extraction.timer <= 0) {
+        this.extraction.timer = 0;
+        this.extraction.dropshipArrived = true;
+        this._push('dropshipArrived', { x: LZ.x, y: LZ.y });
+      }
+    }
+    if (this.extraction.dropshipArrived && dist(this.player.x, this.player.y, LZ.x, LZ.y) <= LZ.radius) {
+      this.finish(true, 'extraction');
+    }
+  }
+
+  finish(victory, reason = 'extraction') {
+    if (this.status !== 'playing') return;
+    this.status = 'ended';
+    this.result = victory ? 'victory' : 'defeat';
+    this.endReason = reason;
+    this.firing = false;
+    this.targeting = null;
+    this._push('gameOver', { result: this.result, reason });
+  }
+
+  step(dt) {
+    if (this.status !== 'playing') return;
+    dt = Math.min(Math.max(dt, 0), 0.1);
+    if (dt <= 0) return;
+    this.time += dt;
+    this._updatePlayer(dt);
+    this._updateCooldowns(dt);
+    this._updateProjectiles(dt);
+    this._updateEnemies(dt);
+    this._updateAcid(dt);
+    this._updateGrenades(dt);
+    this._updateStrikes(dt);
+    this._updateResupply(dt);
+    this._updatePickups(dt);
+    this._updateVfx(dt);
+    this._updateSpawner(dt);
+    this._updateExtraction(dt);
+    for (const s of this.spires) { s.hitFlash = Math.max(0, s.hitFlash - dt); s.pulse += dt; }
+  }
+}
