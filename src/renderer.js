@@ -391,6 +391,7 @@ export class Renderer {
     }
 
     this._drawBurrowerWarnings(ctx);
+    this._drawHazards(ctx);
     const items = [];
     for (const r of this.game.world.rocks) items.push({ y: r.y, kind: 'rock', o: r });
     for (const s of g.spires) items.push({ y: s.y, kind: 'spire', o: s });
@@ -598,6 +599,33 @@ export class Renderer {
       ctx.save();
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
       ctx.fillStyle = '#d7ffad'; ctx.fillText(`BROOD CLUTCH ${Math.ceil(poi.hp)}`, poi.x, poi.y - 54);
+      ctx.restore();
+    }
+  }
+
+  _drawHazards(ctx) {
+    const g = this.game;
+    for (const h of (g.hazards || [])) {
+      const def = h.def;
+      if (!def) continue;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(h.x, h.y, h.radius, 0, TAU); ctx.fillStyle = def.color;
+      ctx.globalAlpha = h.active ? 0.22 : h.warning ? 0.09 : 0.035; ctx.fill();
+      ctx.globalAlpha = h.active ? 0.9 : h.warning ? 0.65 : 0.28;
+      ctx.strokeStyle = def.color; ctx.lineWidth = h.active ? 3 : h.warning ? 2 : 1;
+      if (!h.active) ctx.setLineDash([8, 9]);
+      ctx.beginPath(); ctx.arc(h.x, h.y, h.radius, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      if (h.active) {
+        ctx.globalAlpha = 0.2 + 0.1 * Math.sin(g.time * 8 + h.x);
+        ctx.fillStyle = def.color; ctx.beginPath(); ctx.arc(h.x, h.y, h.radius * 0.65, 0, TAU); ctx.fill();
+      } else if (h.warning) {
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = def.color; ctx.lineWidth = 2; ctx.setLineDash([3, 7]);
+        ctx.beginPath(); ctx.arc(h.x, h.y, h.radius * 0.8, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.globalAlpha = 0.9; ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = def.color;
+      ctx.fillText(`${h.name}${h.active ? ' // ACTIVE' : h.warning ? ' // WARNING' : ''}`, h.x, h.y - h.radius - 8);
       ctx.restore();
     }
   }

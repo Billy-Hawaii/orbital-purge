@@ -302,6 +302,19 @@ export const EXCHANGE_OFFERS = [
   { id: 'requisition-draft', name: 'REQUISITION DRAFT', desc: '+50 Requisition.', costSamples: 3, grantReq: 50 },
   { id: 'field-commission', name: 'FIELD COMMISSION', desc: '+25 Vanguard XP.', costReq: 100, grantXp: 25 },
 ];
+export const HAZARD_DEFS = {
+  geyser: { id: 'geyser', name: 'THERMAL VENT', radius: 96, period: 10, warning: 2.2, active: 1.4, damagePerSecond: 15, color: '#ff9b54' },
+  cryo: { id: 'cryo', name: 'CRYO SEAM', radius: 104, period: 12, warning: 2.6, active: 1.6, damagePerSecond: 10, color: '#8ee8ff' },
+  spores: { id: 'spores', name: 'TOXIC SPORE BANK', radius: 108, continuous: true, damagePerSecond: 4.5, color: '#a7ff7a' },
+};
+export const WORLD_HAZARDS = {
+  kestrel: [],
+  anvil: ['geyser'],
+  cinder: ['geyser', 'geyser'],
+  tallow: ['geyser', 'cryo'],
+  velvet: ['cryo', 'cryo'],
+  thorne: ['spores', 'spores'],
+};
 export const BIOMES = {
   canyon: {
     id: 'canyon', name: 'BASALT CANYON',

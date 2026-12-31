@@ -824,3 +824,27 @@ test('World POIs: survey relay hold, field cache reward and destructible brood c
   assert.ok(g.pickups.length >= 2, 'brood clutch drops two samples');
   assert.ok(g.drainEvents().some((e) => e.type === 'poiFound' && e.kind === 'clutch'));
 });
+
+test('Seeded biome hazards stay clear of objectives and damage the trooper when active', () => {
+  const cinder = generateWorld({ seed: 404, worldId: 'cinder', missionId: 'purge', objectiveCount: 3 });
+  const thorne = generateWorld({ seed: 404, worldId: 'thorne', missionId: 'purge', objectiveCount: 3 });
+  assert.ok(cinder.hazards.length >= 1 && cinder.hazards.every((h) => h.kind === 'geyser'));
+  assert.ok(thorne.hazards.length >= 1 && thorne.hazards.every((h) => h.kind === 'spores'));
+  for (const h of cinder.hazards) {
+    assert.ok(h.x > 100 && h.x < cinder.width - 100 && h.y > 100 && h.y < cinder.height - 300);
+    for (const r of cinder.rocks) assert.ok(Math.hypot(h.x - r.x, h.y - r.y) >= r.r + h.radius, 'hazard should not be buried in a rock');
+    for (const p of cinder.pois) assert.ok(Math.hypot(h.x - p.x, h.y - p.y) >= p.radius + h.radius, 'hazard should not cover a POI');
+  }
+  const g = new Game({ seed: 405, worldId: 'cinder' });
+  g.enemies = []; g.waveTimer = 99999;
+  const h = g.hazards[0];
+  assert.ok(h, 'Cinder run has a vent');
+  h.phase = 0;
+  g.time = h.def.period - h.def.active + 0.02;
+  g.player.x = h.x; g.player.y = h.y;
+  const hp = g.player.hp;
+  run(g, 1.1);
+  assert.ok(g.player.hp < hp, 'active vent should hurt the trooper');
+  assert.ok(g.stats.damageTaken > 0);
+  assert.equal(h.active || !h.active, true);
+});

@@ -10,7 +10,7 @@ import {
   ACTION_TIMERS,
   WEAPON_DEFS, WEAPON_ORDER,
   MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, WORLD_ORDER, WORLDS, BIOMES,
-  TURRET_DEF, LOADOUT_STRATAGEMS, STRATAGEM_SLOT_LIMIT, ATTACHMENTS, MODULES,
+  TURRET_DEF, LOADOUT_STRATAGEMS, STRATAGEM_SLOT_LIMIT, ATTACHMENTS, MODULES, HAZARD_DEFS,
 } from './config.js';
 
 const TAU = Math.PI * 2;
@@ -99,6 +99,7 @@ export class Game {
       progress: s.kind === 'uplink' ? 0 : undefined, engaged: false, lastAlert: -99,
     }));
     this.pois = this.world.pois.map((p) => ({ ...p, maxHp: p.hp ?? 0, done: false, progress: 0, active: false, hitFlash: 0 }));
+    this.hazards = this.world.hazards.map((h) => ({ ...h, def: HAZARD_DEFS[h.kind], active: false, warning: false, tick: 0 }));
     this.player = {
       id: 'player', kind: 'player', x: this.lz.x, y: this.lz.y - 66, radius: PLAYER_DEF.radius,
       hp: PLAYER_DEF.maxHp, maxHp: PLAYER_DEF.maxHp, angle: -Math.PI / 2,
@@ -879,6 +880,32 @@ export class Game {
     }
   }
 
+  _updateHazards(dt) {
+    const p = this.player;
+    for (const h of this.hazards) {
+      const def = h.def;
+      if (!def) continue;
+      if (def.continuous) {
+        h.active = true;
+        h.warning = false;
+      } else {
+        const cycle = ((h.phase || 0) + this.time) % def.period;
+        const activeStart = def.period - def.active;
+        h.active = cycle >= activeStart;
+        h.warning = cycle >= activeStart - def.warning && cycle < activeStart;
+      }
+      if (h.active && dist(h.x, h.y, p.x, p.y) <= h.radius + p.radius) {
+        h.tick = (h.tick || 0) + dt;
+        if (h.tick >= 0.4) {
+          h.tick -= 0.4;
+          this.damagePlayer(def.damagePerSecond * 0.4, h.x, h.y, 'hazard');
+        }
+      } else {
+        h.tick = 0;
+      }
+    }
+  }
+
   damagePlayer(amount, sourceX = this.player.x, sourceY = this.player.y, source = 'enemy') {
     const p = this.player;
     if (this.status !== 'playing' || p.invuln > 0 || amount <= 0) return false;
@@ -1352,6 +1379,7 @@ export class Game {
     this._updateCaches();
     this._updateUplinks(dt);
     this._updatePois(dt);
+    this._updateHazards(dt);
     this._updatePickups(dt);
     this._updateVfx(dt);
     this._updateSpawner(dt);

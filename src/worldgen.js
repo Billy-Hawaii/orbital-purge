@@ -2,7 +2,7 @@
 // A mission gets a deterministic biome + structural layout + rock/decor grammar.
 // The simulation owns the returned world object; rendering and collision read it
 // instead of the legacy fixed canyon constants.
-import { WORLD, WORLDS, WORLD_ORDER } from './config.js';
+import { WORLD, WORLDS, WORLD_ORDER, HAZARD_DEFS, WORLD_HAZARDS } from './config.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -200,9 +200,37 @@ export function generateWorld({
     pois.push({ id: `poi-${pois.length + 1}`, ...def, ...spot, done: false, hitFlash: 0 });
   }
 
+  // Seeded environmental hazards. Planet/biome-specific kinds come from
+  // WORLD_HAZARDS; each gets a phase so zones don't cycle in lockstep.
+  const hazards = [];
+  for (const kind of (WORLD_HAZARDS[id] || [])) {
+    const def = HAZARD_DEFS[kind];
+    if (!def) continue;
+    for (let attempt = 0; attempt < 260; attempt++) {
+      let x, y;
+      if (path) {
+        const base = pointAlongPath(path, 0.08 + rng() * 0.84);
+        x = base.x + (rng() - 0.5) * 100; y = base.y + (rng() - 0.5) * 100;
+      } else {
+        x = 230 + rng() * (WORLD.width - 460); y = 200 + rng() * (WORLD.height - 620);
+      }
+      if (x < 160 || x > WORLD.width - 160 || y < 160 || y > WORLD.height - 360) continue;
+      if (Math.hypot(x - lz.x, y - lz.y) < lz.radius + def.radius + 70) continue;
+      if (anchors.some((a) => Math.hypot(x - a.x, y - a.y) < def.radius + 130)) continue;
+      if (rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + def.radius + 18)) continue;
+      if (pois.some((p) => Math.hypot(x - p.x, y - p.y) < p.radius + def.radius + 55)) continue;
+      if (hazards.some((h) => Math.hypot(x - h.x, y - h.y) < h.radius + def.radius + 70)) continue;
+      hazards.push({
+        id: `hazard-${hazards.length + 1}`, kind, name: def.name, radius: def.radius,
+        x: Math.round(x), y: Math.round(y), phase: Math.round(rng() * (def.period || 60) * 100) / 100,
+      });
+      break;
+    }
+  }
+
   return {
     seed, worldId: id, biomeId: world.biome || 'canyon', layoutId: layout,
     width: WORLD.width, height: WORLD.height, margin: WORLD.margin,
-    lz, rocks, decor, objectiveAnchors: anchors, pois,
+    lz, rocks, decor, objectiveAnchors: anchors, pois, hazards,
   };
 }
