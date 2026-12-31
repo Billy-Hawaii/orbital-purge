@@ -124,6 +124,7 @@ async function main() {
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment' && !document.getElementById('deployment-screen').classList.contains('hidden')", { label: 'deployment board' });
   assert.equal(await snap('__ORBITAL_PURGE__.state.started'), false, 'board must not start the simulation');
   assert.equal(await snap("document.querySelectorAll('#mission-list [data-mission]').length"), 4);
+  assert.deepEqual(await snap("[...document.querySelectorAll('#mission-list [data-mission]')].map(b=>b.disabled)"), [false, true, true, true], 'fresh campaign must lock Hatch Cull, Dead Drop and Silent Uplink; only the first mission loop is open');
   assert.equal(await snap("document.querySelectorAll('#difficulty-list [data-difficulty]').length"), 4);
   assert.equal(await snap("document.querySelectorAll('#loadout-weapons [data-weapon]').length"), 4);
   assert.equal(await snap("document.querySelectorAll('#stratagem-loadout [data-loadout-strat]').length"), 3);
@@ -375,6 +376,7 @@ async function main() {
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board after ledger selection' });
   assert.match(await snap("document.getElementById('deployment-summary').innerText"), /MORROW'S ANVIL/);
   assert.match(await snap("document.getElementById('deployment-summary').innerText"), /ASH VERGE/);
+  await snap("__ORBITAL_PURGE__.state.profile.campaign.completed = ['quiet-seed','foundry-choir','ripe-chimney','fallow-crown']; __ORBITAL_PURGE__.renderDeployment();");
   await client.clickSelector('[data-mission="hatch"]');
   await client.clickSelector('[data-difficulty="veteran"]');
   await client.clickSelector('[data-modifier="ironhide"]');
@@ -403,6 +405,7 @@ async function main() {
   await snap('__ORBITAL_PURGE__.advanceSimulation(0.3)');
 
   console.log('CAMPAIGN FALLOW CROWN — four missions, unlocks, ending, credits and attribution');
+  await snap('__ORBITAL_PURGE__.state.profile.campaign.completed = []; __ORBITAL_PURGE__.renderDeployment();');
   await client.clickSelector('#btn-pause');
   await client.waitFor("__ORBITAL_PURGE__.state.paused === true", { label: 'pause before campaign' });
   await client.clickSelector('#btn-title-pause');

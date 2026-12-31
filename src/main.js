@@ -295,6 +295,10 @@ function renderDeployment() {
   } else if (!WORLDS[d.worldId] || !isWorldUnlocked(d.worldId)) {
     d.worldId = isWorldUnlocked(profile.ledger.selected) ? profile.ledger.selected : WORLD_ORDER[0];
   }
+  if (!campaignMission) {
+    const selectedLink = CAMPAIGN.missions.find((item) => item.missionId === d.missionId);
+    if (selectedLink && !isCampaignMissionUnlocked(selectedLink.id, profile.campaign.completed)) d.missionId = 'purge';
+  }
   if (!Array.isArray(d.stratagemIds)) d.stratagemIds = ['orbital', 'resupply'];
   d.stratagemIds = [...new Set(d.stratagemIds.filter((id) => LOADOUT_STRATAGEMS.includes(id)))].slice(0, STRATAGEM_SLOT_LIMIT);
   if (!d.stratagemIds.length) d.stratagemIds = ['orbital', 'resupply'];
@@ -313,11 +317,17 @@ function renderDeployment() {
   refs.profileXp.textContent = `${profile.xp} XP${profile.wins ? ` · ${profile.wins}/${profile.runs} EXTRACTIONS` : profile.runs ? ` · ${profile.runs} DROPS` : ''}`;
   refs.profileProgress.style.width = `${Math.round(rs.progress * 100)}%`;
 
-  refs.missionList.innerHTML = MISSIONS.map((m) => `
-    <button type="button" class="mission-card${m.id === d.missionId ? ' is-selected' : ''}" data-mission="${esc(m.id)}" aria-pressed="${m.id === d.missionId}">
+  refs.missionList.innerHTML = MISSIONS.map((m) => {
+    const campaignLink = CAMPAIGN.missions.find((item) => item.missionId === m.id);
+    const missionUnlocked = !campaignLink || isCampaignMissionUnlocked(campaignLink.id, profile.campaign.completed);
+    return `
+    <button type="button" class="mission-card${m.id === d.missionId ? ' is-selected' : ''}" data-mission="${esc(m.id)}" aria-pressed="${m.id === d.missionId}"${missionUnlocked ? '' : ' disabled'}>
       <strong>${esc(m.name)}</strong><span class="mission-code">${esc(m.code)}</span>
-      <small>${esc(m.brief)}</small><span class="mission-reward">${m.xpBase} BASE XP</span>
-    </button>`).join('');
+      <small>${esc(m.brief)}</small>
+      <span class="mission-reward">${m.xpBase} BASE XP</span>
+      ${missionUnlocked ? '' : `<span class="mission-lock"><span>LOCKED</span><strong>${esc(campaignLink.title)}</strong></span>`}
+    </button>`;
+  }).join('');
 
   refs.difficultyList.innerHTML = DIFFICULTIES.map((x) => `
     <button type="button" class="choice-btn${x.id === d.difficultyId ? ' is-selected' : ''}" data-difficulty="${esc(x.id)}" aria-pressed="${x.id === d.difficultyId}">
@@ -723,7 +733,7 @@ function closeCredits() {
 
 function handleDeploymentClick(event) {
   const mission = event.target.closest('[data-mission]');
-  if (mission) { state.deployment.missionId = mission.dataset.mission; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
+  if (mission && !mission.disabled) { state.deployment.missionId = mission.dataset.mission; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
   const difficulty = event.target.closest('[data-difficulty]');
   if (difficulty) { state.deployment.difficultyId = difficulty.dataset.difficulty; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
   const modifier = event.target.closest('[data-modifier]');
@@ -1058,6 +1068,10 @@ function startMatch({ silent = false } = {}) {
     dep.worldId = campaignMission.worldId;
   } else {
     dep.campaignMissionId = null;
+  }
+  if (!campaignPlayable) {
+    const missionLink = CAMPAIGN.missions.find((item) => item.missionId === dep.missionId);
+    if (missionLink && !isCampaignMissionUnlocked(missionLink.id, state.profile.campaign.completed)) dep.missionId = 'purge';
   }
   if (!MISSIONS.some((m) => m.id === dep.missionId)) dep.missionId = 'purge';
   if (!DIFFICULTIES.some((d) => d.id === dep.difficultyId)) dep.difficultyId = 'standard';
