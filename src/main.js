@@ -287,59 +287,40 @@ function renderDeployment() {
     campaignMission = null;
     d.campaignMissionId = null;
   }
-  if (campaignMission) {
-    d.missionId = campaignMission.missionId;
-    d.difficultyId = campaignMission.difficultyId;
-    d.modifiers = [...campaignMission.modifiers];
-    d.worldId = campaignMission.worldId;
-  } else if (!WORLDS[d.worldId] || !isWorldUnlocked(d.worldId)) {
-    d.worldId = isWorldUnlocked(profile.ledger.selected) ? profile.ledger.selected : WORLD_ORDER[0];
-  }
   if (!campaignMission) {
-    const selectedLink = CAMPAIGN.missions.find((item) => item.missionId === d.missionId);
-    if (selectedLink && !isCampaignMissionUnlocked(selectedLink.id, profile.campaign.completed)) d.missionId = 'purge';
+    campaignMission = nextCampaignMission(profile.campaign.completed) || CAMPAIGN.missions[CAMPAIGN.missions.length - 1];
+    d.campaignMissionId = campaignMission.id;
   }
+  d.missionId = campaignMission.missionId;
+  d.difficultyId = campaignMission.difficultyId;
+  d.modifiers = [...campaignMission.modifiers];
+  d.worldId = campaignMission.worldId;
   if (!Array.isArray(d.stratagemIds)) d.stratagemIds = ['orbital', 'resupply'];
   d.stratagemIds = [...new Set(d.stratagemIds.filter((id) => LOADOUT_STRATAGEMS.includes(id)))].slice(0, STRATAGEM_SLOT_LIMIT);
   if (!d.stratagemIds.length) d.stratagemIds = ['orbital', 'resupply'];
   const mission = selectedMission();
   const difficulty = DIFFICULTIES.find((x) => x.id === d.difficultyId) || DIFFICULTIES[1];
-  refs.campaignStrip.classList.toggle('hidden', !campaignMission);
-  if (campaignMission) {
-    refs.campaignStrip.innerHTML = `<span class="eyebrow">CAMPAIGN ${esc(CAMPAIGN.order)} // ${esc(campaignMission.code)} // ${esc(campaignMission.title)}</span>
-      <strong>${esc(campaignMission.briefing)}</strong>
-      <small>${campaignMission.objectives.map((objective) => esc(objective)).join(' · ')}</small>`;
-  } else {
-    refs.campaignStrip.innerHTML = '';
-  }
+  refs.campaignStrip.classList.remove('hidden');
+  refs.campaignStrip.innerHTML = `<span class="eyebrow">CAMPAIGN ${esc(CAMPAIGN.order)} // ${esc(campaignMission.code)} // ${esc(campaignMission.title)}</span>
+    <strong>${esc(campaignMission.briefing)}</strong>
+    <small>${campaignMission.objectives.map((objective) => esc(objective)).join(' · ')}</small>`;
 
   refs.profileRank.textContent = `${rs.rank.title} // LEVEL ${rs.rank.level}`;
   refs.profileXp.textContent = `${profile.xp} XP${profile.wins ? ` · ${profile.wins}/${profile.runs} EXTRACTIONS` : profile.runs ? ` · ${profile.runs} DROPS` : ''}`;
   refs.profileProgress.style.width = `${Math.round(rs.progress * 100)}%`;
 
-  if (campaignMission) {
-    const baseMission = MISSIONS.find((item) => item.id === campaignMission.missionId) || MISSIONS[0];
-    refs.missionList.innerHTML = `<div class="mission-card is-selected campaign-active-mission">
-      <strong>${esc(campaignMission.title)}</strong><span class="mission-code">${esc(campaignMission.code)}</span>
-      <small>${esc(campaignMission.briefing)}</small>
-      <span class="mission-reward">${baseMission.xpBase} BASE XP</span>
-      <span class="mission-lock"><span>BASE MISSION</span><strong>${esc(baseMission.name)}</strong></span>
-    </div>`;
-  } else {
-    refs.missionList.innerHTML = MISSIONS.map((m) => {
-      const campaignIndex = CAMPAIGN.missions.findIndex((item) => item.missionId === m.id);
-      const campaignLink = campaignIndex >= 0 ? CAMPAIGN.missions[campaignIndex] : null;
-      const requiredMission = campaignIndex > 0 ? CAMPAIGN.missions[campaignIndex - 1] : null;
-      const missionUnlocked = !campaignLink || isCampaignMissionUnlocked(campaignLink.id, profile.campaign.completed);
-      return `
-      <button type="button" class="mission-card${m.id === d.missionId ? ' is-selected' : ''}" data-mission="${esc(m.id)}" aria-pressed="${m.id === d.missionId}"${missionUnlocked ? '' : ' disabled'}>
-        <strong>${esc(m.name)}</strong><span class="mission-code">${esc(m.code)}</span>
-        <small>${esc(m.brief)}</small>
-        <span class="mission-reward">${m.xpBase} BASE XP</span>
-        ${missionUnlocked ? '' : `<span class="mission-lock"><span>LOCKED — COMPLETE</span><strong>${esc(requiredMission.title)}</strong></span>`}
-      </button>`;
-    }).join('');
-  }
+  refs.missionList.innerHTML = CAMPAIGN.missions.map((missionEntry, index) => {
+    const missionUnlocked = isCampaignMissionUnlocked(missionEntry.id, profile.campaign.completed);
+    const missionDone = profile.campaign.completed.includes(missionEntry.id);
+    const requiredMission = index > 0 ? CAMPAIGN.missions[index - 1] : null;
+    return `
+    <button type="button" class="mission-card${missionEntry.id === campaignMission.id ? ' is-selected' : ''}${missionDone ? ' is-done' : ''}" data-deployment-campaign="${esc(missionEntry.id)}" aria-pressed="${missionEntry.id === campaignMission.id}"${missionUnlocked ? '' : ' disabled'}>
+      <strong>${esc(missionEntry.title)}</strong><span class="mission-code">${esc(missionEntry.code)}</span>
+      <small>${esc(missionEntry.briefing)}</small>
+      <span class="mission-reward">${esc(WORLDS[missionEntry.worldId].name)}${missionDone ? ' · COMPLETE' : ''}</span>
+      ${missionUnlocked ? '' : `<span class="mission-lock"><span>LOCKED — COMPLETE</span><strong>${esc(requiredMission.title)}</strong></span>`}
+    </button>`;
+  }).join('');
 
   refs.difficultyList.innerHTML = DIFFICULTIES.map((x) => `
     <button type="button" class="choice-btn${x.id === d.difficultyId ? ' is-selected' : ''}" data-difficulty="${esc(x.id)}" aria-pressed="${x.id === d.difficultyId}"${campaignMission ? ' disabled' : ''}>
@@ -561,14 +542,15 @@ function renderLedger() {
   const profile = state.profile;
   const ledger = profile.ledger;
   const liberated = WORLD_ORDER.filter((id) => ledger.liberation[id] >= 100).length;
+  const viewedWorldId = WORLD_ORDER.includes(ledger.selected) ? ledger.selected : WORLD_ORDER[0];
   refs.ledgerRequisition.textContent = String(profile.requisition);
   refs.ledgerLiberated.textContent = `${liberated} / ${WORLD_ORDER.length}`;
-  refs.ledgerFront.textContent = WORLDS[state.deployment.worldId].name;
+  refs.ledgerFront.textContent = WORLDS[viewedWorldId].name;
   refs.ledgerList.innerHTML = WORLD_ORDER.map((id, index) => {
     const world = WORLDS[id];
     const progress = ledger.liberation[id] || 0;
     const unlocked = isWorldUnlocked(id);
-    const selected = state.deployment.worldId === id;
+    const selected = viewedWorldId === id;
     const complete = progress >= 100;
     return `<button type="button" class="world-card${selected ? ' is-selected' : ''}${complete ? ' is-liberated' : ''}" data-world="${id}" ${!unlocked ? 'disabled' : ''}>
       <span class="world-orbit"><i class="world-planet" style="--wa:${world.colorA};--wb:${world.colorB}"></i><b>${String(index + 1).padStart(2, '0')}</b></span>
@@ -579,7 +561,7 @@ function renderLedger() {
         <span class="world-bar"><i style="width:${progress}%"></i></span>
         <span class="world-status">${!unlocked ? 'LINK LOCKED — LIBERATE PREVIOUS FRONT' : complete ? 'LIBERATED' : progress > 0 ? `CONTESTED — ${progress}%` : 'UNCLAIMED — 0%'}</span>
       </span>
-      <span class="world-select">${selected ? 'CURRENT FRONT' : unlocked ? complete ? 'REVISIT' : 'SELECT FRONT' : 'LOCKED'}</span>
+      <span class="world-select">${selected ? 'LEDGER FOCUS' : unlocked ? 'VIEW FRONT' : 'LOCKED'}</span>
     </button>`;
   }).join('');
   const directive = ensureDirective(profile);
@@ -617,8 +599,6 @@ function handleLedgerClick(event) {
   if (!card || card.disabled) return;
   const id = card.dataset.world;
   if (!WORLDS[id] || !isWorldUnlocked(id)) return;
-  state.deployment.worldId = id;
-  state.deployment.campaignMissionId = null;
   state.profile.ledger.selected = id;
   saveProfile();
   audio.click();
@@ -640,24 +620,22 @@ function renderCampaign() {
   refs.campaignMissionList.innerHTML = CAMPAIGN.missions.map((mission, index) => {
     const done = completed.includes(mission.id);
     const unlocked = isCampaignMissionUnlocked(mission.id, completed);
-    const missionDef = MISSIONS.find((item) => item.id === mission.missionId) || MISSIONS[0];
     const stateLabel = done ? 'COMPLETE' : unlocked ? 'READY' : 'LOCKED';
     return `<button type="button" class="campaign-mission-card${mission.id === selected.id ? ' is-selected' : ''}${done ? ' is-done' : ''}" data-campaign-mission="${mission.id}" ${unlocked ? '' : 'disabled'}>
       <span class="campaign-index">${String(index + 1).padStart(2, '0')}</span>
       <img class="campaign-mission-icon" src="${esc(assetUrl(CAMPAIGN_ART[missionIcons[mission.id]]))}" alt="">
-      <span class="campaign-card-copy"><small>${esc(mission.code)}</small><strong>${esc(mission.title)}</strong><span>${esc(WORLDS[mission.worldId].name)} // ${esc(missionDef.name)}</span></span>
+      <span class="campaign-card-copy"><small>${esc(mission.code)}</small><strong>${esc(mission.title)}</strong><span>${esc(WORLDS[mission.worldId].name)}</span></span>
       <span class="campaign-card-state">${stateLabel}</span>
     </button>`;
   }).join('');
   const done = completed.includes(selected.id);
   const unlocked = isCampaignMissionUnlocked(selected.id, completed);
-  const missionDef = MISSIONS.find((item) => item.id === selected.missionId) || MISSIONS[0];
   const difficulty = DIFFICULTIES.find((item) => item.id === selected.difficultyId) || DIFFICULTIES[1];
   const missionConditions = selected.modifiers.map((id) => MODIFIERS.find((item) => item.id === id)?.name).filter(Boolean);
   const buttonLabel = !unlocked ? 'LOCKED — COMPLETE PREVIOUS MISSION' : done ? 'REPLAY MISSION' : 'DEPLOY MISSION';
   refs.campaignMissionDetail.innerHTML = `<div class="campaign-detail-head"><span class="eyebrow">${esc(selected.code)} // ${esc(selected.title)}</span><span class="campaign-detail-state">${done ? 'COMPLETE' : unlocked ? 'READY' : 'LOCKED'}</span></div>
     <h3>${esc(selected.title)}</h3>
-    <div class="campaign-meta"><span>${esc(WORLDS[selected.worldId].name)} // ${esc(missionDef.name)} // ${esc(difficulty.name)}</span><small>${missionConditions.length ? esc(missionConditions.join(' · ')) : 'NO CONDITIONS'}</small></div>
+    <div class="campaign-meta"><span>${esc(WORLDS[selected.worldId].name)} // ${esc(difficulty.name)}</span><small>${missionConditions.length ? esc(missionConditions.join(' · ')) : 'NO CONDITIONS'}</small></div>
     <h4>BRIEFING</h4><p class="campaign-briefing">${esc(selected.briefing)}</p>
     <h4>OBJECTIVES</h4><ul class="campaign-objectives">${selected.objectives.map((objective) => `<li class="${done ? 'is-done' : ''}">${esc(objective)}</li>`).join('')}</ul>
     ${done ? `<p class="campaign-memo"><span>AFTER-ACTION MEMORANDUM</span>${esc(selected.victoryMemo)}</p>` : ''}
@@ -682,12 +660,18 @@ function closeCampaign() {
   renderDeployment();
 }
 
-function prepareCampaignMission(mission) {
+function applyCampaignMission(mission) {
+  if (!mission || !isCampaignMissionUnlocked(mission.id, state.profile.campaign.completed)) return false;
   state.deployment.missionId = mission.missionId;
   state.deployment.difficultyId = mission.difficultyId;
   state.deployment.modifiers = [...mission.modifiers];
   state.deployment.worldId = mission.worldId;
   state.deployment.campaignMissionId = mission.id;
+  return true;
+}
+
+function prepareCampaignMission(mission) {
+  if (!applyCampaignMission(mission)) return;
   refs.campaign.classList.add('hidden');
   refs.deployment.classList.remove('hidden');
   state.modal = 'deployment';
@@ -745,13 +729,16 @@ function closeCredits() {
 }
 
 function handleDeploymentClick(event) {
-  const mission = event.target.closest('[data-mission]');
-  if (mission && !mission.disabled) { state.deployment.missionId = mission.dataset.mission; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
+  const campaignPick = event.target.closest('[data-deployment-campaign]');
+  if (campaignPick && !campaignPick.disabled) {
+    const mission = getCampaignMission(campaignPick.dataset.deploymentCampaign);
+    if (mission && applyCampaignMission(mission)) { audio.click(); renderDeployment(); }
+    return;
+  }
   const difficulty = event.target.closest('[data-difficulty]');
-  if (difficulty && !difficulty.disabled) { state.deployment.difficultyId = difficulty.dataset.difficulty; state.deployment.campaignMissionId = null; audio.click(); renderDeployment(); return; }
+  if (difficulty && !difficulty.disabled) { state.deployment.difficultyId = difficulty.dataset.difficulty; audio.click(); renderDeployment(); return; }
   const modifier = event.target.closest('[data-modifier]');
   if (modifier && !modifier.disabled) {
-    state.deployment.campaignMissionId = null;
     const id = modifier.dataset.modifier;
     const index = state.deployment.modifiers.indexOf(id);
     if (index >= 0) state.deployment.modifiers.splice(index, 1);
@@ -942,7 +929,7 @@ function handleGameOver(result, reason) {
   }
   state.profile.battleLog.unshift({
     t: new Date().toISOString(),
-    text: `${didWin ? 'Extraction' : 'Signal lost'} — ${world.name} // ${g.mission.name} // ${g.difficulty.name}`,
+    text: `${didWin ? 'Extraction' : 'Signal lost'} — ${world.name} // ${campaignMission ? campaignMission.title : g.mission.name} // ${g.difficulty.name}`,
   });
   state.profile.battleLog = state.profile.battleLog.slice(0, 12);
   ensureExchange(state.profile);
@@ -970,7 +957,7 @@ function handleGameOver(result, reason) {
     refs.endSubtitle.textContent = 'Vanguard-01 fell before the dropship could reach Sector 7G. The Brood remains.';
   }
   const s = g.stats;
-  refs.endMeta.textContent = `${world.name} // ${g.mission.name} // ${g.difficulty.name}${conditions.length ? ` // ${conditions.join(' · ')}` : ' // NO CONDITIONS'} // POIs ${s.poisFound}`;
+  refs.endMeta.textContent = `${world.name} // ${campaignMission ? campaignMission.title : g.mission.name} // ${g.difficulty.name}${conditions.length ? ` // ${conditions.join(' · ')}` : ' // NO CONDITIONS'} // POIs ${s.poisFound}`;
   refs.statTime.textContent = formatTime(g.time);
   refs.statSpires.textContent = `${s.spiresDestroyed} / ${g.spires.length}`;
   refs.statKills.textContent = String(s.kills);
@@ -1005,7 +992,7 @@ function updateHud() {
   refs.hudTime.textContent = formatTime(g.time);
   for (let i = 0; i < refs.pips.length; i++) refs.pips[i].classList.toggle('dead', !g.spires[i].alive);
   const left = g.getRemainingSpires().length;
-  if (state._missionKicker !== g.mission.id) { state._missionKicker = g.mission.id; refs.objectiveKicker.textContent = g.mission.name; }
+  if (state._missionKicker !== g.mission.id) { state._missionKicker = g.mission.id; refs.objectiveKicker.textContent = state.campaignRun?.title || g.mission.name; }
   const activeUplink = g.mission.id === 'uplink' && left > 0 ? g.spires.find((s) => s.alive && s.engaged) : null;
   refs.objectiveText.textContent = left > 0
     ? activeUplink ? `${activeUplink.short} — HOLD ${Math.floor((activeUplink.progress || 0) * 100)}%` : `${left} ${objectiveWord(g.mission.objectiveUnit, left).toUpperCase()} REMAIN`
@@ -1072,37 +1059,28 @@ function updateHud() {
 function startMatch({ silent = false } = {}) {
   if (!silent) { audio.init(); audio.click(); }
   const dep = state.deployment;
-  const campaignMission = dep.campaignMissionId ? getCampaignMission(dep.campaignMissionId) : null;
-  const campaignPlayable = Boolean(campaignMission && isCampaignMissionUnlocked(campaignMission.id, state.profile.campaign.completed));
-  if (campaignPlayable) {
-    dep.missionId = campaignMission.missionId;
-    dep.difficultyId = campaignMission.difficultyId;
-    dep.modifiers = [...campaignMission.modifiers];
-    dep.worldId = campaignMission.worldId;
-  } else {
-    dep.campaignMissionId = null;
+  let campaignMission = dep.campaignMissionId ? getCampaignMission(dep.campaignMissionId) : null;
+  if (!campaignMission || !isCampaignMissionUnlocked(campaignMission.id, state.profile.campaign.completed)) {
+    campaignMission = nextCampaignMission(state.profile.campaign.completed) || CAMPAIGN.missions[CAMPAIGN.missions.length - 1];
   }
-  if (!campaignPlayable) {
-    const missionLink = CAMPAIGN.missions.find((item) => item.missionId === dep.missionId);
-    if (missionLink && !isCampaignMissionUnlocked(missionLink.id, state.profile.campaign.completed)) dep.missionId = 'purge';
-  }
+  dep.campaignMissionId = campaignMission.id;
+  dep.missionId = campaignMission.missionId;
+  dep.difficultyId = campaignMission.difficultyId;
+  dep.modifiers = [...campaignMission.modifiers];
+  dep.worldId = campaignMission.worldId;
   if (!MISSIONS.some((m) => m.id === dep.missionId)) dep.missionId = 'purge';
   if (!DIFFICULTIES.some((d) => d.id === dep.difficultyId)) dep.difficultyId = 'standard';
   if (!WEAPON_DEFS[dep.weaponId]) dep.weaponId = 'rifle';
   if ((PERKS[dep.perkId]?.minRank || 1) > rankState().rank.level) dep.perkId = 'standard';
   if (!ARMORS[dep.armorId] || !state.profile.unlockedArmor.includes(dep.armorId)) dep.armorId = 'vanguard';
   if (!ATTACHMENTS[dep.attachmentId] || !state.profile.unlockedAttachments.includes(dep.attachmentId)) dep.attachmentId = 'none';
-  if (!campaignPlayable && (!WORLDS[dep.worldId] || !isWorldUnlocked(dep.worldId))) {
-    dep.worldId = isWorldUnlocked(state.profile.ledger.selected) ? state.profile.ledger.selected : WORLD_ORDER[0];
-  }
   if (!Array.isArray(dep.stratagemIds)) dep.stratagemIds = ['orbital', 'resupply'];
   dep.stratagemIds = [...new Set(dep.stratagemIds.filter((id) => LOADOUT_STRATAGEMS.includes(id)))].slice(0, STRATAGEM_SLOT_LIMIT);
   if (!dep.stratagemIds.length) dep.stratagemIds = ['orbital', 'resupply'];
   dep.modifiers = dep.modifiers.filter((id) => MODIFIERS.some((m) => m.id === id)).slice(0, 2);
   state.profile.armorId = dep.armorId;
-  if (!campaignPlayable) state.profile.ledger.selected = dep.worldId;
   saveProfile();
-  state.campaignRun = campaignPlayable ? campaignMission : null;
+  state.campaignRun = campaignMission;
   let seed = Date.now() & 0x7fffffff;
   if (params.has('seed')) seed = Number(params.get('seed')) || seed;
   const game = new Game({
@@ -1111,7 +1089,7 @@ function startMatch({ silent = false } = {}) {
     attachmentId: dep.attachmentId, moduleIds: [...state.profile.modules],
   });
   state.game = game;
-  state.game.campaignMissionId = campaignPlayable ? campaignMission.id : null;
+  state.game.campaignMissionId = campaignMission.id;
   state.started = true; state.paused = false; state.modal = null; state.endShown = false;
   state.keys.clear(); state.firingHeld = false;
   state._ammoKey = null; state._stratKey = null; state._dryWarn = 0;
@@ -1141,16 +1119,16 @@ function startMatch({ silent = false } = {}) {
   state.hudClock = 0;
   updateHud();
   const conditionNames = game.modifierIds.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
-  if (campaignPlayable) {
-    announce('VANGUARD OPS', campaignMission.title, `${campaignMission.briefing}${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
-  } else {
-    announce('VANGUARD OPS', game.mission.name, `${game.mission.brief}${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
-  }
-  pushAlert(`Vanguard-01 deployed — ${WORLDS[game.worldId].name} // ${game.biomeDef.name} // ${game.mission.name}. Weapons free.`, 'info');
+  announce('VANGUARD OPS', campaignMission.title, `${campaignMission.briefing}${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
+  pushAlert(`Vanguard-01 deployed — ${WORLDS[game.worldId].name} // ${game.biomeDef.name} // ${campaignMission.title}. Weapons free.`, 'info');
   if (!silent) refs.canvas.focus({ preventScroll: true });
 }
 
 function returnToTitle() {
+  if (state.campaignRun && state.profile.campaign.completed.includes(state.campaignRun.id)) {
+    const nextMission = nextCampaignMission(state.profile.campaign.completed);
+    if (nextMission) state.deployment.campaignMissionId = nextMission.id;
+  }
   state.started = false; state.paused = false; state.modal = null; state.endShown = false;
   state.keys.clear(); state.firingHeld = false;
   clearTimeout(state.endTimer);

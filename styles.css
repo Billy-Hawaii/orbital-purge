@@ -420,6 +420,8 @@ kbd {
 }
 .mission-card:hover { border-color: rgba(255, 176, 87, 0.64); background: rgba(26, 25, 27, 0.86); transform: translateX(2px); }
 .mission-card.is-selected { border-color: var(--orange); background: linear-gradient(100deg, rgba(68, 36, 15, 0.6), rgba(13, 21, 31, 0.8)); box-shadow: inset 3px 0 0 var(--orange); }
+.mission-card.is-done:not(.is-selected) { border-color: rgba(170, 255, 105, 0.26); }
+.mission-card.is-done:not(.is-selected) .mission-reward { color: #cfffa0; }
 .mission-card strong { font-family: var(--display); font-size: 21px; font-weight: 700; letter-spacing: 0.045em; color: #fff1d8; }
 .mission-card .mission-code { align-self: start; font-family: var(--mono); font-size: 8px; letter-spacing: 0.08em; color: var(--dim); }
 .mission-card small { grid-column: 1 / -1; font-size: 11px; line-height: 1.45; color: var(--muted); }
