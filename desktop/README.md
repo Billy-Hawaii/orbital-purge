@@ -19,12 +19,12 @@ npm run desktop --prefix orbital-purge
 
 ## Windows x64
 
-Built and included in this workspace:
+Built locally in this workspace (the generated `dist-desktop/` output is gitignored and not committed):
 
 | File | What it is |
 | --- | --- |
-| [`dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.zip`](../dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.zip) | **Portable ZIP.** Extract anywhere, then run `ORBITAL PURGE.exe`. This is the simplest option and the unpacked app it contains was verified on Windows. |
-| [`dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.exe`](../dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.exe) | Single-file self-extracting portable exe (electron-builder `portable` target). It embeds the same app; no installer is required. |
+| `dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.zip` | **Portable ZIP.** Extract anywhere, then run `ORBITAL PURGE.exe`. This is the simplest option and the unpacked app it contains was verified on Windows. |
+| `dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.exe` | Single-file self-extracting portable exe (electron-builder `portable` target). It embeds the same app; no installer is required. |
 
 Rebuild on Windows:
 

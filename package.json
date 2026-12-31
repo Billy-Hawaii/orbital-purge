@@ -5,6 +5,11 @@
   "type": "module",
   "description": "ORBITAL PURGE — an original-IP top-down pixel extraction shooter inspired by Helldivers.",
   "author": "Vanguard Orbital Corps",
+  "homepage": "https://github.com/Billy-Hawaii/orbital-purge#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Billy-Hawaii/orbital-purge.git"
+  },
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "node server.mjs",
