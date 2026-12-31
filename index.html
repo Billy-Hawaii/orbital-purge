@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0d17">
-  <meta name="description" content="ORBITAL PURGE — an original-IP top-down pixel extraction shooter. Drop into Sector 7G, purge three Brood Spires, and call the dropship before the swarm closes in.">
+  <meta name="description" content="ORBITAL PURGE — an original-IP top-down pixel extraction shooter. Choose an operation, purge the Brood, and call the dropship before the swarm closes in.">
   <title>ORBITAL PURGE — Hive Protocol</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
@@ -20,8 +20,8 @@
           <div class="brand-copy"><strong>ORBITAL PURGE</strong><span>VANGUARD ORBITAL CORPS // SECTOR 7G</span></div>
         </div>
         <div id="objective-strip">
-          <span class="objective-kicker">HIVE PROTOCOL</span>
-          <div id="spire-pips" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span class="objective-kicker" id="objective-kicker">HIVE PROTOCOL</span>
+          <div id="spire-pips" aria-hidden="true"></div>
           <span id="objective-text">3 SPIRES REMAIN</span>
         </div>
         <div class="top-stats">
@@ -87,9 +87,9 @@
           <h1 class="title-logo">ORBITAL <em>PURGE</em></h1>
         </div>
         <p class="title-tagline">DROP. <span>PURGE.</span> EXTRACT.</p>
-        <p class="title-desc">One trooper. One hostile valley. Three alien Brood Spires are seeding the darkness below. Burn them out, survive the swarm, and call your own ride home.</p>
+        <p class="title-desc">One trooper. One hostile valley. The Brood is seeding the darkness below. Pick an operation, break their hold, and call your own ride home.</p>
         <div class="title-actions">
-          <button id="btn-start" class="btn btn-primary" type="button"><span>Begin Drop</span><b>ENTER HIVE</b></button>
+          <button id="btn-start" class="btn btn-primary" type="button"><span>Begin Drop</span><b>SELECT OPERATION</b></button>
           <button id="btn-manual-title" class="btn btn-ghost" type="button">Field Manual</button>
         </div>
         <div class="title-proof">
@@ -102,21 +102,59 @@
       <div class="title-art-frame">
         <img id="title-art" data-asset="art/title-art.png" alt="An ivory-and-orange Vanguard trooper faces a lime-green alien swarm as an orbital beam strikes an ancient canyon.">
         <span class="art-corner ac-tl"></span><span class="art-corner ac-tr"></span><span class="art-corner ac-bl"></span><span class="art-corner ac-br"></span>
-        <div class="art-caption"><span>MISSION 01 // HIVE PROTOCOL</span><span>SECTOR 7G</span></div>
+        <div class="art-caption"><span>OPERATION BOARD // SECTOR 7G</span><span>SELECT &amp; DEPLOY</span></div>
       </div>
       <div class="title-brief">
         <span class="brief-index">FIELD BRIEF / 01</span>
-        <div class="brief-line"><b>01</b><span>Destroy the <strong>3 Brood Spires</strong> across the valley.</span></div>
-        <div class="brief-line"><b>02</b><span>Keep moving. The swarm gets louder with every Spire you break.</span></div>
-        <div class="brief-line"><b>03</b><span>Enter the extraction code, reach the drop zone, and board the dropship.</span></div>
+        <div class="brief-line"><b>01</b><span>Pick an operation, threat level and <strong>Vanguard booster</strong>.</span></div>
+        <div class="brief-line"><b>02</b><span>Every objective clears the valley one step further. Keep moving.</span></div>
+        <div class="brief-line"><b>03</b><span>Call Extraction, reach the drop zone, and bank your Vanguard XP.</span></div>
       </div>
-      <div class="title-version">PROTOTYPE 0.1 <span>//</span> BUILT ON EMBER</div>
+      <div class="title-version">PROTOTYPE 0.2 <span>//</span> CAMPAIGN DIRECTOR</div>
+    </section>
+
+    <section id="deployment-screen" class="overlay modal-screen hidden" aria-label="Deployment board">
+      <div class="dialog deployment-dialog">
+        <div class="deployment-head">
+          <div><span class="eyebrow">VANGUARD ORBITAL CORPS // DEPLOYMENT</span><h2>Operation board.</h2></div>
+          <div class="rank-box">
+            <span id="profile-rank">CADET // LEVEL 1</span>
+            <div class="rank-bar"><i id="profile-progress"></i></div>
+            <small id="profile-xp">0 XP</small>
+          </div>
+          <button id="btn-close-deployment" class="btn btn-ghost btn-small" type="button">Back</button>
+        </div>
+        <div class="deployment-grid">
+          <section class="board-panel">
+            <div class="board-title"><span>01 / OPERATION</span><small>Select objective</small></div>
+            <div id="mission-list" class="mission-list"></div>
+          </section>
+          <section class="board-panel">
+            <div class="board-title"><span>02 / THREAT</span><small>Difficulty</small></div>
+            <div id="difficulty-list" class="choice-row"></div>
+            <div class="board-title gap"><span>CONDITIONS</span><small>Optional · up to 2</small></div>
+            <div id="modifier-list" class="modifier-list"></div>
+          </section>
+          <section class="board-panel">
+            <div class="board-title"><span>03 / LOADOUT</span><small>Start weapon &amp; booster</small></div>
+            <div id="loadout-weapons" class="loadout-weapons"></div>
+            <div class="board-title gap"><span>VANGUARD BOOSTER</span><small>Unlocked by rank</small></div>
+            <div id="loadout-perks" class="perk-list"></div>
+          </section>
+        </div>
+        <div class="deployment-foot">
+          <div id="deployment-summary" class="deployment-summary"></div>
+          <div class="dialog-actions deployment-actions">
+            <button id="btn-deploy" class="btn btn-primary" type="button"><span>Launch Drop</span><b>ENTER HIVE</b></button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="manual-screen" class="overlay modal-screen hidden" aria-label="Field manual">
       <div class="dialog manual-dialog">
         <div class="manual-head">
-          <div><span class="eyebrow">VANGUARD FIELD MANUAL</span><h2>Purge protocol.</h2></div>
+          <div><span class="eyebrow">VANGUARD FIELD MANUAL</span><h2>Field operations.</h2></div>
           <button id="btn-close-manual" class="btn btn-ghost btn-small" type="button">Close</button>
         </div>
         <div class="manual-grid">
@@ -141,7 +179,7 @@
             <div class="manual-codes">
               <div><img data-asset="ui/orbital.png" alt=""><span><b>ORBITAL LANCE</b><em>↑ → ↓</em></span><small>Click a target after arming. 18 s cooldown.</small></div>
               <div><img data-asset="ui/resupply.png" alt=""><span><b>RESUPPLY</b><em>↓ ↓ ↑ →</em></span><small>Drops at your feet. 30 s cooldown.</small></div>
-              <div><img data-asset="ui/extraction.png" alt=""><span><b>EXTRACTION</b><em>↑ ↑ ↓ ↓</em></span><small>Unlocks after all 3 Spires fall.</small></div>
+              <div><img data-asset="ui/extraction.png" alt=""><span><b>EXTRACTION</b><em>↑ ↑ ↓ ↓</em></span><small>Unlocks after all objectives are cleared.</small></div>
             </div>
           </section>
           <section class="manual-card">
@@ -150,17 +188,17 @@
             <p><strong class="lime">Skitters</strong> are fast, fragile melee bugs. Keep them off you or dash through the gap.</p>
             <p><strong class="orange">Spitters</strong> keep their distance and launch acid. Close the gap or break line of sight with rocks.</p>
             <p><strong class="orange">Brutes</strong> telegraph a straight-line charge with a red lane, then commit. Sidestep it.</p>
-            <p class="manual-tip">Every destroyed Spire draws defenders and raises ambient pressure.</p>
+            <p class="manual-tip">Every cleared objective draws defenders and raises ambient pressure.</p>
           </section>
           <section class="manual-card">
             <span class="manual-num">04</span>
             <h3>Extraction</h3>
-            <p>Once all 3 Spires are dead, the arrows <strong>↑ ↑ ↓ ↓</strong> call a dropship to the original landing ring.</p>
+            <p>Once all objectives are cleared, the arrows <strong>↑ ↑ ↓ ↓</strong> call a dropship to the original landing ring.</p>
             <p>A <strong>22-second</strong> countdown begins. Survive the final push, then stand inside the green ring until the dropship opens its bay.</p>
             <p class="manual-tip">Friendly fire is always active: your own Orbital Lance and frag grenades can hurt you. A dash grants brief invulnerability.</p>
           </section>
         </div>
-        <div class="manual-foot">Destroy all three <strong>Brood Spires</strong> → call Extraction → reach the landing zone. Samples are optional score, not required.</div>
+        <div class="manual-foot">Operations: <strong>Purge Protocol</strong> (Spires), <strong>Hatch Cull</strong> (egg nests), <strong>Dead Drop</strong> (data caches) → call Extraction. Optional conditions raise the danger and the XP.</div>
       </div>
     </section>
 
@@ -184,14 +222,16 @@
         <span class="eyebrow" id="end-eyebrow">AFTER-ACTION REPORT // HIVE PROTOCOL</span>
         <h2 id="end-title">EXTRACTION COMPLETE</h2>
         <p id="end-subtitle">The dropship has you. Sector 7G is quiet — for now.</p>
+        <div id="end-meta" class="end-meta"></div>
         <div class="end-stats">
           <div><span>MISSION TIME</span><strong id="stat-time">00:00</strong></div>
-          <div><span>SPIRES PURGED</span><strong id="stat-spires">3 / 3</strong></div>
+          <div><span>OBJECTIVES CLEARED</span><strong id="stat-spires">3 / 3</strong></div>
           <div><span>SWARM KILLED</span><strong id="stat-kills">0</strong></div>
           <div><span>ACCURACY</span><strong id="stat-accuracy">0%</strong></div>
           <div><span>RARE SAMPLES</span><strong id="stat-samples">0</strong></div>
           <div><span>DAMAGE TAKEN</span><strong id="stat-damage">0</strong></div>
         </div>
+        <div id="end-progress" class="end-progress"></div>
         <div class="end-actions">
           <button id="btn-again" class="btn btn-primary" type="button"><span>Drop Again</span><b>REDEPLOY</b></button>
           <button id="btn-title-end" class="btn btn-ghost" type="button">Main Menu</button>

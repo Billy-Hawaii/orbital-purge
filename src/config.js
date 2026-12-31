@@ -112,6 +112,80 @@ export const SPORE_DECOR = [
 
 export const ARROW_GLYPH = { up: '↑', right: '→', down: '↓', left: '←' };
 
+// ── Operations ──────────────────────────────────────────────────────────────
+// Three original mission templates. `spires` is kept as the generic objective
+// array name in the simulation for compatibility with earlier tests/renderers.
+export const MISSIONS = [
+  {
+    id: 'purge', name: 'PURGE PROTOCOL', code: 'OP-01', objectiveUnit: 'SPIRE',
+    brief: 'Destroy three Brood Spires, then call Extraction.',
+    details: 'The classic operation. Break every Brood Spire in Sector 7G.', xpBase: 100,
+    objectives: SPIRES.map((s) => ({ ...s, kind: 'spire', hp: 420, radius: 42 })),
+  },
+  {
+    id: 'hatch', name: 'HATCH CULL', code: 'OP-02', objectiveUnit: 'NEST',
+    brief: 'Burn four egg nests before the Brood hatches.',
+    details: 'Egg sacks are softer than Spires but each crack releases a hungry pack.', xpBase: 110,
+    objectives: [
+      { id: 'nest-a', name: 'Egg Cluster A', short: 'NEST A', kind: 'nest', x: 1150, y: 430, hp: 150, radius: 28 },
+      { id: 'nest-b', name: 'Egg Cluster B', short: 'NEST B', kind: 'nest', x: 430, y: 760, hp: 150, radius: 28 },
+      { id: 'nest-c', name: 'Egg Cluster C', short: 'NEST C', kind: 'nest', x: 1930, y: 720, hp: 150, radius: 28 },
+      { id: 'nest-d', name: 'Egg Cluster D', short: 'NEST D', kind: 'nest', x: 1180, y: 1040, hp: 150, radius: 28 },
+    ],
+  },
+  {
+    id: 'recovery', name: 'DEAD DROP', code: 'OP-03', objectiveUnit: 'CACHE',
+    brief: 'Recover four lost data caches, then call Extraction.',
+    details: 'Caches are scattered across the valley. Walk over each one to secure it.', xpBase: 120,
+    objectives: [
+      { id: 'cache-a', name: 'Data Cache A', short: 'CACHE A', kind: 'cache', x: 360, y: 920, hp: 1, radius: 27 },
+      { id: 'cache-b', name: 'Data Cache B', short: 'CACHE B', kind: 'cache', x: 820, y: 530, hp: 1, radius: 27 },
+      { id: 'cache-c', name: 'Data Cache C', short: 'CACHE C', kind: 'cache', x: 2040, y: 840, hp: 1, radius: 27 },
+      { id: 'cache-d', name: 'Data Cache D', short: 'CACHE D', kind: 'cache', x: 1530, y: 1450, hp: 1, radius: 27 },
+    ],
+  },
+];
+export const MISSION_ORDER = ['purge', 'hatch', 'recovery'];
+
+export const DIFFICULTIES = [
+  { id: 'recruit', name: 'RECRUIT', tier: 1, brief: 'Lighter shells, slower waves. Learn the valley.', xpMult: 0.75, hpMult: 0.85, damageMult: 0.8, waveMult: 1.15, countBonus: 0 },
+  { id: 'standard', name: 'STANDARD', tier: 2, brief: 'The intended fight. Scaled for a solo Vanguard.', xpMult: 1, hpMult: 1, damageMult: 1, waveMult: 1, countBonus: 0 },
+  { id: 'veteran', name: 'VETERAN', tier: 3, brief: 'Tougher shells, bigger packs, better salvage.', xpMult: 1.5, hpMult: 1.25, damageMult: 1.2, waveMult: 0.8, countBonus: 1 },
+  { id: 'legend', name: 'LEGEND', tier: 4, brief: 'For squads who enjoy the sound of alarms.', xpMult: 2, hpMult: 1.5, damageMult: 1.35, waveMult: 0.68, countBonus: 2 },
+];
+export const DIFFICULTY_ORDER = ['recruit', 'standard', 'veteran', 'legend'];
+
+export const MODIFIERS = [
+  { id: 'frenzy', name: 'FRENZIED BROOD', brief: 'Waves arrive 25% sooner and bring +1 Skitter.' },
+  { id: 'ironhide', name: 'IRONHIDE SHELLS', brief: 'All Brood have +25% health.' },
+  { id: 'jammer', name: 'ORBITAL STATIC', brief: 'Orbital Lance and Resupply cooldowns +35%.' },
+  { id: 'sporeFog', name: 'SPORE FOG', brief: 'A thick haze hides distant valley detail and minimap hostiles.' },
+  { id: 'scarcity', name: 'DRY VAULTS', brief: 'Start with 25% less reserve ammo. Resupply still fills you.' },
+];
+export const MODIFIER_ORDER = ['frenzy', 'ironhide', 'jammer', 'sporeFog', 'scarcity'];
+
+// Profile progression lives in the browser/Electron localStorage, not the sim.
+export const RANKS = [
+  { level: 1, title: 'CADET', minXp: 0 },
+  { level: 2, title: 'VANGUARD', minXp: 120 },
+  { level: 3, title: 'SERGEANT', minXp: 320 },
+  { level: 4, title: 'SPECTER', minXp: 650 },
+  { level: 5, title: 'PURGER', minXp: 1100 },
+];
+export const PERKS = {
+  standard: { id: 'standard', name: 'FIELD STANDARD', desc: 'No active booster. Clean baseline.', minRank: 1 },
+  butcher: { id: 'butcher', name: 'BUTCHER', desc: '+35% gib chance. More red for the camera.', minRank: 2 },
+  fleetfoot: { id: 'fleetfoot', name: 'FLEETFOOT', desc: 'Dash cooldown −25%, move speed +5%.', minRank: 2 },
+  fieldMedic: { id: 'fieldMedic', name: 'FIELD MEDIC', desc: '+1 starting stim and +15 max HP.', minRank: 2 },
+  scavenger: { id: 'scavenger', name: 'SCAVENGER', desc: 'Enemy sample drop chance +50%.', minRank: 3 },
+};
+export const PERK_ORDER = ['standard', 'butcher', 'fleetfoot', 'fieldMedic', 'scavenger'];
+export function rankForXp(xp) {
+  let current = RANKS[0];
+  for (const rank of RANKS) if (xp >= rank.minXp) current = rank;
+  return current;
+}
+
 export const STRATAGEMS = [
   {
     id: 'orbital', name: 'ORBITAL LANCE', short: 'LANCE', icon: 'ui/orbital.png',

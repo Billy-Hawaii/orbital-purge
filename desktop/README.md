@@ -23,8 +23,8 @@ Built locally in this workspace (the generated `dist-desktop/` output is gitigno
 
 | File | What it is |
 | --- | --- |
-| `dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.zip` | **Portable ZIP.** Extract anywhere, then run `ORBITAL PURGE.exe`. This is the simplest option and the unpacked app it contains was verified on Windows. |
-| `dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.exe` | Single-file self-extracting portable exe (electron-builder `portable` target). It embeds the same app; no installer is required. |
+| `dist-desktop/ORBITAL-PURGE-0.2.0-win-x64.zip` | **Portable ZIP.** Extract anywhere, then run `ORBITAL PURGE.exe`. This is the simplest option and the unpacked app it contains was verified on Windows. |
+| `dist-desktop/ORBITAL-PURGE-0.2.0-win-x64.exe` | Single-file self-extracting portable exe (electron-builder `portable` target). It embeds the same app; no installer is required. |
 
 Rebuild on Windows:
 
@@ -48,7 +48,7 @@ npm install
 npm run dist:mac
 ```
 
-Expected outputs in `dist-desktop/`: `ORBITAL-PURGE-0.1.0-mac-x64.dmg`, `ORBITAL-PURGE-0.1.0-mac-arm64.dmg`, and matching `.zip` archives. The app bundles both Intel and Apple silicon Electron binaries.
+Expected outputs in `dist-desktop/`: `ORBITAL-PURGE-0.2.0-mac-x64.dmg`, `ORBITAL-PURGE-0.2.0-mac-arm64.dmg`, and matching `.zip` archives. The app bundles both Intel and Apple silicon Electron binaries.
 
 These builds are unsigned and not notarised (the config sets `identity: null`). For local testing after downloading, right-click the app → **Open**, or run:
 
@@ -68,11 +68,11 @@ npm install
 npm run dist:linux
 ```
 
-Outputs: `ORBITAL-PURGE-0.1.0-linux-x64.AppImage` and `.tar.gz`. Run:
+Outputs: `ORBITAL-PURGE-0.2.0-linux-x64.AppImage` and `.tar.gz`. Run:
 
 ```bash
-chmod +x ORBITAL-PURGE-0.1.0-linux-x64.AppImage
-./ORBITAL-PURGE-0.1.0-linux-x64.AppImage
+chmod +x ORBITAL-PURGE-0.2.0-linux-x64.AppImage
+./ORBITAL-PURGE-0.2.0-linux-x64.AppImage
 ```
 
 On minimal distributions AppImage may need FUSE (`libfuse2` / `libfuse2t64`) — or use the tar.gz and run `orbital-purge` inside it.

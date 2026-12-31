@@ -92,8 +92,16 @@ async function main() {
     for (const state of ['idle', 'attack', 'defend']) assert.ok(pack.states[state].fps > 0, `${id}/${state} fps`);
   }
 
-  console.log('START   Begin Drop button starts a clean mission');
+  console.log('DEPLOY  Begin Drop opens the operation board, then deploys the default contract');
   await client.clickSelector('#btn-start');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment' && !document.getElementById('deployment-screen').classList.contains('hidden')", { label: 'deployment board' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.started'), false, 'board must not start the simulation');
+  assert.equal(await snap("document.querySelectorAll('#mission-list [data-mission]').length"), 3);
+  assert.equal(await snap("document.querySelectorAll('#difficulty-list [data-difficulty]').length"), 4);
+  assert.equal(await snap("document.querySelectorAll('#loadout-weapons [data-weapon]').length"), 3);
+  assert.match(await snap("document.getElementById('profile-rank').textContent"), /CADET \/\/ LEVEL 1/);
+  assert.match(await snap("document.getElementById('mission-list').innerText"), /PURGE PROTOCOL[\s\S]*HATCH CULL[\s\S]*DEAD DROP/);
+  await client.clickSelector('#btn-deploy');
   await client.waitFor('__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.time > 0.15', { label: 'match start' });
   assert.equal(await snap("document.getElementById('title-screen').classList.contains('hidden')"), true);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.spires.length'), 3);
@@ -235,6 +243,40 @@ async function main() {
   await client.pressKey('KeyM', 'm', 77);
   await sleep(80);
   assert.equal(await snap('__ORBITAL_PURGE__.audio.muted'), false);
+
+  console.log('CAMPAIGN operation board, modifiers, loadout and persistent Vanguard XP');
+  assert.ok(await snap('__ORBITAL_PURGE__.state.profile.xp') > 0, 'first extraction should award XP');
+  assert.equal(await snap('__ORBITAL_PURGE__.state.profile.wins'), 1, 'profile should record the extraction');
+  assert.match(await snap("localStorage.getItem('orbital-purge-profile-v2') || ''"), /"xp":\d+/);
+  await client.pressKey('Escape', 'Escape', 27);
+  await client.waitFor('__ORBITAL_PURGE__.state.paused === true', { label: 'paused before abort' });
+  await client.clickSelector('#btn-title-pause');
+  await client.waitFor("__ORBITAL_PURGE__.state.started === false && !document.getElementById('title-screen').classList.contains('hidden')", { label: 'back at title' });
+  // Advance the profile enough to prove the first booster unlock in the real UI.
+  await snap(`(() => { const S=__ORBITAL_PURGE__.state; S.profile.xp=Math.max(S.profile.xp,120); S.profile.runs=Math.max(S.profile.runs,1); S.profile.wins=Math.max(S.profile.wins,1); localStorage.setItem('orbital-purge-profile-v2', JSON.stringify(S.profile)); })()`);
+  await client.clickSelector('#btn-start');
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'second deployment board' });
+  assert.match(await snap("document.getElementById('profile-rank').textContent"), /VANGUARD \/\/ LEVEL 2/);
+  await client.clickSelector('[data-mission="hatch"]');
+  await client.clickSelector('[data-difficulty="veteran"]');
+  await client.clickSelector('[data-modifier="ironhide"]');
+  await client.clickSelector('[data-weapon="grinder"]');
+  await client.clickSelector('[data-perk="fieldMedic"]');
+  assert.match(await snap("document.getElementById('deployment-summary').innerText"), /HATCH CULL[\s\S]*VETERAN[\s\S]*M-90 GRINDER[\s\S]*FIELD MEDIC[\s\S]*IRONHIDE SHELLS/);
+  await client.clickSelector('#btn-deploy');
+  await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.mission.id === 'hatch'", { label: 'Hatch Cull deployed' });
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.spires.length'), 4);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.spires.every((s) => s.kind === "nest")'), true);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.difficulty.id'), 'veteran');
+  assert.deepEqual(await snap('__ORBITAL_PURGE__.state.game.modifierIds'), ['ironhide']);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.weapon'), 'grinder');
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.maxHp'), 115);
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.stims'), 3);
+  assert.equal(await snap("document.getElementById('objective-kicker').textContent"), 'HATCH CULL');
+  assert.equal(await snap("document.querySelectorAll('#spire-pips i').length"), 4);
+  assert.equal(await snap("document.getElementById('objective-text').textContent"), '4 NESTS REMAIN');
+  await snap('__ORBITAL_PURGE__.advanceSimulation(0.3)');
+
   assert.deepEqual(errors, [], 'browser log should be clean');
   console.log('PASS    Orbital Purge interactive browser smoke test');
 }

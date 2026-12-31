@@ -296,6 +296,7 @@ export class Renderer {
     this._drawEdgeMarkers(ctx);
     this._drawCrosshair(ctx);
     this._drawHurtFlash(ctx);
+    this._drawSporeFog(ctx);
     this._renderMinimap();
   }
 
@@ -409,24 +410,50 @@ export class Renderer {
   }
 
   _drawSpire(ctx, s) {
+    const kind = s.kind || 'spire';
+    if (kind === 'cache') {
+      if (!s.alive) return;
+      const bob = Math.sin(this.game.time * 3.1 + s.pulse) * 3;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const glow = ctx.createRadialGradient(s.x, s.y + bob, 2, s.x, s.y + bob, 42);
+      glow.addColorStop(0, 'rgba(108,233,255,0.28)');
+      glow.addColorStop(1, 'rgba(108,233,255,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(s.x, s.y + bob, 42, 0, TAU); ctx.fill();
+      ctx.restore();
+      this._shadow(ctx, s.x, s.y + 12, 16, 6);
+      this._sprite(ctx, this.assets.sample, s.x, s.y - 4 + bob, 48);
+      ctx.save();
+      ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(173,240,255,0.9)';
+      ctx.fillText(`${s.short} // SECURE`, s.x, s.y - 40);
+      ctx.restore();
+      return;
+    }
+    const nest = kind === 'nest';
     const pulse = 0.5 + 0.5 * Math.sin(s.pulse * 2.4);
+    const size = nest ? 78 : 102;
+    const img = nest ? this.assets.sporePod : this.assets.spire;
+    const barY = s.y - (nest ? 54 : 64);
+    const barW = nest ? 62 : 78;
     // Ground glow while the organ is alive.
     if (s.alive) {
       ctx.save();
-      const glow = ctx.createRadialGradient(s.x, s.y + 12, 8, s.x, s.y + 12, s.radius + 46);
+      const glow = ctx.createRadialGradient(s.x, s.y + 12, 8, s.x, s.y + 12, s.radius + (nest ? 34 : 46));
       glow.addColorStop(0, `rgba(156,255,78,${0.13 + pulse * 0.06})`);
       glow.addColorStop(1, 'rgba(156,255,78,0)');
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(s.x, s.y + 12, s.radius + 46, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x, s.y + 12, s.radius + (nest ? 34 : 46), 0, TAU); ctx.fill();
       ctx.restore();
     }
-    this._shadow(ctx, s.x, s.y + 22, s.radius * 1.08, s.radius * 0.46);
-    const img = this.assets.spire;
+    this._shadow(ctx, s.x, s.y + (nest ? 16 : 22), s.radius * (nest ? 0.95 : 1.08), s.radius * (nest ? 0.4 : 0.46));
     if (s.alive) {
-      this._sprite(ctx, img, s.x, s.y, 102);
+      this._sprite(ctx, img, s.x, s.y, size);
       if (s.hitFlash > 0) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.75, s.hitFlash * 5);
-        this._sprite(ctx, img, s.x, s.y, 102); ctx.restore();
+        this._sprite(ctx, img, s.x, s.y, size); ctx.restore();
       }
       ctx.save();
       ctx.globalAlpha = 0.45 + pulse * 0.25;
@@ -435,23 +462,23 @@ export class Renderer {
       ctx.beginPath(); ctx.arc(s.x, s.y + 5, s.radius + 13 + pulse * 4, 0, TAU); ctx.stroke();
       ctx.restore();
       // Core bar and short label.
-      this._bar(ctx, s.x, s.y - 64, 78, 6, s.hp / s.maxHp, '#b8ff59');
+      this._bar(ctx, s.x, barY, barW, 6, s.hp / s.maxHp, '#b8ff59');
       ctx.save();
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(224,255,185,0.86)';
-      ctx.fillText(`${s.short}  ${Math.ceil(s.hp)}`, s.x, s.y - 71);
+      ctx.fillText(`${s.short}  ${Math.ceil(s.hp)}`, s.x, barY - 7);
       ctx.restore();
     } else {
       // Ruined stump remains in the world as a dark organic crater.
       ctx.save();
       ctx.globalAlpha = 0.7;
       ctx.fillStyle = '#21152d';
-      ctx.beginPath(); ctx.ellipse(s.x, s.y + 12, 46, 22, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s.x, s.y + 12, nest ? 30 : 46, nest ? 14 : 22, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#472a4c';
-      ctx.beginPath(); ctx.ellipse(s.x - 8, s.y + 8, 25, 11, -0.3, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s.x - 8, s.y + 8, nest ? 16 : 25, nest ? 7 : 11, -0.3, 0, TAU); ctx.fill();
       ctx.fillStyle = '#82a34e';
-      ctx.fillRect(s.x + 10, s.y + 7, 12, 4);
+      ctx.fillRect(s.x + 10, s.y + 7, nest ? 8 : 12, nest ? 3 : 4);
       ctx.restore();
     }
   }
@@ -750,6 +777,27 @@ export class Renderer {
     ctx.fillRect(0, 0, this.width, this.height);
   }
 
+  _drawSporeFog(ctx) {
+    if (!this.game.hasModifier('sporeFog')) return;
+    const w = this.width, h = this.height;
+    const breathe = 0.03 * Math.sin(this.game.time * 0.8);
+    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.23, w / 2, h / 2, Math.max(w, h) * 0.68);
+    g.addColorStop(0, 'rgba(25,11,40,0)');
+    g.addColorStop(0.58, `rgba(25,11,40,${0.2 + breathe})`);
+    g.addColorStop(1, `rgba(8,4,18,${0.7 + breathe})`);
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    // Drifting motes make the haze feel like a tactical condition, not a filter.
+    ctx.fillStyle = 'rgba(185,255,130,0.22)';
+    for (let i = 0; i < 18; i++) {
+      const x = ((i * 193.7 + this.game.time * (8 + i % 5 * 2)) % (w + 80)) - 40;
+      const y = ((i * 97.3 + Math.sin(this.game.time * 0.4 + i) * 30 + h) % h);
+      ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3), 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   _drawEdgeMarkers(ctx) {
     const g = this.game;
     const w = this.width, h = this.height;
@@ -852,12 +900,14 @@ export class Renderer {
     }
     // Samples.
     for (const p of g.pickups) { m.fillStyle = '#6ce9ff'; m.fillRect(p.x * sx - 1.5, p.y * sy - 1.5, 3, 3); }
-    // Nearby hostiles only — a simple tactical fog.
-    for (const e of g.enemies) {
-      if (!e.alive) continue;
-      if (Math.hypot(e.x - g.player.x, e.y - g.player.y) > 760) continue;
-      m.fillStyle = e.type === 'brute' ? '#ffca70' : '#ff6d59';
-      m.beginPath(); m.arc(e.x * sx, e.y * sy, e.type === 'brute' ? 2.2 : 1.35, 0, TAU); m.fill();
+    // Nearby hostiles only — and Spore Fog blacks out the tactical picture.
+    if (!g.hasModifier('sporeFog')) {
+      for (const e of g.enemies) {
+        if (!e.alive) continue;
+        if (Math.hypot(e.x - g.player.x, e.y - g.player.y) > 760) continue;
+        m.fillStyle = e.type === 'brute' ? '#ffca70' : '#ff6d59';
+        m.beginPath(); m.arc(e.x * sx, e.y * sy, e.type === 'brute' ? 2.2 : 1.35, 0, TAU); m.fill();
+      }
     }
     // Player arrow.
     const px = g.player.x * sx, py = g.player.y * sy, ang = g.player.angle;

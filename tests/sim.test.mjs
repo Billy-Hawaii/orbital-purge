@@ -6,7 +6,7 @@ import { CARDINAL_DIRECTIONS, directionFromAngle, directionFromVector } from '..
 import {
   PLAYER_DEF, ENEMY_DEFS, LZ, EXTRACTION_TIME, RESUPPLY_DELAY,
   STRATAGEMS, ROCKS, ORBITAL_DELAY, ORBITAL_UNIT_DAMAGE,
-  ACTION_TIMERS, WEAPON_DEFS,
+  ACTION_TIMERS, WEAPON_DEFS, MISSIONS, DIFFICULTIES, PERKS, RANKS, rankForXp,
 } from '../src/config.js';
 
 function quietGame(seed = 12345) {
@@ -478,4 +478,96 @@ test('gore system: heavy kills gib into generated VFX, leave blood decals, and p
   const bug3 = g3.spawnEnemy('spitter', g3.player.x + 120, g3.player.y);
   g3._damageEnemy(bug3, 999, 'test');
   assert.ok(g3.decals.some((d) => d.kind === 'blood'));
+});
+
+test('three operations: Purge Spires, Hatch nests and Dead Drop cache recovery each unlock extraction', () => {
+  assert.deepEqual(MISSIONS.map((m) => m.id), ['purge', 'hatch', 'recovery']);
+  const purge = quietGame();
+  assert.equal(purge.mission.id, 'purge');
+  assert.equal(purge.spires.length, 3);
+  assert.ok(purge.spires.every((s) => s.kind === 'spire' && s.hp === 420 && s.maxHp === 420 && s.alive));
+
+  const hatch = new Game({ seed: 9, missionId: 'hatch' });
+  hatch.enemies = []; hatch.waveTimer = 9999;
+  assert.equal(hatch.spires.length, 4);
+  assert.ok(hatch.spires.every((s) => s.kind === 'nest' && s.hp === 150));
+  assert.equal(hatch.extraction.available, false);
+  for (const nest of hatch.spires) hatch._damageSpire(nest, 999, 'test');
+  assert.ok(hatch.spires.every((s) => !s.alive));
+  assert.equal(hatch.extraction.available, true, 'last nest should unlock extraction');
+  const nestEvents = hatch.drainEvents();
+  assert.ok(nestEvents.some((e) => e.type === 'spireDestroyed' && e.objectiveKind === 'nest'));
+  assert.ok(nestEvents.some((e) => e.type === 'extractionAvailable'));
+
+  const recovery = new Game({ seed: 9, missionId: 'recovery' });
+  recovery.enemies = []; recovery.waveTimer = 9999;
+  assert.equal(recovery.spires.length, 4);
+  assert.ok(recovery.spires.every((s) => s.kind === 'cache' && s.hp === 1));
+  assert.equal(recovery.extraction.available, false);
+  const cache = recovery.spires[0];
+  assert.equal(recovery._blocked(cache.x, cache.y, 12), false, 'cache is a walk-over pickup, not a wall');
+  for (const c of recovery.spires) {
+    recovery.player.x = c.x; recovery.player.y = c.y;
+    recovery.step(1 / 60);
+    assert.equal(c.alive, false, `${c.name} should be collected on contact`);
+  }
+  assert.equal(recovery.stats.samples, 4, 'each cache counts as a recovered sample');
+  assert.equal(recovery.extraction.available, true, 'last cache should unlock extraction');
+  assert.ok(recovery.drainEvents().some((e) => e.type === 'cacheCollected'));
+});
+
+test('mission conditions alter the fight: ironhide health, jammer cooldowns, dry-vault reserves and frenzy tempo', () => {
+  const base = new Game({ seed: 1 });
+  base.enemies = []; base.waveTimer = 9999;
+  const ironhide = new Game({ seed: 1, modifiers: ['ironhide'] });
+  ironhide.enemies = []; ironhide.waveTimer = 9999;
+  const baseBug = base.spawnEnemy('skitter', 900, 900);
+  const ironBug = ironhide.spawnEnemy('skitter', 900, 900);
+  assert.equal(baseBug.maxHp, 26);
+  assert.ok(ironBug.maxHp > baseBug.maxHp, 'Ironhide Shells raises Brood health');
+
+  input(base, ['up', 'right', 'down']);
+  assert.equal(base.targeting.type, 'orbital');
+  base.callOrbital(800, 900);
+  const jammer = new Game({ seed: 1, modifiers: ['jammer'] });
+  jammer.enemies = []; jammer.waveTimer = 9999;
+  input(jammer, ['up', 'right', 'down']);
+  jammer.callOrbital(800, 900);
+  assert.ok(jammer.stratagemCd.orbital > base.stratagemCd.orbital * 1.3, 'Orbital Static stretches cooldowns');
+
+  const dry = new Game({ seed: 1, modifiers: ['scarcity'] });
+  assert.equal(dry.player.reserve, Math.floor(WEAPON_DEFS.rifle.reserveMax * 0.75));
+  const freshStandard = new Game({ seed: 1 });
+  const frenzy = new Game({ seed: 1, modifiers: ['frenzy'] });
+  assert.ok(frenzy.waveTimer < freshStandard.waveTimer, 'Frenzied Brood brings the first wave sooner');
+  const fog = new Game({ seed: 1, modifiers: ['sporeFog'] });
+  assert.equal(fog.hasModifier('sporeFog'), true);
+});
+
+test('difficulty tiers, starting weapon, boosters and Vanguard rank thresholds work', () => {
+  assert.deepEqual(DIFFICULTIES.map((d) => d.id), ['recruit', 'standard', 'veteran', 'legend']);
+  const standard = new Game({ seed: 3, difficultyId: 'standard' });
+  const veteran = new Game({ seed: 3, difficultyId: 'veteran' });
+  assert.ok(veteran.enemies[0].maxHp > standard.enemies[0].maxHp);
+  assert.ok(veteran.difficulty.xpMult > standard.difficulty.xpMult);
+  assert.ok(standard.waveTimer > veteran.waveTimer);
+
+  const medic = new Game({ seed: 3, perkId: 'fieldMedic', weaponId: 'grinder' });
+  assert.equal(medic.player.maxHp, PLAYER_DEF.maxHp + 15);
+  assert.equal(medic.player.hp, medic.player.maxHp);
+  assert.equal(medic.player.stims, PLAYER_DEF.startStims + 1);
+  assert.equal(medic.player.weapon, 'grinder');
+  assert.equal(medic.player.ammo, WEAPON_DEFS.grinder.magSize);
+  assert.equal(medic.player.reserve, WEAPON_DEFS.grinder.reserveMax);
+  assert.ok(PERKS.butcher && PERKS.fleetfoot && PERKS.scavenger);
+  const fleet = new Game({ seed: 3, perkId: 'fleetfoot' });
+  assert.ok(fleet.player.speedMult > 1);
+  fleet.dash(1, 0);
+  assert.ok(fleet.player.dashCooldown < PLAYER_DEF.dashCooldown, 'Fleetfoot shortens dash recharge');
+
+  assert.equal(rankForXp(0).title, RANKS[0].title);
+  assert.equal(rankForXp(119).level, 1);
+  assert.equal(rankForXp(120).level, 2);
+  assert.equal(rankForXp(320).level, 3);
+  assert.equal(rankForXp(1100).level, 5);
 });

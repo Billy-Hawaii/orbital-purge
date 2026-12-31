@@ -1,6 +1,6 @@
 {
   "name": "orbital-purge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "ORBITAL PURGE — an original-IP top-down pixel extraction shooter inspired by Helldivers.",

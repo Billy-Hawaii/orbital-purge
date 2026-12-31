@@ -3,7 +3,7 @@
 **HIVE PROTOCOL // SECTOR 7G**  
 *Drop. Purge. Extract.*
 
-An original-IP, top-down **twin-stick extraction shooter** built for the browser and packed into Ember. One Vanguard trooper drops into a toxic canyon, burns out three Brood Spires, survives the escalating swarm, and calls a dropship home. The loop is inspired by Helldivers; the setting, faction names, sprites, UI and rules are original.
+An original-IP, top-down **twin-stick extraction shooter** built for the browser and packed into Ember. One Vanguard trooper deploys into a toxic canyon, picks an operation and loadout, breaks the Brood's hold, survives the escalating swarm, and calls a dropship home. The loop is inspired by Helldivers; the setting, faction names, sprites, UI and rules are original.
 
 **Play the live Ember build:** <https://47.79.253.61.nip.io/play/orbital-purge>  
 **Source:** <https://github.com/Billy-Hawaii/orbital-purge>
@@ -17,9 +17,10 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Canvas 2D** at 60 Hz deterministic simulation, `1 / 60 s` fixed timestep, 2400 × 1700 world, no game framework and no server state.
 - **Controls:** WASD + mouse twin-stick combat, quick dash, a three-weapon arsenal, reload, frags, stims, and arrow-key stratagem codes.
 - **Three original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, and telegraphed charging **Brutes**.
-- **Three destructible Brood Spires**, each with 420 HP. Each destroyed Spire drops a sample, releases defenders, raises ambient pressure and moves the mission forward.
+- **Three operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each) and **Dead Drop** (recover 4 walk-over data caches). Each is a different objective loop on the same procedural canyon.
+- **Campaign Director (latest):** deployment board with 3 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.
 - **Three stratagems:** Orbital Lance, Resupply and the mission-gated Extraction dropship.
-- **A full extraction beat:** all Spires down → enter `↑ ↑ ↓ ↓` → survive the 22-second inbound countdown → stand in the green landing ring to board.
+- **A full extraction beat:** clear the operation's primary objectives → enter `↑ ↑ ↓ ↓` → survive the 22-second inbound countdown → stand in the green landing ring to board.
 - **Friendly fire:** your own Orbital Lance and frags hurt you. Dash gives a brief i-frame window for dodging acid, bites and your own bad targeting.
 - **Complete shell:** title poster, field manual, tactical minimap, pixel HUD, pause, victory/defeat after-action report, rematch and synthesized Web Audio.
 - **Directional character art:** the Vanguard and all three Brood NPCs have north / south / east / west stills and generated 9-frame walk loops. The trooper faces the cursor; enemies face their target/facing.
@@ -36,7 +37,45 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 
 ![Carnage update in the live build — Ripper shotgun, gore bursts, blood decals and red screen feedback](captures/carnage.png)
 
-## Mission loop
+![Campaign Director deployment board — pick operation, threat, conditions, weapon and Vanguard booster](captures/deployment.png)
+
+![Hatch Cull in the live build — four nests, Veteran threat and Ironhide condition](captures/hatch-cull.png)
+
+## Campaign Director — operations, loadouts and progression
+
+**Begin Drop** opens the Operation Board before every deployment. The default selection is Purge Protocol / Standard / Pulse Rifle / Field Standard, so the original drop is still one click away.
+
+| Operation | Objective | Base XP |
+| --- | --- | ---: |
+| **PURGE PROTOCOL** | Destroy 3 Brood Spires. Each 420 HP structure drops a sample and releases a 5-bug defender pack. | 100 |
+| **HATCH CULL** | Burn 4 egg nests (150 HP each). Each nest cracks for a lighter 2-Skitter + 1-Spitter pack. | 110 |
+| **DEAD DROP** | Walk over 4 data caches scattered around the valley. Caches are non-solid; each also counts as a recovered sample. | 120 |
+
+**Threat tiers** scale enemy health, enemy damage, wave tempo, wave pack size and XP. **Recruit** is 0.75× XP, 0.85× HP, 0.8× damage and 1.15× wave interval. **Standard** is the baseline. **Veteran** is 1.5× XP, 1.25× HP, 1.2× damage, 0.8× interval and +1 enemy per wave. **Legend** is 2× XP, 1.5× HP, 1.35× damage, 0.68× interval and +2 enemies per wave.
+
+Pick **up to two tactical conditions**:
+
+| Condition | Effect |
+| --- | --- |
+| **FRENZIED BROOD** | Ambient waves arrive 25% sooner and bring +1 Skitter. |
+| **IRONHIDE SHELLS** | All Brood have +25% health. |
+| **ORBITAL STATIC** | Orbital Lance and Resupply cooldowns +35%. |
+| **SPORE FOG** | A thick purple haze and drifting spores limit visibility; nearby-hostile dots disappear from the minimap. |
+| **DRY VAULTS** | Start every weapon with 25% less reserve ammo. Resupply still refills all three completely. |
+
+**Loadout:** choose the VK-7 Pulse Rifle, MK-2 Ripper or M-90 Grinder as the weapon in hand when the pod lands (all three remain switchable). Choose one Vanguard booster:
+
+| Booster | Unlock | Effect |
+| --- | --- | --- |
+| **FIELD STANDARD** | Rank 1 — Cadet | No modifier; clean baseline. |
+| **BUTCHER** | Rank 2 — Vanguard | +35% gib chance. |
+| **FLEETFOOT** | Rank 2 — Vanguard | Dash cooldown −25%, move speed +5%. |
+| **FIELD MEDIC** | Rank 2 — Vanguard | +1 starting stim, +15 maximum HP. |
+| **SCAVENGER** | Rank 3 — Sergeant | Enemy sample drop chance +50%. |
+
+Ranks are **Cadet** 0 XP → **Vanguard** 120 → **Sergeant** 320 → **Specter** 650 → **Purger** 1,100. A successful extraction awards `mission base XP × threat multiplier × (1 + 0.15 per condition) + 5 XP per sample`; a failed drop still banks 30% of base mission XP. Progress is stored in `localStorage` under `orbital-purge-profile-v2` and is displayed on the board and after-action report. It is local to that browser/Electron profile — there are no accounts or cloud saves.
+
+## Mission loop — Purge Protocol (default)
 
 1. **Drop** at the landing pad in the south of Sector 7G with the full three-weapon loadout, 2 stims and 3 frags.
 2. **Close on a Brood Spire.** Guards idle around each objective and wake when you approach or fire. Ambient wave spawns start after a short grace period.
@@ -64,9 +103,9 @@ Samples from Brutes and Spires are optional score. The HUD/minimap keeps the rem
 | **Right mouse / Esc** | Cancel Orbital targeting / pause the mission |
 | **P / Esc** | Pause or resume |
 | **M** | Toggle all audio |
-| **Enter** on title | Same as Begin Drop |
+| **Enter** on title / operation board | Open the Operation Board / launch the selected drop |
 
-`Esc` while paused returns to play; the pause dialog also has Field Manual, Restart Drop and Abort to Menu. The manual is available from the title and pause screens.
+`Esc` while paused returns to play; the pause dialog also has Field Manual, Restart Drop and Abort to Menu. The manual is available from the title and pause screens. `Esc` on the operation board goes back to the title; Enter there launches the selected loadout.
 
 ## Weapons
 
@@ -96,9 +135,9 @@ Codes are read as the latest arrow inputs and fire immediately on a complete suf
 
 | Stratagem | Code | Cost / lock | Effect |
 | --- | --- | --- | --- |
-| **ORBITAL LANCE** | `↑ → ↓` | 18 s cooldown; armed after code entry, cooldown starts on confirmation | A 1.0 s delayed, 108 px-radius strike for 190 damage to enemies and 125 to Spires. **42 self-damage** inside the ring. |
+| **ORBITAL LANCE** | `↑ → ↓` | 18 s cooldown; armed after code entry, cooldown starts on confirmation | A 1.0 s delayed, 108 px-radius strike for 190 damage to enemies and 125 to Spires/nests (caches are immune and handled by walking over them). **42 self-damage** inside the ring. |
 | **RESUPPLY** | `↓ ↓ ↑ →` | 30 s cooldown | Canister lands on your position after 0.85 s; refills the current magazine and reserve to 24 / 144, adds +1 stim and +1 frag (capped at 3 each), and clears a reload. |
-| **EXTRACTION** | `↑ ↑ ↓ ↓` | Locked until 3 / 3 Spires are destroyed; one call per mission | Starts a 22 s dropship countdown at the original landing ring. All living enemies are alerted and waves arrive quicker. |
+| **EXTRACTION** | `↑ ↑ ↓ ↓` | Locked until all primary objectives are cleared; one call per mission | Starts a 22 s dropship countdown at the original landing ring. All living enemies are alerted and waves arrive quicker. |
 
 The right-hand uplink shows each icon, code, status (`READY`, cooldown seconds, `LOCKED`, `INBOUND`, `TARGETING`, `ON STATION`) and the current four-slot input buffer.
 
@@ -112,7 +151,7 @@ The right-hand uplink shows each icon, code, status (`READY`, cooldown seconds, 
 
 The map also has 15 solid boulders, 14 glowing spore pods for cover/landmarking, the drop pod, supply pods, sample crystals and the extraction dropship. Rocks are circular solid obstacles for movement and bullets; Spires are solid, targetable objectives. Terrain is a procedural canyon map with toxic rills, trails, rim lighting and seeded grit.
 
-Waves scale with destroyed Spires: 2–7 Skitters per wave with Spitters/Brutes mixed in, 6.6 s base interval falling to 2.5 s. During extraction the wave timer is compressed further. Spire destruction also spawns an immediate five-bug defender pack. The enemy cap is 68.
+Waves scale with cleared objectives: 2–7 Skitters per wave on Standard with Spitters/Brutes mixed in, 6.6 s base interval falling to 2.5 s; Veteran/Legend add +1/+2 enemies per wave and shorten the interval, while Frenzied Brood adds another Skitter and 25% faster arrivals. During extraction the wave timer is compressed further. Spires pop a 5-bug defender pack (4 Skitters + Brute), nests a 3-bug pack (2 Skitters + Spitter), and caches are collected on contact. The enemy cap is 68; base enemy stats in the table above are Standard values, scaled by difficulty and Ironhide.
 
 ## Project layout
 
@@ -143,7 +182,7 @@ orbital-purge/
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           18 Node unit tests
+  tests/sim.test.mjs           21 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -311,15 +350,16 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 18 deterministic Node tests
+npm test --prefix orbital-purge          # 21 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 18 / 18 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute behaviour, VFX triggers, friendly fire, all three stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. The two new carnage tests cover the three-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, switching/cycle and reload cancellation) and gore (orbital gib, generated gore/blood VFX, crimson sparks, persistent decals, player bleed).
-- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads the base sprites, all four VFX sheets (orbital 13, ichor 8, gore 9, blood 12 frames), the 96 px blood-pool decal and all four 10 × 12 combat atlases (idle/walk, attack, defend). It plays through movement, dash, rifle, reload, stim, frag, Orbital Lance (cluster kills, gore VFX, decals, gib stats), Resupply, real arrow-code Extraction and victory; rematch; real `1` / `2` / `3` presses switch rifle → Ripper (7/42, `SPREAD`, generated icon) → Grinder (80/320, `HEAVY`) → rifle; pause/manual (weapon notes included)/resume/mute. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
+- **Unit suite — 21 / 21 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute behaviour, VFX triggers, friendly fire, all three stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. The carnage tests cover the three-gun arsenal (separate ammo, 7-pellet Ripper, faster Grinder, switching/cycle and reload cancellation) and gore (orbital gib, generated gore/blood VFX, crimson sparks, persistent decals, player bleed). Three Campaign Director tests cover all three mission objective loops, walk-over cache behavior, Ironhide/jammer/Dry Vaults/frenzy effects, threat-tier HP/damage/tempo scaling, starting weapons, all boosters and rank thresholds.
+- **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads the base sprites, all four VFX sheets (orbital 13, ichor 8, gore 9, blood 12 frames), the 96 px blood-pool decal and all four 10 × 12 combat atlases (idle/walk, attack, defend). It opens the Operation Board, checks 3 operations / 4 threat tiers / 3 starting weapons / 5 boosters, then launches the default contract. It plays through movement, dash, rifle, reload, stim, frag, Orbital Lance (cluster kills, gore VFX, decals, gib stats), Resupply, real arrow-code Extraction and victory; rematch; real `1` / `2` / `3` presses switch rifle → Ripper (7/42, `SPREAD`, generated icon) → Grinder (80/320, `HEAVY`) → rifle; pause/manual/resume/mute. It then verifies persistent Vanguard XP and wins, raises the test profile to rank 2, selects Hatch Cull + Veteran + Ironhide + Grinder + Field Medic, launches, and confirms 4 nests, 115 max HP, 3 stims, 4 objective pips and the Hatch Cull HUD. Firing sets attack timers and dash sets defend timers. No console errors or page exceptions.
 - **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:33–2:19**, killing 134–218 hostiles with 59–165 damage taken. The carnage RNG changes sample drops slightly; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (carnage build, revision 7).** The published `/play/orbital-purge` page was loaded in headless Chrome at 1440 × 900. It loaded `gore-burst` (9 frames, sheet 681 px wide), `blood-spurt` (12 frames, 512 px wide) and the 96 px blood-pool decal; all four directional/action combat atlases remained intact. Real `2` / `3` presses switched the live HUD to MK-2 RIPPER (7 / 42, generated icon, SPREAD) and M-90 GRINDER (80 / 320, 64 px icon, HEAVY). A staged live overload kill registered **9 gibs**, **19 persistent decals**, and both generated gore + blood VFX with the player at 93 HP and the red hit vignette visible. No page exceptions or console errors. Screenshot: [`captures/orbital-purge/carnage.png`](captures/carnage.png).
+- **Live Ember check (Campaign Director, revision 8).** The published `/play/orbital-purge` page was loaded in a fresh headless-Chrome profile at 1440 × 900. It booted the new bundle with a clean Cadet profile and opened the Operation Board from **Begin Drop**: 3 missions, 4 difficulty tiers, 5 boosters. It selected Hatch Cull + Veteran + Ironhide Shells + M-90 Grinder and deployed; the live game reported mission `hatch`, 4 nest objectives, `4 NESTS REMAIN`, 4 pips, Veteran, `ironhide`, active weapon Grinder and no errors. A staged Dead Drop + Spore Fog deployment reported 4 cache objectives and `4 CACHES REMAIN`. Screenshot: [`captures/deployment.png`](captures/deployment.png) and [`captures/hatch-cull.png`](captures/hatch-cull.png).
+- **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
 
@@ -352,7 +392,7 @@ The same standalone game also runs offline as a native Electron desktop window.
 
 | Target | Build command (on that OS) | Output |
 | --- | --- | --- |
-| Windows x64 | `npm run dist:win --prefix orbital-purge` | `dist-desktop/ORBITAL-PURGE-0.1.0-win-x64.exe` + `.zip` |
+| Windows x64 | `npm run dist:win --prefix orbital-purge` | `dist-desktop/ORBITAL-PURGE-0.2.0-win-x64.exe` + `.zip` |
 | macOS x64 + arm64 | `npm run dist:mac --prefix orbital-purge` | `.dmg` + `.zip` for both architectures |
 | Linux x64 | `npm run dist:linux --prefix orbital-purge` | `.AppImage` + `.tar.gz` |
 
@@ -365,9 +405,10 @@ The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 - top-down solo twin-stick combat against alien bugs, friendly fire, and drops into a hostile sector — [Helldivers on Wikipedia](https://en.wikipedia.org/wiki/Helldivers);
 - a two-step stratagem flow: arrow authorization sequence first, then a targeted call — [Destructoid's Helldivers review](https://www.destructoid.com/reviews/review-hell-divers/) describes the arrow-code then beacon-throw pattern;
 - escalating bug pressure and a timed extraction under a final swarm — [Helldivers wiki.gg enemy notes](https://helldivers.wiki.gg/wiki/Helldivers_1:Enemies) and stratagem reference snippets (Fandom returned HTTP 403 during research; no content was copied from it).
+- the Campaign Director pass read the [Helldivers Wiki home](https://helldivers.wiki.gg/), [Missions](https://helldivers.wiki.gg/wiki/Missions) and associated mechanic lists for high-level ideas (mission variety, modifiers, loadout choice and progression). ORBITAL PURGE implements original operations (Purge Protocol / Hatch Cull / Dead Drop), its own conditions, ranks, booster names and numbers; no wiki text, icons, stats, names or media were copied.
 
 **Nothing from Helldivers is reused.** No Super Earth/Terminids/SEAF names, logos, armour designs, stratagem names, icons, maps, sounds, music or lifted text. ORBITAL PURGE uses its own Vanguard Orbital Corps, Hive Protocol, Sector 7G, Brood Spires, Skitter/Spitter/Brute taxonomy, codes, sprites, low-detail PixelLab key art and synthesized sounds. Reference reading was for design understanding only.
 
 ## Prototype scope
 
-One hand-tuned mission on one procedurally textured map, solo play only, keyboard/mouse only. No progression economy, upgrade tree, user accounts, touch controls or gamepad mapping. Samples and accuracy are recorded for the after-action report but not persisted after a rematch. The current focus is a polished, verifiable 2–4 minute action loop with enough threat to make extraction tense and enough friendly-fire/system depth to feel like its own thing.
+Three operations on one procedurally textured map, solo play only, keyboard/mouse only. Local Vanguard progression, four threat tiers, tactical conditions, starting-weapon choice and five boosters are implemented; progression is stored per browser/Electron profile, not in accounts or the cloud. Online co-op, additional enemy species, new support weapons/turrets, cloud saves, touch controls and gamepad mapping remain future work. Samples and accuracy are recorded for the after-action report.
