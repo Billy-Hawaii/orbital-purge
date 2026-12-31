@@ -1,0 +1,641 @@
+{
+  "name": "ORBITAL PURGE Expansion art pass",
+  "startedAt": "2026-12-31T10:21:41.166Z",
+  "spec": "orbital-purge/tools/pixellab-expansion.mjs",
+  "balance": {
+    "previousBalance": null,
+    "startingGenerations": 1046.654069337044,
+    "lastSeenGenerations": 1022.654069337044,
+    "spent": 24,
+    "checkedAt": "2026-12-31T10:24:37.278Z"
+  },
+  "assets": {
+    "ground-canyon": {
+      "title": "Basalt Canyon ground tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/tiles/ground-canyon.png",
+      "files": [
+        {
+          "file": "expansion/tiles/ground-canyon.png",
+          "bytes": 4773,
+          "sha256": "51685eb919dbf4dd32835820cd19eb19de0d55f443c2ff1cf642b9434e35fcc7",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:21:48.626Z",
+      "seed": 68001,
+      "prompt": "Seamless tileable top-down pixel art terrain swatch, full-bleed 64x64, dark slate-purple and cold teal basalt stone with sparse mossy green cracks and faint violet mineral veins, low contrast, no objects, no characters, no text, no border, flat shading."
+    },
+    "ground-ash": {
+      "title": "Ash Verge ground tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/tiles/ground-ash.png",
+      "files": [
+        {
+          "file": "expansion/tiles/ground-ash.png",
+          "bytes": 5211,
+          "sha256": "ef6f770d1186fb97a70aecdf5dec4684b7037bca926b803144d556178cd19a43",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:21:55.836Z",
+      "seed": 68002,
+      "prompt": "Seamless tileable top-down pixel art terrain swatch, full-bleed 64x64, warm rust-umber ash flats with charcoal soot patches and thin orange ember cracks, low contrast, no objects, no characters, no text, no border, flat shading."
+    },
+    "ground-volcanic": {
+      "title": "Basalt Caldera ground tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/tiles/ground-volcanic.png",
+      "files": [
+        {
+          "file": "expansion/tiles/ground-volcanic.png",
+          "bytes": 4533,
+          "sha256": "c3d5a51f219c4a0878038b4f1661c2321bf550cbb512563e5dce2c699cac6115",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:22:05.012Z",
+      "seed": 68003,
+      "prompt": "Seamless tileable top-down pixel art terrain swatch, full-bleed 64x64, dark scorched obsidian and deep red-brown basalt with glowing orange magma seams, low contrast, no objects, no characters, no text, no border, flat shading."
+    },
+    "ground-highlands": {
+      "title": "Stonewatch Highlands ground tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/tiles/ground-highlands.png",
+      "files": [
+        {
+          "file": "expansion/tiles/ground-highlands.png",
+          "bytes": 5508,
+          "sha256": "a3d4bdad0b62d08198fcd35bf0e1812784607bc3f83d93f191fe25e92894c935",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:22:11.882Z",
+      "seed": 68004,
+      "prompt": "Seamless tileable top-down pixel art terrain swatch, full-bleed 64x64, pale grey-tan weathered mountain stone with muted moss and dusty cracks, low contrast, no objects, no characters, no text, no border, flat shading."
+    },
+    "ground-tundra": {
+      "title": "Cobalt Frost ground tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/tiles/ground-tundra.png",
+      "files": [
+        {
+          "file": "expansion/tiles/ground-tundra.png",
+          "bytes": 6105,
+          "sha256": "add3197f8b57c3d28c4970cf2e5fac7714ca775bd2282a78888dc82f7320da32",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:22:18.396Z",
+      "seed": 68005,
+      "prompt": "Seamless tileable top-down pixel art terrain swatch, full-bleed 64x64, dark cobalt-blue frozen ground with pale cyan frost veins and scattered snow grains, low contrast, no objects, no characters, no text, no border, flat shading."
+    },
+    "ground-jungle": {
+      "title": "Verdant Mire ground tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/tiles/ground-jungle.png",
+      "files": [
+        {
+          "file": "expansion/tiles/ground-jungle.png",
+          "bytes": 4929,
+          "sha256": "55966641c54705ae510b2af4cbe78e9d30e7d387f0c5506158aea00ce49de254",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:22:25.643Z",
+      "seed": 68006,
+      "prompt": "Seamless tileable top-down pixel art terrain swatch, full-bleed 64x64, deep matte moss-green and dark fern-brown earth with round spore spots and muddy teal puddles, low contrast, no objects, no characters, no text, no border, flat shading."
+    },
+    "prop-canyon-cairn": {
+      "title": "Canyon basalt cairn",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/props/canyon-cairn.png",
+      "files": [
+        {
+          "file": "expansion/props/canyon-cairn.png",
+          "bytes": 3020,
+          "sha256": "2e2eaf8a102357a0d4f3ebb3b31d72b39fc6d5c632e0e5766754c02763964178",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:22:32.696Z",
+      "seed": 68101,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A small stack of slate-purple basalt shards with teal moss growing in the cracks and a faint violet mineral glint."
+    },
+    "prop-ash-reef": {
+      "title": "Ash Verge cinder reef",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/props/ash-reef.png",
+      "files": [
+        {
+          "file": "expansion/props/ash-reef.png",
+          "bytes": 1570,
+          "sha256": "ecca88fa77d23b07e27a716aa9004720de8e33b4bea13fa318c975abe3efdc5e",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:22:39.765Z",
+      "seed": 68102,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A jagged rust-orange cinder outcrop with charcoal crust, one glowing ember crack, and a small buried metal scrap plate."
+    },
+    "prop-volcanic": {
+      "title": "Caldera magma crystal",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/props/volcanic-crystal.png",
+      "files": [
+        {
+          "file": "expansion/props/volcanic-crystal.png",
+          "bytes": 2854,
+          "sha256": "cc73af907141948f40a7980a164f06929d1b62fb3bf0cc051e74d9f74553e83c",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:22:48.754Z",
+      "seed": 68103,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A cluster of black obsidian shards with bright molten-orange cores and glowing ember flecks around the base."
+    },
+    "prop-highlands": {
+      "title": "Highlands standing stone",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/props/highlands-stone.png",
+      "files": [
+        {
+          "file": "expansion/props/highlands-stone.png",
+          "bytes": 2300,
+          "sha256": "7258cf36b0dc128bc0598e8910f6359bdda58c84bb2ba2da691e6bfaeb5aa4a9",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:22:55.872Z",
+      "seed": 68104,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A weathered pale-grey standing stone with chipped corners, lichen patches and a shallow orange survey scratch."
+    },
+    "prop-tundra": {
+      "title": "Tundra frost spire",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/props/tundra-spire.png",
+      "files": [
+        {
+          "file": "expansion/props/tundra-spire.png",
+          "bytes": 2974,
+          "sha256": "aa5cb9092330eb16e3a991f0ea71965a414ece5869df858a0788b375a96efc23",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:23:02.104Z",
+      "seed": 68105,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A low cluster of pale blue crystal ice blades with white snow caps and deep navy shadows."
+    },
+    "prop-jungle": {
+      "title": "Verdant Mire brood fern",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/props/jungle-fern.png",
+      "files": [
+        {
+          "file": "expansion/props/jungle-fern.png",
+          "bytes": 4857,
+          "sha256": "f651beb057fcab362589810bfe114f836e2ded2c5044db239a84bffd5ded4856",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:23:09.405Z",
+      "seed": 68106,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A fat tropical fern rosette with glossy green fronds and a cluster of two small lime-green spore bulbs at its center."
+    },
+    "hazard-geyser": {
+      "title": "Thermal Vent prop",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/hazards/thermal-vent.png",
+      "files": [
+        {
+          "file": "expansion/hazards/thermal-vent.png",
+          "bytes": 10708,
+          "sha256": "29f85260256db4b48944d906dcddc1b2c01b357e62c494fbe67ffd3fbb5bf942",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:23:17.642Z",
+      "seed": 68201,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A circular top-down thermal geyser vent: cracked charcoal-orange rock basin with a bright molten-orange center, small rising sparks and thick orange rim, no ring frame outside the vent."
+    },
+    "hazard-cryo": {
+      "title": "Cryo Seam prop",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/hazards/cryo-seam.png",
+      "files": [
+        {
+          "file": "expansion/hazards/cryo-seam.png",
+          "bytes": 9158,
+          "sha256": "bc8fcf05d93138646ff94f67c2b0ba3a438de464f388eb304260488d9a4f0900",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:23:24.655Z",
+      "seed": 68202,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A circular top-down cryo hazard: a frozen dark-blue ground seam with bright cyan ice shards and white frost cracks, no ring frame outside the hazard."
+    },
+    "hazard-spores": {
+      "title": "Toxic Spore Bank prop",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/hazards/spore-bank.png",
+      "files": [
+        {
+          "file": "expansion/hazards/spore-bank.png",
+          "bytes": 5374,
+          "sha256": "5ea0ad569dd6a0fcdecc7472367e59f9dafd67f714e38d3a527a1e1ac2cf6e8a",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:23:32.935Z",
+      "seed": 68203,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A circular top-down toxic spore bank: a cluster of three lime-green bulbous spore sacs on dark fern leaves with pale green haze dots, no ring frame outside the cluster."
+    },
+    "poi-survey": {
+      "title": "Survey Relay sprite",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/pois/survey-relay.png",
+      "files": [
+        {
+          "file": "expansion/pois/survey-relay.png",
+          "bytes": 1827,
+          "sha256": "4d37d316ee0ecaf78efcebf73884bc5b874617a13f09f90c3537c753bc0cbc0e",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:23:39.900Z",
+      "seed": 68301,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A compact top-down field survey relay: tripod mast with a bright cyan signal lamp, small dark base plate, white-cyan accent stripes."
+    },
+    "poi-cache": {
+      "title": "Field Cache sprite",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/pois/field-cache.png",
+      "files": [
+        {
+          "file": "expansion/pois/field-cache.png",
+          "bytes": 2227,
+          "sha256": "c837d5ad49cba759b9ef5a5fedb017c8ca532913e4dcb751043f9eeb5a0e7f37",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:23:47.128Z",
+      "seed": 68302,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A top-down sealed supply crate with olive-drab plates, hazard-orange corner bands, a bright lime sample vial glowing through a small top window."
+    },
+    "poi-clutch": {
+      "title": "Brood Clutch sprite",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/pois/brood-clutch.png",
+      "files": [
+        {
+          "file": "expansion/pois/brood-clutch.png",
+          "bytes": 2853,
+          "sha256": "51001f119ad49de8ebf2bc96ec16f1802c7439aad11366a9913b5aa35a2011a2",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:23:53.820Z",
+      "seed": 68303,
+      "prompt": "Top-down pixel art game prop, chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no characters, no scenery. A top-down brood clutch: a pulsing cluster of four lime-green egg sacs wrapped in dry brown roots with a handful of yellow spores."
+    },
+    "icon-optic": {
+      "title": "Range Finder icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/icons/attachment-optic.png",
+      "files": [
+        {
+          "file": "expansion/icons/attachment-optic.png",
+          "bytes": 2115,
+          "sha256": "4301463f3016ee44dabdd678006841701926f1248f678dd4cdc9afe91813929e",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:24:00.665Z",
+      "seed": 68401,
+      "prompt": "Bold pixel art game menu icon, chunky silhouette, thick dark outline, flat shading, transparent background, centered, no text. A compact rifle optic sight with a cyan glass lens and brass adjustment knob, diagonal silhouette."
+    },
+    "icon-brake": {
+      "title": "Muzzle Brake icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/icons/attachment-brake.png",
+      "files": [
+        {
+          "file": "expansion/icons/attachment-brake.png",
+          "bytes": 2457,
+          "sha256": "6c596e509a1507bcdb9b3f459382b9838b4fb96074235e4c0fa7c39266b97383",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:24:07.953Z",
+      "seed": 68402,
+      "prompt": "Bold pixel art game menu icon, chunky silhouette, thick dark outline, flat shading, transparent background, centered, no text. A heavy steel muzzle brake compensator with three orange-rimmed side ports, diagonal silhouette."
+    },
+    "icon-match": {
+      "title": "Match Rounds icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/icons/attachment-match.png",
+      "files": [
+        {
+          "file": "expansion/icons/attachment-match.png",
+          "bytes": 1531,
+          "sha256": "549d2e6942ca2db27aa44615fcdec01b093ddde2eed7ab525f78f5bbb7b250bd",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:24:14.430Z",
+      "seed": 68403,
+      "prompt": "Bold pixel art game menu icon, chunky silhouette, thick dark outline, flat shading, transparent background, centered, no text. A single heavy rifle cartridge with a brass casing, copper bullet tip and a small orange match-ring stripe."
+    },
+    "icon-targeting": {
+      "title": "Targeting Link icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/icons/module-targeting.png",
+      "files": [
+        {
+          "file": "expansion/icons/module-targeting.png",
+          "bytes": 2081,
+          "sha256": "15bf857f07ef3867bdbda5fcf2c68950944a0902c285a45655fc7b44d7825514",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:24:21.319Z",
+      "seed": 68404,
+      "prompt": "Bold pixel art game menu icon, chunky silhouette, thick dark outline, flat shading, transparent background, centered, no text. A green radar dish and orange reticle crosshair linked by a short cyan data arc."
+    },
+    "icon-supply": {
+      "title": "Supply Rigging icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/icons/module-supply.png",
+      "files": [
+        {
+          "file": "expansion/icons/module-supply.png",
+          "bytes": 1836,
+          "sha256": "8b107c484148ccd8bb44e51cc2d9b8176f85968e52e42f209037a8926e2ed6fe",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:24:28.293Z",
+      "seed": 68405,
+      "prompt": "Bold pixel art game menu icon, chunky silhouette, thick dark outline, flat shading, transparent background, centered, no text. A military supply crate hanging from a small orange cargo hook with a lime status lamp."
+    },
+    "icon-plating": {
+      "title": "Reactive Plating icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "expansion/icons/module-plating.png",
+      "files": [
+        {
+          "file": "expansion/icons/module-plating.png",
+          "bytes": 2286,
+          "sha256": "c6e06fc9603bf6115caf4789e152e80e0c50b2f43c3c0d041cd08bf40fd59fa8",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T10:24:35.843Z",
+      "seed": 68406,
+      "prompt": "Bold pixel art game menu icon, chunky silhouette, thick dark outline, flat shading, transparent background, centered, no text. A dark steel hex armor plate with a glowing lime energy seam and two rivets."
+    }
+  },
+  "files": [
+    {
+      "file": "expansion/tiles/ground-canyon.png",
+      "bytes": 4773,
+      "sha256": "51685eb919dbf4dd32835820cd19eb19de0d55f443c2ff1cf642b9434e35fcc7",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/tiles/ground-ash.png",
+      "bytes": 5211,
+      "sha256": "ef6f770d1186fb97a70aecdf5dec4684b7037bca926b803144d556178cd19a43",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/tiles/ground-volcanic.png",
+      "bytes": 4533,
+      "sha256": "c3d5a51f219c4a0878038b4f1661c2321bf550cbb512563e5dce2c699cac6115",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/tiles/ground-highlands.png",
+      "bytes": 5508,
+      "sha256": "a3d4bdad0b62d08198fcd35bf0e1812784607bc3f83d93f191fe25e92894c935",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/tiles/ground-tundra.png",
+      "bytes": 6105,
+      "sha256": "add3197f8b57c3d28c4970cf2e5fac7714ca775bd2282a78888dc82f7320da32",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/tiles/ground-jungle.png",
+      "bytes": 4929,
+      "sha256": "55966641c54705ae510b2af4cbe78e9d30e7d387f0c5506158aea00ce49de254",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/props/canyon-cairn.png",
+      "bytes": 3020,
+      "sha256": "2e2eaf8a102357a0d4f3ebb3b31d72b39fc6d5c632e0e5766754c02763964178",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/props/ash-reef.png",
+      "bytes": 1570,
+      "sha256": "ecca88fa77d23b07e27a716aa9004720de8e33b4bea13fa318c975abe3efdc5e",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/props/volcanic-crystal.png",
+      "bytes": 2854,
+      "sha256": "cc73af907141948f40a7980a164f06929d1b62fb3bf0cc051e74d9f74553e83c",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/props/highlands-stone.png",
+      "bytes": 2300,
+      "sha256": "7258cf36b0dc128bc0598e8910f6359bdda58c84bb2ba2da691e6bfaeb5aa4a9",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/props/tundra-spire.png",
+      "bytes": 2974,
+      "sha256": "aa5cb9092330eb16e3a991f0ea71965a414ece5869df858a0788b375a96efc23",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/props/jungle-fern.png",
+      "bytes": 4857,
+      "sha256": "f651beb057fcab362589810bfe114f836e2ded2c5044db239a84bffd5ded4856",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/hazards/thermal-vent.png",
+      "bytes": 10708,
+      "sha256": "29f85260256db4b48944d906dcddc1b2c01b357e62c494fbe67ffd3fbb5bf942",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "expansion/hazards/cryo-seam.png",
+      "bytes": 9158,
+      "sha256": "bc8fcf05d93138646ff94f67c2b0ba3a438de464f388eb304260488d9a4f0900",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "expansion/hazards/spore-bank.png",
+      "bytes": 5374,
+      "sha256": "5ea0ad569dd6a0fcdecc7472367e59f9dafd67f714e38d3a527a1e1ac2cf6e8a",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "expansion/pois/survey-relay.png",
+      "bytes": 1827,
+      "sha256": "4d37d316ee0ecaf78efcebf73884bc5b874617a13f09f90c3537c753bc0cbc0e",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/pois/field-cache.png",
+      "bytes": 2227,
+      "sha256": "c837d5ad49cba759b9ef5a5fedb017c8ca532913e4dcb751043f9eeb5a0e7f37",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/pois/brood-clutch.png",
+      "bytes": 2853,
+      "sha256": "51001f119ad49de8ebf2bc96ec16f1802c7439aad11366a9913b5aa35a2011a2",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/icons/attachment-optic.png",
+      "bytes": 2115,
+      "sha256": "4301463f3016ee44dabdd678006841701926f1248f678dd4cdc9afe91813929e",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/icons/attachment-brake.png",
+      "bytes": 2457,
+      "sha256": "6c596e509a1507bcdb9b3f459382b9838b4fb96074235e4c0fa7c39266b97383",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/icons/attachment-match.png",
+      "bytes": 1531,
+      "sha256": "549d2e6942ca2db27aa44615fcdec01b093ddde2eed7ab525f78f5bbb7b250bd",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/icons/module-targeting.png",
+      "bytes": 2081,
+      "sha256": "15bf857f07ef3867bdbda5fcf2c68950944a0902c285a45655fc7b44d7825514",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/icons/module-supply.png",
+      "bytes": 1836,
+      "sha256": "8b107c484148ccd8bb44e51cc2d9b8176f85968e52e42f209037a8926e2ed6fe",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "expansion/icons/module-plating.png",
+      "bytes": 2286,
+      "sha256": "c6e06fc9603bf6115caf4789e152e80e0c50b2f43c3c0d041cd08bf40fd59fa8",
+      "width": 64,
+      "height": 64
+    }
+  ],
+  "updatedAt": "2026-12-31T10:24:37.278Z"
+}

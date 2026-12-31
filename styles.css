@@ -516,6 +516,7 @@ kbd {
 .mod-card:hover:not(:disabled) { border-color: rgba(255, 176, 87, 0.68); }
 .mod-card.is-selected, .mod-card.is-own { border-color: #b8ff59; background: rgba(38, 55, 29, 0.56); }
 .mod-card:disabled { opacity: 0.5; cursor: not-allowed; }
+.mod-icon { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; align-self: flex-start; }
 .mod-head { display: flex; flex-direction: column; gap: 3px; }
 .mod-head strong { font-family: var(--mono); font-size: 9px; letter-spacing: 0.05em; color: #fff1da; }
 .mod-head small { font-family: var(--mono); font-size: 7.5px; line-height: 1.35; letter-spacing: 0.02em; color: #b8ff59; }

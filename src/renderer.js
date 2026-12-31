@@ -292,6 +292,7 @@ export class Renderer {
     ctx.translate(-this.camera.x, -this.camera.y);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.map, 0, 0);
+    this._drawBiomeGround(ctx);
     this._drawBiomeTint(ctx);
     this._drawGround(ctx);
     this._drawDecals(ctx);
@@ -340,6 +341,23 @@ export class Renderer {
     ctx.restore();
   }
 
+  _drawBiomeGround(ctx) {
+    const g = this.game;
+    const key = {
+      canyon: 'groundCanyon', ash: 'groundAsh', volcanic: 'groundVolcanic',
+      highlands: 'groundHighlands', tundra: 'groundTundra', jungle: 'groundJungle',
+    }[g.biomeDef.id] || 'groundCanyon';
+    const img = this.assets[key];
+    if (!img) return;
+    const pattern = ctx.createPattern(img, 'repeat');
+    if (!pattern) return;
+    ctx.save();
+    ctx.globalAlpha = 0.34;
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, this.worldW, this.worldH);
+    ctx.restore();
+  }
+
   _drawDecals(ctx) {
     const g = this.game;
     for (const d of g.decals || []) {
@@ -366,8 +384,9 @@ export class Renderer {
 
   _drawWorld(ctx) {
     const g = this.game, a = this.assets;
-    // Low ground cover first.
-    for (const d of this.game.world.decor) this._sprite(ctx, a.sporePod, d.x, d.y, d.size, 0.86);
+    // Low ground cover first — biome-specific PixelLab props replace the old generic pod.
+    const propKey = { canyon: 'propCanyon', ash: 'propAsh', volcanic: 'propVolcanic', highlands: 'propHighlands', tundra: 'propTundra', jungle: 'propJungle' }[g.biomeDef.id];
+    for (const d of this.game.world.decor) this._sprite(ctx, this.assets[propKey] || a.sporePod, d.x, d.y, d.size * 1.52, 0.9);
 
     // Charge telegraph under everything else so the brute itself stays readable.
     for (const e of g.enemies) {
@@ -558,10 +577,7 @@ export class Renderer {
       ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
       ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius, 0, TAU); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#18252d'; ctx.beginPath(); ctx.arc(poi.x, poi.y, 15, 0, TAU); ctx.fill();
-      ctx.strokeStyle = '#6ce9ff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#6ce9ff'; ctx.fillRect(poi.x - 2, poi.y - 31, 4, 22);
-      ctx.beginPath(); ctx.arc(poi.x, poi.y - 32, 4, 0, TAU); ctx.fill();
+      this._sprite(ctx, this.assets.poiSurvey || this.assets.supplyPod, poi.x, poi.y, 62, 0.96);
       if (poi.progress > 0) {
         ctx.strokeStyle = '#b8ff59'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius + 7, -Math.PI / 2, -Math.PI / 2 + TAU * poi.progress); ctx.stroke();
@@ -577,7 +593,7 @@ export class Renderer {
       glow.addColorStop(0, 'rgba(184,255,89,0.25)'); glow.addColorStop(1, 'rgba(184,255,89,0)');
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(poi.x, poi.y, 38, 0, TAU); ctx.fill();
       ctx.restore();
-      this._sprite(ctx, this.assets.supplyPod, poi.x, poi.y, 54, 0.9);
+      this._sprite(ctx, this.assets.poiCache || this.assets.supplyPod, poi.x, poi.y, 60, 0.96);
       ctx.save();
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
       ctx.fillStyle = '#d7ffad'; ctx.fillText('FIELD CACHE', poi.x, poi.y - 40);
@@ -590,10 +606,10 @@ export class Renderer {
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius + 24, 0, TAU); ctx.fill();
       ctx.restore();
       this._shadow(ctx, poi.x, poi.y + 13, poi.radius * 0.9, poi.radius * 0.4);
-      this._sprite(ctx, this.assets.sporePod, poi.x, poi.y, 64);
+      this._sprite(ctx, this.assets.poiClutch || this.assets.sporePod, poi.x, poi.y, 64);
       if (poi.hitFlash > 0) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.75, poi.hitFlash * 5);
-        this._sprite(ctx, this.assets.sporePod, poi.x, poi.y, 64); ctx.restore();
+        this._sprite(ctx, this.assets.poiClutch || this.assets.sporePod, poi.x, poi.y, 64); ctx.restore();
       }
       this._bar(ctx, poi.x, poi.y - 47, 56, 5, Math.max(0, poi.hp / poi.maxHp), '#b8ff59');
       ctx.save();
@@ -609,6 +625,8 @@ export class Renderer {
       const def = h.def;
       if (!def) continue;
       ctx.save();
+      const artKey = { geyser: 'hazardGeyser', cryo: 'hazardCryo', spores: 'hazardSpores' }[h.kind];
+      if (artKey && this.assets[artKey]) this._sprite(ctx, this.assets[artKey], h.x, h.y, h.radius * 1.7, h.active ? 1 : 0.72);
       ctx.beginPath(); ctx.arc(h.x, h.y, h.radius, 0, TAU); ctx.fillStyle = def.color;
       ctx.globalAlpha = h.active ? 0.22 : h.warning ? 0.09 : 0.035; ctx.fill();
       ctx.globalAlpha = h.active ? 0.9 : h.warning ? 0.65 : 0.28;

@@ -72,7 +72,7 @@ The live build (Ember rev14) already has four operations, four weapons, three ar
 4. **POIs/landmarks:** optional survey relay, field cache, brood clutch, rescue pod; extraction zone and destructible props matched to biome/layout/difficulty.
 5. **Loadout depth:** selectable stratagem loadout (e.g. 4 slots from an expanded pool), secondary weapon, attachments and module-based bonuses.
 6. **Local war layer:** planet map → biome/layout pools, local Major Order generation, Battle Tracker feed of player results, deeper levels/Unlocks/Warbond pages and local store.
-7. **Assets:** PixelLab generation scripts for tileset textures, biome props, UI panels/icons and any new faction; verify using local manifest and budget. **Blocked until `PIXELLAB_API_KEY` is in the environment.**
+7. **Assets:** PixelLab generation scripts for tileset textures, biome props, UI panels/icons and any new faction; verify using local manifest and budget. **Later resolved:** the user supplied the key after eight blocked rounds; the 24-asset Expansion art pass is recorded in `docs/EXPANSION_STATUS.md`.
 8. **Every milestone:** unit tests (worldgen invariants, loadout/currency math), browser E2E, live Ember validation, GitHub commit.
 
 ## Sources consulted in this audit

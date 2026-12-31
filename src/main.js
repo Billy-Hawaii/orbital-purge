@@ -7,6 +7,7 @@ import { DIRECTIONAL_ASSETS } from './directional-assets.js';
 import { CARNAGE_VFX, CARNAGE_ART } from './carnage-assets.js';
 import { SUPPORT_ART } from './support-assets.js';
 import { ENEMY_ART } from './enemy-assets.js';
+import { EXPANSION_ART } from './expansion-assets.js';
 import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
@@ -56,6 +57,7 @@ const ART = {
   shrieker: ENEMY_ART.shrieker,
   burrower: ENEMY_ART.burrower,
   bloodPool: CARNAGE_ART.bloodPool,
+  ...EXPANSION_ART,
 };
 
 const audio = new AudioEngine();
@@ -149,12 +151,21 @@ function formatTime(sec) {
   return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 }
 
-function loadImage(relative) {
+function loadImage(relative, attempt = 0) {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => { console.warn('[ORBITAL PURGE] Missing art:', relative); resolve(null); };
-    img.src = assetUrl(relative);
+    img.onerror = () => {
+      if (attempt < 3) {
+        setTimeout(() => loadImage(relative, attempt + 1).then(resolve), 220 * (attempt + 1));
+        return;
+      }
+      console.warn('[ORBITAL PURGE] Missing art:', relative);
+      resolve(null);
+    };
+    const url = new URL(assetUrl(relative), window.location.href);
+    if (attempt > 0) url.searchParams.set('retry', String(attempt));
+    img.src = url.href;
   });
 }
 async function loadVfx(id) {
@@ -194,11 +205,16 @@ async function loadCarnageVfx(def) {
 async function loadArt() {
   const sprites = {};
   const entries = Object.entries(ART);
-  await Promise.all(entries.map(async ([key, file]) => { sprites[key] = await loadImage(file); }));
-  const [orbital, ichor, gore, blood, directional] = await Promise.all([
-    loadVfx('orbital-impact'), loadVfx('ichor-burst'),
-    loadCarnageVfx(CARNAGE_VFX.gore), loadCarnageVfx(CARNAGE_VFX.blood), loadDirectional(),
-  ]);
+  // Ember's asset endpoint can drop images when dozens are requested at once.
+  // Load in small batches and retry transient failures so every sprite arrives.
+  for (let i = 0; i < entries.length; i += 4) {
+    await Promise.all(entries.slice(i, i + 4).map(async ([key, file]) => { sprites[key] = await loadImage(file); }));
+  }
+  const orbital = await loadVfx('orbital-impact');
+  const ichor = await loadVfx('ichor-burst');
+  const gore = await loadCarnageVfx(CARNAGE_VFX.gore);
+  const blood = await loadCarnageVfx(CARNAGE_VFX.blood);
+  const directional = await loadDirectional();
   return { sprites, vfx: { orbital, ichor, gore, blood }, directional };
 }
 function hydrateAssetImages() {
@@ -350,13 +366,17 @@ function renderArmory() {
   }).join('');
   refs.armorySamples.textContent = String(profile.sampleBank);
   refs.armoryMerit.textContent = String(profile.merit);
+  const attachmentIcons = { optic: 'iconOptic', brake: 'iconBrake', match: 'iconMatch' };
+  const moduleIcons = { targeting: 'iconTargeting', supply: 'iconSupply', plating: 'iconPlating' };
   refs.attachmentList.innerHTML = ATTACHMENT_ORDER.map((id) => {
     const item = ATTACHMENTS[id];
     const owned = profile.unlockedAttachments.includes(id);
     const selected = state.deployment.attachmentId === id;
     const affordable = owned || profile.requisition >= item.cost;
     const action = owned ? (selected ? 'EQUIPPED' : 'EQUIP') : (affordable ? `UNLOCK — ${item.cost} REQ` : `NEED ${item.cost} REQ`);
+    const icon = attachmentIcons[id] ? EXPANSION_ART[attachmentIcons[id]] : null;
     return `<button type="button" class="mod-card${selected ? ' is-selected' : ''}" data-attachment="${id}" aria-pressed="${selected}"${!affordable ? ' disabled' : ''}>
+      ${icon ? `<img class="mod-icon" src="${esc(assetUrl(icon))}" alt="">` : ''}
       <span class="mod-head"><strong>${esc(item.name)}</strong><small>${esc(action)}</small></span>
       <span class="mod-desc">${esc(item.desc)}</span>
     </button>`;
@@ -366,7 +386,9 @@ function renderArmory() {
     const owned = profile.modules.includes(id);
     const affordable = profile.sampleBank >= item.costSamples && profile.requisition >= item.costReq;
     const action = owned ? 'INSTALLED' : (affordable ? `INSTALL — ${item.costSamples} S / ${item.costReq} REQ` : `NEED ${item.costSamples} S + ${item.costReq} REQ`);
+    const icon = moduleIcons[id] ? EXPANSION_ART[moduleIcons[id]] : null;
     return `<button type="button" class="mod-card${owned ? ' is-own' : ''}" data-module="${id}"${!owned && !affordable ? ' disabled' : ''}>
+      ${icon ? `<img class="mod-icon" src="${esc(assetUrl(icon))}" alt="">` : ''}
       <span class="mod-head"><strong>${esc(item.name)}</strong><small>${esc(action)}</small></span>
       <span class="mod-desc">${esc(item.desc)}</span>
     </button>`;

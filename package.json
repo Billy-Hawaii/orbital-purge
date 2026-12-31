@@ -27,7 +27,8 @@
     "art:carnage": "node tools/pixellab-carnage.mjs",
     "art:support": "node tools/pixellab-support.mjs",
     "art:enemies": "node tools/pixellab-enemies.mjs",
-    "art:armory": "node tools/pixellab-armory.mjs"
+    "art:armory": "node tools/pixellab-armory.mjs",
+    "art:expansion": "node tools/pixellab-expansion.mjs"
   },
   "devDependencies": {
     "electron": "^45.8.3",

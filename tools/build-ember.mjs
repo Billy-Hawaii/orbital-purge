@@ -188,6 +188,24 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Expansion art pass: biome tiles/props, hazards, POIs and Armory icons.
+  const expansionMetaFile = path.join(ROOT, 'assets', 'pixellab', 'expansion', 'manifest.json');
+  if (fs.existsSync(expansionMetaFile)) {
+    const expansionMeta = JSON.parse(fs.readFileSync(expansionMetaFile, 'utf8'));
+    for (const file of expansionMeta.files ?? []) {
+      const rel = file.file;
+      if (!/\.(png|gif)$/i.test(rel)) continue;
+      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

@@ -34,7 +34,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Directional character art:** the Vanguard and all three Brood NPCs have north / south / east / west stills and generated 9-frame walk loops. The trooper faces the cursor; enemies face their target/facing.
 - **Attack + defend animations:** every actor also has a generated **attack** and **defend** animation in all four cardinal directions, wired to real gameplay beats.
 - **Carnage pass:** four switchable weapons (pulse rifle / Ripper shotgun / Grinder chaingun / Longspur precision rifle), generated gore and arterial-blood VFX, persistent blood decals, gib bursts, crimson screen feedback and wet new combat audio. Stylised, gory, adult-oriented pixel violence.
-- **Budget PixelLab art:** **90.56682 generations total** across seven passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2 + Brood Ecology pass 2 (Shrieker + Burrower) + Armory pass 1. The remaining balance is **1046.654069337044**.
+- **Budget PixelLab art:** **114.56682 generations total** across eight passes — base pack 22 + directional/walk pass 22.56682 + attack/defend pass 32 + carnage pass 9 + Combat Systems pass 2 + Brood Ecology pass 2 (Shrieker + Burrower) + Armory pass 1 + **Expansion art pass 24** (6 biome ground swatches, 6 biome props, 3 hazard props, 3 POI sprites, 6 Armory icons). The remaining balance is **1022.654069337044**.
 - **Desktop export:** Electron 45 window app for Windows/macOS/Linux. Windows portable EXE + ZIP are in `dist-desktop/`; a GitHub Actions matrix builds macOS DMG/ZIP and Linux AppImage/tar.gz. See [`desktop/README.md`](desktop/README.md).
 
 ![Initial gameplay HUD](captures/gameplay.png)
@@ -248,7 +248,7 @@ Each zone gets a seeded phase so they do not fire in lockstep. Rendering draws a
 
 All POI XP/Requisition bonuses only bank on a successful extraction. Events drive the existing HUD alert stream (`poiFound`). Dedicated biome-specific POI sprites/props are still pending PixelLab generation; the current visuals reuse spore-pod/supply-pod sprites plus procedural markers.
 
-**Still procedural placeholders:** the new biomes are distinct through biome palette/tint/haze plus layout and rules, not yet final PixelLab tilesets/props. Six proper tilesets, transition sets, biome-specific POIs and weather assets remain blocked on `PIXELLAB_API_KEY` being exported to the environment. This is recorded in [`docs/RESEARCH_AUDIT.md`](docs/RESEARCH_AUDIT.md).
+**Expansion PixelLab art:** 24 new assets generated in the expansion pass replace the placeholder look: six tiled 64 px biome ground swatches (one per biome), six top-down biome props, three 96 px hazard props (Thermal Vent, Cryo Seam, Toxic Spore Bank), three dedicated POI sprites (Survey Relay, Field Cache, Brood Clutch) and six Armory icons for attachments/modules. The runtime tiles the ground swatch beneath the existing map palette (alpha 0.34), draws biome props for decor, draws hazard props inside the procedural warning/active rings and uses dedicated POI sprites. Transitions, biome haze/tint, warning rings and the underlying canvas rills remain procedural; no claim of a full authored multi-tile terrain set is made. See [`docs/EXPANSION_STATUS.md`](docs/EXPANSION_STATUS.md) for the asset pass inventory.
 
 The selected front's biome name appears in the Operation Board summary, the Sector Ledger card, and the deployment alert. Biome rules combine multiplicatively with armor (for example, Ash Verge turns Vanguard Issue's 0.85 reload multiplier into 0.9775). Biome layers draw beneath the DOM HUD; Spore Fog can still stack as a tactical condition.
 
@@ -541,9 +541,29 @@ The Armory update adds one PixelLab-generated weapon icon:
 | **Armory pass total** | | | **1** |
 
 - Balance: **1048.654069337044 → 1047.654069337044**, exactly **1 generation** spent.
-- **After all seven passes (including the later Burrower generation): 90.56682 generations spent; 1046.654069337044 remaining.**
+- **After all seven earlier passes (including the later Burrower generation): 90.56682 generations spent; 1046.654069337044 remaining.** The Expansion art pass below adds 24 generations, bringing the total to **114.56682 spent / 1022.654069337044 remaining**.
 - Manifest: [`assets/pixellab/armory/manifest.json`](assets/pixellab/armory/manifest.json); runtime path: [`src/armory-assets.js`](src/armory-assets.js). `build-ember.mjs` uploads the icon from the manifest.
 - Rebuild/resume: `npm run art:armory --prefix orbital-purge`.
+
+### Expansion art pass (24 assets)
+
+The expansion pass used `tools/pixellab-expansion.mjs` with the user-provided environment key (never written to repo files or printed) and `create-image-pixen`:
+
+| Group | Assets | Dimensions | Generations |
+| --- | --- | --- | ---: |
+| Biome ground swatches | canyon, ash, volcanic, highlands, tundra, jungle | 64 × 64 full-bleed | 6 |
+| Biome props | canyon cairn, ash reef, volcanic crystal, highlands stone, tundra spire, jungle fern | 64 × 64 transparent | 6 |
+| Hazard props | thermal vent, cryo seam, spore bank | 96 × 96 transparent | 3 |
+| POI sprites | survey relay, field cache, brood clutch | 64 × 64 transparent | 3 |
+| Armory icons | optic, brake, match, targeting, supply, plating | 64 × 64 transparent | 6 |
+| **Total** | | | **24** |
+
+- Balance: **1046.654069337044 → 1022.654069337044**, exactly **24 generations** spent.
+- Manifest: [`assets/pixellab/expansion/manifest.json`](assets/pixellab/expansion/manifest.json); generated runtime paths: [`src/expansion-assets.js`](src/expansion-assets.js). `tools/build-ember.mjs` uploads the 24 PNGs from the manifest; the live project now exposes 64 asset URLs.
+- Runtime integration: `_drawBiomeGround` tiles the biome swatch under the map; decor uses biome props; hazard props draw inside the existing warning/active rings; POI drawing uses the dedicated three sprites; Armory attachment/module cards show the six icons.
+- Asset loading now batches sprite requests in groups of four and retries failed `Image` loads up to three times. This fixed live Ember throttling where many concurrent new art requests produced missing-image warnings.
+- Live revision 23 checks all expansion images have nonzero natural width before deployment and 0 missing assets/no console warnings after a canyon drop; Cinder Reach and Thorne's Wake were captured with their new swatches/props/hazards/POIs.
+- Rebuild/resume: `npm run art:expansion --prefix orbital-purge` (requires `PIXELLAB_API_KEY`).
 
 ### Provenance and rebuild
 
@@ -593,7 +613,7 @@ npm run test:balance --prefix orbital-purge
 - **Unit suite — 32 / 32 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, extraction and determinism. Directional/action tests cover cardinal facing and action timers. Carnage tests cover the four-gun arsenal and gore. Campaign tests cover all mission loops, conditions, difficulty/biome rules, starting weapons, boosters, ranks, Sentinel, Shrieker/Burrower, six-biome/five-layout worldgen, all POIs and biome hazard placement/damage. Armory/loadout tests cover armor passives, Longspur trigger latching, 2-of-3 stratagem selection, attachments/modules and Merit/exchange data via E2E.
 - **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It covers generated default world, Orbital Lance and Resupply, swapping Sentinel into the loadout and redeploying, Sentinel auto-fire, Extraction/victory, rematch, four weapon HUDs, pause/manual/resume/mute. After victory it asserts Kestrel ledger 25%, Battle Tracker entry, Local Directive reward, opens Armory: 400 test Requisition / 20 banked samples / 12 test Merit, buys/equips Sable Runner, buys/equips Range Finder (60 REQ), installs Targeting Link (6 samples + 60 REQ), claims Muzzle Brake License from the Service Ledger, buys the 80-REQ Sample Crate through the Exchange (finishes 120 REQ / 17 samples), checks DOM states, then Sector Ledger (six worlds, two panels, Anvil ASH VERGE unlocked), selects Anvil and launches Hatch Cull + Veteran + Ironhide + Grinder + Field Medic + Runner; confirms 4 nests, 115 HP, 3 stims, armor runner, speed 1.08, attachment optic, spread 0.8, world anvil, biome ash. No console errors or page exceptions.
 - **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:24–2:32**, killing 122–198 hostiles with 69–180 damage taken. Generated layouts and optional POIs alter the route; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Environmental hazards, revision 21).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900, locally unlocked Kestrel/Anvil and selected Cinder Reach (BASALT CALDERA). The generated drop reported two `geyser` hazards at (2161,310) and (1028,284), radius 96. Setting one vent phase to active and placing Vanguard-01 inside its circle produced `active: true` and the live canvas showed the orange active ring around the trooper, with no console errors. Screenshot: [`captures/hazard.png`](captures/hazard.png). Earlier rev20 verified the Service Ledger and weekly Exchange; rev19 verified attachment/module loadouts.
+- **Live Ember check (Expansion PixelLab art, revision 23).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900: 64 asset URLs were exposed, zero sprites were missing before and after deployment, every sampled expansion asset loaded with nonzero width (biome ground/prop, POIs, hazards, Armory icons), and canyon/Cinder/Thorne runs produced zero console errors or warnings. Rev23 uses batched four-at-a-time loading and three retries per image to avoid Ember throttling seen on rev22. Captures: [`captures/expansion-canyon-live.png`](captures/expansion-canyon-live.png), [`captures/expansion-cinder-live.png`](captures/expansion-cinder-live.png), [`captures/expansion-thorne-live.png`](captures/expansion-thorne-live.png), contact sheet [`captures/expansion-contact-sheet.png`](captures/expansion-contact-sheet.png). Earlier live checks through rev21 are recorded above in history and in `docs/EXPANSION_STATUS.md`.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.
@@ -641,7 +661,7 @@ The brief was *inspired by Helldivers*, so the mechanical lineage is explicit:
 
 **Expanded-scope research gate:** [`docs/RESEARCH_AUDIT.md`](docs/RESEARCH_AUDIT.md) adds confidence ratings for every requested wiki section, the system-connection model, the concrete gap between the current build and the new multi-biome/multi-layout/deeper-loadout requirement, and the worldgen migration plan. It is the Phase-0 artifact that must be read before the expanded map-generator work begins.
 
-**Expanded-scope completion audit:** [`docs/EXPANSION_STATUS.md`](docs/EXPANSION_STATUS.md) maps every requested gameplay/system area to its implementation and verification evidence, and records the remaining PixelLab art pass and the `PIXELLAB_API_KEY` environment blocker.
+**Expanded-scope completion audit:** [`docs/EXPANSION_STATUS.md`](docs/EXPANSION_STATUS.md) maps every requested gameplay/system area to its implementation and verification evidence, and records the delivered PixelLab expansion art pass, verification evidence and budget.
 
 - top-down solo twin-stick combat against alien bugs, friendly fire, and drops into a hostile sector — [Helldivers on Wikipedia](https://en.wikipedia.org/wiki/Helldivers);
 - a two-step stratagem flow: arrow authorization sequence first, then a targeted call — [Destructoid's Helldivers review](https://www.destructoid.com/reviews/review-hell-divers/) describes the arrow-code then beacon-throw pattern;
