@@ -8,7 +8,7 @@ import {
   RESUPPLY_DELAY,
   ACTION_TIMERS,
   WEAPON_DEFS, WEAPON_ORDER,
-  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, WORLD_ORDER,
+  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, WORLD_ORDER, WORLDS, BIOMES,
   TURRET_DEF,
 } from './config.js';
 
@@ -38,6 +38,7 @@ export class Game {
   } = {}) {
     this.seed = seed;
     this.worldId = WORLD_ORDER.includes(worldId) ? worldId : WORLD_ORDER[0];
+    this.biomeDef = BIOMES[WORLDS[this.worldId]?.biome] ?? BIOMES.canyon;
     this.mission = MISSIONS.find((m) => m.id === missionId) ?? MISSIONS[0];
     this.difficulty = DIFFICULTIES.find((d) => d.id === difficultyId) ?? DIFFICULTIES[1];
     this.modifierIds = Array.isArray(modifiers) ? modifiers.filter((id) => MODIFIERS.some((m) => m.id === id)).slice(0, 2) : [];
@@ -110,6 +111,8 @@ export class Game {
     p.reloadMult = armor.reloadMult || 1;
     p.spreadMult = armor.spreadMult || 1;
     p.damageTakenMult = armor.damageTakenMult || 1;
+    p.reloadMult *= this.biomeDef.reloadMult || 1;
+    p.dashCooldownMult *= this.biomeDef.dashCooldownMult || 1;
     p.semiLatch = false;
     if (this.perkDef.id === 'fieldMedic') {
       p.maxHp += 15;

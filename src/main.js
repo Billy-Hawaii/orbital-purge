@@ -10,7 +10,7 @@ import { ENEMY_ART } from './enemy-assets.js';
 import {
   PLAYER_DEF, STRATAGEMS, ARROW_GLYPH, ENEMY_DEFS, EXTRACTION_TIME, ORBITAL_DELAY, LZ,
   WEAPON_DEFS, WEAPON_ORDER,
-  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, WORLDS, WORLD_ORDER, rankForXp,
+  MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, PERK_ORDER, RANKS, ARMORS, ARMOR_ORDER, WORLDS, WORLD_ORDER, BIOMES, rankForXp,
 } from './config.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -257,7 +257,7 @@ function renderDeployment() {
 
   const conditions = d.modifiers.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   const estimate = Math.round(mission.xpBase * difficulty.xpMult * (1 + 0.15 * d.modifiers.length));
-  refs.deploymentSummary.innerHTML = `<strong>${esc(WORLDS[d.worldId].name)}</strong> // <strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)}<br>
+  refs.deploymentSummary.innerHTML = `<strong>${esc(WORLDS[d.worldId].name)}</strong> // <strong>${esc(mission.name)}</strong> // ${esc(difficulty.name)} // ${esc(WEAPON_DEFS[d.weaponId].name)} // ${esc(PERKS[d.perkId].name)} // ${esc(ARMORS[d.armorId].name)} // ${esc(BIOMES[WORLDS[d.worldId].biome].name)}<br>
     ${conditions.length ? `CONDITIONS: ${esc(conditions.join(' · '))}` : 'CLEAN DROP — no tactical conditions.'} · deployment yield <strong>~${estimate} XP</strong>${profile.wins ? ` · ${profile.wins} extraction${profile.wins === 1 ? '' : 's'}` : ''}`;
 }
 
@@ -346,7 +346,7 @@ function renderLedger() {
     return `<button type="button" class="world-card${selected ? ' is-selected' : ''}${complete ? ' is-liberated' : ''}" data-world="${id}" ${!unlocked ? 'disabled' : ''}>
       <span class="world-orbit"><i class="world-planet" style="--wa:${world.colorA};--wb:${world.colorB}"></i><b>${String(index + 1).padStart(2, '0')}</b></span>
       <span class="world-copy">
-        <span class="world-tag">${esc(world.sector)} // ${esc(world.threat)}</span>
+        <span class="world-tag">${esc(world.sector)} // ${esc(world.threat)} // ${esc(BIOMES[world.biome].name)}</span>
         <strong>${esc(world.name)}</strong>
         <small>${esc(world.blurb)}</small>
         <span class="world-bar"><i style="width:${progress}%"></i></span>
@@ -696,7 +696,7 @@ function startMatch({ silent = false } = {}) {
   updateHud();
   const conditionNames = game.modifierIds.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   announce('VANGUARD OPS', game.mission.name, `${game.mission.brief}${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
-  pushAlert(`Vanguard-01 deployed — ${game.mission.name} // ${game.difficulty.name}. Weapons free.`, 'info');
+  pushAlert(`Vanguard-01 deployed — ${WORLDS[game.worldId].name} // ${game.biomeDef.name} // ${game.mission.name}. Weapons free.`, 'info');
   if (!silent) refs.canvas.focus({ preventScroll: true });
 }
 

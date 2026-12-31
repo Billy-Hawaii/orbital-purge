@@ -80,7 +80,9 @@ Shipped: a six-world **Sector Ledger** local campaign (Kestrel-9 → Morrow's An
 2. Original **Sector Ledger** map with 7 planet nodes and supply links; each victory raises local liberation, defeat raises Brood pressure. No fake global player count.
 3. Local weekly directive with a fixed seed and a modifier bundle.
 
-### Milestone D — Biomes, POIs and polish
+### Milestone D — Biomes, POIs and polish (in progress)
+
+Shipped: three original biome rules/visuals tied to Sector Ledger fronts — Basalt Canyon (baseline), Ash Verge (reload +15%, warm haze/ash motes) and Cobalt Frost (dash cooldown +20%, blue snow). Still future: POIs and gamepad/rebind/accessibility.
 
 1. Two additional biome renders/rules (palette + hazard + one map prop set; all new bitmaps via PixelLab).
 2. Minor POIs: survey uplink (XP), field cache (ammo/stim), brood clutch (optional sample encounter).

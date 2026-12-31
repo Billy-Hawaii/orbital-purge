@@ -305,11 +305,13 @@ async function main() {
   await client.clickSelector('#btn-ledger');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'ledger'", { label: 'ledger reopened' });
   assert.equal(await snap("document.querySelector('[data-world=\"anvil\"]').disabled"), false, 'liberating Kestrel unlocks the supply link');
+  assert.match(await snap("document.getElementById('ledger-list').innerText"), /MORROW'S ANVIL[\s\S]*ASH VERGE/);
   await client.clickSelector('[data-world="anvil"]');
   await client.waitFor("__ORBITAL_PURGE__.state.deployment.worldId === 'anvil' && __ORBITAL_PURGE__.state.profile.ledger.selected === 'anvil'", { label: 'Anvil selected as front' });
   await client.clickSelector('#btn-close-ledger');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board after ledger selection' });
   assert.match(await snap("document.getElementById('deployment-summary').innerText"), /MORROW'S ANVIL/);
+  assert.match(await snap("document.getElementById('deployment-summary').innerText"), /ASH VERGE/);
   await client.clickSelector('[data-mission="hatch"]');
   await client.clickSelector('[data-difficulty="veteran"]');
   await client.clickSelector('[data-modifier="ironhide"]');
@@ -328,6 +330,7 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.armorDef.id'), 'runner');
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.player.speedMult'), 1.08);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.worldId'), 'anvil');
+  assert.equal(await snap('__ORBITAL_PURGE__.state.game.biomeDef.id'), 'ash');
   assert.equal(await snap("document.getElementById('objective-kicker').textContent"), 'HATCH CULL');
   assert.equal(await snap("document.querySelectorAll('#spire-pips i').length"), 4);
   assert.equal(await snap("document.getElementById('objective-text').textContent"), '4 NESTS REMAIN');

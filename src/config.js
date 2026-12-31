@@ -230,36 +230,59 @@ export const ARMOR_ORDER = ['vanguard', 'runner', 'bulwark'];
 export const WORLDS = {
   kestrel: {
     id: 'kestrel', name: 'KESTREL-9', sector: 'INNER RING', threat: 'BROOD FRONT',
+    biome: 'canyon',
     blurb: 'Dust-scoured mining outpost. The first foothold of the Sector Ledger.',
     colorA: '#9fb5a9', colorB: '#475b5b',
   },
   anvil: {
     id: 'anvil', name: "MORROW'S ANVIL", sector: 'INNER RING', threat: 'FORGE BELT',
+    biome: 'ash',
     blurb: 'A foundry moon whose vents are crawling with Brood. Holds the supply lane east.',
     colorA: '#c79668', colorB: '#5c3d31',
   },
   cinder: {
     id: 'cinder', name: 'CINDER REACH', sector: 'ASH VEIL', threat: 'EMBER WORLD',
+    biome: 'ash',
     blurb: 'A volcanic shelf. Spores ride the thermals above cooling basalt rivers.',
     colorA: '#e17a4d', colorB: '#5b2420',
   },
   tallow: {
     id: 'tallow', name: 'TALLOW GATE', sector: 'ASH VEIL', threat: 'WAYSTATION',
+    biome: 'canyon',
     blurb: 'A fortified jump gate between two Brood hives. Nothing passes quietly.',
     colorA: '#c6b382', colorB: '#514b37',
   },
   velvet: {
     id: 'velvet', name: 'VELVET NULL', sector: 'OUTER VEIL', threat: 'DARK SECTOR',
+    biome: 'tundra',
     blurb: 'A lightless ice moon at the edge of the Ledger chart.',
     colorA: '#8ca5dc', colorB: '#333d62',
   },
   thorne: {
     id: 'thorne', name: "THORNE'S WAKE", sector: 'OUTER VEIL', threat: 'LAST LIGHT',
+    biome: 'tundra',
     blurb: 'The relay graveyard beyond the frontier. Finish the Ledger here.',
     colorA: '#d7b7dd', colorB: '#593c65',
   },
 };
 export const WORLD_ORDER = ['kestrel', 'anvil', 'cinder', 'tallow', 'velvet', 'thorne'];
+export const BIOMES = {
+  canyon: {
+    id: 'canyon', name: 'BASALT CANYON',
+    desc: 'Toxic rills, warm light and no field modifier. The default Sector 7G terrain.',
+    reloadMult: 1, dashCooldownMult: 1,
+  },
+  ash: {
+    id: 'ash', name: 'ASH VERGE',
+    desc: 'Falling ash clogs moving parts: reload 15% slower. A warm orange haze drifts across the field.',
+    reloadMult: 1.15, dashCooldownMult: 1, tint: '#d9764e', haze: 'ash',
+  },
+  tundra: {
+    id: 'tundra', name: 'COBALT FROST',
+    desc: 'Cold seizes joint servos: dash cooldown +20%. Blue snow drift and a pale frost haze.',
+    reloadMult: 1, dashCooldownMult: 1.2, tint: '#6eaeff', haze: 'tundra',
+  },
+};
 export function rankForXp(xp) {
   let current = RANKS[0];
   for (const rank of RANKS) if (xp >= rank.minXp) current = rank;

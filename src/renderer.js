@@ -285,6 +285,7 @@ export class Renderer {
     ctx.translate(-this.camera.x, -this.camera.y);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.map, 0, 0);
+    this._drawBiomeTint(ctx);
     this._drawGround(ctx);
     this._drawDecals(ctx);
     this._drawWorld(ctx);
@@ -293,6 +294,7 @@ export class Renderer {
     this._drawSparks(ctx);
     if (g.extraction.called && g.extraction.dropshipArrived) this._drawDropship(ctx);
     ctx.restore();
+    this._drawBiomeAtmosphere(ctx);
     this._drawEdgeMarkers(ctx);
     this._drawCrosshair(ctx);
     this._drawHurtFlash(ctx);
@@ -898,6 +900,51 @@ export class Renderer {
     g.addColorStop(1, `rgba(196,10,12,${intensity})`);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, this.width, this.height);
+  }
+
+  _drawBiomeTint(ctx) {
+    const biome = this.game.biomeDef;
+    if (!biome?.tint) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'color';
+    ctx.globalAlpha = 0.52;
+    ctx.fillStyle = biome.tint;
+    ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+    ctx.restore();
+  }
+
+  _drawBiomeAtmosphere(ctx) {
+    const biome = this.game.biomeDef;
+    if (!biome?.haze) return;
+    const w = this.width, h = this.height, t = this.game.time;
+    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.max(w, h) * 0.7);
+    if (biome.haze === 'tundra') {
+      g.addColorStop(0, 'rgba(148,197,255,0)');
+      g.addColorStop(0.68, 'rgba(148,197,255,0.07)');
+      g.addColorStop(1, 'rgba(87,124,196,0.34)');
+      ctx.save();
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(224,244,255,0.72)';
+      for (let i = 0; i < 46; i++) {
+        const x = ((i * 137.3 + t * (16 + (i % 5) * 6)) % (w + 60)) - 30;
+        const y = ((i * 83.9 + t * (42 + (i % 7) * 7)) % (h + 40)) - 20;
+        ctx.beginPath(); ctx.arc(x, y, 0.8 + (i % 4) * 0.55, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    } else if (biome.haze === 'ash') {
+      g.addColorStop(0, 'rgba(255,153,94,0)');
+      g.addColorStop(0.62, 'rgba(214,102,60,0.08)');
+      g.addColorStop(1, 'rgba(80,30,25,0.4)');
+      ctx.save();
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,194,130,0.55)';
+      for (let i = 0; i < 34; i++) {
+        const x = ((i * 173.1 + Math.sin(t * 0.5 + i) * 32 + t * (9 + (i % 4) * 4)) % (w + 60)) - 30;
+        const y = ((i * 101.7 + t * (15 + (i % 6) * 5)) % (h + 40)) - 20;
+        ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.5, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 
   _drawSporeFog(ctx) {

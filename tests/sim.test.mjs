@@ -717,3 +717,17 @@ test('Burrower burrows untargetable, telegraphs a ring, erupts and is vulnerable
   const recovery = new Game({ seed: 9, missionId: 'recovery' });
   assert.ok(recovery.enemies.some((e) => e.type === 'burrower'));
 });
+
+test('Sector biomes apply their field rules: Ash slows reload, Cobalt slows dash recharge', () => {
+  const canyon = new Game({ seed: 5, worldId: 'kestrel' });
+  const ash = new Game({ seed: 5, worldId: 'anvil' });
+  const tundra = new Game({ seed: 5, worldId: 'velvet' });
+  assert.equal(canyon.biomeDef.id, 'canyon');
+  assert.equal(ash.biomeDef.id, 'ash');
+  assert.equal(tundra.biomeDef.id, 'tundra');
+  assert.ok(ash.player.reloadMult > canyon.player.reloadMult, 'Ash clogging slows reload');
+  assert.ok(tundra.player.dashCooldownMult > canyon.player.dashCooldownMult, 'cold slows dash recharge');
+  assert.equal(canyon.player.dashCooldownMult, 1);
+  tundra.dash(1, 0);
+  assert.ok(tundra.player.dashCooldown > PLAYER_DEF.dashCooldown, 'tundra dash cooldown is longer');
+});
