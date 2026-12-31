@@ -22,6 +22,7 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 - **Armory:** three original armor classes with build-defining passives — **VANGUARD ISSUE** (Medium, Steady Hands), **SABLE RUNNER** (Light, Fleetweave) and **IRON BULWARK** (Heavy, Blast Padding). Extraction now awards local **Requisition** to unlock and equip armor. The new **L-7 LONGSPUR** is a semi-automatic 66-damage precision rifle with 8 / 48 ammo.
 - **Sector Ledger (local campaign):** six original frontier worlds linked in a supply chain. Choose an unlocked front before dropping; each victory adds local liberation (15 + 5 × threat tier + 5 per condition), liberating a world unlocks the next and pays 60 Requisition. Progress is saved only in this profile — no fake global player count or server.
 - **Biomes & worldgen (latest):** six original biome rules/visuals across six worlds, plus five structural layouts chosen from each world's pool by seed/mission. Layout changes collideable rock grammar, decor, and objective anchor positions; biome changes tint/haze, hazard particles and field rules. Every drop calls the seeded `generateWorld()` and simulation/renderer read that game's generated rocks, landing zone, decor and objective anchors — the old fixed canyon is no longer reused.
+- **World POIs:** every generated map gets three optional places of interest — a hold-to-scan Survey Relay, a walk-over Field Cache and a destructible Brood Clutch. They pay bonus XP/Requisition on extraction, appear on the minimap, and use current PixelLab sprites/procedural markers as placeholders for dedicated biome props.
 - **Fourth stratagem — Sentinel Turret:** a PixelLab-generated autonomous twin-cannon sentry deployed with `↓ → ↑ ↓`; it acquires targets within 520 px for 24 seconds, fires 150 rounds, then expires.
 - **Four stratagems:** Orbital Lance, Resupply, Sentinel Turret and the mission-gated Extraction dropship.
 - **A full extraction beat:** clear the operation's primary objectives → enter `↑ ↑ ↓ ↓` → survive the 22-second inbound countdown → stand in the green landing ring to board.
@@ -52,6 +53,8 @@ An original-IP, top-down **twin-stick extraction shooter** built for the browser
 ![Ash Verge biome — warm ash haze over Morrow's Anvil](captures/ash-biome.png)
 
 ![Cobalt Frost biome — blue snow drift over Velvet Null](captures/tundra-biome.png)
+
+![Generated world POIs — Survey Relay, Field Cache and Brood Clutch](captures/world-pois.png)
 
 ![Hatch Cull in the live build — four nests, Veteran threat and Ironhide condition](captures/hatch-cull.png)
 
@@ -146,6 +149,18 @@ Each Sector Ledger front now maps to a **distinct biome** and a pool of structur
 | **Arena** | Compact defensive objective ring surrounded by deliberate cover blocks and a rim of boulders |
 
 The tests assert that every layout yields deterministic rocks and anchors in bounds, that anchors and the LZ stay clear of rocks, and that different seeds/layouts produce different fields. The Operation Board still doesn't expose a raw layout picker; it is chosen from each world's pool by seed + mission.
+
+### Optional POIs
+
+`generateWorld()` places three optional places of interest per drop, clear of objective anchors, the LZ, boulders and decor. They are marked by small cyan/green rings on the minimap and do not gate extraction.
+
+| POI | Interaction | In-mission reward | Extraction reward |
+| --- | --- | --- | --- |
+| **Survey Relay** | Stand in its 46 px cyan ring for 2.2 s; leaving bleeds progress | +25 score | +10 XP, +10 Requisition |
+| **Field Cache** | Walk over it; auto-opens | +1 stim (capped at max), +20% reserve for every gun, +20 score | +10 XP, +10 Requisition |
+| **Brood Clutch** | Destructible sac; 70/90/110/130 HP by Recruit/Standard/Veteran/Legend; supports rifle/pellet/energy shots, grenades, Orbital and turret fire | Two Brood Skitters burst out, two samples scatter, +35 score | +10 XP, +10 Requisition |
+
+All POI XP/Requisition bonuses only bank on a successful extraction. Events drive the existing HUD alert stream (`poiFound`). Dedicated biome-specific POI sprites/props are still pending PixelLab generation; the current visuals reuse spore-pod/supply-pod sprites plus procedural markers.
 
 **Still procedural placeholders:** the new biomes are distinct through biome palette/tint/haze plus layout and rules, not yet final PixelLab tilesets/props. Six proper tilesets, transition sets, biome-specific POIs and weather assets remain blocked on `PIXELLAB_API_KEY` being exported to the environment. This is recorded in [`docs/RESEARCH_AUDIT.md`](docs/RESEARCH_AUDIT.md).
 
@@ -265,7 +280,7 @@ orbital-purge/
   tools/compose-combat-atlas.py     twelve-row combat atlas compositor
   tools/write-directional-runtime.mjs  generated runtime-state exporter
   tools/build-ember.mjs        esbuild single-script bundle → Ember upload/validate/publish
-  tests/sim.test.mjs           28 Node unit tests
+  tests/sim.test.mjs           29 Node unit tests
   tests/e2e.mjs                real Chrome + CDP interaction test
   tests/cdp-client.mjs         dependency-free minimal CDP client
   tests/balance-probe.mjs      autopilot that completes full missions on 5 seeds
@@ -484,15 +499,15 @@ What is **not** a bitmap asset: the canyon map, light pools, telemetry rings, sh
 From the repo root:
 
 ```powershell
-npm test --prefix orbital-purge          # 28 deterministic Node tests
+npm test --prefix orbital-purge          # 29 deterministic Node tests
 npm run test:e2e --prefix orbital-purge  # real headless Chrome + CDP
 npm run test:balance --prefix orbital-purge
 ```
 
-- **Unit suite — 28 / 28 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. Carnage tests cover the four-gun arsenal (7-pellet Ripper, faster Grinder, Longspur semi-auto/cycle, switching and reload cancellation) and gore. Campaign tests cover all four mission objective loops, walk-over caches, conditions, threat scaling, starting weapons, boosters, ranks, Sentinel Turret, Shrieker/Burrower mechanics, worldId validation and six biome field rules. Armory tests cover Longspur trigger latching and all three armor passives. Worldgen test asserts same-input determinism, in-bounds/separated anchors + LZ + rock fields, five distinct layouts and seed-driven map variation.
+- **Unit suite — 29 / 29 passing.** Covers initial state, movement/collision, dash and i-frames, rifle/reload/dry-fire, projectile hits, Skitter/Spitter/Brute/Shrieker/Burrower behaviour, VFX triggers, friendly fire, all stratagem codes, cooldowns, resupply, extraction and determinism. Directional/action tests confirm cardinal mapping, `moving` flags, firing/dash and NPC action timers. Carnage tests cover the four-gun arsenal (7-pellet Ripper, faster Grinder, Longspur semi-auto/cycle, switching and reload cancellation) and gore. Campaign tests cover all four mission objective loops, walk-over caches, conditions, threat scaling, starting weapons, boosters, ranks, Sentinel Turret, Shrieker/Burrower mechanics, worldId validation and six biome field rules. Armory tests cover Longspur trigger latching and all three armor passives. Worldgen test checks deterministic rocks/anchors/LZ across five layouts; POI test checks survey hold, cache stim/reserve reward and destructible clutch samples/events.
 - **Browser suite — passing.** Real mouse hold/clicks and key events in a newly launched headless Chrome at 1440 × 900. It loads all sprites (64 px Shrieker, 80 px Burrower, 96 px sentinel, 64 px Longspur icon), four VFX sheets, blood-pool decal and four 10 × 12 combat atlases. It opens the Operation Board (4 operations / 4 threat tiers / 4 starting weapons / 5 boosters), launches the generated default world, plays through Orbital Lance, Resupply, real arrow-code Sentinel Turret auto-fire, Extraction/victory, rematch, all four weapon HUDs including Longspur 8/48 `PRECISION`, pause/manual (Sentinel and Burrower notes)/resume/mute. After the first extraction it checks profile XP and Kestrel ledger 25%, opens the Armory, buys/equips Sable Runner (deducts 80 Requisition), then opens Sector Ledger: six worlds, Kestrel `CONTESTED — 25%`, next front locked. Setting Kestrel to 100% opens the link; Anvil shows ASH VERGE and can be selected, the board summary shows MORROW'S ANVIL + ASH VERGE, and Hatch Cull on Anvil reports biome `ash`, 4 nests, 115 HP, 3 stims, 4 pips, armor `runner`, speed 1.08, world `anvil`. No console errors or page exceptions.
-- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:52–2:56**, killing 163–213 hostiles with 28–191 damage taken. The seeded worldgen layouts alter the route and spawn geometry; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
-- **Live Ember check (Worldgen, revision 15).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900. The default Kestrel drop generated `layoutId corridor`, `BASALT CANYON`, 21 rocks, 3 objective anchors and a clear LZ. After locally unlocking prior fronts and selecting Thorne, the live game generated `VERDANT MIRE` with `minimapHidden: true`, 19 rocks and its own layout, with no console errors. The revision-14 captures [`captures/ash-biome.png`](captures/ash-biome.png) and [`captures/tundra-biome.png`](captures/tundra-biome.png) remain checkable. Earlier revisions 14/13/12 verified biome visuals, Sector Ledger and Burrower.
+- **Balance probe.** An autopilot using the public simulation API completes five seeds (1, 2, 3, 11, 42) in **1:24–2:32**, killing 122–198 hostiles with 69–180 damage taken. Generated layouts and optional POIs alter the route; all five missions still end in extraction. It exercises full 3-Spire clears, resupply, orbital/frag usage and extraction. This is an aimbot sanity check, not a human skill estimate.
+- **Live Ember check (POIs, revision 16).** A fresh headless-Chrome profile loaded `/play/orbital-purge` at 1440 × 900 and generated `survey`, `cache`, `clutch` POIs on the default Kestrel map (Survey Relay at 1155,697; Field Cache at 1036,1019; 90 HP Brood Clutch at 1116,316). The staged live run moved Vanguard-01 into the Survey Relay ring and advanced 2.35 s; the POI became complete, `stats.poisFound` reached 1 and the HUD alert read `Survey Relay complete — bonus salvage logged.` with no console errors. Screenshot: [`captures/world-pois.png`](captures/world-pois.png). Earlier revision-15 verification covered generated layouts/biomes; revision-14 covered ash/frost visuals.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.

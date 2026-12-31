@@ -738,6 +738,7 @@ test('Seeded worldgen varies rock layouts and keeps objective anchors, landing z
   const first = generateWorld({ seed: 4242, worldId: 'kestrel', missionId: 'purge', objectiveCount: 3 });
   const second = generateWorld({ seed: 4242, worldId: 'kestrel', missionId: 'purge', objectiveCount: 3 });
   assert.deepEqual(first, second, 'same inputs produce an identical world');
+  assert.deepEqual(first.pois.map((p) => p.kind), ['survey', 'cache', 'clutch']);
   assert.deepEqual(WORLD_ORDER.map((id) => WORLDS[id].biome), ['canyon', 'ash', 'volcanic', 'highlands', 'tundra', 'jungle']);
   const signatures = new Set();
   for (const layoutId of LAYOUTS) {
@@ -755,4 +756,33 @@ test('Seeded worldgen varies rock layouts and keeps objective anchors, landing z
   assert.ok(signatures.size >= 4, 'structural layouts produce distinct rock fields');
   const differentSeed = generateWorld({ seed: 4243, worldId: 'kestrel', missionId: 'purge', objectiveCount: 3 });
   assert.notDeepEqual(first.rocks, differentSeed.rocks, 'seed changes the map');
+});
+
+test('World POIs: survey relay hold, field cache reward and destructible brood clutch', () => {
+  const g = quietGame(42);
+  g.enemies = []; g.waveTimer = 99999;
+  const survey = g.pois.find((p) => p.kind === 'survey');
+  const cache = g.pois.find((p) => p.kind === 'cache');
+  const clutch = g.pois.find((p) => p.kind === 'clutch');
+  assert.ok(survey && cache && clutch && clutch.maxHp === 90);
+  g.player.x = survey.x; g.player.y = survey.y;
+  run(g, survey.holdTime + 0.1);
+  assert.equal(survey.done, true, 'holding the survey ring completes the POI');
+  assert.equal(g.stats.poisFound, 1);
+  assert.ok(g.drainEvents().some((e) => e.type === 'poiFound' && e.kind === 'survey'));
+
+  g.player.x = cache.x; g.player.y = cache.y;
+  g.player.stims = 0;
+  g.player.arsenal.rifle.reserve = 0; g.player.reserve = 0;
+  g.step(1 / 60);
+  assert.equal(cache.done, true, 'walk-over cache is collected');
+  assert.equal(g.player.stims, 1);
+  assert.ok(g.player.reserve > 0, 'field cache tops up reserves');
+  assert.equal(g.stats.poisFound, 2);
+
+  g._damagePoi(clutch, 999, 'test');
+  assert.equal(clutch.done, true);
+  assert.equal(g.stats.poisFound, 3);
+  assert.ok(g.pickups.length >= 2, 'brood clutch drops two samples');
+  assert.ok(g.drainEvents().some((e) => e.type === 'poiFound' && e.kind === 'clutch'));
 });

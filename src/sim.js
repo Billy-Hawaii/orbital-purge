@@ -49,6 +49,7 @@ export class Game {
     this.world = generateWorld({
       seed, worldId: this.worldId, missionId: this.mission.id,
       objectiveCount: this.mission.objectives.length, layoutId,
+      difficultyId: this.difficulty.id,
     });
     this.layoutId = this.world.layoutId;
     this.biomeDef = BIOMES[this.world.biomeId] ?? BIOMES.canyon;
@@ -90,6 +91,7 @@ export class Game {
       maxHp: s.hp, alive: true, hitFlash: 0, pulse: this.rand() * TAU,
       progress: s.kind === 'uplink' ? 0 : undefined, engaged: false, lastAlert: -99,
     }));
+    this.pois = this.world.pois.map((p) => ({ ...p, maxHp: p.hp ?? 0, done: false, progress: 0, active: false, hitFlash: 0 }));
     this.player = {
       id: 'player', kind: 'player', x: this.lz.x, y: this.lz.y - 66, radius: PLAYER_DEF.radius,
       hp: PLAYER_DEF.maxHp, maxHp: PLAYER_DEF.maxHp, angle: -Math.PI / 2,
@@ -111,7 +113,7 @@ export class Game {
       shotsFired: 0, shotsHit: 0, kills: 0, skitterKills: 0, spitterKills: 0,
       bruteKills: 0, spiresDestroyed: 0, samples: 0, damageTaken: 0,
       grenadesThrown: 0, orbitalsCalled: 0, score: 0,
-      gibs: 0,
+      gibs: 0, poisFound: 0,
     };
     this._spawnInitialPatrols();
   }
@@ -587,6 +589,15 @@ export class Game {
         }
       }
       if (hit) continue;
+      for (const poi of this.pois) {
+        if (poi.kind !== 'clutch' || poi.done) continue;
+        if (dist(b.x, b.y, poi.x, poi.y) < poi.radius + b.radius) {
+          this._damagePoi(poi, b.damage, b.source || 'rifle');
+          this._sparks(b.x, b.y, '#b8ff59', 6, 160);
+          hit = true; break;
+        }
+      }
+      if (hit) continue;
       for (const s of this.spires) {
         if (!s.alive || this._isSoftObjective(s)) continue;
         if (dist(b.x, b.y, s.x, s.y) < s.radius + b.radius) {
@@ -788,6 +799,68 @@ export class Game {
       }
       s.progress = Math.min(1, (s.progress || 0) + dt / s.holdTime);
       if (s.progress >= 1) this._completeUplink(s);
+    }
+  }
+
+  _completePoi(poi) {
+    if (!poi || poi.done) return;
+    poi.done = true;
+    poi.active = false;
+    this.stats.poisFound++;
+    if (poi.kind === 'survey') {
+      this.stats.score += 25;
+      this.vfx.push({ kind: 'samplePickup', x: poi.x, y: poi.y, age: 0, duration: 0.7 });
+      this._sparks(poi.x, poi.y, '#6ce9ff', 14, 200);
+    } else if (poi.kind === 'cache') {
+      this.stats.score += 20;
+      const p = this.player;
+      p.stims = Math.min(PLAYER_DEF.maxStims, p.stims + 1);
+      for (const id of WEAPON_ORDER) {
+        const rec = p.arsenal[id];
+        rec.reserve = Math.min(WEAPON_DEFS[id].reserveMax, rec.reserve + Math.ceil(WEAPON_DEFS[id].reserveMax * 0.2));
+      }
+      p.reserve = p.arsenal[p.weapon].reserve;
+      this.vfx.push({ kind: 'resupplyFlash', x: poi.x, y: poi.y, age: 0, duration: 0.5 });
+      this._sparks(poi.x, poi.y, '#b8ff59', 12, 190);
+    } else if (poi.kind === 'clutch') {
+      this.stats.score += 35;
+      this.vfx.push({ kind: 'ichor', x: poi.x, y: poi.y, age: 0, duration: 0.7, scale: 1.2 });
+      this._sparks(poi.x, poi.y, '#b8ff59', 18, 260);
+      this.shake = Math.max(this.shake, 4);
+      this._dropSample(poi.x - 18, poi.y);
+      this._dropSample(poi.x + 18, poi.y);
+      for (let i = 0; i < 2; i++) {
+        const q = this._openPointNear(poi.x + (i ? 65 : -65), poi.y + 30, 16, 60);
+        this.spawnEnemy('skitter', q.x, q.y, { alerted: true, homeX: q.x, homeY: q.y });
+      }
+    }
+    this._push('poiFound', { id: poi.id, kind: poi.kind, name: poi.name, x: poi.x, y: poi.y });
+  }
+
+  _damagePoi(poi, amount, source = 'rifle') {
+    if (!poi || poi.kind !== 'clutch' || poi.done) return;
+    poi.hp -= amount;
+    poi.hitFlash = 0.14;
+    if (poi.hp <= 0) { poi.hp = 0; this._completePoi(poi); }
+  }
+
+  _updatePois(dt) {
+    const p = this.player;
+    for (const poi of this.pois) {
+      poi.hitFlash = Math.max(0, poi.hitFlash - dt);
+      if (poi.done) continue;
+      if (poi.kind === 'survey') {
+        const inside = dist(poi.x, poi.y, p.x, p.y) <= poi.radius + p.radius + 8;
+        poi.active = inside;
+        if (inside) {
+          poi.progress = Math.min(1, (poi.progress || 0) + dt / poi.holdTime);
+          if (poi.progress >= 1) this._completePoi(poi);
+        } else {
+          poi.progress = Math.max(0, (poi.progress || 0) - dt * 0.07);
+        }
+      } else if (poi.kind === 'cache') {
+        if (dist(poi.x, poi.y, p.x, p.y) <= poi.radius + p.radius + 8) this._completePoi(poi);
+      }
     }
   }
 
@@ -1083,6 +1156,7 @@ export class Game {
         const radius = PLAYER_DEF.grenadeRadius;
         for (const e of this.enemies) if (e.alive && dist(g.x, g.y, e.x, e.y) <= radius + e.radius) this._damageEnemy(e, PLAYER_DEF.grenadeDamage, 'grenade');
         for (const s of this.spires) if (s.alive && !this._isSoftObjective(s) && dist(g.x, g.y, s.x, s.y) <= radius + s.radius) this._damageSpire(s, 72, 'grenade');
+        for (const poi of this.pois) if (poi.kind === 'clutch' && !poi.done && dist(g.x, g.y, poi.x, poi.y) <= radius + poi.radius) this._damagePoi(poi, PLAYER_DEF.grenadeDamage, 'grenade');
         if (dist(g.x, g.y, this.player.x, this.player.y) <= radius + this.player.radius) this.damagePlayer(26, g.x, g.y, 'grenade');
         this.vfx.push({ kind: 'grenadeExplosion', x: g.x, y: g.y, age: 0, duration: 0.5 });
         this.shake = Math.max(this.shake, 10);
@@ -1108,6 +1182,7 @@ export class Game {
         if (dist(s.x, s.y, e.x, e.y) <= s.radius + e.radius) this._damageEnemy(e, ORBITAL_UNIT_DAMAGE, 'orbital');
       }
       for (const spire of this.spires) if (spire.alive && !this._isSoftObjective(spire) && dist(s.x, s.y, spire.x, spire.y) <= s.radius + spire.radius) this._damageSpire(spire, ORBITAL_SPIRE_DAMAGE, 'orbital');
+      for (const poi of this.pois) if (poi.kind === 'clutch' && !poi.done && dist(s.x, s.y, poi.x, poi.y) <= s.radius + poi.radius) this._damagePoi(poi, ORBITAL_UNIT_DAMAGE, 'orbital');
       if (dist(s.x, s.y, this.player.x, this.player.y) <= s.radius + this.player.radius) this.damagePlayer(ORBITAL_SELF_DAMAGE, s.x, s.y, 'orbital');
       kills = this.stats.kills - killBefore;
       this.vfx.push({ kind: 'orbital', x: s.x, y: s.y, age: 0, duration: 1.05 });
@@ -1261,6 +1336,7 @@ export class Game {
     this._updateResupply(dt);
     this._updateCaches();
     this._updateUplinks(dt);
+    this._updatePois(dt);
     this._updatePickups(dt);
     this._updateVfx(dt);
     this._updateSpawner(dt);

@@ -469,6 +469,15 @@ function handleEvents(events) {
       case 'burrowerErupt':
         pushAlert(event.hit ? 'Burrower erupted under Vanguard-01.' : 'Burrower erupted empty ground. Return fire while it is exposed.', event.hit ? 'warn' : 'info');
         break;
+      case 'poiFound': {
+        const line = event.kind === 'survey'
+          ? `${event.name} complete — bonus salvage logged.`
+          : event.kind === 'cache'
+            ? `${event.name} opened — +1 stim and reserve top-up.`
+            : `${event.name} destroyed — two samples scattered.`;
+        pushAlert(line, 'good');
+        break;
+      }
       case 'sampleCollected':
         pushAlert(`Rare sample recovered — ${event.count} total.`, 'good');
         break;
@@ -513,8 +522,8 @@ function handleGameOver(result, reason) {
   const beforeRank = rankState(state.profile.xp);
   const conditions = g.modifierIds.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   const baseXp = didWin ? g.mission.xpBase : Math.round(g.mission.xpBase * 0.3);
-  const xpGain = Math.round(baseXp * g.difficulty.xpMult * (1 + 0.15 * g.modifierIds.length)) + (didWin ? g.stats.samples * 5 : 0);
-  const reqGain = Math.round((didWin ? 30 + g.mission.xpBase * 0.25 : 5) * g.difficulty.xpMult * (1 + 0.15 * g.modifierIds.length));
+  const xpGain = Math.round(baseXp * g.difficulty.xpMult * (1 + 0.15 * g.modifierIds.length)) + (didWin ? g.stats.samples * 5 + g.stats.poisFound * 10 : 0);
+  const reqGain = Math.round((didWin ? 30 + g.mission.xpBase * 0.25 : 5) * g.difficulty.xpMult * (1 + 0.15 * g.modifierIds.length)) + (didWin ? g.stats.poisFound * 10 : 0);
   state.profile.xp += xpGain;
   state.profile.requisition += reqGain;
   const world = WORLDS[g.worldId] || WORLDS.kestrel;
@@ -554,7 +563,7 @@ function handleGameOver(result, reason) {
     refs.endSubtitle.textContent = 'Vanguard-01 fell before the dropship could reach Sector 7G. The Brood remains.';
   }
   const s = g.stats;
-  refs.endMeta.textContent = `${world.name} // ${g.mission.name} // ${g.difficulty.name}${conditions.length ? ` // ${conditions.join(' · ')}` : ' // NO CONDITIONS'}`;
+  refs.endMeta.textContent = `${world.name} // ${g.mission.name} // ${g.difficulty.name}${conditions.length ? ` // ${conditions.join(' · ')}` : ' // NO CONDITIONS'} // POIs ${s.poisFound}`;
   refs.statTime.textContent = formatTime(g.time);
   refs.statSpires.textContent = `${s.spiresDestroyed} / ${g.spires.length}`;
   refs.statKills.textContent = String(s.kills);

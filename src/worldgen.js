@@ -82,7 +82,7 @@ function addRock(rocks, x, y, r, rng, anchors, lz, path) {
  * @returns {{seed:number,worldId:string,biomeId:string,layoutId:string,width:number,height:number,margin:number,lz:{x:number,y:number,radius:number},rocks:Array,decor:Array,objectiveAnchors:Array}}
  */
 export function generateWorld({
-  seed = 0x071b17, worldId = 'kestrel', missionId = 'purge', objectiveCount = 3, layoutId = null,
+  seed = 0x071b17, worldId = 'kestrel', missionId = 'purge', objectiveCount = 3, layoutId = null, difficultyId = 'standard',
 } = {}) {
   const world = WORLDS[worldId] || WORLDS[WORLD_ORDER[0]];
   const id = world.id;
@@ -167,9 +167,42 @@ export function generateWorld({
     decor.push({ x: Math.round(x), y: Math.round(y), size: 34 + Math.round(rng() * 9) });
   }
 
+  // Three optional POIs per map: survey relay (hold), field cache (walk over)
+  // and brood clutch (destructible). They stay off objective anchors and LZ.
+  const pois = [];
+  const poiSpot = () => {
+    for (let attempt = 0; attempt < 240; attempt++) {
+      let x, y;
+      if (path) {
+        const base = pointAlongPath(path, 0.06 + rng() * 0.88);
+        x = base.x + (rng() - 0.5) * 110; y = base.y + (rng() - 0.5) * 110;
+      } else {
+        x = 200 + rng() * (WORLD.width - 400); y = 180 + rng() * (WORLD.height - 580);
+      }
+      if (x < 140 || x > WORLD.width - 140 || y < 140 || y > WORLD.height - 340) continue;
+      if (Math.hypot(x - lz.x, y - lz.y) < lz.radius + 95) continue;
+      if (anchors.some((a) => Math.hypot(x - a.x, y - a.y) < 125)) continue;
+      if (rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + 62)) continue;
+      if (decor.some((d) => Math.hypot(x - d.x, y - d.y) < 58)) continue;
+      if (pois.some((p) => Math.hypot(x - p.x, y - p.y) < 170)) continue;
+      return { x: Math.round(x), y: Math.round(y) };
+    }
+    return { x: 560, y: 1120 };
+  };
+  const clutchHp = { recruit: 70, standard: 90, veteran: 110, legend: 130 }[difficultyId] || 90;
+  const poiDefs = [
+    { kind: 'survey', name: 'Survey Relay', radius: 46, holdTime: 2.2 },
+    { kind: 'cache', name: 'Field Cache', radius: 26 },
+    { kind: 'clutch', name: 'Brood Clutch', radius: 28, hp: clutchHp },
+  ];
+  for (const def of poiDefs) {
+    const spot = poiSpot();
+    pois.push({ id: `poi-${pois.length + 1}`, ...def, ...spot, done: false, hitFlash: 0 });
+  }
+
   return {
     seed, worldId: id, biomeId: world.biome || 'canyon', layoutId: layout,
     width: WORLD.width, height: WORLD.height, margin: WORLD.margin,
-    lz, rocks, decor, objectiveAnchors: anchors,
+    lz, rocks, decor, objectiveAnchors: anchors, pois,
   };
 }

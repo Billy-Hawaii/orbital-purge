@@ -398,6 +398,7 @@ export class Renderer {
     for (const pod of g.supplyPods) items.push({ y: pod.y, kind: 'supplyPod', o: pod });
     for (const t of g.turrets) items.push({ y: t.y, kind: 'turret', o: t });
     for (const p of g.pickups) items.push({ y: p.y, kind: 'pickup', o: p });
+    for (const poi of g.pois) if (!poi.done) items.push({ y: poi.y, kind: 'poi', o: poi });
     for (const e of g.enemies) if (e.alive) items.push({ y: e.y, kind: 'enemy', o: e });
     items.push({ y: g.player.y, kind: 'player', o: g.player });
     items.sort((x, y) => x.y - y.y);
@@ -408,6 +409,7 @@ export class Renderer {
       else if (item.kind === 'supplyPod') this._drawSupplyPod(ctx, item.o);
       else if (item.kind === 'turret') this._drawTurret(ctx, item.o);
       else if (item.kind === 'pickup') this._drawPickup(ctx, item.o);
+      else if (item.kind === 'poi') this._drawPoi(ctx, item.o);
       else if (item.kind === 'enemy') this._drawEnemy(ctx, item.o);
       else this._drawPlayer(ctx, item.o);
     }
@@ -543,6 +545,61 @@ export class Renderer {
     ctx.fillStyle = 'rgba(255,189,89,0.85)';
     ctx.fillRect(pod.x - 2, pod.y - 39 - Math.abs(Math.sin(pod.age * 2.8)) * 2, 4, 4);
     ctx.restore();
+  }
+
+  _drawPoi(ctx, poi) {
+    const pulse = 0.5 + 0.5 * Math.sin(this.game.time * 3 + poi.x * 0.01);
+    if (poi.kind === 'survey') {
+      ctx.save();
+      ctx.fillStyle = `rgba(108,233,255,${0.06 + pulse * 0.05})`;
+      ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(108,233,255,0.55)';
+      ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#18252d'; ctx.beginPath(); ctx.arc(poi.x, poi.y, 15, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#6ce9ff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#6ce9ff'; ctx.fillRect(poi.x - 2, poi.y - 31, 4, 22);
+      ctx.beginPath(); ctx.arc(poi.x, poi.y - 32, 4, 0, TAU); ctx.fill();
+      if (poi.progress > 0) {
+        ctx.strokeStyle = '#b8ff59'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius + 7, -Math.PI / 2, -Math.PI / 2 + TAU * poi.progress); ctx.stroke();
+      }
+      ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#baf0ff';
+      ctx.fillText(`${poi.name.toUpperCase()}${poi.active ? ' // HOLD' : ''}`, poi.x, poi.y - 49);
+      ctx.restore();
+    } else if (poi.kind === 'cache') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const glow = ctx.createRadialGradient(poi.x, poi.y, 1, poi.x, poi.y, 38);
+      glow.addColorStop(0, 'rgba(184,255,89,0.25)'); glow.addColorStop(1, 'rgba(184,255,89,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(poi.x, poi.y, 38, 0, TAU); ctx.fill();
+      ctx.restore();
+      this._sprite(ctx, this.assets.supplyPod, poi.x, poi.y, 54, 0.9);
+      ctx.save();
+      ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#d7ffad'; ctx.fillText('FIELD CACHE', poi.x, poi.y - 40);
+      ctx.restore();
+    } else if (poi.kind === 'clutch') {
+      ctx.save();
+      ctx.globalAlpha = 0.36 + pulse * 0.15;
+      const glow = ctx.createRadialGradient(poi.x, poi.y, 4, poi.x, poi.y, poi.radius + 24);
+      glow.addColorStop(0, 'rgba(184,255,89,0.3)'); glow.addColorStop(1, 'rgba(184,255,89,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius + 24, 0, TAU); ctx.fill();
+      ctx.restore();
+      this._shadow(ctx, poi.x, poi.y + 13, poi.radius * 0.9, poi.radius * 0.4);
+      this._sprite(ctx, this.assets.sporePod, poi.x, poi.y, 64);
+      if (poi.hitFlash > 0) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.75, poi.hitFlash * 5);
+        this._sprite(ctx, this.assets.sporePod, poi.x, poi.y, 64); ctx.restore();
+      }
+      this._bar(ctx, poi.x, poi.y - 47, 56, 5, Math.max(0, poi.hp / poi.maxHp), '#b8ff59');
+      ctx.save();
+      ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#d7ffad'; ctx.fillText(`BROOD CLUTCH ${Math.ceil(poi.hp)}`, poi.x, poi.y - 54);
+      ctx.restore();
+    }
   }
 
   _drawTurret(ctx, t) {
@@ -1119,6 +1176,11 @@ export class Renderer {
     for (const t of g.turrets) {
       m.strokeStyle = '#6ce9ff'; m.lineWidth = 1;
       m.beginPath(); m.arc(t.x * sx, t.y * sy, 3, 0, TAU); m.stroke();
+    }
+    for (const poi of g.pois) {
+      if (poi.done) continue;
+      m.strokeStyle = poi.kind === 'clutch' ? '#b8ff59' : '#6ce9ff'; m.lineWidth = 1;
+      m.beginPath(); m.arc(poi.x * sx, poi.y * sy, 2.5, 0, TAU); m.stroke();
     }
     // Nearby hostiles only — and Spore Fog blacks out the tactical picture.
     if (!g.hasModifier('sporeFog') && !g.biomeDef.minimapHidden) {
