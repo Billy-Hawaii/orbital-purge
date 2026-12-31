@@ -1,0 +1,199 @@
+{
+  "name": "ORBITAL PURGE FALLOW CROWN campaign art pass",
+  "startedAt": "2026-12-31T17:14:22.719Z",
+  "spec": "orbital-purge/tools/pixellab-campaign.mjs",
+  "balance": {
+    "previousBalance": null,
+    "startingGenerations": 1022.654069337044,
+    "lastSeenGenerations": 1013.654069337044,
+    "spent": 9,
+    "checkedAt": "2026-12-31T17:15:37.402Z"
+  },
+  "assets": {
+    "key-art": {
+      "title": "FALLOW CROWN campaign key art",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "campaign/art/fallow-crown-key.png",
+      "files": [
+        {
+          "file": "campaign/art/fallow-crown-key.png",
+          "bytes": 44275,
+          "sha256": "d66fbcc015b786219275057c1d2cf88809ad4de7e54c66f7410afd944cd455a6",
+          "width": 512,
+          "height": 288
+        }
+      ],
+      "usageGenerations": 2,
+      "generatedAt": "2026-12-31T17:14:39.449Z",
+      "seed": 69001,
+      "prompt": "Wide cinematic pixel art campaign illustration, side-on view, 512x288. A lone ivory-and-orange Vanguard trooper in pale armor stands on black volcanic rock in the lower left, seen from behind, looking toward a colossal hill-sized Brood Crown rising from a Cinder Reach caldera: jagged purple-black chitin forming a broken crown, glowing lime-green spore bulbs, a central throat of molten orange thermal vents breathing a towering pale-green spore plume into a dark smoky sky. Drifting ash and embers, dark red basalt, a broken survey relay mast and tiny hazard-orange cables in the foreground. Thick dark outlines, flat shading, limited palette, dramatic composition, no text, no logo, no watermark."
+    },
+    "ending-art": {
+      "title": "FALLOW CROWN ending epilogue art",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "campaign/art/fallow-crown-ending.png",
+      "files": [
+        {
+          "file": "campaign/art/fallow-crown-ending.png",
+          "bytes": 37357,
+          "sha256": "d569198f84cbee3dcf02b9b023c01bd7ad416b09e532da3c394e99f4c2c5f6a0",
+          "width": 512,
+          "height": 288
+        }
+      ],
+      "usageGenerations": 2,
+      "generatedAt": "2026-12-31T17:14:56.354Z",
+      "seed": 69002,
+      "prompt": "Wide cinematic pixel art epilogue illustration, side-on view, 512x288. Quiet dawn over a dark volcanic caldera: the colossal Brood Crown lies broken into smoking purple-black arches and scattered dull lime-green bulbs, one thin pale-green spore plume rises into a dim orange ash sky toward a distant cyan relay light on the horizon. A tiny ivory-and-orange Vanguard trooper walks away in the lower left toward a landing ring, a broken survey mast beside the path. Ash on the wind, lonely melancholy, thick dark outlines, flat shading, limited warm palette, no text, no logo, no watermark."
+    },
+    "crown-root-nest": {
+      "title": "Crown root-nest battle sprite",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "campaign/art/crown-root-nest.png",
+      "files": [
+        {
+          "file": "campaign/art/crown-root-nest.png",
+          "bytes": 7231,
+          "sha256": "931b282163a33f9809b931760402a3e07a9bb567b1652696d2bd208efde8bace",
+          "width": 128,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T17:15:05.463Z",
+      "seed": 69003,
+      "prompt": "Top-down pixel art boss structure prop, a Brood Crown root-nest: thick tangled black-purple roots wrapped around a glowing lime-green organic heart, four hooked dark chitin plates like a broken crown around it, glowing orange molten cracks between the roots, a few lime spore bulbs. Chunky bold silhouette, thick dark outline, flat shading, transparent background, centered, no text, no scenery."
+    },
+    "icon-quiet-seed": {
+      "title": "Quiet Seed mission icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "campaign/icons/quiet-seed.png",
+      "files": [
+        {
+          "file": "campaign/icons/quiet-seed.png",
+          "bytes": 1759,
+          "sha256": "e75cfa1404264b297593cc53cc455261e10530df5c137887c7d668694268cd31",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T17:15:12.785Z",
+      "seed": 69011,
+      "prompt": "Bold pixel art mission icon, transparent background, centered, no text: a dark purple-black Brood spire rising out of a black basalt seam, a single pale lime-green seed glowing at its base, a thin orange hazard stripe, ring of cold violet shadow."
+    },
+    "icon-foundry-choir": {
+      "title": "The Foundry Choir mission icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "campaign/icons/foundry-choir.png",
+      "files": [
+        {
+          "file": "campaign/icons/foundry-choir.png",
+          "bytes": 2014,
+          "sha256": "10b27f52ded157fd26931b97d72899e5ff5827f78cb3bd382c3f907952a1a21c",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T17:15:20.232Z",
+      "seed": 69012,
+      "prompt": "Bold pixel art mission icon, transparent background, centered, no text: a dark industrial foundry bell hanging from a black steel frame, glowing orange molten rim, three small lime-green spore-pulse arcs to its right, scattered sparks."
+    },
+    "icon-ripe-chimney": {
+      "title": "Ripe Chimney mission icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "campaign/icons/ripe-chimney.png",
+      "files": [
+        {
+          "file": "campaign/icons/ripe-chimney.png",
+          "bytes": 2391,
+          "sha256": "3aaa8fdd04936e9e8e24bbca0e09bacf573040e7d027321331c2ed7d2175239d",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T17:15:28.041Z",
+      "seed": 69013,
+      "prompt": "Bold pixel art mission icon, transparent background, centered, no text: a dark volcanic caldera vent with a jagged chimney breathing a curling pale lime-green spore smoke plume, four small orange valve dials around the rim, glowing embers."
+    },
+    "icon-fallow-crown": {
+      "title": "Fallow Crown mission icon",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "campaign/icons/fallow-crown.png",
+      "files": [
+        {
+          "file": "campaign/icons/fallow-crown.png",
+          "bytes": 2755,
+          "sha256": "0a721559965103884e1fc6e21bc2277dcca68a8e9d84bc49546121e7cbfe5e97",
+          "width": 64,
+          "height": 64
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2026-12-31T17:15:35.946Z",
+      "seed": 69014,
+      "prompt": "Bold pixel art mission icon, transparent background, centered, no text: a jagged purple-black Brood crown with four hooked points wrapped around a bright lime-green glowing core, cracked orange lava seams, tiny floating pale-green spores."
+    }
+  },
+  "files": [
+    {
+      "file": "campaign/art/fallow-crown-key.png",
+      "bytes": 44275,
+      "sha256": "d66fbcc015b786219275057c1d2cf88809ad4de7e54c66f7410afd944cd455a6",
+      "width": 512,
+      "height": 288
+    },
+    {
+      "file": "campaign/art/fallow-crown-ending.png",
+      "bytes": 37357,
+      "sha256": "d569198f84cbee3dcf02b9b023c01bd7ad416b09e532da3c394e99f4c2c5f6a0",
+      "width": 512,
+      "height": 288
+    },
+    {
+      "file": "campaign/art/crown-root-nest.png",
+      "bytes": 7231,
+      "sha256": "931b282163a33f9809b931760402a3e07a9bb567b1652696d2bd208efde8bace",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "campaign/icons/quiet-seed.png",
+      "bytes": 1759,
+      "sha256": "e75cfa1404264b297593cc53cc455261e10530df5c137887c7d668694268cd31",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "campaign/icons/foundry-choir.png",
+      "bytes": 2014,
+      "sha256": "10b27f52ded157fd26931b97d72899e5ff5827f78cb3bd382c3f907952a1a21c",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "campaign/icons/ripe-chimney.png",
+      "bytes": 2391,
+      "sha256": "3aaa8fdd04936e9e8e24bbca0e09bacf573040e7d027321331c2ed7d2175239d",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "file": "campaign/icons/fallow-crown.png",
+      "bytes": 2755,
+      "sha256": "0a721559965103884e1fc6e21bc2277dcca68a8e9d84bc49546121e7cbfe5e97",
+      "width": 64,
+      "height": 64
+    }
+  ],
+  "updatedAt": "2026-12-31T17:15:37.402Z"
+}

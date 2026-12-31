@@ -206,6 +206,24 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // FALLOW CROWN campaign art pass: key/ending art, Crown root-nest and mission icons.
+  const campaignMetaFile = path.join(ROOT, 'assets', 'pixellab', 'campaign', 'manifest.json');
+  if (fs.existsSync(campaignMetaFile)) {
+    const campaignMeta = JSON.parse(fs.readFileSync(campaignMetaFile, 'utf8'));
+    for (const file of campaignMeta.files ?? []) {
+      const rel = file.file;
+      if (!/\.(png|gif)$/i.test(rel)) continue;
+      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

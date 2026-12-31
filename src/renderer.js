@@ -509,8 +509,9 @@ export class Renderer {
     }
     const nest = kind === 'nest';
     const pulse = 0.5 + 0.5 * Math.sin(s.pulse * 2.4);
-    const size = nest ? 78 : 102;
-    const img = nest ? this.assets.sporePod : this.assets.spire;
+    const crownNest = Boolean(nest && this.game.campaignMissionId === 'fallow-crown' && this.assets.crownRootNest);
+    const size = crownNest ? 108 : nest ? 78 : 102;
+    const img = crownNest ? this.assets.crownRootNest : nest ? this.assets.sporePod : this.assets.spire;
     const barY = s.y - (nest ? 54 : 64);
     const barW = nest ? 62 : 78;
     // Ground glow while the organ is alive.

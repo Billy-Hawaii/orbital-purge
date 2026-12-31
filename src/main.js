@@ -8,6 +8,7 @@ import { CARNAGE_VFX, CARNAGE_ART } from './carnage-assets.js';
 import { SUPPORT_ART } from './support-assets.js';
 import { ENEMY_ART } from './enemy-assets.js';
 import { EXPANSION_ART } from './expansion-assets.js';
+import { CAMPAIGN_ART } from './campaign-assets.js';
 import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
 import {
   CAMPAIGN, CAMPAIGN_ENDING, LORE_ENTRIES, getCampaignMission,
@@ -30,7 +31,7 @@ const refs = {
   campaign: $('#campaign-screen'), campaignStrip: $('#campaign-strip'),
   campaignFiled: $('#campaign-filed'), campaignOverview: $('#campaign-overview'), campaignMissionList: $('#campaign-mission-list'),
   campaignMissionDetail: $('#campaign-mission-detail'), campaignArchive: $('#campaign-archive'),
-  campaignEnding: $('#campaign-ending'), endingEyebrow: $('#ending-eyebrow'), endingTitle: $('#ending-title'), endingCopy: $('#ending-copy'),
+  campaignEnding: $('#campaign-ending'), endingEyebrow: $('#ending-eyebrow'), endingTitle: $('#ending-title'), endingCopy: $('#ending-copy'), endingArt: $('#ending-art'),
   credits: $('#credits-screen'),
   hudSamples: $('#hud-samples'), hudTime: $('#hud-time'), pips: [], objectiveText: $('#objective-text'), objectiveKicker: $('#objective-kicker'),
   hpText: $('#hp-text'), hpFill: $('#hp-fill'), hpBar: $('.hp-bar'), stimCount: $('#stim-count'), grenadeCount: $('#grenade-count'), dashState: $('#dash-state'),
@@ -68,6 +69,7 @@ const ART = {
   burrower: ENEMY_ART.burrower,
   bloodPool: CARNAGE_ART.bloodPool,
   ...EXPANSION_ART,
+  ...CAMPAIGN_ART,
 };
 
 const audio = new AudioEngine();
@@ -608,8 +610,10 @@ function renderCampaign() {
   }
   state.dossierMissionId = selected.id;
   refs.campaignFiled.textContent = `${completed.length} / ${CAMPAIGN.missions.length}`;
-  refs.campaignOverview.innerHTML = `<span class="eyebrow">CAMPAIGN ${esc(CAMPAIGN.order)} // ${esc(CAMPAIGN.title)}</span>
-    <strong>${esc(CAMPAIGN.premise)}</strong><small>${esc(CAMPAIGN.question)}</small>`;
+  refs.campaignOverview.innerHTML = `<div class="campaign-overview-copy"><span class="eyebrow">CAMPAIGN ${esc(CAMPAIGN.order)} // ${esc(CAMPAIGN.title)}</span>
+    <strong>${esc(CAMPAIGN.premise)}</strong><small>${esc(CAMPAIGN.question)}</small></div>
+    <img class="campaign-key-art" src="${esc(assetUrl(CAMPAIGN_ART.fallowCrownKeyArt))}" alt="">`;
+  const missionIcons = { 'quiet-seed': 'iconQuietSeed', 'foundry-choir': 'iconFoundryChoir', 'ripe-chimney': 'iconRipeChimney', 'fallow-crown': 'iconFallowCrown' };
   refs.campaignMissionList.innerHTML = CAMPAIGN.missions.map((mission, index) => {
     const done = completed.includes(mission.id);
     const unlocked = isCampaignMissionUnlocked(mission.id, completed);
@@ -617,6 +621,7 @@ function renderCampaign() {
     const stateLabel = done ? 'COMPLETE' : unlocked ? 'READY' : 'LOCKED';
     return `<button type="button" class="campaign-mission-card${mission.id === selected.id ? ' is-selected' : ''}${done ? ' is-done' : ''}" data-campaign-mission="${mission.id}" ${unlocked ? '' : 'disabled'}>
       <span class="campaign-index">${String(index + 1).padStart(2, '0')}</span>
+      <img class="campaign-mission-icon" src="${esc(assetUrl(CAMPAIGN_ART[missionIcons[mission.id]]))}" alt="">
       <span class="campaign-card-copy"><small>${esc(mission.code)}</small><strong>${esc(mission.title)}</strong><span>${esc(WORLDS[mission.worldId].name)} // ${esc(missionDef.name)}</span></span>
       <span class="campaign-card-state">${stateLabel}</span>
     </button>`;
@@ -685,6 +690,7 @@ function handleCampaignClick(event) {
 function showCampaignEnding() {
   refs.endingEyebrow.textContent = `CAMPAIGN ${CAMPAIGN.order} // ${CAMPAIGN.title} // ENDING`;
   refs.endingTitle.textContent = CAMPAIGN_ENDING.title;
+  refs.endingArt.src = assetUrl(CAMPAIGN_ART.fallowCrownEndingArt);
   refs.endingCopy.innerHTML = CAMPAIGN_ENDING.paragraphs.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('');
   refs.campaignEnding.classList.remove('hidden');
   state.modal = 'ending';
@@ -1078,6 +1084,7 @@ function startMatch({ silent = false } = {}) {
     attachmentId: dep.attachmentId, moduleIds: [...state.profile.modules],
   });
   state.game = game;
+  state.game.campaignMissionId = campaignPlayable ? campaignMission.id : null;
   state.started = true; state.paused = false; state.modal = null; state.endShown = false;
   state.keys.clear(); state.firingHeld = false;
   state._ammoKey = null; state._stratKey = null; state._dryWarn = 0;

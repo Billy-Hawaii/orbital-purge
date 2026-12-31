@@ -420,6 +420,10 @@ async function main() {
   assert.deepEqual(await snap("[...document.querySelectorAll('[data-campaign-mission]')].map(b=>b.disabled)"), [false, true, true, true]);
   assert.match(await snap("document.getElementById('campaign-screen').innerText"), /CAMPAIGN I \/\/ FALLOW CROWN[\s\S]*QUIET SEED[\s\S]*THE FOUNDRY CHOIR[\s\S]*RIPE CHIMNEY[\s\S]*FALLOW CROWN/);
   assert.match(await snap("document.getElementById('campaign-mission-detail').innerText"), /BRIEFING[\s\S]*Clear three Brood Spires above the bleeding seam\.[\s\S]*OBJECTIVES[\s\S]*Destroy 3 Brood Spires above the bleeding seam\.[\s\S]*Reach the landing ring and extract\./);
+  assert.equal(await snap("document.querySelector('.campaign-key-art').naturalWidth"), 512, 'campaign key art should load');
+  assert.equal(await snap("document.querySelectorAll('.campaign-mission-icon').length"), 4, 'four campaign mission icons');
+  assert.ok(await snap("[...document.querySelectorAll('.campaign-mission-icon')].every(img => img.naturalWidth === 64)"));
+  assert.equal(await snap("__ORBITAL_PURGE__.state.renderer.assets.crownRootNest.naturalWidth"), 128, 'Crown root-nest sprite should load');
   const campaignMissions = [
     { id: 'quiet-seed', title: 'QUIET SEED', missionId: 'purge' },
     { id: 'foundry-choir', title: 'THE FOUNDRY CHOIR', missionId: 'uplink' },
@@ -457,10 +461,11 @@ async function main() {
     } else {
       await client.waitFor("!document.getElementById('campaign-ending').classList.contains('hidden')", { label: 'campaign ending' });
       assert.equal(await snap("document.getElementById('ending-title').innerText"), 'THE LEDGER REMAINS OPEN');
+      assert.equal(await snap("document.getElementById('ending-art').naturalWidth"), 512, 'campaign ending art should load');
       assert.match(await snap("document.getElementById('ending-copy').innerText"), /The Crown is ash[\s\S]*Spores carry memory[\s\S]*The Ledger has no column/);
       await client.clickSelector('#btn-ending-credits');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'credits'", { label: 'credits from ending' });
-      assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*114\.56682[\s\S]*Helldivers Wiki[\s\S]*MIT license[\s\S]*no third-party recordings/);
+      assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*123\.56682[\s\S]*Helldivers Wiki[\s\S]*MIT license[\s\S]*no third-party recordings/);
       await client.clickSelector('#btn-close-credits');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'ending'", { label: 'ending after credits' });
       await client.clickSelector('#btn-ending-continue');
