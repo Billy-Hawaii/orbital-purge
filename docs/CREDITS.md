@@ -12,7 +12,7 @@ campaign bible in [`CAMPAIGN_STORYLINES.md`](CAMPAIGN_STORYLINES.md).
 All runtime pixel sprites, animations, VFX frames, icons, biome swatches,
 props and hazard art were generated with **PixelLab** and integrated from
 recorded manifests. Prompt, seed, dimensions, hashes and budget records live
-under [`assets/pixellab/`](../assets/pixellab/). Twenty-two recorded art passes total **1110.56682 generations**; remaining balance at the last recorded pass is **63.65406933704**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/). The mission-map art pass adds four terrain tiles, road/lava/bridge route tiles and thirteen top-down building sprites (35 generations including one transparent-size regeneration batch), documented in [`assets/pixellab/maps/`](../assets/pixellab/maps/).
+under [`assets/pixellab/`](../assets/pixellab/). Twenty-three recorded art passes total **1140.56682 generations**; remaining balance at the last recorded pass is **33.65406933704**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/). The mission-map art pass adds four terrain tiles, road/lava/bridge route tiles and thirteen top-down building sprites (35 generations including one transparent-size regeneration batch), documented in [`assets/pixellab/maps/`](../assets/pixellab/maps/).
 
 ## Research and attribution
 
@@ -65,3 +65,5 @@ The isometric player animation pass adds an edit-image-pixen 2:1 iso reference (
 The isometric enemy animation pass adds five edit-image-pixen iso references (5), five generate-8-rotations-v3 direction sheets (6) and 100 animate-with-text-v3 jobs (140) for skitter/spitter/brute/shrieker/burrower: 151 generations.
 
 The isometric object/ambient pass adds 11 edit-image-pixen iso references (11) and 12 animate-with-text-v3 jobs (23) for spire, dropship, dropPod, supplyPod, sentinel idle+attack, three POIs and three hazards: 34 generations.
+
+The isometric combat VFX pass uses /vfx artist=pro for orbital-impact (8 generations), ichor-burst (8), gore-burst (8) and blood-spurt (6): 30 generations and 109 frames.

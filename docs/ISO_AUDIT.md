@@ -2,7 +2,7 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 8 — all six actors and all 11 object/ambient types have isometric animation clips; iso floors/structures/props/minimap are in place. Combat VFX sheets, roads/cliffs/high-ground transitions and final footprint/hitbox validation remain pending. Default game remains top-down.**
+> **Status: round 9 — all actors, all 11 object/ambient types and all 4 combat VFX sheets now have isometric versions. Iso floors/structures/props/minimap are in place. True iso roads/cliffs/high-ground transitions (old top-down map still 34% overlay) and final footprint/hitbox validation remain pending. Default game remains top-down.**
 > Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
 > Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
@@ -135,6 +135,15 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 - **Validation:** 53 unit tests (new test counts 11 objects / 12 states / 76 frames, verifies sentinel two rows and iso atlas paths); default top-down E2E/maps pass; `MAPS_E2E_QUERY=iso=1` map E2E passes all four missions and refreshed captures. Budget: 97.65406933704 → **63.65406933704** (34 generations).
 
 **Remaining:** combat VFX sheets (currently still top-down art rendered upright in iso mode), iso roads/bridges/cliffs/high-ground transitions (old top-down map still contributes the 34% feature overlay), optional true iso construction kits, and final footprint/hitbox/occlusion validation. Budget left: **63.65406933704**.
+
+## 4i. Round 9 — isometric combat VFX
+
+- **Generated:** four `POST /vfx` jobs with `artist:"pro"` and prompts explicitly specifying **2:1 isometric 3/4 angled view, camera pitched 30 degrees, isometric ground-plane shockwave/splash/anchoring**; **30 generations** total (orbital-impact 8, ichor-burst 8, gore-burst 8, blood-spurt 6). Results under `iso/vfx/<id>/<name>.png/.gif/.json`; manifest [`assets/pixellab/iso/vfx/manifest.json`](../assets/pixellab/iso/vfx/manifest.json).
+- **Sheets:** orbital-impact **29 frames, 182×204**, anchor origin (91,156); ichor-burst **24 frames, 81×70**; gore-burst **32 frames, 162×84**; blood-spurt **24 frames, 78×64** = **109 frames**. Frame tables from PixelLab JSON are inlined by `tools/promote-iso-vfx.mjs` into [`src/iso-vfx-assets.js`](../src/iso-vfx-assets.js) (`ISO_VFX`).
+- **Runtime:** `src/main.js` imports `ISO_VFX`, adds `loadIsoVfx(id)` and loads `orbitalIso/ichorIso/goreIso/bloodIso` into `assets.vfx`. `Renderer._drawVfx` picks the iso sheet first in `isoMode` (and keeps topdown sheets as fallback); `_drawVfxFrame` already draws upright at projected world points with frame anchor/pivot metadata. Build-ember uploads every `manifest.assets[*].runtimeImage` PNG.
+- **Validation:** 54 unit tests (new test verifies 4 iso VFX sheets / 109 frames / atlas dimensions / anchors); iso map E2E now additionally asserts the four iso VFX assets load with frame counts 29/24/32/24; all four missions pass. Budget: 63.65406933704 → **33.65406933704** (30 generations).
+
+**Remaining:** iso roads/bridges/cliffs/high-ground transitions (old top-down map still contributes 34% feature overlay), optional true iso construction kits, and final footprint/hitbox/occlusion/headroom validation. Budget left **33.65406933704**.
 
 ## 5. Planned migration phases
 

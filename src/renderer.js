@@ -1354,22 +1354,22 @@ export class Renderer {
     for (const v of g.vfx) {
       const age = v.age, ratio = clamp(age / v.duration, 0, 1);
       if (v.kind === 'ichor') {
-        const sheet = this.vfxAssets.ichor;
+        const sheet = this.isoMode ? (this.vfxAssets.ichorIso || this.vfxAssets.ichor) : this.vfxAssets.ichor;
         const frame = this._vfxFrame(sheet, age, v.duration);
         if (sheet && frame) this._drawVfxFrame(ctx, sheet, frame, v.x, v.y, v.scale || 1);
         else this._drawIchorFallback(ctx, v, ratio);
       } else if (v.kind === 'gore') {
-        const sheet = this.vfxAssets.gore;
+        const sheet = this.isoMode ? (this.vfxAssets.goreIso || this.vfxAssets.gore) : this.vfxAssets.gore;
         const frame = this._vfxFrame(sheet, age, v.duration);
         if (sheet && frame) this._drawVfxFrame(ctx, sheet, frame, v.x, v.y, v.scale || 1);
         else this._drawBurst(ctx, v.x, v.y, 66 * (v.scale || 1), ratio, '#ffd6ae', '#ff4d3d');
       } else if (v.kind === 'blood') {
-        const sheet = this.vfxAssets.blood;
+        const sheet = this.isoMode ? (this.vfxAssets.bloodIso || this.vfxAssets.blood) : this.vfxAssets.blood;
         const frame = this._vfxFrame(sheet, age, v.duration);
         if (sheet && frame) this._drawVfxFrame(ctx, sheet, frame, v.x, v.y, v.scale || 1);
         else this._drawBurst(ctx, v.x, v.y, 38 * (v.scale || 1), ratio, '#ffd0b0', '#ff3b2f');
       } else if (v.kind === 'orbital') {
-        const sheet = this.vfxAssets.orbital;
+        const sheet = this.isoMode ? (this.vfxAssets.orbitalIso || this.vfxAssets.orbital) : this.vfxAssets.orbital;
         const frame = this._vfxFrame(sheet, age, v.duration);
         if (sheet && frame) this._drawVfxFrame(ctx, sheet, frame, v.x, v.y, 1.45);
         this._drawOrbitalFallback(ctx, v, ratio);

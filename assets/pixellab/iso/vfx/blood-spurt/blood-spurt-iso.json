@@ -1,0 +1,651 @@
+{
+ "frames": [
+  {
+   "filename": "blood-spurt-iso 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 1.png",
+   "frame": {
+    "x": 78,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 2.png",
+   "frame": {
+    "x": 156,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 3.png",
+   "frame": {
+    "x": 234,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 4.png",
+   "frame": {
+    "x": 312,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 5.png",
+   "frame": {
+    "x": 0,
+    "y": 64,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 6.png",
+   "frame": {
+    "x": 78,
+    "y": 64,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 7.png",
+   "frame": {
+    "x": 156,
+    "y": 64,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 8.png",
+   "frame": {
+    "x": 234,
+    "y": 64,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 9.png",
+   "frame": {
+    "x": 312,
+    "y": 64,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 10.png",
+   "frame": {
+    "x": 0,
+    "y": 128,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 11.png",
+   "frame": {
+    "x": 78,
+    "y": 128,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 12.png",
+   "frame": {
+    "x": 156,
+    "y": 128,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 13.png",
+   "frame": {
+    "x": 234,
+    "y": 128,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 14.png",
+   "frame": {
+    "x": 312,
+    "y": 128,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 15.png",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 16.png",
+   "frame": {
+    "x": 78,
+    "y": 192,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 17.png",
+   "frame": {
+    "x": 156,
+    "y": 192,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 18.png",
+   "frame": {
+    "x": 234,
+    "y": 192,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 19.png",
+   "frame": {
+    "x": 312,
+    "y": 192,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 20.png",
+   "frame": {
+    "x": 0,
+    "y": 256,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 21.png",
+   "frame": {
+    "x": 78,
+    "y": 256,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 22.png",
+   "frame": {
+    "x": 156,
+    "y": 256,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  },
+  {
+   "filename": "blood-spurt-iso 23.png",
+   "frame": {
+    "x": 234,
+    "y": 256,
+    "w": 78,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 64
+   },
+   "pivot": {
+    "x": 0.19230769230769232,
+    "y": 0.71875
+   },
+   "duration": 42
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "blood-spurt-iso.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 390,
+   "h": 320
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 15,
+   "y": 46
+  },
+  "frameTags": [
+   {
+    "name": "blood-spurt-iso",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ]
+ }
+}

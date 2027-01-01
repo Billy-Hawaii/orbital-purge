@@ -17,6 +17,7 @@ import { OBJECT_ANIMATIONS } from '../src/object-animation-assets.js';
 import { ISO_FLOORS } from '../src/iso-floor-assets.js';
 import { ISO_ACTORS } from '../src/iso-actor-assets.js';
 import { ISO_OBJECT_ANIMATIONS } from '../src/iso-object-animation-assets.js';
+import { ISO_VFX } from '../src/iso-vfx-assets.js';
 import { worldToIso, isoToWorld, isoDepth, isoDiamond, isoFootprint, worldToGrid, gridToWorld, gridToIso, isoToGrid, isoFacing, isoFacingAngle } from '../src/isometric.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 
@@ -1320,6 +1321,21 @@ test('Isometric object/ambient clips: 11 objects, 12 states, 76 frames, custom i
   const manifest = JSON.parse(fs.readFileSync(new URL('../assets/pixellab/iso/objects/manifest.json', import.meta.url), 'utf8'));
   assert.equal(Object.keys(manifest.references).length, 11); assert.equal(Object.keys(manifest.jobs).length, 12);
   assert.equal(Object.keys(manifest.objects).length, 11);
+});
+
+test('Isometric combat VFX: four iso sheets with 109 frames and inlined metadata', () => {
+  assert.deepEqual(Object.keys(ISO_VFX).sort(), ['blood-spurt','gore-burst','ichor-burst','orbital-impact']);
+  const expected = { 'orbital-impact': 29, 'ichor-burst': 24, 'gore-burst': 32, 'blood-spurt': 24 };
+  let total = 0;
+  for (const [id, n] of Object.entries(expected)) {
+    const v = ISO_VFX[id]; assert.equal(v.meta.frames.length, n, id + ' frames'); total += n;
+    assert.match(v.image, /^iso\/vfx\//, id + ' iso image path');
+    const im = fs.readFileSync(new URL('../assets/pixellab/' + v.image, import.meta.url));
+    assert.equal(im.readUInt32BE(16), v.meta.meta.size.w, id + ' atlas width');
+    assert.equal(im.readUInt32BE(20), v.meta.meta.size.h, id + ' atlas height');
+    assert.ok(v.meta.meta.anchor && v.meta.frames[0].pivot, id + ' anchor/pivot');
+  }
+  assert.equal(total, 109);
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {

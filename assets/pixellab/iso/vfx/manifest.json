@@ -1,0 +1,249 @@
+{
+  "name": "ORBITAL PURGE isometric combat VFX (PixelLab /vfx)",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/vfx",
+  "assets": {
+    "orbital-impact": {
+      "status": "completed",
+      "title": "Isometric Orbital Lance impact",
+      "artist": "pro",
+      "request": {
+        "description": "Pixel art orbital lance strike in a strict 2:1 isometric 3/4 angled view, camera pitched down 30 degrees: a blazing amber-white energy beam descends from above and slams into the ground at the centre, erupting into a bright flattened elliptical shockwave aligned to the isometric diamond ground plane, concentric dust and smoke rings, flying sparks, embers and shattered stone. Ivory and orange palette, strong readable silhouette, transparent background, clean pixel art, no text.",
+        "artist": "pro",
+        "name": "orbital-impact-iso"
+      },
+      "jobId": "188c7d87-caa3-4d80-a9c6-68c68568594f",
+      "quotedGenerations": 8,
+      "submittedAt": "2027-01-01T19:59:58.159Z",
+      "effectId": "093469ef-617a-4c87-bf59-f9eec5763a15",
+      "usage": {
+        "type": "generations",
+        "generations": 8
+      },
+      "completedAt": "2027-01-01T20:01:13.499Z",
+      "files": [
+        {
+          "name": "orbital-impact-iso.gif",
+          "file": "iso/vfx/orbital-impact/orbital-impact-iso.gif",
+          "bytes": 53667,
+          "sha256": "aa5c79298d068fcd78e230803d78e54b6ba49f0c575e6d3f36954d6a08336851"
+        },
+        {
+          "name": "orbital-impact-iso.png",
+          "file": "iso/vfx/orbital-impact/orbital-impact-iso.png",
+          "bytes": 78199,
+          "sha256": "3d4ff1bfa3d79349605d96c3d40174760c002dd09f70d4b321ccb290c2cf753c"
+        },
+        {
+          "name": "orbital-impact-iso.json",
+          "file": "iso/vfx/orbital-impact/orbital-impact-iso.json",
+          "bytes": 11476,
+          "sha256": "82a582a98c6d3d2e5f98016e38ba04ac16532589e3fbbce56f8775b925529534"
+        }
+      ],
+      "result": {
+        "name": "orbital-impact-iso",
+        "canvas": {
+          "h": 204,
+          "w": 182
+        },
+        "frames": 29,
+        "fps": 24,
+        "anchor": {
+          "x": 91,
+          "y": 156,
+          "kind": "origin"
+        },
+        "message": "Created an amber-white orbital lance with a bright 2:1 elliptical shockwave, concentric dust and smoke rings, flying sparks, embers, and shattered stone. The strike uses a 30° isometric ground view and a transparent background, with beam-width and debris sliders for tuning its punch.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=093469ef-617a-4c87-bf59-f9eec5763a15",
+        "conversation": "SXFoLcSvo04H-qHHGr7w1w.f179658ea8d3616dca4d34a4acb8ba2111795ca62741f0b880830e816a9bb9c5"
+      },
+      "runtimeImage": "iso/vfx/orbital-impact/orbital-impact-iso.png",
+      "frameCount": 29,
+      "fps": 24
+    },
+    "ichor-burst": {
+      "status": "completed",
+      "title": "Isometric Ichor burst",
+      "artist": "pro",
+      "request": {
+        "description": "Pixel art alien ichor burst in a strict 2:1 isometric 3/4 angled view, camera pitched down 30 degrees: glowing lime-green alien blood, dark violet chitin fragments and suspended droplets spraying outward from a ground impact point in a crown-shaped splash slightly flattened to the isometric ground plane, fading droplets and drifting spores. Bright rim light, transparent background, clean readable pixel art, no text.",
+        "artist": "pro",
+        "name": "ichor-burst-iso"
+      },
+      "jobId": "b61d544b-281a-4e02-9572-b9816d2af822",
+      "quotedGenerations": 8,
+      "submittedAt": "2027-01-01T20:01:14.044Z",
+      "effectId": "487c12ff-90ed-4663-b7bc-de33e61f192f",
+      "usage": {
+        "type": "generations",
+        "generations": 8
+      },
+      "completedAt": "2027-01-01T20:01:57.152Z",
+      "files": [
+        {
+          "name": "ichor-burst-iso.gif",
+          "file": "iso/vfx/ichor-burst/ichor-burst-iso.gif",
+          "bytes": 10874,
+          "sha256": "053694f9fd1531eb33241dbfe165079d4f8727ca2aefe43d877914661f4151d7"
+        },
+        {
+          "name": "ichor-burst-iso.png",
+          "file": "iso/vfx/ichor-burst/ichor-burst-iso.png",
+          "bytes": 17823,
+          "sha256": "20796f558d441f32e242eb196d7eafa99e820f634552f3773cebd5d1ab76741c"
+        },
+        {
+          "name": "ichor-burst-iso.json",
+          "file": "iso/vfx/ichor-burst/ichor-burst-iso.json",
+          "bytes": 9683,
+          "sha256": "f6e835851e364a78d54e24b3a00fbb0502e8e03c86d133837e4a99232f5fb1c9"
+        }
+      ],
+      "result": {
+        "name": "ichor-burst-iso",
+        "canvas": {
+          "h": 70,
+          "w": 81
+        },
+        "frames": 24,
+        "fps": 14,
+        "anchor": {
+          "x": 42,
+          "y": 34,
+          "kind": "origin"
+        },
+        "message": "Made a glowing lime ichor crown with outward-spraying droplets, violet chitin shards, and drifting spores on a transparent background. The ground uses 2:1 isometric foreshortening, with bright wet highlights; try the splash height, fragment amount, and spore sliders.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=487c12ff-90ed-4663-b7bc-de33e61f192f",
+        "conversation": "UlTKaK0kaWTjyLsxuLcYeQ.2a368abbbba94fdf2773adf4a2542e4f3b7f482d7d219d3bcf45fefa3f8fec05"
+      },
+      "runtimeImage": "iso/vfx/ichor-burst/ichor-burst-iso.png",
+      "frameCount": 24,
+      "fps": 14
+    },
+    "gore-burst": {
+      "status": "completed",
+      "title": "Isometric Alien gore burst",
+      "artist": "pro",
+      "request": {
+        "description": "Pixel art alien gore explosion in a strict 2:1 isometric 3/4 angled view, camera pitched down 30 degrees: a violent burst of dark red meat chunks, luminous lime ichor, bone shards and torn purple chitin flying outward from one impact point, ragged splatter settling on the isometric ground plane, bouncing debris, dense center fading into scattered droplets. Transparent background, strong silhouette, clean readable pixel art, no text.",
+        "artist": "pro",
+        "name": "gore-burst-iso"
+      },
+      "jobId": "3a159272-871b-4d11-bb64-3d9dca9e48de",
+      "quotedGenerations": 8,
+      "submittedAt": "2027-01-01T20:01:57.743Z",
+      "effectId": "5552b2f1-965b-49f3-984c-843bbdc31c76",
+      "usage": {
+        "type": "generations",
+        "generations": 8
+      },
+      "completedAt": "2027-01-01T20:03:12.453Z",
+      "files": [
+        {
+          "name": "gore-burst-iso.gif",
+          "file": "iso/vfx/gore-burst/gore-burst-iso.gif",
+          "bytes": 46491,
+          "sha256": "38b62e6de85f59222c1e661220acbf837c2164bd74e303c30d8275f7cb0d0bba"
+        },
+        {
+          "name": "gore-burst-iso.png",
+          "file": "iso/vfx/gore-burst/gore-burst-iso.png",
+          "bytes": 79375,
+          "sha256": "59153a34a0ab274ea6dd7c152c96e018c9192b152b3177db60f1fc61c6145775"
+        },
+        {
+          "name": "gore-burst-iso.json",
+          "file": "iso/vfx/gore-burst/gore-burst-iso.json",
+          "bytes": 12865,
+          "sha256": "da8b6ca0afd46f6929684924acb1cf2917b09c5decffad523071ab63d1b0f3bb"
+        }
+      ],
+      "result": {
+        "name": "gore-burst-iso",
+        "canvas": {
+          "h": 84,
+          "w": 162
+        },
+        "frames": 32,
+        "fps": 20,
+        "anchor": {
+          "x": 87,
+          "y": 47,
+          "kind": "origin"
+        },
+        "message": "Made a punchy alien gore burst with dark-red chunks, luminous lime ichor, purple chitin and tumbling bone shards, settling into ragged ground splatter. It uses a 2:1 isometric ground plane, bouncing debris and a transparent background. Sliders adjust each debris type and the splatter size.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=5552b2f1-965b-49f3-984c-843bbdc31c76",
+        "conversation": "b0Rl4Q0aBA5j6IkN7oQ2iQ.741f64cb425a312dc156035bead65494faf3de02e0fb67532b5a187b0e352155"
+      },
+      "runtimeImage": "iso/vfx/gore-burst/gore-burst-iso.png",
+      "frameCount": 32,
+      "fps": 20
+    },
+    "blood-spurt": {
+      "status": "completed",
+      "title": "Isometric arterial blood spurt",
+      "artist": "pro",
+      "request": {
+        "description": "Pixel art arterial blood spurt in a strict 2:1 isometric 3/4 angled view, camera pitched down 30 degrees: a sharp pressurized splash of dark red and crimson blood jets up and outward from a wound, arcs of droplets and fine mist aligned to the angled camera, ragged splash crown, fading splatter. Transparent background, clean readable pixel art, no text.",
+        "artist": "pro",
+        "name": "blood-spurt-iso"
+      },
+      "jobId": "f536b35e-8283-4e4f-9b87-f5c66ff1795c",
+      "quotedGenerations": 6,
+      "submittedAt": "2027-01-01T20:03:13.028Z",
+      "effectId": "bb4a22cc-ab36-429a-b521-42de72567995",
+      "usage": {
+        "type": "generations",
+        "generations": 6
+      },
+      "completedAt": "2027-01-01T20:03:51.055Z",
+      "files": [
+        {
+          "name": "blood-spurt-iso.gif",
+          "file": "iso/vfx/blood-spurt/blood-spurt-iso.gif",
+          "bytes": 7387,
+          "sha256": "0488b1badf2b34e02a0e290d6176f8f8cd4b917efd3d0002979383e73c3cee5c"
+        },
+        {
+          "name": "blood-spurt-iso.png",
+          "file": "iso/vfx/blood-spurt/blood-spurt-iso.png",
+          "bytes": 11948,
+          "sha256": "2f9c0920163c76e199a49eabb29804ff96dcead6f7169b2b9b5990ecd861cb2a"
+        },
+        {
+          "name": "blood-spurt-iso.json",
+          "file": "iso/vfx/blood-spurt/blood-spurt-iso.json",
+          "bytes": 9443,
+          "sha256": "a78353125937d87c1a268250dc2cbcd80a940373ceb9e85e474e58dec303384d"
+        }
+      ],
+      "result": {
+        "name": "blood-spurt-iso",
+        "canvas": {
+          "h": 64,
+          "w": 78
+        },
+        "frames": 24,
+        "fps": 24,
+        "anchor": {
+          "x": 15,
+          "y": 46,
+          "kind": "origin"
+        },
+        "message": "Created a sharp crimson spurt with a ragged splash crown, arcing droplets, fine mist, and fading ground splatter in a 2:1 isometric view. The background is transparent, with no text. Try the Spurt force, Blood droplets, and Fine mist sliders to tune the spray.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=bb4a22cc-ab36-429a-b521-42de72567995",
+        "conversation": "67lLKQ-qjvy-jCYbm2UW8A.342120ff6090315aa2859ff2cb816da5cca03a6226fec1e0ba43712cf9dd1607"
+      },
+      "runtimeImage": "iso/vfx/blood-spurt/blood-spurt-iso.png",
+      "frameCount": 24,
+      "fps": 24
+    }
+  },
+  "balance": {
+    "startingGenerations": 63.65406933704003,
+    "lastSeenGenerations": 33.65406933704003,
+    "spent": 30,
+    "checkedAt": "2027-01-01T20:03:51.288Z"
+  }
+}

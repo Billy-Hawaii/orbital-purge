@@ -384,6 +384,24 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Isometric combat VFX sheets (frame metadata is inlined in ISO_VFX JS).
+  const isoVfxMetaFile = path.join(ROOT, 'assets', 'pixellab', 'iso', 'vfx', 'manifest.json');
+  if (fs.existsSync(isoVfxMetaFile)) {
+    const isoVfxMeta = JSON.parse(fs.readFileSync(isoVfxMetaFile, 'utf8'));
+    for (const vfx of Object.values(isoVfxMeta.assets ?? {})) {
+      const rel = vfx.runtimeImage;
+      if (!rel || !/\.(png|gif)$/i.test(rel)) continue;
+      const name = uploadName(rel);
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

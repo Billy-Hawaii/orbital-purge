@@ -15,6 +15,7 @@ import { OBJECT_ANIMATION_ART } from './object-animation-assets.js';
 import { ISO_FLOOR_ART } from './iso-floor-assets.js';
 import { ISO_ACTOR_ART } from './iso-actor-assets.js';
 import { ISO_OBJECT_ANIMATION_ART } from './iso-object-animation-assets.js';
+import { ISO_VFX } from './iso-vfx-assets.js';
 import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
 import {
   CAMPAIGN, CAMPAIGN_ENDING, LORE_ENTRIES, getCampaignMission,
@@ -339,6 +340,18 @@ async function loadDirectional() {
   }
   return packs;
 }
+async function loadIsoVfx(id) {
+  try {
+    const spec = ISO_VFX[id];
+    if (!spec) return null;
+    const image = await loadImage(spec.image);
+    if (!image || !Array.isArray(spec.meta?.frames)) return null;
+    return { image, frames: spec.meta.frames, meta: spec.meta.meta || {} };
+  } catch (error) {
+    console.warn('[ORBITAL PURGE] Isometric VFX missing:', id, error.message);
+    return null;
+  }
+}
 async function loadCarnageVfx(def) {
   if (!def?.meta) return null;
   const image = await loadImage(def.image);
@@ -357,8 +370,12 @@ async function loadArt() {
   const ichor = await loadVfx('ichor-burst');
   const gore = await loadCarnageVfx(CARNAGE_VFX.gore);
   const blood = await loadCarnageVfx(CARNAGE_VFX.blood);
+  const orbitalIso = await loadIsoVfx('orbital-impact');
+  const ichorIso = await loadIsoVfx('ichor-burst');
+  const goreIso = await loadIsoVfx('gore-burst');
+  const bloodIso = await loadIsoVfx('blood-spurt');
   const directional = await loadDirectional();
-  return { sprites, vfx: { orbital, ichor, gore, blood }, directional };
+  return { sprites, vfx: { orbital, ichor, gore, blood, orbitalIso, ichorIso, goreIso, bloodIso }, directional };
 }
 function hydrateAssetImages() {
   document.querySelectorAll('[data-asset]').forEach((img) => {

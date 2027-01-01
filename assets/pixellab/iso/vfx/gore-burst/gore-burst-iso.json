@@ -1,0 +1,859 @@
+{
+ "frames": [
+  {
+   "filename": "gore-burst-iso 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 1.png",
+   "frame": {
+    "x": 162,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 2.png",
+   "frame": {
+    "x": 324,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 3.png",
+   "frame": {
+    "x": 486,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 4.png",
+   "frame": {
+    "x": 648,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 5.png",
+   "frame": {
+    "x": 810,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 6.png",
+   "frame": {
+    "x": 0,
+    "y": 84,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 7.png",
+   "frame": {
+    "x": 162,
+    "y": 84,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 8.png",
+   "frame": {
+    "x": 324,
+    "y": 84,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 9.png",
+   "frame": {
+    "x": 486,
+    "y": 84,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 10.png",
+   "frame": {
+    "x": 648,
+    "y": 84,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 11.png",
+   "frame": {
+    "x": 810,
+    "y": 84,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 12.png",
+   "frame": {
+    "x": 0,
+    "y": 168,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 13.png",
+   "frame": {
+    "x": 162,
+    "y": 168,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 14.png",
+   "frame": {
+    "x": 324,
+    "y": 168,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 15.png",
+   "frame": {
+    "x": 486,
+    "y": 168,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 16.png",
+   "frame": {
+    "x": 648,
+    "y": 168,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 17.png",
+   "frame": {
+    "x": 810,
+    "y": 168,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 18.png",
+   "frame": {
+    "x": 0,
+    "y": 252,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 19.png",
+   "frame": {
+    "x": 162,
+    "y": 252,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 20.png",
+   "frame": {
+    "x": 324,
+    "y": 252,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 21.png",
+   "frame": {
+    "x": 486,
+    "y": 252,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 22.png",
+   "frame": {
+    "x": 648,
+    "y": 252,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 23.png",
+   "frame": {
+    "x": 810,
+    "y": 252,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 24.png",
+   "frame": {
+    "x": 0,
+    "y": 336,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 25.png",
+   "frame": {
+    "x": 162,
+    "y": 336,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 26.png",
+   "frame": {
+    "x": 324,
+    "y": 336,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 27.png",
+   "frame": {
+    "x": 486,
+    "y": 336,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 28.png",
+   "frame": {
+    "x": 648,
+    "y": 336,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 29.png",
+   "frame": {
+    "x": 810,
+    "y": 336,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 30.png",
+   "frame": {
+    "x": 0,
+    "y": 420,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  },
+  {
+   "filename": "gore-burst-iso 31.png",
+   "frame": {
+    "x": 162,
+    "y": 420,
+    "w": 162,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 84
+   },
+   "pivot": {
+    "x": 0.5370370370370371,
+    "y": 0.5595238095238095
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "gore-burst-iso.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 972,
+   "h": 504
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 87,
+   "y": 47
+  },
+  "frameTags": [
+   {
+    "name": "gore-burst-iso",
+    "from": 0,
+    "to": 31,
+    "direction": "forward"
+   }
+  ]
+ }
+}

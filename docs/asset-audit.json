@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T19:55:10.341Z",
+  "generatedAt": "2027-01-01T20:04:51.140Z",
   "docs": "https://api.pixellab.ai/v2/docs",
   "openapi": "https://api.pixellab.ai/v2/openapi.json",
   "root": "assets/pixellab",
   "totals": {
-    "files": 2475,
-    "png": 2467,
-    "gif": 8,
-    "frames": 3835
+    "files": 2483,
+    "png": 2471,
+    "gif": 12,
+    "frames": 3843
   },
   "groups": {
     "armory-expansion": {
@@ -150,10 +150,10 @@
       }
     },
     "iso": {
-      "files": 985,
-      "frames": 985,
-      "bytes": 4658661,
-      "runtimeFiles": 33,
+      "files": 993,
+      "frames": 993,
+      "bytes": 4964425,
+      "runtimeFiles": 37,
       "dimensions": {
         "96×96": 170,
         "1536×672": 1,
@@ -183,11 +183,19 @@
         "192×216": 1,
         "256×192": 1,
         "320×168": 1,
-        "224×128": 1
+        "224×128": 1,
+        "78×64": 1,
+        "390×320": 1,
+        "162×84": 1,
+        "972×504": 1,
+        "81×70": 1,
+        "405×350": 1,
+        "182×204": 1,
+        "1092×1020": 1
       },
       "loaders": {
-        "source/intermediate (no runtime reference)": 952,
-        "loadArt()": 33
+        "source/intermediate (no runtime reference)": 956,
+        "loadArt()": 37
       }
     },
     "map-detail": {
@@ -14514,6 +14522,102 @@
       "sha256": "0ba5e9da7d69cc2b08349b00e5e7f5fc9ac60de6c843cb522b5df5ac416bd648",
       "registryKey": null,
       "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/vfx/blood-spurt/blood-spurt-iso.gif",
+      "group": "iso",
+      "width": 78,
+      "height": 64,
+      "frames": 1,
+      "bytes": 7387,
+      "sha256": "0488b1badf2b34e02a0e290d6176f8f8cd4b917efd3d0002979383e73c3cee5c",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/vfx/blood-spurt/blood-spurt-iso.png",
+      "group": "iso",
+      "width": 390,
+      "height": 320,
+      "frames": 1,
+      "bytes": 11948,
+      "sha256": "2f9c0920163c76e199a49eabb29804ff96dcead6f7169b2b9b5990ecd861cb2a",
+      "registryKey": "iso/vfx/blood-spurt/blood-spurt-iso.png",
+      "loader": "loadArt() → ART.iso/vfx/blood-spurt/blood-spurt-iso.png → Renderer.assets.iso/vfx/blood-spurt/blood-spurt-iso.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/vfx/gore-burst/gore-burst-iso.gif",
+      "group": "iso",
+      "width": 162,
+      "height": 84,
+      "frames": 1,
+      "bytes": 46491,
+      "sha256": "38b62e6de85f59222c1e661220acbf837c2164bd74e303c30d8275f7cb0d0bba",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/vfx/gore-burst/gore-burst-iso.png",
+      "group": "iso",
+      "width": 972,
+      "height": 504,
+      "frames": 1,
+      "bytes": 79375,
+      "sha256": "59153a34a0ab274ea6dd7c152c96e018c9192b152b3177db60f1fc61c6145775",
+      "registryKey": "iso/vfx/gore-burst/gore-burst-iso.png",
+      "loader": "loadArt() → ART.iso/vfx/gore-burst/gore-burst-iso.png → Renderer.assets.iso/vfx/gore-burst/gore-burst-iso.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/vfx/ichor-burst/ichor-burst-iso.gif",
+      "group": "iso",
+      "width": 81,
+      "height": 70,
+      "frames": 1,
+      "bytes": 10874,
+      "sha256": "053694f9fd1531eb33241dbfe165079d4f8727ca2aefe43d877914661f4151d7",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/vfx/ichor-burst/ichor-burst-iso.png",
+      "group": "iso",
+      "width": 405,
+      "height": 350,
+      "frames": 1,
+      "bytes": 17823,
+      "sha256": "20796f558d441f32e242eb196d7eafa99e820f634552f3773cebd5d1ab76741c",
+      "registryKey": "iso/vfx/ichor-burst/ichor-burst-iso.png",
+      "loader": "loadArt() → ART.iso/vfx/ichor-burst/ichor-burst-iso.png → Renderer.assets.iso/vfx/ichor-burst/ichor-burst-iso.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/vfx/orbital-impact/orbital-impact-iso.gif",
+      "group": "iso",
+      "width": 182,
+      "height": 204,
+      "frames": 1,
+      "bytes": 53667,
+      "sha256": "aa5c79298d068fcd78e230803d78e54b6ba49f0c575e6d3f36954d6a08336851",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/vfx/orbital-impact/orbital-impact-iso.png",
+      "group": "iso",
+      "width": 1092,
+      "height": 1020,
+      "frames": 1,
+      "bytes": 78199,
+      "sha256": "3d4ff1bfa3d79349605d96c3d40174760c002dd09f70d4b321ccb290c2cf753c",
+      "registryKey": "iso/vfx/orbital-impact/orbital-impact-iso.png",
+      "loader": "loadArt() → ART.iso/vfx/orbital-impact/orbital-impact-iso.png → Renderer.assets.iso/vfx/orbital-impact/orbital-impact-iso.png",
       "detail": "single frame"
     },
     {
