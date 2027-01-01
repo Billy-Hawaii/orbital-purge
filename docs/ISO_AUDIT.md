@@ -2,7 +2,7 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 11 — actor sprites now use measured per-pack ground-footprint anchors, and a projected-footprint debug overlay (`?iso=1&footprints=1`) verifies 2:1 collision ellipses, structure rectangles and anchor centres. Terrain is projection-generated; all actors/objects/VFX are iso. Default game remains top-down; optional bitmap terrain transitions remain.**
+> **Status: round 12 — 2:1 isometric is now the DEFAULT projection; legacy top-down is opt-in via `?topdown=1` (or `?iso=0`). All actors, objects, combat VFX, structures, props, floor tiles, minimap and terrain overlay use iso in default play. Optional bitmap terrain transitions remain a future polish item.**
 > Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
 > Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
@@ -167,6 +167,17 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 - **Validation:** 54 unit tests now assert measured ground anchors in player and all five enemy atlas tests; iso map E2E produces [`captures/map-bleeding-seam-iso-footprints.png`](../captures/map-bleeding-seam-iso-footprints.png) on the first mission with the debug overlay on, then switches it off for normal captures. All four missions pass default and iso map E2E.
 
 **Remaining:** default mode is still top-down (iso is opt-in `?iso=1`); optional true PixelLab bitmap terrain transition tiles within remaining budget; final default-switch decision and manual visual pass on the full move/attack/hit/death loops. Enemy iso sets remain 4-direction/5-state, player 8-direction/6-state.
+
+## 4l. Round 12 — default projection switched to 2:1 isometric
+
+**No PixelLab generations were spent.** Budget stays **33.65406933704**.
+
+- **Default flip:** `Renderer` now computes `legacyTopdown = ?topdown=1 || ?iso=0 || window.__ORBITAL_PURGE_TOPDOWN__===true`; otherwise `isoMode=true`. The bare game URL and the Ember production URL now launch the isometric view. `window.__ORBITAL_PURGE_ISO__===true` still forces iso. `?iso=1` remains harmless/accepted for old links and tests.
+- **Legacy fallback preserved:** `?topdown=1` (or `iso=0`) selects the original top-down camera/render path and topdown asset banks. The detailed legacy regression suites `tests/e2e.mjs` and `tests/e2e-tester-mode.mjs` append `topdown=1` so they continue to validate the compatibility mode. `tests/e2e-maps.mjs` now treats any run without `topdown=1` as the iso test, so plain `npm run test:maps` validates the new default and writes iso captures; legacy map mode remains runnable with `MAPS_E2E_QUERY=topdown=1`.
+- **Real-input default check:** `tests/e2e-armory-gameplay.mjs` now runs at the bare default URL (no `topdown=1`): all four new weapons and both armors passed with real mouse input under the default iso camera after `worldToScreen` pointer mapping was already proven by the iso round-trip test.
+- **Validation executed:** `npm test` 54/54; `npm run test:maps` (default iso, all four missions with iso floor/overlay/VFX/footprint assertions/captures) PASS; `npm run test:e2e` (legacy topdown compat) PASS; `npm run test:tester` (legacy topdown compat) PASS; `npm run test:armory-gameplay` (default iso, real mouse) PASS; `npm run test:balance` completed with victory/defeat result lines and exit 0.
+
+**What is iso in default play:** generated 2:1 floor tiles, vector projected terrain overlay (roads/channels/bridges/raised slabs/gates), 13 iso 3/4 structures, 10 iso props + boulder/spore pod, measured-anchor iso actor banks for all six actors, 11 iso object/ambient clips (12 states, 76 frames), four iso combat VFX sheets (109 frames), iso minimap, depth sorting by `isoDepth`, ground-ellipse collision debug overlay. **Known boundaries:** enemy banks are 4 primary iso directions ×5 states (no enemy defend clip; guard falls through), vector terrain is not AI bitmap transition tiles, static HUD icons/illustrations intentionally remain their authored art.
 
 ## 5. Planned migration phases
 

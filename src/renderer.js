@@ -51,8 +51,9 @@ export class Renderer {
     this.worldW = game.world.width;
     this.worldH = game.world.height;
     this.lz = game.world.lz;
-    this.isoMode = new URLSearchParams(window.location.search).get('iso') === '1' || window.__ORBITAL_PURGE_ISO__ === true;
     const query = new URLSearchParams(window.location.search);
+    const legacyTopdown = query.get('topdown') === '1' || query.get('iso') === '0' || window.__ORBITAL_PURGE_TOPDOWN__ === true;
+    this.isoMode = window.__ORBITAL_PURGE_ISO__ === true || !legacyTopdown;
     this.debugFootprints = this.isoMode && (query.get('footprints') === '1' || query.get('isoDebug') === '1');
     this._isoBounds = { minX: -this.worldH, maxX: this.worldW, minY: 0, maxY: (this.worldW + this.worldH) / 2 };
     this._screenShake = { x: 0, y: 0 };

@@ -36,7 +36,7 @@ async function main() {
   client.on('Runtime.consoleAPICalled', (e) => { if (e.type === 'error') errors.push('CONSOLE: ' + e.args.map((a) => a.value ?? a.description).join(' ')); });
   const snap = (expr) => client.evaluate(expr);
   const extraQuery = process.env.MAPS_E2E_QUERY ? '&' + process.env.MAPS_E2E_QUERY : '';
-  const isoTest = extraQuery.includes('iso=1');
+  const isoTest = !extraQuery.includes('topdown=1');
   const shotSuffix = isoTest ? '-iso' : '';
   await client.navigate((LIVE_URL ? `${LIVE_URL}${LIVE_URL.includes('?') ? '&' : '?'}seed=12345` : `http://127.0.0.1:${PORT}/?seed=12345`) + extraQuery);
   await client.waitFor('window.__ORBITAL_PURGE__ && document.readyState === "complete"', { label: 'boot', timeout: 20000 });

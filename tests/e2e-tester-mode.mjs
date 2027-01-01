@@ -37,7 +37,7 @@ async function main() {
   const snap = (expr) => client.evaluate(expr);
   const pagePoint = async (wx, wy) => client.evaluate(`(() => { const S=__ORBITAL_PURGE__.state; const p=S.renderer.worldToScreen(${wx},${wy}); const r=document.getElementById('game-canvas').getBoundingClientRect(); return {x:p.x+r.left,y:p.y+r.top}; })()`);
   const click = async (sel) => client.clickSelector(sel);
-  await client.navigate(LIVE_URL ? `${LIVE_URL}${LIVE_URL.includes('?') ? '&' : '?'}seed=42069` : `http://127.0.0.1:${PORT}/?seed=42069`);
+  await client.navigate(LIVE_URL ? `${LIVE_URL}${LIVE_URL.includes('?') ? '&' : '?'}seed=42069&topdown=1` : `http://127.0.0.1:${PORT}/?seed=42069&topdown=1`);
   await client.waitFor('window.__ORBITAL_PURGE__ && document.readyState === "complete"', { label: 'boot', timeout: 20000 });
   await sleep(600);
 

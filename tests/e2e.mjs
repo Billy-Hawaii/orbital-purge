@@ -56,7 +56,7 @@ async function main() {
   client.on('Log.entryAdded', (e) => { if (e.entry.level === 'error') errors.push('LOG: ' + e.entry.text); });
 
   console.log('BOOT    title, emblem, low-detail art and VFX sheets');
-  await client.navigate(`http://127.0.0.1:${HTTP_PORT}/?seed=12345`);
+  await client.navigate(`http://127.0.0.1:${HTTP_PORT}/?seed=12345&topdown=1`);
   await client.waitFor('window.__ORBITAL_PURGE__ && document.readyState === "complete"', { label: 'game boot' });
   await sleep(550);
   assert.equal(await snap('__ORBITAL_PURGE__.state.started'), false);
