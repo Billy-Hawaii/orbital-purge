@@ -11,6 +11,7 @@ import { directionFromAngle } from './directions.js';
 import { t as tr } from './i18n.js';
 import { MAP_DETAIL } from './map-detail-assets.js';
 import { OBJECT_ANIMATIONS } from './object-animation-assets.js';
+import { worldToIso, isoToWorld, isoDepth } from './isometric.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -33,7 +34,10 @@ export class Renderer {
     this.worldW = game.world.width;
     this.worldH = game.world.height;
     this.lz = game.world.lz;
-    this.camera = { x: game.player.x, y: game.player.y - 40 };
+    this.isoMode = new URLSearchParams(window.location.search).get('iso') === '1' || window.__ORBITAL_PURGE_ISO__ === true;
+    this._isoBounds = { minX: -this.worldH, maxX: this.worldW, minY: 0, maxY: (this.worldW + this.worldH) / 2 };
+    this._screenShake = { x: 0, y: 0 };
+    this.camera = this.isoMode ? worldToIso(game.player.x, game.player.y - 40) : { x: game.player.x, y: game.player.y - 40 };
     this.mouse = { sx: 0, sy: 0, inside: false };
     this.map = this._buildMap();
     this.resize();
@@ -46,7 +50,7 @@ export class Renderer {
     this.worldH = game.world.height;
     this.lz = game.world.lz;
     this.map = this._buildMap();
-    this.camera = { x: game.player.x, y: game.player.y - 40 };
+    this.camera = this.isoMode ? worldToIso(game.player.x, game.player.y - 40) : { x: game.player.x, y: game.player.y - 40 };
     this.mouse.inside = false;
     this._clampCamera();
   }
@@ -62,7 +66,9 @@ export class Renderer {
     this.width = Math.max(1, rect.width);
     this.height = Math.max(1, rect.height);
     // Keep a useful tactical view on the larger 3600 × 2400 battlefields.
-    this.zoom = clamp(Math.min(this.width / 1760, this.height / 1100), 0.72, 0.86);
+    this.zoom = this.isoMode
+      ? clamp(Math.min(this.width / 2400, this.height / 1600), 0.42, 0.68)
+      : clamp(Math.min(this.width / 1760, this.height / 1100), 0.72, 0.86);
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     const pw = Math.round(this.width * this.dpr), ph = Math.round(this.height * this.dpr);
     if (this.canvas.width !== pw) this.canvas.width = pw;
@@ -72,11 +78,22 @@ export class Renderer {
 
   _clampCamera() {
     const hw = this.width / (2 * this.zoom), hh = this.height / (2 * this.zoom);
-    this.camera.x = hw * 2 >= this.worldW ? this.worldW / 2 : clamp(this.camera.x, hw, this.worldW - hw);
-    this.camera.y = hh * 2 >= this.worldH ? this.worldH / 2 : clamp(this.camera.y, hh, this.worldH - hh);
+    if (this.isoMode) {
+      const b = this._isoBounds;
+      const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
+      this.camera.x = hw * 2 >= b.maxX - b.minX ? cx : clamp(this.camera.x, b.minX + hw, b.maxX - hw);
+      this.camera.y = hh * 2 >= b.maxY - b.minY ? cy : clamp(this.camera.y, b.minY + hh, b.maxY - hh);
+    } else {
+      this.camera.x = hw * 2 >= this.worldW ? this.worldW / 2 : clamp(this.camera.x, hw, this.worldW - hw);
+      this.camera.y = hh * 2 >= this.worldH ? this.worldH / 2 : clamp(this.camera.y, hh, this.worldH - hh);
+    }
   }
 
   screenToWorld(sx, sy) {
+    if (this.isoMode) {
+      const p = { x: (sx - this.width / 2) / this.zoom + this.camera.x, y: (sy - this.height / 2) / this.zoom + this.camera.y };
+      return isoToWorld(p.x, p.y);
+    }
     return {
       x: (sx - this.width / 2) / this.zoom + this.camera.x,
       y: (sy - this.height / 2) / this.zoom + this.camera.y,
@@ -84,6 +101,10 @@ export class Renderer {
   }
 
   worldToScreen(wx, wy) {
+    if (this.isoMode) {
+      const p = worldToIso(wx, wy);
+      return { x: (p.x - this.camera.x) * this.zoom + this.width / 2, y: (p.y - this.camera.y) * this.zoom + this.height / 2 };
+    }
     return {
       x: (wx - this.camera.x) * this.zoom + this.width / 2,
       y: (wy - this.camera.y) * this.zoom + this.height / 2,
@@ -275,6 +296,19 @@ export class Renderer {
     if (!img) return false;
     const w = width ?? size;
     const h = width ? size * (img.height / img.width) : size;
+    if (this.isoMode) {
+      const p = this.worldToScreen(x, y);
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+      if (angle) ctx.rotate(angle);
+      ctx.imageSmoothingEnabled = false;
+      const z = this.zoom;
+      ctx.drawImage(img, -w * z / 2, -h * z / 2, w * z, h * z);
+      ctx.restore();
+      return true;
+    }
     ctx.save();
     ctx.globalAlpha *= alpha;
     ctx.translate(x, y);
@@ -283,6 +317,17 @@ export class Renderer {
     ctx.drawImage(img, -w / 2, -h / 2, w, h);
     ctx.restore();
     return true;
+  }
+
+  _billboard(ctx, wx, wy, draw, angle = 0) {
+    const p = this.worldToScreen(wx, wy);
+    ctx.save();
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+    if (angle) ctx.rotate(angle);
+    ctx.imageSmoothingEnabled = false;
+    draw(ctx);
+    ctx.restore();
   }
 
   // Directional character art from one compact atlas per character. Each
@@ -338,6 +383,15 @@ export class Renderer {
       }
     }
     const cell = pack.cell;
+    if (this.isoMode) {
+      const p = this.worldToScreen(x, y), z = this.zoom;
+      ctx.save(); ctx.globalAlpha *= alpha; ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, -size * z / 2, -size * z / 2, size * z, size * z);
+      ctx.restore();
+      return true;
+    }
     ctx.save();
     ctx.globalAlpha *= alpha;
     ctx.imageSmoothingEnabled = false;
@@ -356,6 +410,15 @@ export class Renderer {
     const slot = dirIndex * pack.slotsPerDirection + anim.slot + frame;
     const row = Math.floor(slot / pack.columns), column = slot % pack.columns, cell = pack.cell;
     const size = corpse.size || cell;
+    if (this.isoMode) {
+      const p = this.worldToScreen(corpse.x, corpse.y), z = this.zoom;
+      ctx.save(); ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, corpse.age - (corpse.duration - 0.22)) / 0.22);
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, -size * z / 2, -size * z / 2, size * z, size * z);
+      ctx.restore();
+      return true;
+    }
     ctx.save();
     ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, corpse.age - (corpse.duration - 0.22)) / 0.22);
     ctx.imageSmoothingEnabled = false;
@@ -376,6 +439,16 @@ export class Renderer {
     else frame = Math.min(anim.frameCount - 1, Math.max(0, Math.floor(Math.max(0, age || 0) * fps)));
     const slot = anim.slot + frame;
     const sx = (slot % clip.columns) * clip.frameWidth, sy = Math.floor(slot / clip.columns) * clip.frameHeight;
+    if (this.isoMode) {
+      const p = this.worldToScreen(x, y), z = this.zoom;
+      ctx.save(); ctx.globalAlpha *= alpha; ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+      if (angle) ctx.rotate(angle);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, sx, sy, clip.frameWidth, clip.frameHeight, -size * z / 2, -size * z / 2, size * z, size * z);
+      ctx.restore();
+      return true;
+    }
     ctx.save();
     ctx.globalAlpha *= alpha;
     ctx.translate(x, y);
@@ -387,6 +460,16 @@ export class Renderer {
   }
 
   _bar(ctx, x, y, w, h, frac, color) {
+    if (this.isoMode) {
+      const p = this.worldToScreen(x, y), z = this.zoom;
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y); ctx.scale(z, z);
+      ctx.fillStyle = 'rgba(3,7,12,0.9)'; ctx.fillRect(-w / 2 - 1, -1, w + 2, h + 2);
+      ctx.fillStyle = color; ctx.fillRect(-w / 2, 0, w * clamp(frac, 0, 1), h);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(-w / 2, 0, w * clamp(frac, 0, 1), 1);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.fillStyle = 'rgba(3,7,12,0.9)';
     ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, h + 2);
@@ -397,14 +480,24 @@ export class Renderer {
     ctx.restore();
   }
 
+  _worldLabel(ctx, text, wx, wy) {
+    if (!this.isoMode) { ctx.fillText(text, wx, wy); return; }
+    const p = this.worldToScreen(wx, wy);
+    ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
   _followCamera(dt) {
     const g = this.game, p = g.player;
     const offX = clamp((g.aim.x - p.x) * 0.13, -72, 72);
     const offY = clamp((g.aim.y - p.y) * 0.13, -54, 54);
     const tx = p.x + offX, ty = p.y + offY;
+    const target = this.isoMode ? worldToIso(tx, ty) : { x: tx, y: ty };
     const k = 1 - Math.exp(-dt * 5.5);
-    this.camera.x += (tx - this.camera.x) * k;
-    this.camera.y += (ty - this.camera.y) * k;
+    this.camera.x += (target.x - this.camera.x) * k;
+    this.camera.y += (target.y - this.camera.y) * k;
     this._clampCamera();
   }
 
@@ -420,6 +513,8 @@ export class Renderer {
     ctx.translate(w / 2 + sx, h / 2 + sy);
     ctx.scale(this.zoom, this.zoom);
     ctx.translate(-this.camera.x, -this.camera.y);
+    if (this.isoMode) ctx.transform(1, 0.5, -1, 0.5, 0, 0);
+    this._screenShake = { x: sx, y: sy };
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.map, 0, 0);
     this._drawBiomeGround(ctx);
@@ -432,6 +527,7 @@ export class Renderer {
     this._drawSparks(ctx);
     if (g.extraction.called && g.extraction.dropshipArrived) this._drawDropship(ctx);
     ctx.restore();
+    this._screenShake = { x: 0, y: 0 };
     this._drawBiomeAtmosphere(ctx);
     this._drawEdgeMarkers(ctx);
     this._drawCrosshair(ctx);
@@ -541,8 +637,9 @@ export class Renderer {
 
     this._drawBurrowerWarnings(ctx);
     this._drawHazards(ctx);
-    this._drawStructures(ctx);
+    if (!this.isoMode) this._drawStructures(ctx);
     const items = [];
+    if (this.isoMode) for (const s of this.game.world.structures || []) items.push({ y: isoDepth(s.x + s.w / 2, s.y + s.h), kind: 'structure', o: s, isoStructure: true });
     for (const r of this.game.world.rocks) items.push({ y: r.y, kind: 'rock', o: r });
     for (const p of this.game.world.mapProps || []) items.push({ y: p.y, kind: 'prop', o: p });
     for (const c of g.corpses || []) items.push({ y: c.y, kind: 'corpse', o: c });
@@ -554,11 +651,13 @@ export class Renderer {
     for (const poi of g.pois) if (!poi.done) items.push({ y: poi.y, kind: 'poi', o: poi });
     for (const e of g.enemies) if (e.alive) items.push({ y: e.y, kind: 'enemy', o: e });
     items.push({ y: g.player.y, kind: 'player', o: g.player });
-    items.sort((x, y) => x.y - y.y);
+    const depthOf = (it) => it.isoStructure ? it.y : this.isoMode ? isoDepth(it.o.x, it.o.y) : it.y;
+    items.sort((x, y) => depthOf(x) - depthOf(y));
     for (const item of items) {
       if (item.kind === 'rock') this._drawRock(ctx, item.o);
       else if (item.kind === 'prop') this._drawMapProp(ctx, item.o);
       else if (item.kind === 'corpse') this._drawCorpse(ctx, item.o);
+      else if (item.kind === 'structure') this._drawStructures(ctx, item.o);
       else if (item.kind === 'spire') this._drawSpire(ctx, item.o);
       else if (item.kind === 'dropPod') this._sprite(ctx, a.dropPod, item.o.x, item.o.y, 82);
       else if (item.kind === 'supplyPod') this._drawSupplyPod(ctx, item.o);
@@ -585,19 +684,29 @@ export class Renderer {
     const size = { 'rock-outcrop': 94, 'basalt-spires': 102, 'dead-tree': 80, 'fern-clump': 66, 'vanguard-banner': 54, 'barricade': 94, 'rubble-pile': 78, 'bone-totem': 64 }[p.kind] || 76;
     const h = size * img.naturalHeight / img.naturalWidth;
     this._shadow(ctx, p.x, p.y + h * 0.18, size * 0.36, h * 0.15);
+    if (this.isoMode) {
+      const z = this.zoom, sp = this.worldToScreen(p.x, p.y);
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.translate(sp.x + this._screenShake.x, sp.y + this._screenShake.y);
+      if (p.flip) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, -size * z / 2, -h * 0.8 * z, size * z, h * z);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     if (p.flip) { ctx.translate(p.x, 0); ctx.scale(-1, 1); ctx.drawImage(img, -size / 2, p.y - h * 0.8, size, h); }
     else ctx.drawImage(img, p.x - size / 2, p.y - h * 0.8, size, h);
     ctx.restore();
   }
 
-  _drawStructures(ctx) {
+  _drawStructures(ctx, only = null) {
     const structures = this.game.world.structures || [];
     if (!structures.length) return;
     const layout = this.game.world.layoutId;
     const kitKey = { 'bleeding-seam': 'seam', bellworks: 'bellworks', 'caldera-cistern': 'cistern', 'crown-rootworks': 'rootworks' }[layout];
     const kit = MAP_DETAIL.buildings?.[kitKey] || null;
-    const useKit = (s) => kit && ((layout === 'bellworks' && s.type !== 'cargo-cover') || layout === 'bleeding-seam' || layout === 'caldera-cistern' || (layout === 'crown-rootworks' && s.type === 'root-bastion'));
+    const useKit = (s) => !this.isoMode && kit && ((layout === 'bellworks' && s.type !== 'cargo-cover') || layout === 'bleeding-seam' || layout === 'caldera-cistern' || (layout === 'crown-rootworks' && s.type === 'root-bastion'));
     const landmarkCore = MAP_DETAIL.landmarks?.['crown-core']?.files?.[0]?.file;
     const landmarkFurnace = MAP_DETAIL.landmarks?.['anvil-furnace']?.files?.[0]?.file;
     const spriteByType = {
@@ -616,7 +725,7 @@ export class Renderer {
       if (type === 'survey-post' || type === 'pump-house') return { body: '#1e3035', edge: '#6fb4bb', light: 'rgba(108,233,255,0.66)', pattern: 'pump' };
       return { body: '#232d28', edge: '#89a56d', light: 'rgba(184,255,89,0.65)', pattern: 'bunker' };
     };
-    for (const s of structures.slice().sort((a, b) => (a.y + a.h) - (b.y + b.h))) {
+    for (const s of only ? [only] : structures.slice().sort((a, b) => (a.y + a.h) - (b.y + b.h))) {
       const st = styleFor(s.type);
       if (useKit(s) && this._drawKitStructure(ctx, s, kit)) {
         if (layout === 'bellworks' && s.type === 'boiler-house' && landmarkFurnace) {
@@ -627,6 +736,21 @@ export class Renderer {
       }
       const sprite = this.assets[s.type === 'crown-core' && landmarkCore ? landmarkCore : spriteByType[s.type]];
       if (sprite) {
+        if (this.isoMode) {
+          const z = this.zoom, p = this.worldToScreen(s.x + s.w / 2, s.y + s.h / 2);
+          ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+          ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(-s.w * z * 0.45, s.h * z * 0.08, s.w * z * 0.9, s.h * z * 0.3);
+          ctx.imageSmoothingEnabled = false;
+          if (s.type === 'root-wall' && s.h > s.w * 1.15) {
+            ctx.rotate(Math.PI / 2);
+            ctx.drawImage(sprite, -s.h * z / 2, -s.w * z / 2, s.h * z, s.w * z);
+          } else {
+            ctx.drawImage(sprite, -s.w * z / 2, -s.h * z / 2, s.w * z, s.h * z);
+          }
+          ctx.restore();
+          continue;
+        }
         ctx.save();
         ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(s.x + 6, s.y + 9, s.w, s.h);
         if (s.type === 'root-wall' && s.h > s.w * 1.15) {
@@ -754,7 +878,7 @@ export class Renderer {
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(173,240,255,0.9)';
-      ctx.fillText(`${s.short} // ${tr('SECURE')}`, s.x, s.y - 40);
+      this._worldLabel(ctx, `${s.short} // ${tr('SECURE')}`, s.x, s.y - 40);
       ctx.restore();
       return;
     }
@@ -789,11 +913,11 @@ export class Renderer {
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = color;
-      ctx.fillText(s.alive ? `${s.short}  ${Math.round(progress * 100)}%` : `${s.short} // ${tr('ONLINE')}`, s.x, s.y - 53);
+      this._worldLabel(ctx, s.alive ? `${s.short}  ${Math.round(progress * 100)}%` : `${s.short} // ${tr('ONLINE')}`, s.x, s.y - 53);
       if (s.alive && progress === 0) {
         ctx.fillStyle = 'rgba(184,233,255,0.62)';
         ctx.font = '700 8px "Cascadia Mono", Consolas, monospace';
-        ctx.fillText(tr('HOLD THE RING'), s.x, s.y + 56);
+        this._worldLabel(ctx, tr('HOLD THE RING'), s.x, s.y + 56);
       }
       ctx.restore();
       return;
@@ -836,7 +960,7 @@ export class Renderer {
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(224,255,185,0.86)';
-      ctx.fillText(`${s.short}  ${Math.ceil(s.hp)}`, s.x, barY - 7);
+      this._worldLabel(ctx, `${s.short}  ${Math.ceil(s.hp)}`, s.x, barY - 7);
       ctx.restore();
     } else {
       // Ruined stump remains in the world as a dark organic crater.
@@ -879,7 +1003,7 @@ export class Renderer {
       }
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
       ctx.fillStyle = '#baf0ff';
-      ctx.fillText(`${tr(poi.name).toUpperCase()}${poi.active ? ` // ${tr('HOLD')}` : ''}`, poi.x, poi.y - 49);
+      this._worldLabel(ctx, `${tr(poi.name).toUpperCase()}${poi.active ? ` // ${tr('HOLD')}` : ''}`, poi.x, poi.y - 49);
       ctx.restore();
     } else if (poi.kind === 'cache') {
       ctx.save();
@@ -891,7 +1015,7 @@ export class Renderer {
       if (!this._drawObjectClip(ctx, 'poiCache', poi.x, poi.y, 60, 'idle', 0.96, 0, poi.x * 0.013)) this._sprite(ctx, this.assets.poiCache || this.assets.supplyPod, poi.x, poi.y, 60, 0.96);
       ctx.save();
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#d7ffad'; ctx.fillText(tr('FIELD CACHE'), poi.x, poi.y - 40);
+      ctx.fillStyle = '#d7ffad'; this._worldLabel(ctx, tr('FIELD CACHE'), poi.x, poi.y - 40);
       ctx.restore();
     } else if (poi.kind === 'clutch') {
       ctx.save();
@@ -910,7 +1034,7 @@ export class Renderer {
       this._bar(ctx, poi.x, poi.y - 47, 56, 5, Math.max(0, poi.hp / poi.maxHp), '#b8ff59');
       ctx.save();
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#d7ffad'; ctx.fillText(tr('BROOD CLUTCH {hp}', { hp: Math.ceil(poi.hp) }), poi.x, poi.y - 54);
+      ctx.fillStyle = '#d7ffad'; this._worldLabel(ctx, tr('BROOD CLUTCH {hp}', { hp: Math.ceil(poi.hp) }), poi.x, poi.y - 54);
       ctx.restore();
     }
   }
@@ -941,7 +1065,7 @@ export class Renderer {
       }
       ctx.globalAlpha = 0.9; ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
       ctx.fillStyle = def.color;
-      ctx.fillText(`${tr(h.name)}${h.active ? ` // ${tr('ACTIVE')}` : h.warning ? ` // ${tr('WARNING')}` : ''}`, h.x, h.y - h.radius - 8);
+      this._worldLabel(ctx, `${tr(h.name)}${h.active ? ` // ${tr('ACTIVE')}` : h.warning ? ` // ${tr('WARNING')}` : ''}`, h.x, h.y - h.radius - 8);
       ctx.restore();
     }
   }
@@ -973,7 +1097,7 @@ export class Renderer {
     ctx.font = '700 8px "Cascadia Mono", Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(184,233,255,0.86)';
-    ctx.fillText(tr('SENTINEL {s}s', { s: Math.ceil(t.life) }), t.x, t.y - 51);
+    this._worldLabel(ctx, tr('SENTINEL {s}s', { s: Math.ceil(t.life) }), t.x, t.y - 51);
     ctx.restore();
   }
 
@@ -1072,7 +1196,7 @@ export class Renderer {
         ctx.font = '700 10px "Cascadia Mono", Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffcb76';
-      ctx.fillText(tr('BURROWER — CLEAR THE RING'), cx, cy - radius - 10);
+      this._worldLabel(ctx, tr('BURROWER — CLEAR THE RING'), cx, cy - radius - 10);
         ctx.restore();
       }
     }
@@ -1235,6 +1359,15 @@ export class Renderer {
     const dw = fw * scale, dh = fh * scale;
     const anchorX = frame.pivot ? frame.pivot.x * fw : anchor.x;
     const anchorY = frame.pivot ? frame.pivot.y * fh : anchor.y;
+    if (this.isoMode) {
+      const p = this.worldToScreen(x, y), z = this.zoom;
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+      ctx.scale(z, z); ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sheet.image, fx, fy, fw, fh, -anchorX * scale, -anchorY * scale, dw, dh);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(sheet.image, fx, fy, fw, fh, x - anchorX * scale, y - anchorY * scale, dw, dh);
@@ -1428,8 +1561,9 @@ export class Renderer {
       markers.push({ x: this.lz.x, y: this.lz.y, label, color: g.extraction.dropshipArrived ? '#b8ff59' : '#ffb057', hot: true });
     }
     for (const m of markers) {
-      let sx = (m.x - this.camera.x) * this.zoom + w / 2;
-      let sy = (m.y - this.camera.y) * this.zoom + h / 2;
+      const markerScreen = this.worldToScreen(m.x, m.y);
+      let sx = markerScreen.x;
+      let sy = markerScreen.y;
       const onscreen = sx > left && sx < right && sy > top && sy < bottom;
       if (onscreen && g.extraction.called && m.x === this.lz.x) continue;
       if (!onscreen) {

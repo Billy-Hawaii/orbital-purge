@@ -35,7 +35,10 @@ async function main() {
   client.on('Runtime.exceptionThrown', (e) => errors.push('EXCEPTION: ' + (e.exceptionDetails.exception?.description || e.exceptionDetails.text)));
   client.on('Runtime.consoleAPICalled', (e) => { if (e.type === 'error') errors.push('CONSOLE: ' + e.args.map((a) => a.value ?? a.description).join(' ')); });
   const snap = (expr) => client.evaluate(expr);
-  await client.navigate(LIVE_URL ? `${LIVE_URL}${LIVE_URL.includes('?') ? '&' : '?'}seed=12345` : `http://127.0.0.1:${PORT}/?seed=12345`);
+  const extraQuery = process.env.MAPS_E2E_QUERY ? '&' + process.env.MAPS_E2E_QUERY : '';
+  const isoTest = extraQuery.includes('iso=1');
+  const shotSuffix = isoTest ? '-iso' : '';
+  await client.navigate((LIVE_URL ? `${LIVE_URL}${LIVE_URL.includes('?') ? '&' : '?'}seed=12345` : `http://127.0.0.1:${PORT}/?seed=12345`) + extraQuery);
   await client.waitFor('window.__ORBITAL_PURGE__ && document.readyState === "complete"', { label: 'boot', timeout: 20000 });
   await sleep(500);
   await snap('__ORBITAL_PURGE__.setTesterMode(true)');
@@ -52,7 +55,8 @@ async function main() {
     console.log(m.id, JSON.stringify(info));
     assert.equal(info.width, 3600); assert.equal(info.height, 2400);
     assert.equal(info.layout, m.layout); assert.equal(info.mapName, m.map);
-    assert.ok(info.zoom >= 0.72 && info.zoom <= 0.86, 'adaptive large-map camera zoom');
+    if (isoTest) assert.ok(info.zoom >= 0.42 && info.zoom <= 0.68, 'adaptive isometric camera zoom');
+    else assert.ok(info.zoom >= 0.72 && info.zoom <= 0.86, 'adaptive large-map camera zoom');
     assert.equal(info.mapCanvasWidth, 3600);
     assert.equal(info.anchors, m.id === 'quiet-seed' || m.id === 'foundry-choir' ? 3 : 4);
     assert.deepEqual([...info.terrain].sort(), [...m.terrain].sort());
@@ -60,18 +64,23 @@ async function main() {
     assert.equal(info.enemies, m.enemy);
     assert.equal(info.patrols, m.patrol);
     assert.ok(info.wavePlan);
+    if (isoTest) {
+      const rt = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; const s=r.worldToScreen(1040,1430); const w=r.screenToWorld(s.x,s.y); return {iso:r.isoMode,dx:w.x-1040,dy:w.y-1430,zoom:r.zoom}; })()");
+      assert.equal(rt.iso, true, 'iso URL flag enters isometric renderer mode');
+      assert.ok(Math.abs(rt.dx) < 1e-6 && Math.abs(rt.dy) < 1e-6, 'iso worldToScreen/screenToWorld round trip');
+    }
     // Capture a representative objective viewport for visual review/documentation.
     const viewpoint = { 'quiet-seed': [1040, 1430], 'foundry-choir': [1800, 1020], 'ripe-chimney': [1800, 1150], 'fallow-crown': [1800, 1210] }[m.id];
     await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; g.enemies=[]; g.waveTimer=99999; g._spawnAmbientWave=()=>{g.waveTimer=99999;}; g.player.x=${viewpoint[0]}; g.player.y=${viewpoint[1]}; })()`);
     await sleep(850);
-    const shot = path.join(ROOT, 'captures', `map-${m.layout}.png`);
+    const shot = path.join(ROOT, 'captures', `map-${m.layout}${shotSuffix}.png`);
     await client.screenshot(shot);
     assert.ok(fs.existsSync(shot) && fs.statSync(shot).size > 20000, 'map capture written');
     // Elevation boundary / gate close-up for cliff tileset and stair review.
     const boundary = { 'quiet-seed': [1040, 1565], 'foundry-choir': [1500, 650], 'ripe-chimney': [2070, 720], 'fallow-crown': [1800, 1885] }[m.id];
     await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; g.player.x=${boundary[0]}; g.player.y=${boundary[1]}; })()`);
     await sleep(550);
-    const cliffShot = path.join(ROOT, 'captures', `map-${m.layout}-cliff.png`);
+    const cliffShot = path.join(ROOT, 'captures', `map-${m.layout}-cliff${shotSuffix}.png`);
     await client.screenshot(cliffShot);
     assert.ok(fs.existsSync(cliffShot) && fs.statSync(cliffShot).size > 20000, 'cliff boundary capture written');
   }

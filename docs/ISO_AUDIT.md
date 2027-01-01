@@ -2,8 +2,9 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 1 of the isometric migration — audit + projection math foundation only.**
-> The running game is still rendered top-down. No existing runtime image has been overwritten in this round and the PixelLab balance is unchanged (444.65406933704 generations). The new `src/isometric.js` module is pure and tested; it is not yet wired into the renderer.
+> **Status: round 2 — opt-in isometric renderer pilot behind `?iso=1`; the default game remains top-down.**
+> Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
+> Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
 ## 1. Visual asset inventory
 
@@ -66,6 +67,20 @@ New pure module: [`src/isometric.js`](../src/isometric.js).
 - Unit coverage added in `tests/sim.test.mjs` (`Isometric 2:1 projection: …`), bringing the suite to **47 tests**
 
 The logical simulation stays in top-down world coordinates for now. That is deliberate: collision rectangles, cliff gates, arena bounds, AI steering and worldgen anchors keep working unchanged while rendering is migrated.
+
+## 4b. Round 2 — opt-in isometric renderer pilot (`?iso=1`)
+
+Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `window.__ORBITAL_PURGE_ISO__ = true`); default top-down rendering and all existing tests remain unchanged.
+
+- **Camera**: in iso mode `this.camera` stores projected iso coordinates. Bounds are `minX=-worldH, maxX=worldW, minY=0, maxY=(worldW+worldH)/2`; adaptive zoom is `clamp(min(width/2400,height/1600),0.42,0.68)` (0.5625 at 1440×900). Follow target converts `(player+look-ahead)` through `worldToIso`; clamping uses projected half-extents.
+- **Screen↔iso world**: `worldToScreen` computes `worldToIso` then applies the projected camera/zoom; `screenToWorld` inverts projected camera coordinates through `isoToWorld`. Existing pointer, crosshair, orbital targeting, edge-marker and minimap-adjacent call sites therefore switch automatically. Map E2E checks a 1040,1430 round-trip in both directions.
+- **World transform**: the render pass adds the 2:1 ground affine after camera translate: `ctx.transform(1,0.5,-1,0.5,0,0)`. The pre-rendered map, ground rings, decals, telegraph arcs and vector overlays are projected as ground-plane geometry (circles become 2:1 ellipses).
+- **Billboards**: `_sprite`, `_drawCharacter`, `_drawCorpse`, `_drawObjectClip`, `_drawMapProp`, upright structure sprites, VFX sheets (`_drawVfxFrame`), `_bar` and world text labels (`_worldLabel`) reset to canvas screen space and draw upright at the projected ground point. `_billboard` helper encapsulates the reset. World labels switched from `ctx.fillText` to `_worldLabel`; only the 10+ in-world labels are converted (screen HUD labels remain direct).
+- **Depth sorting**: `_drawWorld` uses `isoDepth(x,y)` when `this.isoMode`; structures are interleaved into the same item queue (depth = footprint bottom centre `isoDepth(s.x+s.w/2, s.y+s.h)`) instead of being drawn as one upfront batch. Rocks, props, corpses, spires, drop pod, supply pods, turrets, pickups, POIs, enemies, player and structures share the queue.
+- **Pilot fallback**: kit-room composition is skipped in iso mode until isometric building kits exist; the existing upright structure sprites are used instead. Top-down map textures and 4-way actor atlases are displayed through the new projection for this pilot only — they are **not** isometric-native art yet.
+- **Verification**: 47 unit tests pass; default top-down map E2E and main smoke E2E pass unchanged; `MAPS_E2E_QUERY=iso=1 node tests/e2e-maps.mjs` passes all four missions, checks the iso round-trip and writes new `captures/map-*-iso.png` screenshots. No API calls this round; balance remains 444.65406933704.
+
+**Remaining iso work:** generate 2:1 isometric tilesets/roads/buildings through `create-tiles-pro` (isometric) / `create-isometric-tile`; regenerate interactive/static assets with 3/4 iso prompts; author 8-direction iso actor banks; replace sheared top-down textures and fallback structure sprites; project minimap to iso; resize canvas headroom for vertical assets; validate ground-footprint hitboxes and occlusion across every map.
 
 ## 5. Planned migration phases
 
