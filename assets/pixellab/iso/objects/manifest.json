@@ -1,0 +1,959 @@
+{
+  "name": "ORBITAL PURGE isometric object/ambient clips",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/animate-with-text-v3",
+  "references": {
+    "spire": {
+      "source": "object-animations/frames/spire/idle/00.png",
+      "image": "iso/objects/spire/reference-iso.png",
+      "jobId": "291db283-b6f2-4161-84ec-a2468cf05b3e",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (alien hive spire of purple-black organic chitin ribs, lime-green glowing spore glands and tendrils) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 4597,
+      "sha256": "32e961445a3aa91ca13d34e846cdf4d6800ab38dca15316f35ec1321917a997d",
+      "completedAt": "2027-01-01T19:51:58.482Z"
+    },
+    "dropship": {
+      "source": "object-animations/frames/dropship/idle/00.png",
+      "image": "iso/objects/dropship/reference-iso.png",
+      "jobId": "3d8689ca-2cef-44a2-9fed-248911f43483",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (Vanguard dropship with armored grey hull, orange engine exhausts, cyan lights and angular wings) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 4543,
+      "sha256": "0e67aaba80a5bc0fa508595f968e8e4c145172706a6e2ab68d2c042f1e0f4938",
+      "completedAt": "2027-01-01T19:52:09.603Z"
+    },
+    "dropPod": {
+      "source": "object-animations/frames/dropPod/idle/00.png",
+      "image": "iso/objects/dropPod/reference-iso.png",
+      "jobId": "b7eb1534-f4f1-4002-8682-f4fe7975e2f4",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (Vanguard drop pod, upright armored cylindrical capsule with orange descent thrusters and cyan beacon) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 3421,
+      "sha256": "91a09a35adedb0905523cf38fba117133e6c45274f687286dc1c4e56a6172941",
+      "completedAt": "2027-01-01T19:52:20.615Z"
+    },
+    "supplyPod": {
+      "source": "object-animations/frames/supplyPod/idle/00.png",
+      "image": "iso/objects/supplyPod/reference-iso.png",
+      "jobId": "68c8798c-0c5e-4089-b154-f399b7dc3e7e",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (Vanguard supply pod, compact armored container with amber beacon and vent lights) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 2017,
+      "sha256": "bfc8bc119aef39f87693c410c63c9707289af4bfcb18909f25ca237720a2c039",
+      "completedAt": "2027-01-01T19:52:31.735Z"
+    },
+    "sentinel": {
+      "source": "object-animations/frames/sentinel/idle/00.png",
+      "image": "iso/objects/sentinel/reference-iso.png",
+      "jobId": "7c7d04e2-055c-4c08-a145-1d39e67f29a4",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (autonomous Sentinel turret, armored hex base with twin cyan cannon barrels and light ring) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 4107,
+      "sha256": "cb4ad90a0890789c6aae9725b805f7339ab233d6932633489a7bd70799858068",
+      "completedAt": "2027-01-01T19:52:42.801Z"
+    },
+    "poiSurvey": {
+      "source": "object-animations/frames/poiSurvey/idle/00.png",
+      "image": "iso/objects/poiSurvey/reference-iso.png",
+      "jobId": "4e9893ad-67ee-4b1b-a94b-390f4ad417e7",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (survey relay beacon platform with a cyan dish, antenna mast, cables and crates) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 1519,
+      "sha256": "5d3a7a4512c437fb8a310b4316ca8fab625a274a08fd6144634bb7444d5349b5",
+      "completedAt": "2027-01-01T19:52:53.882Z"
+    },
+    "poiCache": {
+      "source": "object-animations/frames/poiCache/idle/00.png",
+      "image": "iso/objects/poiCache/reference-iso.png",
+      "jobId": "192d8fca-e81c-4eca-9027-0fada2e7acac",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (field cache supply container with glowing lime-green panels and lid lights) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 2274,
+      "sha256": "2a0cedb6b45c0749f58657894fad863f123c795124040c10a32d8c7ff0024150",
+      "completedAt": "2027-01-01T19:53:04.910Z"
+    },
+    "poiClutch": {
+      "source": "object-animations/frames/poiClutch/idle/00.png",
+      "image": "iso/objects/poiClutch/reference-iso.png",
+      "jobId": "d96f648b-2adb-4460-9238-5d0c5c9820e7",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (alien brood clutch of green egg sacs in a fleshy orange-brown husk) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 2110,
+      "sha256": "cd041d28f0803bb46580142004d644c46f744c6d49ba50aac7ab510ea328751a",
+      "completedAt": "2027-01-01T19:53:15.976Z"
+    },
+    "hazardGeyser": {
+      "source": "object-animations/frames/hazardGeyser/idle/00.png",
+      "image": "iso/objects/hazardGeyser/reference-iso.png",
+      "jobId": "9e2e84a5-23de-4da7-8566-6ab7550a0d20",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (alien thermal vent hazard with scorched rocks and glowing orange magma cracks) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 6334,
+      "sha256": "59cf80d0e64d19d9597f99bb93f684301eb8ed4525c439ddb436a071248ae103",
+      "completedAt": "2027-01-01T19:53:27.034Z"
+    },
+    "hazardCryo": {
+      "source": "object-animations/frames/hazardCryo/idle/00.png",
+      "image": "iso/objects/hazardCryo/reference-iso.png",
+      "jobId": "cac69159-e73d-4cd1-8a3d-a29d58285c6a",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (cryo seam hazard with pale cyan frost crystals growing from dark stone) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 5443,
+      "sha256": "1530aa3ea06f6e28b9ccc70a3b399bae50a88f6591ecbff4b169b108c531c436",
+      "completedAt": "2027-01-01T19:53:38.101Z"
+    },
+    "hazardSpores": {
+      "source": "object-animations/frames/hazardSpores/idle/00.png",
+      "image": "iso/objects/hazardSpores/reference-iso.png",
+      "jobId": "9a37f733-7e2f-4ed2-bba7-8be632be3727",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "description": "Re-render this ORBITAL PURGE object (spore bank hazard with dark green fungal pods and bright green spore puffs) as a 2:1 isometric 3/4 angled-view pixel-art game asset: camera pitched down about 30 degrees, showing the top and two visible sides, sitting on a clean diamond ground footprint at bottom center. Keep the exact same palette, signature details, chunky readable silhouette and crisp dark outline; soft key light from upper-left, richer pixel shading, transparent background, no text.",
+      "bytes": 4071,
+      "sha256": "728f6daedff8eb2c25e119f75d924578e29ed34198dc704047853ed0cf128086",
+      "completedAt": "2027-01-01T19:53:49.183Z"
+    }
+  },
+  "jobs": {
+    "spire:idle": {
+      "id": "spire",
+      "state": "idle",
+      "frames": 8,
+      "jobId": "35dac92b-6359-45e7-800d-66ffd79ebf33",
+      "submittedAt": "2027-01-01T19:53:49.472Z",
+      "request": {
+        "action": "organic chitin ribs pulsing, lime-green spore glands glowing brighter and dimmer, thin tendrils twitching and tiny spore particles venting upward; seamless ambient idle loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 8,
+        "seed": 9809,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:12.899Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/spire/frames/idle/00.png",
+          "bytes": 4592,
+          "sha256": "9c8be52558eedbdcc993349415e8c17850de48c36dde777474c9de8bb77886d5"
+        },
+        {
+          "file": "iso/objects/spire/frames/idle/01.png",
+          "bytes": 4683,
+          "sha256": "b258cfbbaeb3e836c2a73f97d393a7489b42bb4224adbe00649db760dbb6bbda"
+        },
+        {
+          "file": "iso/objects/spire/frames/idle/02.png",
+          "bytes": 4948,
+          "sha256": "4d49cfc19169d1bbba19d34059f509d2b26ef4ca8cbfd828de11bd822186607b"
+        },
+        {
+          "file": "iso/objects/spire/frames/idle/03.png",
+          "bytes": 4850,
+          "sha256": "1eb6689a65169eb8755183f1c9dd7e3c8d0cec7e2510c9aceabdeae2bccb9e91"
+        },
+        {
+          "file": "iso/objects/spire/frames/idle/04.png",
+          "bytes": 4641,
+          "sha256": "d48f8d65a374015c7968e69c60e68c7fdfdfdba3d35c643c58f95245eb0c2284"
+        },
+        {
+          "file": "iso/objects/spire/frames/idle/05.png",
+          "bytes": 4267,
+          "sha256": "7c458be1d9d213eaae866cd3e85cc43e686992043dae32d67bd61d763f6320e4"
+        },
+        {
+          "file": "iso/objects/spire/frames/idle/06.png",
+          "bytes": 4343,
+          "sha256": "4755e23257456e1054eb08834616acc7f0d87f230a1da19e1a963194d00a12f1"
+        },
+        {
+          "file": "iso/objects/spire/frames/idle/07.png",
+          "bytes": 3853,
+          "sha256": "12c0698f6577f3ebb1a4887bd367f934ccc1e88c3fa9e64bddf60b4cd31c74e2"
+        }
+      ]
+    },
+    "dropship:idle": {
+      "id": "dropship",
+      "state": "idle",
+      "frames": 8,
+      "jobId": "5b4bc2bc-5b82-4df5-a035-7bdc43027471",
+      "submittedAt": "2027-01-01T19:53:49.749Z",
+      "request": {
+        "action": "hovering in place, twin engine exhausts flickering orange and cyan, hull gently bobbing, wing lights blinking and heat shimmer trailing down; seamless idle loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 8,
+        "seed": 9810,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:08.558Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/dropship/frames/idle/00.png",
+          "bytes": 4564,
+          "sha256": "7ca59d018059676332b953ee0c5f1254427f3b8de81bc261c2113d4f7b6073b6"
+        },
+        {
+          "file": "iso/objects/dropship/frames/idle/01.png",
+          "bytes": 4524,
+          "sha256": "db5674e9045a0c5a53572820f70561ce40896bf873530592508467a31a43a441"
+        },
+        {
+          "file": "iso/objects/dropship/frames/idle/02.png",
+          "bytes": 4720,
+          "sha256": "4829ea96cfd80bdb4ac14b5e495e6122ddc14fddcd6c81e1996adf615bdd1472"
+        },
+        {
+          "file": "iso/objects/dropship/frames/idle/03.png",
+          "bytes": 4410,
+          "sha256": "df3b17db75ad0ae9dd91e24bc8ba76bc1f95de8f5a397fe3b9eb369671e1f007"
+        },
+        {
+          "file": "iso/objects/dropship/frames/idle/04.png",
+          "bytes": 4422,
+          "sha256": "9571e82c8c068314f737f76c465a1b995b136b26caa41d50f8baa062f1acad1a"
+        },
+        {
+          "file": "iso/objects/dropship/frames/idle/05.png",
+          "bytes": 4349,
+          "sha256": "7b8a679b147e538172e6fb87f4d8e4267210ad8e2070ab6027c6529518441bc1"
+        },
+        {
+          "file": "iso/objects/dropship/frames/idle/06.png",
+          "bytes": 4674,
+          "sha256": "cbf4d80b31710ebe2328a57c4202d1090b19769f394aa579889999aa3025556c"
+        },
+        {
+          "file": "iso/objects/dropship/frames/idle/07.png",
+          "bytes": 4549,
+          "sha256": "c5b89262971c34281c8902208083c086b3a5341a7305771d09eef5e95d3d69f3"
+        }
+      ]
+    },
+    "dropPod:idle": {
+      "id": "dropPod",
+      "state": "idle",
+      "frames": 6,
+      "jobId": "a99ba65c-3389-4626-a889-330c17359526",
+      "submittedAt": "2027-01-01T19:53:50.039Z",
+      "request": {
+        "action": "resting upright on the ground, small orange descent thrusters venting smoke and embers, cyan beacon pulsing and hull shuddering slightly; seamless idle loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 6,
+        "seed": 9809,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:02.981Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/dropPod/frames/idle/00.png",
+          "bytes": 3706,
+          "sha256": "d513a7d99076fe64d4979aae30ecb7d23874c4c652a650ef0d90f99dfa9e5186"
+        },
+        {
+          "file": "iso/objects/dropPod/frames/idle/01.png",
+          "bytes": 3730,
+          "sha256": "ccc44ca0363247b88068ec997285d5b105694ae3abb1c821517e4532c8f277ba"
+        },
+        {
+          "file": "iso/objects/dropPod/frames/idle/02.png",
+          "bytes": 3765,
+          "sha256": "50d2f4948e208822cc7222d462a9b02df23dd1bff25f1390c674dcda09f254e0"
+        },
+        {
+          "file": "iso/objects/dropPod/frames/idle/03.png",
+          "bytes": 3575,
+          "sha256": "5c43d902f21f82d5af85dbf9eada6bdf195a26967115cf836868b1337e08e0f3"
+        },
+        {
+          "file": "iso/objects/dropPod/frames/idle/04.png",
+          "bytes": 3575,
+          "sha256": "6a7fbc4d7dcd09926d0948579e2501a65cbb4dccd930c02a72f3d577411408d9"
+        },
+        {
+          "file": "iso/objects/dropPod/frames/idle/05.png",
+          "bytes": 3543,
+          "sha256": "c390f77157c253b9b0e1c8ce1039593d8d55e3306fb15079f1df2b33150cf439"
+        }
+      ]
+    },
+    "supplyPod:idle": {
+      "id": "supplyPod",
+      "state": "idle",
+      "frames": 6,
+      "jobId": "cf619514-7003-4dca-8a65-affb4f5daa68",
+      "submittedAt": "2027-01-01T19:53:50.327Z",
+      "request": {
+        "action": "resting on the ground, amber beacon pulsing and rotating, small steam vents hissing and lid lights blinking; seamless idle loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 6,
+        "seed": 9810,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:13.821Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/supplyPod/frames/idle/00.png",
+          "bytes": 2164,
+          "sha256": "c8effd999a6a7c72a4f5cc8f02dafa2b57e84bebd13156d20799f0a16bef239c"
+        },
+        {
+          "file": "iso/objects/supplyPod/frames/idle/01.png",
+          "bytes": 2100,
+          "sha256": "b767ebbdc9812d851ce4a18500c2064498afa5cb2f51a802038f198330513e48"
+        },
+        {
+          "file": "iso/objects/supplyPod/frames/idle/02.png",
+          "bytes": 2099,
+          "sha256": "b9c2997268f4c6642b42f6d4cfaab93531e769a6372bc4b18ce0f756177305d5"
+        },
+        {
+          "file": "iso/objects/supplyPod/frames/idle/03.png",
+          "bytes": 2089,
+          "sha256": "c377f7d9e5d458765f21b13d055c2b76e30eddd9edb543862664b7abc70e94ee"
+        },
+        {
+          "file": "iso/objects/supplyPod/frames/idle/04.png",
+          "bytes": 2223,
+          "sha256": "4a5e67742141c28426e0ff6dbf024068abd436448246f0549f5ffa0b5ed24d41"
+        },
+        {
+          "file": "iso/objects/supplyPod/frames/idle/05.png",
+          "bytes": 2134,
+          "sha256": "d2f3db90a96a2fe7b2f8f703173fae9cb4580db5ae13c2271eba407f0bac04b8"
+        }
+      ]
+    },
+    "sentinel:idle": {
+      "id": "sentinel",
+      "state": "idle",
+      "frames": 8,
+      "jobId": "c0c3598b-bdf9-43a4-9c93-c3a8333f92d7",
+      "submittedAt": "2027-01-01T19:53:50.612Z",
+      "request": {
+        "action": "standing in place, twin cannons slowly scanning left and right, cyan light ring pulsing and antenna blinking; seamless idle loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 8,
+        "seed": 9813,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:13.971Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/sentinel/frames/idle/00.png",
+          "bytes": 3877,
+          "sha256": "ed4dcb5becd3fab5a0e2805744987f5fea91d3d09be66fef93a65dfae8612b03"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/idle/01.png",
+          "bytes": 3887,
+          "sha256": "b809e53941911cc002aea5b190bab1a5bcaee88ec4db855613245d2f200d9c24"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/idle/02.png",
+          "bytes": 3846,
+          "sha256": "453fe5449becc69ab4da77fff37a462fbe1a640efde46accc59f73befa36b9f6"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/idle/03.png",
+          "bytes": 3811,
+          "sha256": "79e3aabdea710e41de9b2e701058ebec8a2bcf40503d09e9c7e81ea4ff0b106c"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/idle/04.png",
+          "bytes": 3873,
+          "sha256": "29d1164d6f18bccc57e60c5a47ad7b48579cc2bd3a814949a3f40b2885f57049"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/idle/05.png",
+          "bytes": 3838,
+          "sha256": "7fe1ed09ec8c767724bad3d279609a4a6579f1af7c300a978524f584515b30ab"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/idle/06.png",
+          "bytes": 3841,
+          "sha256": "95cdeb9ec72bceea178de1c14dc080cdbfe282461624172e6a7b52ca64ff77ee"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/idle/07.png",
+          "bytes": 3839,
+          "sha256": "17cbe3cc74160f71c8d0d6e3725a8e01c0f46b8969fe2d06db57475373621d18"
+        }
+      ]
+    },
+    "sentinel:attack": {
+      "id": "sentinel",
+      "state": "attack",
+      "frames": 4,
+      "jobId": "d75a327d-b3f4-4f8c-8555-83be47a72c7c",
+      "submittedAt": "2027-01-01T19:53:50.969Z",
+      "request": {
+        "action": "firing its twin cannons with a bright cyan muzzle flash, barrels recoiling and settling back to ready; short attack burst; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. ",
+        "frame_count": 4,
+        "seed": 9809,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:08.485Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "iso/objects/sentinel/frames/attack/00.png",
+          "bytes": 4653,
+          "sha256": "92a0a6d962bba8e8890ac73a7da282a3612c064d208b73b4eb31b4cf2cf58610"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/attack/01.png",
+          "bytes": 4612,
+          "sha256": "24ada5d822fdb21699fd35a164e1cf586589fad1f4c96adbedd5ec13d449bd49"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/attack/02.png",
+          "bytes": 4627,
+          "sha256": "4f759e930be8ee29107c416eb2e2168a743650e2a9f709a2e54fe0c6f0883db6"
+        },
+        {
+          "file": "iso/objects/sentinel/frames/attack/03.png",
+          "bytes": 4378,
+          "sha256": "497c9e7881ddc07b54c8757414827e5ca810b566e915331be39d2a34049af4f0"
+        }
+      ]
+    },
+    "poiSurvey:idle": {
+      "id": "poiSurvey",
+      "state": "idle",
+      "frames": 6,
+      "jobId": "fd72bf2c-9560-461e-93f5-be8abebe963c",
+      "submittedAt": "2027-01-01T19:53:51.303Z",
+      "request": {
+        "action": "survey relay beacon dish rotating slowly, cyan signal rings pulsing and small lights blinking; seamless looping idle; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 6,
+        "seed": 9812,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:13.588Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/poiSurvey/frames/idle/00.png",
+          "bytes": 1545,
+          "sha256": "055f4c090145a5c9b442df002185c44c067ae68da1438f10be0b62f175c48528"
+        },
+        {
+          "file": "iso/objects/poiSurvey/frames/idle/01.png",
+          "bytes": 1430,
+          "sha256": "b4e38f47a85f6f256e216a6e00d5a0958fdf91d1596acfddaa0688c534ac577a"
+        },
+        {
+          "file": "iso/objects/poiSurvey/frames/idle/02.png",
+          "bytes": 1529,
+          "sha256": "6c3718ea6300afa2d4ca6a06db9bdfdf6697c3e1bf350c96fafffc247adc174f"
+        },
+        {
+          "file": "iso/objects/poiSurvey/frames/idle/03.png",
+          "bytes": 1486,
+          "sha256": "67666d90ea2d01aa366963f0359a0456c4dd0df2ddbdee89d828f368a361fc07"
+        },
+        {
+          "file": "iso/objects/poiSurvey/frames/idle/04.png",
+          "bytes": 1517,
+          "sha256": "0103bc82e1506acb880d81cdbfbf838b04eeb288521584d4d107633b45c0add8"
+        },
+        {
+          "file": "iso/objects/poiSurvey/frames/idle/05.png",
+          "bytes": 1486,
+          "sha256": "c204e4d650ba0b7525fd1b6006d75fbed33d266edbd8f7f00208f5be11658788"
+        }
+      ]
+    },
+    "poiCache:idle": {
+      "id": "poiCache",
+      "state": "idle",
+      "frames": 6,
+      "jobId": "0c707e0b-71f6-4b3d-85d3-3e48c3af33e2",
+      "submittedAt": "2027-01-01T19:53:51.591Z",
+      "request": {
+        "action": "supply container glowing lime green, energy wisps circling, lid lights pulsing; seamless idle loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 6,
+        "seed": 9813,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:08.266Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/poiCache/frames/idle/00.png",
+          "bytes": 2380,
+          "sha256": "6b4c30fe36ce635707324e55ced04690f08c499e768e82bfc1ed23871dc02a8e"
+        },
+        {
+          "file": "iso/objects/poiCache/frames/idle/01.png",
+          "bytes": 2116,
+          "sha256": "52de9468f0256749b0b2d5dc9a377b0434750fb88421d74682c0e0874f3fd7bb"
+        },
+        {
+          "file": "iso/objects/poiCache/frames/idle/02.png",
+          "bytes": 2108,
+          "sha256": "e0162c626234e0c8b6961b5d068c13f399838c659d12d0f55730a33f756ce6f4"
+        },
+        {
+          "file": "iso/objects/poiCache/frames/idle/03.png",
+          "bytes": 2202,
+          "sha256": "ce5408401f9ca3961efd8f6eaf11be7bb134bc1fd45221d9caaa7f4722789b50"
+        },
+        {
+          "file": "iso/objects/poiCache/frames/idle/04.png",
+          "bytes": 2439,
+          "sha256": "1451e22076278a92595db28b5b90fe569ebef829921bd60197c73c0faf2f886b"
+        },
+        {
+          "file": "iso/objects/poiCache/frames/idle/05.png",
+          "bytes": 2136,
+          "sha256": "03389c84209abce11d20257564dfee7bdb5efccee480eb6ad8cfe2c599363695"
+        }
+      ]
+    },
+    "poiClutch:idle": {
+      "id": "poiClutch",
+      "state": "idle",
+      "frames": 6,
+      "jobId": "f0463d4b-dd7d-4f6b-a619-ed47b69cf042",
+      "submittedAt": "2027-01-01T19:54:14.280Z",
+      "request": {
+        "action": "green egg sacs pulsing and swelling gently, fleshy orange-brown husk breathing and spore particles venting upward; seamless ambient loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 6,
+        "seed": 9814,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:36.421Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/poiClutch/frames/idle/00.png",
+          "bytes": 2149,
+          "sha256": "dcfcc2197f27544f69ea92b1887488f55c5919ef8016c521451383c44ec6cef7"
+        },
+        {
+          "file": "iso/objects/poiClutch/frames/idle/01.png",
+          "bytes": 2133,
+          "sha256": "92430d68e94467389a2fdd5dd7915bd99f85e43412df67aa23db1d3fc00f5684"
+        },
+        {
+          "file": "iso/objects/poiClutch/frames/idle/02.png",
+          "bytes": 2180,
+          "sha256": "4b7a3708b990596841a456206f0027e9c32930027d3aba02487bd2bf63638bce"
+        },
+        {
+          "file": "iso/objects/poiClutch/frames/idle/03.png",
+          "bytes": 2024,
+          "sha256": "a1d91550b8f4d873540247714d9855f52dd86c76176ca7529f0b1acfd37bc356"
+        },
+        {
+          "file": "iso/objects/poiClutch/frames/idle/04.png",
+          "bytes": 2143,
+          "sha256": "e1fbc11ff2baa0b77eda8f6a1fac094a9bb77f594593f234b59e81377e80f266"
+        },
+        {
+          "file": "iso/objects/poiClutch/frames/idle/05.png",
+          "bytes": 2032,
+          "sha256": "4d4a736d961e1f6425a2639ab81a1e089bf2598b0b34288b920619416621388b"
+        }
+      ]
+    },
+    "hazardGeyser:idle": {
+      "id": "hazardGeyser",
+      "state": "idle",
+      "frames": 6,
+      "jobId": "bd40c164-ca66-45d1-a1c5-9a71be994e81",
+      "submittedAt": "2027-01-01T19:54:14.573Z",
+      "request": {
+        "action": "orange magma vents glowing and burping small heat bubbles, narrow heat shimmer rising; seamless ambient loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 6,
+        "seed": 9815,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:31.420Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/hazardGeyser/frames/idle/00.png",
+          "bytes": 6363,
+          "sha256": "56f67d81b55253a6cf0dcbea73672a27a45aa688f45d6abbd0589d53a3670681"
+        },
+        {
+          "file": "iso/objects/hazardGeyser/frames/idle/01.png",
+          "bytes": 5922,
+          "sha256": "ecc13f1399f35f1eaa6fa0e0994bf84a93dc8a81a3f9a27e2881fec9660baf0f"
+        },
+        {
+          "file": "iso/objects/hazardGeyser/frames/idle/02.png",
+          "bytes": 6279,
+          "sha256": "f3729b7f0c17d6ef60027c51aad234a8dfb8219ddc6c23044386d186346849bd"
+        },
+        {
+          "file": "iso/objects/hazardGeyser/frames/idle/03.png",
+          "bytes": 5892,
+          "sha256": "4ee9e515ae4c9c5c927214558ddc64d0441db4e12903dafe77672d07e28e8d5d"
+        },
+        {
+          "file": "iso/objects/hazardGeyser/frames/idle/04.png",
+          "bytes": 6462,
+          "sha256": "bff7cb2a48f0cbe88d30de0c77e2d02bfc506c3db6550d1889b3961b69abc919"
+        },
+        {
+          "file": "iso/objects/hazardGeyser/frames/idle/05.png",
+          "bytes": 6000,
+          "sha256": "54ad590d2b16f6980598efcf034ab99e6ccd2a117bbb16eab8252ea4db8688fe"
+        }
+      ]
+    },
+    "hazardCryo:idle": {
+      "id": "hazardCryo",
+      "state": "idle",
+      "frames": 6,
+      "jobId": "3121061b-f093-4a44-b809-ac4cb8f81c8b",
+      "submittedAt": "2027-01-01T19:54:14.875Z",
+      "request": {
+        "action": "pale cyan frost crystals growing, melting and glowing in a slow shimmering pulse; seamless ambient loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 6,
+        "seed": 9816,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:31.279Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/hazardCryo/frames/idle/00.png",
+          "bytes": 6078,
+          "sha256": "39024fd985000d23654bab7405c289557fcd354c45612396e9029ac5952140d1"
+        },
+        {
+          "file": "iso/objects/hazardCryo/frames/idle/01.png",
+          "bytes": 5613,
+          "sha256": "6480795d8306766b3404ba26a7677a2d61e88a79210870753dce2ecc19d2ae06"
+        },
+        {
+          "file": "iso/objects/hazardCryo/frames/idle/02.png",
+          "bytes": 5837,
+          "sha256": "eff87495faf92877ac3c0dfa0a1d088aa8a93ad162cab22dcc43fd4dfbad51c0"
+        },
+        {
+          "file": "iso/objects/hazardCryo/frames/idle/03.png",
+          "bytes": 5594,
+          "sha256": "458df5c496b9bdaee6f342d45b526a58fead46951267bc662e2cecff1e47c994"
+        },
+        {
+          "file": "iso/objects/hazardCryo/frames/idle/04.png",
+          "bytes": 5850,
+          "sha256": "539689c6d8ac89fecec2d29aa7a23995b8855b3e7e6da36e696ce88404a3c870"
+        },
+        {
+          "file": "iso/objects/hazardCryo/frames/idle/05.png",
+          "bytes": 5556,
+          "sha256": "97b06b1d24e93384710f149956bfe4a5e99db72aa5f6f93196f7cf572883e2a4"
+        }
+      ]
+    },
+    "hazardSpores:idle": {
+      "id": "hazardSpores",
+      "state": "idle",
+      "frames": 6,
+      "jobId": "32447ccb-550a-43fd-b375-5f7ae5546ac3",
+      "submittedAt": "2027-01-01T19:54:15.170Z",
+      "request": {
+        "action": "dark green fungal pods pulsing and releasing tiny bright green spore puffs upward; seamless ambient loop; preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background. Smooth seamless loop.",
+        "frame_count": 6,
+        "seed": 9817,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T19:54:31.170Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "iso/objects/hazardSpores/frames/idle/00.png",
+          "bytes": 4842,
+          "sha256": "e9dbb24b1f4ce573dfd52b18f5a08aa3b8cd30b4f2d016ad0ca1743aa861d33c"
+        },
+        {
+          "file": "iso/objects/hazardSpores/frames/idle/01.png",
+          "bytes": 4508,
+          "sha256": "674abbb1867892bee3f47d7b4c55ea125439dd04153cf68877599fad7b39378b"
+        },
+        {
+          "file": "iso/objects/hazardSpores/frames/idle/02.png",
+          "bytes": 4920,
+          "sha256": "3613c2b1ba678fd6440ce1f43634e43faf0425fbad64c8e8743a397f3681e16b"
+        },
+        {
+          "file": "iso/objects/hazardSpores/frames/idle/03.png",
+          "bytes": 4643,
+          "sha256": "55c4b89d3e56b726f386c913b32709232ff51ce9a264a1ccf2542ea5e6d854f8"
+        },
+        {
+          "file": "iso/objects/hazardSpores/frames/idle/04.png",
+          "bytes": 4962,
+          "sha256": "9283bcd1e4407bd3b71e25bf51f760e51eafe5d525007b842593aa72887443da"
+        },
+        {
+          "file": "iso/objects/hazardSpores/frames/idle/05.png",
+          "bytes": 4632,
+          "sha256": "a1f10edacd787139e5d78e63ceb080d59a911038604eeca4d261d48acb2c80d3"
+        }
+      ]
+    }
+  },
+  "objects": {
+    "spire": {
+      "image": "iso/objects/spire/clip-atlas.png",
+      "width": 768,
+      "height": 96,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 8,
+          "fps": 7,
+          "loop": true
+        }
+      },
+      "bytes": 22289,
+      "sha256": "fe63dd29cebad016d74a6602d369255f59a55278d19d9375259ff5b10a53e9fc"
+    },
+    "dropship": {
+      "image": "iso/objects/dropship/clip-atlas.png",
+      "width": 1024,
+      "height": 96,
+      "frameWidth": 128,
+      "frameHeight": 96,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 8,
+          "fps": 10,
+          "loop": true
+        }
+      },
+      "bytes": 17509,
+      "sha256": "84a327d23d6c00a7a9d65c063b58656ba1d87b6227c23a2c7840328299dd3377"
+    },
+    "dropPod": {
+      "image": "iso/objects/dropPod/clip-atlas.png",
+      "width": 768,
+      "height": 96,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 6,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "bytes": 8436,
+      "sha256": "08363435946b71ec3db534e9bf9aaeb184d3415ab9b7b60a6736e15b3eae2f32"
+    },
+    "supplyPod": {
+      "image": "iso/objects/supplyPod/clip-atlas.png",
+      "width": 512,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 6,
+          "fps": 7,
+          "loop": true
+        }
+      },
+      "bytes": 4450,
+      "sha256": "d2f841b5f1117665aa414e6376a84652cd3210254ee305429b7a459b7286ad45"
+    },
+    "sentinel": {
+      "image": "iso/objects/sentinel/clip-atlas.png",
+      "width": 768,
+      "height": 192,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "columns": 8,
+      "rows": 2,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 8,
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "slot": 8,
+          "frameCount": 4,
+          "fps": 14,
+          "loop": false
+        }
+      },
+      "bytes": 20954,
+      "sha256": "c51d1b4eb9490bd88ce22d842f57a73d7c879b17af428eecc4f32b5950ef027e"
+    },
+    "poiSurvey": {
+      "image": "iso/objects/poiSurvey/clip-atlas.png",
+      "width": 512,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 6,
+          "fps": 7,
+          "loop": true
+        }
+      },
+      "bytes": 4258,
+      "sha256": "54e89b9da8c7ba21786041ba7a9c26a323fb52311af55c3e8168c9f36baeda73"
+    },
+    "poiCache": {
+      "image": "iso/objects/poiCache/clip-atlas.png",
+      "width": 512,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 6,
+          "fps": 7,
+          "loop": true
+        }
+      },
+      "bytes": 4558,
+      "sha256": "bd6cbc3674beec1ec6f1ffc6b5274bcdf0d19e7ae3ae6541b3cfcd88dd98ef58"
+    },
+    "poiClutch": {
+      "image": "iso/objects/poiClutch/clip-atlas.png",
+      "width": 512,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 6,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "bytes": 6844,
+      "sha256": "7d3e2001ef55f24ce0aaabde42daf9f1525c2408e72b66130fa15edc4ea5942c"
+    },
+    "hazardGeyser": {
+      "image": "iso/objects/hazardGeyser/clip-atlas.png",
+      "width": 768,
+      "height": 96,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 6,
+          "fps": 7,
+          "loop": true
+        }
+      },
+      "bytes": 23266,
+      "sha256": "f0ffe156cb726406e660f711f566079b1aed54ddd8eb253c7177ee95103dfd5d"
+    },
+    "hazardCryo": {
+      "image": "iso/objects/hazardCryo/clip-atlas.png",
+      "width": 768,
+      "height": 96,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 6,
+          "fps": 6,
+          "loop": true
+        }
+      },
+      "bytes": 27079,
+      "sha256": "25528b4c733c3b6381552c594198f83ea7a70229f798688c8fed07f593b6cc19"
+    },
+    "hazardSpores": {
+      "image": "iso/objects/hazardSpores/clip-atlas.png",
+      "width": 768,
+      "height": 96,
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "columns": 8,
+      "rows": 1,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 6,
+          "fps": 7,
+          "loop": true
+        }
+      },
+      "bytes": 20360,
+      "sha256": "517bda32ecffb497eb53cb45426edc87478dec9b20a1b783e6ddce17359ecec2"
+    }
+  },
+  "balance": {
+    "startingGenerations": 97.65406933704003,
+    "lastSeenGenerations": 63.65406933704003,
+    "spent": 34,
+    "checkedAt": "2027-01-01T19:54:36.696Z"
+  }
+}

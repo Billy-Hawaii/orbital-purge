@@ -12,6 +12,7 @@ PIX = ROOT / "assets" / "pixellab"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
+    ap.add_argument("--out-root", default="objects")
     args = ap.parse_args()
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
     for item in cfg:
@@ -31,7 +32,7 @@ def main():
                     raise SystemExit(f"{oid}/{st['id']}: frame {fn} size {im.size} != {(fw, fh)}")
                 atlas.paste(im, ((slot % cols) * fw, (slot // cols) * fh))
                 slot += 1
-        out = PIX / "objects" / oid / "clip-atlas.png"
+        out = PIX / args.out_root / oid / "clip-atlas.png"
         out.parent.mkdir(parents=True, exist_ok=True)
         atlas.save(out, optimize=True)
         print(f"{oid}: {fw}x{fh} cells, {cols}x{rows} atlas, {total} frames -> {out.relative_to(ROOT)}")

@@ -14,6 +14,7 @@ import { OBJECT_ANIMATIONS } from './object-animation-assets.js';
 import { worldToIso, isoToWorld, isoDepth, isoFacing } from './isometric.js';
 import { ISO_FLOORS } from './iso-floor-assets.js';
 import { ISO_ACTORS } from './iso-actor-assets.js';
+import { ISO_OBJECT_ANIMATIONS } from './iso-object-animation-assets.js';
 
 const ISO_SCREEN_DIR_ANGLE = { E: 0, SE: Math.PI / 4, S: Math.PI / 2, SW: Math.PI * 3 / 4, W: Math.PI, NW: -Math.PI * 3 / 4, N: -Math.PI / 2, NE: -Math.PI / 4 };
 function isoActorDirIndex(pack, worldAngle) {
@@ -469,7 +470,7 @@ export class Renderer {
   }
 
   _drawObjectClip(ctx, key, x, y, size, state = 'idle', alpha = 1, angle = 0, phase = 0, age = null) {
-    const clip = OBJECT_ANIMATIONS[key];
+    const clip = (this.isoMode ? ISO_OBJECT_ANIMATIONS?.[key] : null) || OBJECT_ANIMATIONS[key];
     const img = clip && this.assets[clip.image];
     if (!img) return false;
     const anim = clip.states[state] || clip.states.idle;

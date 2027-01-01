@@ -16,6 +16,7 @@ import { ARMORY_ART } from '../src/armory-assets.js';
 import { OBJECT_ANIMATIONS, OBJECT_ANIMATION_ART } from '../src/object-animation-assets.js';
 import { ISO_FLOORS, ISO_FLOOR_ART } from '../src/iso-floor-assets.js';
 import { ISO_ACTORS, ISO_ACTOR_ART } from '../src/iso-actor-assets.js';
+import { ISO_OBJECT_ANIMATIONS, ISO_OBJECT_ANIMATION_ART } from '../src/iso-object-animation-assets.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PIX = path.join(ROOT, 'assets', 'pixellab');
@@ -59,7 +60,7 @@ const baseArt = {
   spire: 'art/hive-spire.png', dropPod: 'art/drop-pod.png', dropship: 'art/dropship.png',
   supplyPod: 'art/supply-pod.png', sample: 'art/sample.png', boulder: 'art/boulder.png', sporePod: 'art/spore-pod.png',
 };
-addArt(baseArt); addArt(SUPPORT_ART); addArt(ENEMY_ART); addArt({ bloodPool: CARNAGE_ART.bloodPool }); addArt(EXPANSION_ART); addArt(CAMPAIGN_ART); addArt(MAP_ART); addArt(MAP_DETAIL_ART); addArt(OBJECT_ANIMATION_ART); addArt(ISO_FLOOR_ART); addArt(ISO_ACTOR_ART);
+addArt(baseArt); addArt(SUPPORT_ART); addArt(ENEMY_ART); addArt({ bloodPool: CARNAGE_ART.bloodPool }); addArt(EXPANSION_ART); addArt(CAMPAIGN_ART); addArt(MAP_ART); addArt(MAP_DETAIL_ART); addArt(OBJECT_ANIMATION_ART); addArt(ISO_FLOOR_ART); addArt(ISO_ACTOR_ART); addArt(ISO_OBJECT_ANIMATION_ART);
 
 const vfxFrameCounts = new Map();
 for (const def of Object.values(CARNAGE_VFX)) if (def?.image) vfxFrameCounts.set(def.image, def.meta?.frames?.length || 1);
@@ -199,6 +200,7 @@ const endpointMap = [
   ['objects/<id>/clip-atlas.png + object-animations/frames', 'EXECUTED: POST /animate-with-text-v3 (12 jobs, 23 generations) from the refreshed static first frames', '11 single-direction object clips: spire 8, dropship 8, dropPod 6, supplyPod 6, sentinel idle8+attack4, poiSurvey/poiCache/poiClutch each6, hazardGeyser/hazardCryo/hazardSpores each6. Renderer uses idle loops for ambient objects/POIs/hazards/dropship/drop pods and switches Sentinel to its attack clip via turret attackAnimTimer.'],
   ['iso/floor/<theme>/tile_0..3.png (16 runtime tiles)', 'EXECUTED: POST /create-tiles-pro quality=crisp, tile_type=isometric, tile_size=32, tile_view_angle=30, tile_view=low top-down, tile_depth_ratio=0, n_tiles=4 — 20 generations per theme', 'Four flat 2:1 diamond floor sets (32×32 canvas with 32×16 diamond art) for bleeding-seam slate, bellworks iron, caldera basalt, crown-rootworks infested stone. One earlier default-depth probe (raised blocks) cost 20 and was rejected/kept only as provenance. Renderer._buildIsoFloor tiles them in projected space for ?iso=1; old top-down map remains as a low-alpha feature overlay in this transition pass.'],
   ['iso/actors/*/iso-atlas.png + frames', 'EXECUTED: 6 edit-image-pixen iso refs (6) + 6 generate-8-rotations-v3 (7) + 148 animate-with-text-v3 jobs (204) = 217 generations in two passes (player66, enemies151)', 'Player: 8 dirs × 6 states (30 slots/dir, 16×15 grid, 1024×960). Five enemies skitter/spitter/brute/shrieker/burrower: 4 primary iso screen-compass directions SE/SW/NW/NE × 5 states (idle4 move6 attack8 hit4 death4 = 26 slots/dir, 16×7 grid). Renderer._drawCharacter switches to ISO_ACTORS[charKey] in iso mode and picks nearest bank via projected isoActorDirIndex(angle); _drawCorpse likewise.'],
+  ['iso/objects/<id>/clip-atlas.png', 'EXECUTED: 11 edit-image-pixen iso references (11) + 12 animate-with-text-v3 jobs (23) = 34 generations', 'All 11 objects / 12 states (sentinel idle+attack), same fps/frame counts as topdown clips: spire8, dropship8, dropPod6, supplyPod6, sentinel idle8+attack4, poiSurvey/poiCache/poiClutch6 each, hazardGeyser/hazardCryo/hazardSpores6 each (76 frames). _drawObjectClip selects ISO_OBJECT_ANIMATIONS in iso mode and keeps topdown clips as fallback.'],
 ];
 for (const [a,b,c] of endpointMap) md.push(`| ${a} | ${b} | ${c} |`);
 md.push('');

@@ -16,6 +16,7 @@ import { DIRECTIONAL_ASSETS } from '../src/directional-assets.js';
 import { OBJECT_ANIMATIONS } from '../src/object-animation-assets.js';
 import { ISO_FLOORS } from '../src/iso-floor-assets.js';
 import { ISO_ACTORS } from '../src/iso-actor-assets.js';
+import { ISO_OBJECT_ANIMATIONS } from '../src/iso-object-animation-assets.js';
 import { worldToIso, isoToWorld, isoDepth, isoDiamond, isoFootprint, worldToGrid, gridToWorld, gridToIso, isoToGrid, isoFacing, isoFacingAngle } from '../src/isometric.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 
@@ -1303,6 +1304,22 @@ test('Isometric enemies: five actors × four primary iso directions × five stat
   const manifest = JSON.parse(fs.readFileSync(new URL('../assets/pixellab/iso/actors/manifest.json', import.meta.url), 'utf8'));
   assert.equal(Object.keys(manifest.jobs).length, 148);
   assert.equal(Object.keys(manifest.references).length, 5); assert.equal(Object.keys(manifest.rotations).length, 5);
+});
+
+test('Isometric object/ambient clips: 11 objects, 12 states, 76 frames, custom iso atlas paths', () => {
+  assert.equal(Object.keys(ISO_OBJECT_ANIMATIONS).length, 11);
+  let total = 0;
+  for (const [id, c] of Object.entries(ISO_OBJECT_ANIMATIONS)) {
+    assert.match(c.image, /^iso\/objects\//, id + ' iso atlas path');
+    assert.equal(c.columns, 8);
+    for (const st of Object.values(c.states)) total += st.frameCount;
+  }
+  assert.equal(total, 76);
+  assert.deepEqual(Object.keys(ISO_OBJECT_ANIMATIONS.sentinel.states), ['idle','attack']);
+  assert.equal(ISO_OBJECT_ANIMATIONS.sentinel.rows, 2);
+  const manifest = JSON.parse(fs.readFileSync(new URL('../assets/pixellab/iso/objects/manifest.json', import.meta.url), 'utf8'));
+  assert.equal(Object.keys(manifest.references).length, 11); assert.equal(Object.keys(manifest.jobs).length, 12);
+  assert.equal(Object.keys(manifest.objects).length, 11);
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {

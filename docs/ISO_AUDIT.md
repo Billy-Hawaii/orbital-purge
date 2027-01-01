@@ -2,7 +2,7 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 7 — all six actors now have isometric animation banks: player 8 directions × 6 states; five enemies 4 primary iso directions × 5 states. Iso floors/structures/props/minimap are in place; object/VFX clips and roads/cliffs remain pending. Default game remains top-down.**
+> **Status: round 8 — all six actors and all 11 object/ambient types have isometric animation clips; iso floors/structures/props/minimap are in place. Combat VFX sheets, roads/cliffs/high-ground transitions and final footprint/hitbox validation remain pending. Default game remains top-down.**
 > Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
 > Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
@@ -126,6 +126,15 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 - **Validation:** 52 unit tests (new test validates five enemy atlases, dirs, five-state slots, dimensions and manifest job/reference/rotation counts); default top-down E2E/maps pass; `MAPS_E2E_QUERY=iso=1` passes all four missions and refreshed captures. Preview: [`captures/iso-enemy-actors.png`](../captures/iso-enemy-actors.png). Budget: 248.65406933704 → **97.65406933704** (151 generations).
 
 **Still pending:** isometric object/ambient/VFX clips (spire, dropship, pods, sentinel, POIs, hazards, combat VFX), iso roads/bridges/cliff/high-ground transitions (the old top-down map still contributes a 34% feature overlay), optional true iso construction kits, and final footprint/hitbox/occlusion validation. Enemy iso sets cover four primary directions and omit defend; player covers all eight directions and defend.
+
+## 4h. Round 8 — isometric object / ambient clips
+
+- **References:** 11 `POST /edit-image-pixen` edits (one per object id, from that object's existing top-down idle frame 00) re-rendered each as a **2:1 isometric 3/4-view asset with diamond ground footprint**, same palette/details, upper-left light: **11 generations**. Saved as `iso/objects/<id>/reference-iso.png`, manifest.references.
+- **Animations:** 12 `POST /animate-with-text-v3` jobs = **23 generations**, covering every state of the existing top-down object pack: spire idle8, dropship idle8, dropPod idle6, supplyPod idle6, sentinel idle8 + attack4, poiSurvey/poiCache/poiClutch idle6 each, hazardGeyser/hazardCryo/hazardSpores idle6 each = **76 frames**. Each action prompt repeats `preserve the exact same 2:1 isometric 3/4 angled view, camera pitch, screen-facing orientation, palette, ground footprint, crisp dark outline and transparent background` and loops request smooth seamless loops. Pass total **34 generations**.
+- **Atlases/runtime:** `tools/promote-iso-objects.mjs` composes 8-column atlases under `iso/objects/<id>/clip-atlas.png` (sentinel 8×2; all others 8×1) and writes [`src/iso-object-animation-assets.js`](../src/iso-object-animation-assets.js) exporting `ISO_OBJECT_ANIMATIONS` / `ISO_OBJECT_ANIMATION_ART`. Manifest: [`assets/pixellab/iso/objects/manifest.json`](../assets/pixellab/iso/objects/manifest.json) records references, 12 job ids/frame hashes and atlas metadata. `Renderer._drawObjectClip` now picks `ISO_OBJECT_ANIMATIONS[key]` in iso mode and falls back to top-down clips otherwise; main ART registers the iso atlases and build-ember uploads every `manifest.objects[*].image`. Preview: [`captures/iso-objects.png`](../captures/iso-objects.png).
+- **Validation:** 53 unit tests (new test counts 11 objects / 12 states / 76 frames, verifies sentinel two rows and iso atlas paths); default top-down E2E/maps pass; `MAPS_E2E_QUERY=iso=1` map E2E passes all four missions and refreshed captures. Budget: 97.65406933704 → **63.65406933704** (34 generations).
+
+**Remaining:** combat VFX sheets (currently still top-down art rendered upright in iso mode), iso roads/bridges/cliffs/high-ground transitions (old top-down map still contributes the 34% feature overlay), optional true iso construction kits, and final footprint/hitbox/occlusion validation. Budget left: **63.65406933704**.
 
 ## 5. Planned migration phases
 
