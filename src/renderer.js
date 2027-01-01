@@ -58,6 +58,7 @@ export class Renderer {
     this.mouse = { sx: 0, sy: 0, inside: false };
     this.map = this._buildMap();
     this.isoFloor = this.isoMode ? this._buildIsoFloor() : null;
+    this.isoOverlay = this.isoMode ? this._buildIsoTerrain() : null;
     this.resize();
     this._clampCamera();
   }
@@ -69,6 +70,7 @@ export class Renderer {
     this.lz = game.world.lz;
     this.map = this._buildMap();
     this.isoFloor = this.isoMode ? this._buildIsoFloor() : null;
+    this.isoOverlay = this.isoMode ? this._buildIsoTerrain() : null;
     this.camera = this.isoMode ? worldToIso(game.player.x, game.player.y - 40) : { x: game.player.x, y: game.player.y - 40 };
     this.mouse.inside = false;
     this._clampCamera();
@@ -148,6 +150,78 @@ export class Renderer {
         const img = imgs[h % imgs.length];
         x.drawImage(img, p.x - b.minX - 32, p.y - b.minY - 32, 64, 64);
       }
+    }
+    return c;
+  }
+
+  _buildIsoTerrain() {
+    // Projected-space isometric terrain overlay: roads, lava/water channels, bridges and
+    // raised slabs drawn from the authoritative world.terrain rectangles. No top-down
+    // map pixels are reused, so the result rotates cleanly with the 2:1 ground plane.
+    const b = this._isoBounds, W = b.maxX - b.minX, H = b.maxY - b.minY;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    const world = this.game.world, layout = world.layoutId;
+    const pal = ({
+      'bleeding-seam': { road: 'rgba(119,101,84,0.74)', roadEdge: 'rgba(21,17,22,0.9)', roadLine: 'rgba(255,205,137,0.55)', roadTex: 'rgba(255,228,190,0.08)', plateau: 'rgba(92,85,121,0.78)', plateauEdge: 'rgba(18,14,28,0.95)', plateauHi: 'rgba(216,194,224,0.62)', channel: 'rgba(28,32,51,0.9)', channelGlow: 'rgba(255,154,93,0.85)', bridge: 'rgba(117,97,78,0.96)' },
+      bellworks: { road: 'rgba(143,82,52,0.7)', roadEdge: 'rgba(28,17,16,0.92)', roadLine: 'rgba(255,190,112,0.58)', roadTex: 'rgba(255,218,172,0.09)', plateau: 'rgba(127,79,58,0.8)', plateauEdge: 'rgba(26,15,15,0.95)', plateauHi: 'rgba(255,188,128,0.58)', channel: 'rgba(34,24,25,0.92)', channelGlow: 'rgba(255,143,75,0.85)', bridge: 'rgba(121,105,87,0.96)' },
+      'caldera-cistern': { road: 'rgba(91,76,77,0.7)', roadEdge: 'rgba(19,13,16,0.92)', roadLine: 'rgba(255,197,130,0.55)', roadTex: 'rgba(255,224,190,0.08)', plateau: 'rgba(100,72,67,0.8)', plateauEdge: 'rgba(22,14,17,0.95)', plateauHi: 'rgba(255,195,142,0.55)', channel: 'rgba(24,34,48,0.95)', channelGlow: 'rgba(255,164,79,0.9)', bridge: 'rgba(123,104,86,0.96)' },
+      'crown-rootworks': { road: 'rgba(99,67,82,0.72)', roadEdge: 'rgba(20,11,21,0.92)', roadLine: 'rgba(255,168,196,0.55)', roadTex: 'rgba(255,218,235,0.08)', plateau: 'rgba(83,55,83,0.8)', plateauEdge: 'rgba(19,10,22,0.95)', plateauHi: 'rgba(222,168,238,0.55)', channel: 'rgba(57,27,59,0.94)', channelGlow: 'rgba(225,128,255,0.86)', bridge: 'rgba(107,82,103,0.96)' },
+    })[layout] || {};
+    const toCanvas = (wx, wy, dy = 0) => { const p = worldToIso(wx, wy); return [p.x - b.minX, p.y - b.minY + dy]; };
+    const rectPts = (z, pad = 0, dy = 0) => [[z.x + pad, z.y + pad], [z.x + z.w - pad, z.y + pad], [z.x + z.w - pad, z.y + z.h - pad], [z.x + pad, z.y + z.h - pad]].map(([px, py]) => toCanvas(px, py, dy));
+    const path = (pts) => { x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]); x.closePath(); };
+    const fill = (pts, style) => { path(pts); x.fillStyle = style; x.fill(); };
+    const stroke = (pts, style, width = 1, dash = []) => { x.save(); path(pts); x.strokeStyle = style; x.lineWidth = width; x.lineJoin = 'round'; x.setLineDash(dash); x.stroke(); x.restore(); };
+    const line = (a, b, style, width = 1, dash = []) => { x.save(); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.strokeStyle = style; x.lineWidth = width; x.lineCap = 'round'; x.setLineDash(dash); x.stroke(); x.restore(); };
+    if (Array.isArray(world.path) && world.path.length > 1) {
+      const pts = world.path.map(([px, py]) => toCanvas(px, py));
+      const trail = (style, width, dash = []) => { x.save(); x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]); x.strokeStyle = style; x.lineWidth = width; x.lineJoin = 'round'; x.lineCap = 'round'; x.setLineDash(dash); x.stroke(); x.restore(); };
+      trail('rgba(15,12,20,0.46)', 15); trail('rgba(214,157,112,0.25)', 7); trail('rgba(255,207,145,0.55)', 1.5, [8, 13]);
+    }
+    const order = { highGround: 0, road: 1, channel: 2, bridge: 3 };
+    for (const z of (world.terrain || []).slice().sort((a, b2) => (order[a.kind] ?? 0) - (order[b2.kind] ?? 0))) {
+      const top = rectPts(z), horizontal = z.w >= z.h;
+      if (z.kind === 'highGround') {
+        // Extrude downward in screen space; the top face stays exactly on the world footprint.
+        fill(rectPts(z, 0, 12), 'rgba(8,6,14,0.6)');
+        fill(top, pal.plateau);
+        stroke(top, pal.plateauEdge, 3.5);
+        x.save(); path(rectPts(z, 6)); x.clip(); x.globalAlpha = 0.5;
+        for (let d = 0; d < z.w + z.h; d += 26) {
+          line(toCanvas(z.x + d, z.y), toCanvas(z.x + d - Math.min(z.h, 120), z.y + Math.min(z.h, 120)), pal.roadTex, 1.5);
+        }
+        x.restore(); stroke(rectPts(z, 7), pal.plateauHi, 1.6);
+      } else if (z.kind === 'road') {
+        fill(top, pal.road); stroke(top, pal.roadEdge, 3.2);
+        x.save(); path(top); x.clip();
+        if (horizontal) for (let yy = z.y + 7; yy < z.y + z.h - 3; yy += 13) line(toCanvas(z.x, yy), toCanvas(z.x + z.w, yy), pal.roadTex, 1);
+        else for (let xx = z.x + 7; xx < z.x + z.w - 3; xx += 13) line(toCanvas(xx, z.y), toCanvas(xx, z.y + z.h), pal.roadTex, 1);
+        x.restore();
+        stroke(rectPts(z, 6), pal.roadLine, 1.4, [8, 10]);
+        if (horizontal) line(toCanvas(z.x + 9, z.y + z.h / 2), toCanvas(z.x + z.w - 9, z.y + z.h / 2), pal.roadLine, 1.7, [9, 12]);
+        else line(toCanvas(z.x + z.w / 2, z.y + 9), toCanvas(z.x + z.w / 2, z.y + z.h - 9), pal.roadLine, 1.7, [9, 12]);
+      } else if (z.kind === 'channel') {
+        fill(top, pal.channel); stroke(top, 'rgba(18,11,18,0.96)', 5); stroke(rectPts(z, 5), pal.channelGlow, 2.2);
+        x.save(); path(top); x.clip();
+        if (horizontal) for (let yy = z.y + 13; yy < z.y + z.h - 5; yy += 18) line(toCanvas(z.x + 4, yy), toCanvas(z.x + z.w - 4, yy), 'rgba(255,225,175,0.14)', 1.2, [12, 17]);
+        else for (let xx = z.x + 13; xx < z.x + z.w - 5; xx += 18) line(toCanvas(xx, z.y + 4), toCanvas(xx, z.y + z.h - 4), 'rgba(255,225,175,0.14)', 1.2, [12, 17]);
+        x.restore();
+        if (horizontal) line(toCanvas(z.x + 14, z.y + z.h / 2), toCanvas(z.x + z.w - 14, z.y + z.h / 2), pal.channelGlow, 1.5, [12, 16]);
+        else line(toCanvas(z.x + z.w / 2, z.y + 14), toCanvas(z.x + z.w / 2, z.y + z.h - 14), pal.channelGlow, 1.5, [12, 16]);
+      } else if (z.kind === 'bridge') {
+        fill(rectPts(z, 0, 5), 'rgba(5,5,10,0.55)');
+        fill(top, pal.bridge); stroke(top, 'rgba(18,14,18,0.94)', 3); stroke(rectPts(z, 5), 'rgba(255,220,167,0.62)', 1.5);
+        x.save(); path(top); x.clip();
+        if (horizontal) for (let xx = z.x + 9; xx < z.x + z.w - 3; xx += 17) line(toCanvas(xx, z.y + 4), toCanvas(xx, z.y + z.h - 4), 'rgba(35,25,26,0.45)', 1.6);
+        else for (let yy = z.y + 9; yy < z.y + z.h - 3; yy += 17) line(toCanvas(z.x + 4, yy), toCanvas(z.x + z.w - 4, yy), 'rgba(35,25,26,0.45)', 1.6);
+        x.restore();
+      }
+    }
+    // Mark cliff-gate thresholds as bright passable strips on the slab edge.
+    for (const gate of world.cliffGates || []) {
+      const gp = rectPts(gate, 5);
+      fill(gp, 'rgba(190,255,112,0.13)'); stroke(gp, 'rgba(214,255,154,0.55)', 1.4, [7, 7]);
     }
     return c;
   }
@@ -555,11 +629,16 @@ export class Renderer {
     ctx.translate(w / 2 + sx, h / 2 + sy);
     ctx.scale(this.zoom, this.zoom);
     ctx.translate(-this.camera.x, -this.camera.y);
-    if (this.isoMode && this.isoFloor) ctx.drawImage(this.isoFloor, this._isoBounds.minX, this._isoBounds.minY);
+    if (this.isoMode && this.isoFloor) {
+      ctx.drawImage(this.isoFloor, this._isoBounds.minX, this._isoBounds.minY);
+      if (this.isoOverlay) ctx.drawImage(this.isoOverlay, this._isoBounds.minX, this._isoBounds.minY);
+    }
     if (this.isoMode) ctx.transform(1, 0.5, -1, 0.5, 0, 0);
     this._screenShake = { x: sx, y: sy };
     ctx.imageSmoothingEnabled = false;
-    if (this.isoMode && this.isoFloor) {
+    if (this.isoMode && this.isoOverlay) {
+      // Iso mode uses the generated isometric terrain overlay above (projected space).
+    } else if (this.isoMode && this.isoFloor) {
       ctx.save(); ctx.globalAlpha = 0.34; ctx.drawImage(this.map, 0, 0); ctx.restore();
     } else ctx.drawImage(this.map, 0, 0);
     this._drawBiomeGround(ctx);
@@ -1679,8 +1758,10 @@ export class Renderer {
     m.clearRect(0, 0, W, H);
     m.fillStyle = '#0a0e17'; m.fillRect(0, 0, W, H);
     m.globalAlpha = 0.86;
-    if (iso && this.isoFloor) m.drawImage(this.isoFloor, 0, 0, this.isoFloor.width, this.isoFloor.height, 0, mapY, W, mapH);
-    else m.drawImage(this.map, 0, 0, W, H);
+    if (iso && this.isoFloor) {
+      m.drawImage(this.isoFloor, 0, 0, this.isoFloor.width, this.isoFloor.height, 0, mapY, W, mapH);
+      if (this.isoOverlay) m.drawImage(this.isoOverlay, 0, 0, this.isoOverlay.width, this.isoOverlay.height, 0, mapY, W, mapH);
+    } else m.drawImage(this.map, 0, 0, W, H);
     m.globalAlpha = 1;
     m.fillStyle = 'rgba(4,7,13,0.32)'; m.fillRect(0, mapY, W, mapH);
     const sx = W / this.worldW, sy = H / this.worldH;

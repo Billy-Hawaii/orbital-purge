@@ -70,6 +70,10 @@ async function main() {
       assert.ok(Math.abs(rt.dx) < 1e-6 && Math.abs(rt.dy) < 1e-6, 'iso worldToScreen/screenToWorld round trip');
       const vfx = await snap("(() => { const v=__ORBITAL_PURGE__.state.renderer.vfxAssets; return {orbital:v.orbitalIso?.frames?.length||0,ichor:v.ichorIso?.frames?.length||0,gore:v.goreIso?.frames?.length||0,blood:v.bloodIso?.frames?.length||0}; })()");
       assert.deepEqual(vfx, {orbital:29,ichor:24,gore:32,blood:24}, 'four isometric VFX sheets loaded with expected frames');
+      const terrain = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; return {floor:!!r.isoFloor,overlay:!!r.isoOverlay,ow:r.isoOverlay?.width,oh:r.isoOverlay?.height,zones:__ORBITAL_PURGE__.state.game.world.terrain.length}; })()");
+      assert.equal(terrain.floor, true, 'isometric floor canvas built');
+      assert.equal(terrain.overlay, true, 'isometric projected terrain overlay built');
+      assert.equal(terrain.ow, 6000); assert.equal(terrain.oh, 3000); assert.ok(terrain.zones > 0);
     }
     // Capture a representative objective viewport for visual review/documentation.
     const viewpoint = { 'quiet-seed': [1040, 1430], 'foundry-choir': [1800, 1020], 'ripe-chimney': [1800, 1150], 'fallow-crown': [1800, 1210] }[m.id];

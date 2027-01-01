@@ -2,7 +2,7 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 9 — all actors, all 11 object/ambient types and all 4 combat VFX sheets now have isometric versions. Iso floors/structures/props/minimap are in place. True iso roads/cliffs/high-ground transitions (old top-down map still 34% overlay) and final footprint/hitbox validation remain pending. Default game remains top-down.**
+> **Status: round 10 — iso mode now renders a generated projected-space terrain overlay (roads/channels/bridges/raised high-ground slabs) from world.terrain and no longer uses the old top-down map feature overlay. All actors, objects and combat VFX are iso. Remaining: final footprint/hitbox/occlusion verification and optional true PixelLab terrain tile transitions. Default game remains top-down.**
 > Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
 > Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
@@ -144,6 +144,18 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 - **Validation:** 54 unit tests (new test verifies 4 iso VFX sheets / 109 frames / atlas dimensions / anchors); iso map E2E now additionally asserts the four iso VFX assets load with frame counts 29/24/32/24; all four missions pass. Budget: 63.65406933704 → **33.65406933704** (30 generations).
 
 **Remaining:** iso roads/bridges/cliffs/high-ground transitions (old top-down map still contributes 34% feature overlay), optional true iso construction kits, and final footprint/hitbox/occlusion/headroom validation. Budget left **33.65406933704**.
+
+## 4j. Round 10 — isometric terrain overlay (code-drawn vector/plate geometry)
+
+**No PixelLab generations were spent in this round.** Budget stays **33.65406933704**.
+
+- **New `Renderer._buildIsoTerrain()`:** builds a transparent 6000×3000 canvas in projected space. It reads the authoritative `world.terrain` rectangles (highGround, road, channel, bridge), `world.path` trail and `world.cliffGates`, projects every world point through `worldToIso` minus `_isoBounds.min`, and draws theme-specific vector pixel-art geometry instead of using any top-down map pixels.
+- **Features:** highGround slabs get a 12px downward extrusion silhouette, dark edge, theme top tint and hatch/rim highlight; roads get a deck fill, dark shoulder, subtle repetition lines, inset dashed edge and a dashed centre line along the longer axis; channels get dark fill, dark rim, glowing inner border, repeating flow dashes and centre flow line; bridges get a 5px drop silhouette, plank deck fill, bright inset edges and transverse planks every 17 world px. Gate thresholds are marked with lime dashed passable strips.
+- **Compositing:** `isoOverlay` is built alongside `isoFloor` at construction/setGame. In iso `render()`: floor → overlay (both drawn in projected coordinates before the ground affine) → world geometry/entities. The previous `this.map` 34% top-down overlay is **not drawn** when `isoOverlay` exists; it remains a fallback only if the overlay is absent. Top-down default rendering of `this.map` is untouched. The isometric minimap now draws the overlay over the floor too.
+- **Geometry remains authoritative:** overlay features are drawn exactly over the logical `world.terrain` rectangles after projection; no collision rectangles, spawns, camera math or sim world coordinates changed. This is vector-generated isometric terrain, not AI-regenerated bitmap transition tiles.
+- **Validation:** iso map E2E now asserts `isoFloor`, `isoOverlay`, 6000×3000 overlay dimensions and terrain-zone count; all four missions pass and refreshed `captures/map-*-iso.png` show the roads/plateaus/channels/bridges without the old topdown feature layer. 54 unit tests unchanged.
+
+**Remaining:** final footprint/hitbox/occlusion audit against the new sprites/terrain; optional PixelLab bitmap terrain transition tiles with remaining budget; default switch-over decision. The iso view is still opt-in via `?iso=1`.
 
 ## 5. Planned migration phases
 
