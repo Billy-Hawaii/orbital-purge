@@ -28,15 +28,21 @@ def main():
     dirs = manifest.get("dirs", DIRS)
     old_rel = f"directions/{ch}/combat-atlas.png"
     old_path = PIX / old_rel
-    old = Image.open(old_path).convert("RGBA")
     still = Image.open(PIX / f"directions/{ch}/stills/east.png").convert("RGBA")
     cell = still.width
-    if still.height != cell or old.width % cell or old.height % cell:
+    if still.height != cell:
         raise SystemExit(f"{ch}: inconsistent cell size")
-    cols, rows = old.width // cell, old.height // cell
+    if old_path.is_file():
+        old = Image.open(old_path).convert("RGBA")
+        if old.width % cell or old.height % cell:
+            raise SystemExit(f"{ch}: old atlas is not a multiple of the cell size")
+        cols, rows = old.width // cell, old.height // cell
+    else:
+        cols, rows = 10, 12
+        old = Image.new("RGBA", (cols * cell, rows * cell), (0, 0, 0, 0))
     block = 30
     if cols * rows != block * len(dirs):
-        raise SystemExit(f"{ch}: old canvas {cols}x{rows} does not fit {block} slots x {len(dirs)} dirs")
+        raise SystemExit(f"{ch}: canvas {cols}x{rows} does not fit {block} slots x {len(dirs)} dirs")
     atlas = Image.new("RGBA", old.size, (0, 0, 0, 0))
     filled = 0
     for di, d in enumerate(dirs):

@@ -212,5 +212,111 @@ export const DIRECTIONAL_ASSETS = {
       }
     },
     "atlas": "directions/brute/combat-atlas.png"
+  },
+  "shrieker": {
+    "fps": 12,
+    "cell": 64,
+    "columns": 10,
+    "rows": 12,
+    "dirs": [
+      "east",
+      "south",
+      "west",
+      "north"
+    ],
+    "layout": "direction-major",
+    "slotsPerDirection": 30,
+    "states": {
+      "idle": {
+        "slot": 0,
+        "frameCount": 4,
+        "fps": 6,
+        "loop": true
+      },
+      "move": {
+        "slot": 4,
+        "frameCount": 6,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "slot": 10,
+        "frameCount": 8,
+        "fps": 11,
+        "loop": false
+      },
+      "defend": {
+        "slot": 18,
+        "frameCount": 4,
+        "fps": 14,
+        "loop": false
+      },
+      "hit": {
+        "slot": 22,
+        "frameCount": 4,
+        "fps": 22,
+        "loop": false
+      },
+      "death": {
+        "slot": 26,
+        "frameCount": 4,
+        "fps": 9,
+        "loop": false
+      }
+    },
+    "atlas": "directions/shrieker/combat-atlas.png"
+  },
+  "burrower": {
+    "fps": 12,
+    "cell": 80,
+    "columns": 10,
+    "rows": 12,
+    "dirs": [
+      "east",
+      "south",
+      "west",
+      "north"
+    ],
+    "layout": "direction-major",
+    "slotsPerDirection": 30,
+    "states": {
+      "idle": {
+        "slot": 0,
+        "frameCount": 4,
+        "fps": 6,
+        "loop": true
+      },
+      "move": {
+        "slot": 4,
+        "frameCount": 6,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "slot": 10,
+        "frameCount": 8,
+        "fps": 11,
+        "loop": false
+      },
+      "defend": {
+        "slot": 18,
+        "frameCount": 4,
+        "fps": 14,
+        "loop": false
+      },
+      "hit": {
+        "slot": 22,
+        "frameCount": 4,
+        "fps": 22,
+        "loop": false
+      },
+      "death": {
+        "slot": 26,
+        "frameCount": 4,
+        "fps": 9,
+        "loop": false
+      }
+    },
+    "atlas": "directions/burrower/combat-atlas.png"
   }
 };

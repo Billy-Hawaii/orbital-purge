@@ -1575,6 +1575,54 @@
         "bytes": 311355,
         "sha256": "8995f3eb8a3218f3b6a758f4d1c60cc4d19faa9492762c6ab579e65b749b5d59"
       }
+    },
+    "shrieker": {
+      "title": "Shrieker",
+      "source": "art/shrieker.png",
+      "size": 64,
+      "fps": 12,
+      "files": [
+        {
+          "file": "directions/shrieker/combat-atlas.png",
+          "bytes": 209132,
+          "sha256": "dff7e2615de54beb4c3c01af441f952f85a4f11d6da8b9d460982b1280c1e77d",
+          "width": 640,
+          "height": 768
+        }
+      ],
+      "atlas": {
+        "file": "directions/shrieker/combat-atlas.png",
+        "width": 640,
+        "height": 768,
+        "cellSize": 64,
+        "columns": 10,
+        "rows": 12
+      },
+      "note": "Six-state direction-major atlas created by pixellab-reanimate.mjs; runtime metadata lives in src/directional-assets.js"
+    },
+    "burrower": {
+      "title": "Burrower",
+      "source": "art/burrower.png",
+      "size": 80,
+      "fps": 12,
+      "files": [
+        {
+          "file": "directions/burrower/combat-atlas.png",
+          "bytes": 243329,
+          "sha256": "f878a1b042fb1b72363cbd9deab74558d44485754882d04f1ca95a14ec905ecf",
+          "width": 800,
+          "height": 960
+        }
+      ],
+      "atlas": {
+        "file": "directions/burrower/combat-atlas.png",
+        "width": 800,
+        "height": 960,
+        "cellSize": 80,
+        "columns": 10,
+        "rows": 12
+      },
+      "note": "Six-state direction-major atlas created by pixellab-reanimate.mjs; runtime metadata lives in src/directional-assets.js"
     }
   },
   "runs": [

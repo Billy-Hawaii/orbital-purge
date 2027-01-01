@@ -18,7 +18,7 @@ const runtime = structuredClone(DIRECTIONAL_ASSETS);
 const onlyArg = process.argv.indexOf('--only');
 const only = onlyArg >= 0 ? new Set(process.argv[onlyArg + 1].split(',')) : null;
 let promoted = 0;
-for (const char of ['player', 'skitter', 'spitter', 'brute']) {
+for (const char of ['player', 'skitter', 'spitter', 'brute', 'shrieker', 'burrower']) {
   if (only && !only.has(char)) continue;
   const complete = manifest.states.every((st) => manifest.dirs.every((d) => {
     const fr = path.join(PIX, 'reanimate', 'frames', char, st.id, d);
@@ -28,7 +28,7 @@ for (const char of ['player', 'skitter', 'spitter', 'brute']) {
   const r = spawnSync('python', ['-X', 'utf8', path.join(ROOT, 'tools', 'compose-reanimated-atlas.py'), '--char', char], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error(r.stderr || r.stdout || 'compose failed');
   const meta = JSON.parse(r.stdout.trim().split(/\r?\n/).at(-1));
-  const old = runtime[char];
+  const old = runtime[char] || { fps: 12 };
   runtime[char] = {
     fps: old.fps, cell: meta.cell, columns: meta.columns, rows: meta.rows, dirs: meta.dirs,
     layout: 'direction-major', slotsPerDirection: meta.slotsPerDirection,

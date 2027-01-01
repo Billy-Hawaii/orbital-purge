@@ -1036,6 +1036,7 @@ test('Cliff gates control elevation movement while enemies avoid cliffs and all 
 });
 
 test('Reanimated directional atlases expose six gameplay states in the original 120-cell grids', () => {
+  assert.deepEqual(Object.keys(DIRECTIONAL_ASSETS).sort(), ['brute', 'burrower', 'player', 'shrieker', 'skitter', 'spitter']);
   for (const [id, pack] of Object.entries(DIRECTIONAL_ASSETS)) {
     assert.equal(pack.layout, 'direction-major', id + ' layout');
     assert.equal(pack.slotsPerDirection, 30, id + ' slots');

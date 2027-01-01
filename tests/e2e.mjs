@@ -73,9 +73,9 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.state.renderer.assets.bloodPool.naturalWidth'), 96);
   assert.ok(await snap('__ORBITAL_PURGE__.assets.vfx.orbital.image.naturalWidth') > 100);
   const directional = await snap(`(() => { const d=__ORBITAL_PURGE__.assets.directional; return Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{cell:v.cell,columns:v.columns,rows:v.rows,dirs:v.dirs,states:v.states,layout:v.layout,slotsPerDirection:v.slotsPerDirection,width:v.atlas?.naturalWidth||0,height:v.atlas?.naturalHeight||0}]))})()`);
-  assert.deepEqual(Object.keys(directional).sort(), ['brute', 'player', 'skitter', 'spitter']);
+  assert.deepEqual(Object.keys(directional).sort(), ['brute', 'burrower', 'player', 'shrieker', 'skitter', 'spitter']);
   for (const [id, pack] of Object.entries(directional)) {
-    const expectedCell = { brute: 96, player: 64, skitter: 48, spitter: 64 }[id];
+    const expectedCell = { brute: 96, burrower: 80, player: 64, shrieker: 64, skitter: 48, spitter: 64 }[id];
     assert.deepEqual(pack.dirs, ['east', 'south', 'west', 'north'], `${id} atlas rows cover all cardinals`);
     assert.equal(pack.cell, expectedCell, `${id} cell size`);
     assert.equal(pack.columns, 10, `${id} atlas columns = still + 9 walk frames`);
@@ -530,7 +530,7 @@ async function main() {
       assert.match(await snap("document.getElementById('ending-copy').innerText"), /The Crown is ash[\s\S]*Spores carry memory[\s\S]*The Ledger has no column/);
       await client.clickSelector('#btn-ending-credits');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'credits'", { label: 'credits from ending' });
-      assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*638\.56682[\s\S]*Helldivers Wiki[\s\S]*MIT license[\s\S]*no third-party recordings/);
+      assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*704\.56682[\s\S]*Helldivers Wiki[\s\S]*MIT license[\s\S]*no third-party recordings/);
       await client.clickSelector('#btn-close-credits');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'ending'", { label: 'ending after credits' });
       await client.clickSelector('#btn-ending-continue');

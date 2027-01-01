@@ -1,0 +1,149 @@
+{
+  "name": "ORBITAL PURGE Shrieker/Burrower directional stills",
+  "endpoint": "/generate-8-rotations-v3",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "actors": {
+    "shrieker": {
+      "id": "shrieker",
+      "jobId": "b05902a7-166e-4ab7-9f2a-3d8bf8c47f37",
+      "seed": 9511,
+      "subject": "flying alien Shrieker wasp insect with amber wings and a sharp stinger",
+      "submittedAt": "2027-01-01T18:33:35.617Z",
+      "completedAt": "2027-01-01T18:34:02.525Z",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "raw": [
+        {
+          "index": 0,
+          "file": "directions/shrieker/rotations/raw-0.png",
+          "bytes": 2438,
+          "sha256": "1e22fb271dd808ddd415e5b3412da5e99751a5b4a428d1fd37091923cf8e0e53"
+        },
+        {
+          "index": 1,
+          "file": "directions/shrieker/rotations/raw-1.png",
+          "bytes": 2492,
+          "sha256": "d1c4e74b82b2d9aa64f50fe271ee5f3805f003dcef708baf9c57402264fa4368"
+        },
+        {
+          "index": 2,
+          "file": "directions/shrieker/rotations/raw-2.png",
+          "bytes": 2341,
+          "sha256": "58ee256caad8e55e3fdef76f616df9464db4dc3470e2ca80e0d17852f76e6a32"
+        },
+        {
+          "index": 3,
+          "file": "directions/shrieker/rotations/raw-3.png",
+          "bytes": 2387,
+          "sha256": "511e481056a8dbc82f4eea5bf12da19bf4d67e9f541e5b1c10651d25ce6fa5e4"
+        },
+        {
+          "index": 4,
+          "file": "directions/shrieker/rotations/raw-4.png",
+          "bytes": 2563,
+          "sha256": "5bd062a2b79f5b85d6c0607492f60d6d6ad0ea90700b3662b7232c9744a690f7"
+        },
+        {
+          "index": 5,
+          "file": "directions/shrieker/rotations/raw-5.png",
+          "bytes": 2482,
+          "sha256": "02a3a55741a3bdf30e21b6e05a079701e54defefcc8381d89ecb086e0a5e524a"
+        },
+        {
+          "index": 6,
+          "file": "directions/shrieker/rotations/raw-6.png",
+          "bytes": 2414,
+          "sha256": "17830d6555c5997a89826d690862f5d52bfae8e7fc21a772b7d0c304fc4f7c71"
+        },
+        {
+          "index": 7,
+          "file": "directions/shrieker/rotations/raw-7.png",
+          "bytes": 2544,
+          "sha256": "03bba3ffe39c6fccdbb45c66ea55b512124b0a3da4ee72c69f1f2e65fc94057d"
+        }
+      ],
+      "stillIndex": {
+        "east": 0,
+        "north": 3,
+        "west": 5,
+        "south": 7
+      }
+    },
+    "burrower": {
+      "id": "burrower",
+      "jobId": "6253edcc-d88e-4805-b9f6-e16cc5ff0db5",
+      "seed": 9512,
+      "subject": "huge burrowing alien worm-beetle with segmented charcoal chitin and a lime-toothed maw",
+      "submittedAt": "2027-01-01T18:34:02.834Z",
+      "completedAt": "2027-01-01T18:34:24.199Z",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "raw": [
+        {
+          "index": 0,
+          "file": "directions/burrower/rotations/raw-0.png",
+          "bytes": 2539,
+          "sha256": "28dde07d8fbfd58fad00e96e3429b3db1f3330bc96c45339690997f8f9e68fb1"
+        },
+        {
+          "index": 1,
+          "file": "directions/burrower/rotations/raw-1.png",
+          "bytes": 3089,
+          "sha256": "bedf0f2e32a125619beca9a078ef3603d806026575b329b8b6625e114e230dcc"
+        },
+        {
+          "index": 2,
+          "file": "directions/burrower/rotations/raw-2.png",
+          "bytes": 2967,
+          "sha256": "b593543e947bdfec96265162e0c65e8bb4689a606c5e4db80b14d61f6c8cb19b"
+        },
+        {
+          "index": 3,
+          "file": "directions/burrower/rotations/raw-3.png",
+          "bytes": 3038,
+          "sha256": "634d28a23f971cceb844b951708b9447da9ea26972992b000030d1e51a51ba92"
+        },
+        {
+          "index": 4,
+          "file": "directions/burrower/rotations/raw-4.png",
+          "bytes": 2936,
+          "sha256": "1dab4e64934848f9ca56dbf724239d64c39475333464965ebbfa8132c808be95"
+        },
+        {
+          "index": 5,
+          "file": "directions/burrower/rotations/raw-5.png",
+          "bytes": 3021,
+          "sha256": "2ef95938b5746ae678e3a942db1e0c0b44a11df8e2d95909f4a2e0564065e3ef"
+        },
+        {
+          "index": 6,
+          "file": "directions/burrower/rotations/raw-6.png",
+          "bytes": 3014,
+          "sha256": "9323a2f2c0b71757e1bd0f845116992e7bbcf9ebd39afcb00734464f88385a9c"
+        },
+        {
+          "index": 7,
+          "file": "directions/burrower/rotations/raw-7.png",
+          "bytes": 3285,
+          "sha256": "c6d32aa7b7c0bbca481b74fd4506a97ff23820390e208d36ec042c8c5f500b9d"
+        }
+      ],
+      "stillIndex": {
+        "east": 0,
+        "north": 3,
+        "west": 5,
+        "south": 7
+      }
+    }
+  },
+  "balance": {
+    "startingGenerations": 533.65406933704,
+    "lastSeenGenerations": 531.65406933704,
+    "spent": 2,
+    "checkedAt": "2027-01-01T18:34:24.448Z"
+  }
+}

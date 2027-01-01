@@ -57,6 +57,22 @@ const ACTIONS = {
     hit: 'staggering back from a heavy impact, carapace flashing and head snapping sideways',
     death: 'toppling forward and crashing heavily onto the ground after fatal damage',
   } },
+  shrieker: { subject: 'flying alien Shrieker wasp with dark indigo body, amber-orange wings, lime eyes and a sharp stinger', seed: 9500, prompts: {
+    idle: 'hovering in place with rapidly fluttering amber wings, twitching stinger and bobbing body in a seamless aerial idle loop',
+    move: 'flying forward with fast wing beats, body tilted into the dive and dangling legs trailing behind',
+    attack: 'diving forward and driving its glowing stinger into the target, wings folding back and recoiling after the strike',
+    defend: 'curling its thorax and folding its wings tightly around itself to absorb a hit',
+    hit: 'knocked backward in mid-air, wings sparking and body tumbling briefly from a bullet impact',
+    death: 'tumbling out of control with broken wings, curling its legs and dropping limply after fatal damage',
+  } },
+  burrower: { subject: 'huge burrowing alien worm-beetle with segmented charcoal chitin, a circular lime-toothed maw and heavy digging claws', seed: 9600, prompts: {
+    idle: 'surface-risen and breathing heavily, maw flexing open and shut and digging claws twitching in a seamless menacing idle loop',
+    move: 'crawling forward heavily with alternating digging claws and a swaying segmented body',
+    attack: 'lunging upward and snapping its circular lime-toothed maw open wide with a heavy bite and recovery',
+    defend: 'tucking its head down and curling its armored segmented body into a tight protective shell',
+    hit: 'recoiling from a bullet impact with chitin plates flashing, body shuddering and claws flailing',
+    death: 'convulsing and collapsing sideways, its maw gaping and claws going limp after fatal damage',
+  } },
 };
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2) + '\n'); };
