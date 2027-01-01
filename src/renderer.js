@@ -11,7 +11,7 @@ import { directionFromAngle } from './directions.js';
 import { t as tr } from './i18n.js';
 import { MAP_DETAIL } from './map-detail-assets.js';
 import { OBJECT_ANIMATIONS } from './object-animation-assets.js';
-import { worldToIso, isoToWorld, isoDepth, isoFacing } from './isometric.js';
+import { worldToIso, isoToWorld, isoDepth, isoFacing, isoFootprint } from './isometric.js';
 import { ISO_FLOORS } from './iso-floor-assets.js';
 import { ISO_ACTORS } from './iso-actor-assets.js';
 import { ISO_OBJECT_ANIMATIONS } from './iso-object-animation-assets.js';
@@ -52,6 +52,8 @@ export class Renderer {
     this.worldH = game.world.height;
     this.lz = game.world.lz;
     this.isoMode = new URLSearchParams(window.location.search).get('iso') === '1' || window.__ORBITAL_PURGE_ISO__ === true;
+    const query = new URLSearchParams(window.location.search);
+    this.debugFootprints = this.isoMode && (query.get('footprints') === '1' || query.get('isoDebug') === '1');
     this._isoBounds = { minX: -this.worldH, maxX: this.worldW, minY: 0, maxY: (this.worldW + this.worldH) / 2 };
     this._screenShake = { x: 0, y: 0 };
     this.camera = this.isoMode ? worldToIso(game.player.x, game.player.y - 40) : { x: game.player.x, y: game.player.y - 40 };
@@ -500,10 +502,11 @@ export class Renderer {
     const cell = pack.cell;
     if (this.isoMode) {
       const p = this.worldToScreen(x, y), z = this.zoom;
+      const ay = pack.groundAnchor?.y ?? 0.5;
       ctx.save(); ctx.globalAlpha *= alpha; ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, -size * z / 2, -size * z / 2, size * z, size * z);
+      ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, -size * z / 2, -ay * size * z, size * z, size * z);
       ctx.restore();
       return true;
     }
@@ -528,10 +531,11 @@ export class Renderer {
     const size = corpse.size || cell;
     if (this.isoMode) {
       const p = this.worldToScreen(corpse.x, corpse.y), z = this.zoom;
+      const ay = pack.groundAnchor?.y ?? 0.5;
       ctx.save(); ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, corpse.age - (corpse.duration - 0.22)) / 0.22);
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, -size * z / 2, -size * z / 2, size * z, size * z);
+      ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, -size * z / 2, -ay * size * z, size * z, size * z);
       ctx.restore();
       return true;
     }
@@ -649,6 +653,7 @@ export class Renderer {
     this._drawVfx(ctx);
     this._drawStrikes(ctx);
     this._drawSparks(ctx);
+    if (this.isoMode && this.debugFootprints) this._drawIsoFootprints(ctx);
     if (g.extraction.called && g.extraction.dropshipArrived) this._drawDropship(ctx);
     ctx.restore();
     this._screenShake = { x: 0, y: 0 };
@@ -1749,6 +1754,29 @@ export class Renderer {
   }
 
   // ── Minimap ───────────────────────────────────────────────────────────────
+  _drawIsoFootprints(ctx) {
+    // ?iso=1&footprints=1 — debug overlay proving ground circles become 2:1 projected ellipses
+    // and that sprites are anchored at those same logical world points.
+    const g = this.game, z = this.zoom;
+    const ellipse = (x, y, r, color, width = 1.6) => {
+      const p = this.worldToScreen(x, y), fp = isoFootprint(r);
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+      ctx.globalAlpha = 0.16; ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(0, 0, fp.rx * z, fp.ry * z, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.95; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(0, 0, fp.rx * z, fp.ry * z, 0, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 2, 0, TAU); ctx.fill(); ctx.restore();
+    };
+    for (const s of g.world.structures || []) {
+      const pts = [[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]].map(([x, y]) => this.worldToScreen(x, y));
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ffb057'; ctx.fillStyle = 'rgba(255,176,87,0.07)';
+      ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(pts[0].x + this._screenShake.x, pts[0].y + this._screenShake.y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x + this._screenShake.x, pts[i].y + this._screenShake.y);
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    if (g.player) ellipse(g.player.x, g.player.y, g.player.radius || 14, '#6cf2ff', 2);
+    for (const e of g.enemies || []) if (e.alive) ellipse(e.x, e.y, e.radius || 12, e.type === 'brute' ? '#ffcf7a' : '#ff7a69');
+    for (const t of g.turrets || []) if (t.hp > 0) ellipse(t.x, t.y, t.radius || 14, '#b8ffbd', 1.3);
+  }
+
   _renderMinimap() {
     const g = this.game, m = this.mctx;
     const W = 240, H = 160;

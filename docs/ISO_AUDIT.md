@@ -2,7 +2,7 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 10 — iso mode now renders a generated projected-space terrain overlay (roads/channels/bridges/raised high-ground slabs) from world.terrain and no longer uses the old top-down map feature overlay. All actors, objects and combat VFX are iso. Remaining: final footprint/hitbox/occlusion verification and optional true PixelLab terrain tile transitions. Default game remains top-down.**
+> **Status: round 11 — actor sprites now use measured per-pack ground-footprint anchors, and a projected-footprint debug overlay (`?iso=1&footprints=1`) verifies 2:1 collision ellipses, structure rectangles and anchor centres. Terrain is projection-generated; all actors/objects/VFX are iso. Default game remains top-down; optional bitmap terrain transitions remain.**
 > Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
 > Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
@@ -156,6 +156,17 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 - **Validation:** iso map E2E now asserts `isoFloor`, `isoOverlay`, 6000×3000 overlay dimensions and terrain-zone count; all four missions pass and refreshed `captures/map-*-iso.png` show the roads/plateaus/channels/bridges without the old topdown feature layer. 54 unit tests unchanged.
 
 **Remaining:** final footprint/hitbox/occlusion audit against the new sprites/terrain; optional PixelLab bitmap terrain transition tiles with remaining budget; default switch-over decision. The iso view is still opt-in via `?iso=1`.
+
+## 4k. Round 11 — ground-footprint pivots + hitbox alignment audit
+
+**No PixelLab generations were spent.** Budget stays **33.65406933704**.
+
+- **Measured actor pivots:** `tools/compose-iso-actor-atlas.py` now derives a per-actor ground anchor from the generated iso stills: alpha bounding-box bottom minus the 0.2×cell half-height of a 2:1 diamond, median over the stored directions, normalised by cell. Values written into `ISO_ACTORS[].groundAnchor = {x:0.5,y}` and `manifest.actors[].groundAnchor`: player **0.7688**, skitter **0.6542**, spitter **0.7844**, brute **0.7271**, shrieker **0.7375**, burrower **0.6813**.
+- **Renderer:** `_drawCharacter` and `_drawCorpse` iso branches now draw the atlas cell at `x = -size*z/2`, `y = -groundAnchor.y*size*z`, so the baked diamond footprint base lands on the logical world point instead of the cell centre. Top-down bank rendering is untouched. Buildings keep their front-footprint bottom anchor (round 4), props keep their authored bottom-weighted anchor, objects/VFX keep their generated frame pivots/anchors.
+- **Debug overlay:** `?iso=1&footprints=1` (or `isoDebug=1`) sets `Renderer.debugFootprints`; `_drawIsoFootprints(ctx)` draws player/enemy/turret collision circles as projected 2:1 ellipses using `isoFootprint(r)` at `worldToScreen(x,y)` with zoom scaling, plus structure footprint polygons from their logical rectangles and a white anchor-centre dot. All use the same world coordinates as the simulation; it verifies that circles remain world circles in logic while appearing as 2:1 ellipses in iso.
+- **Validation:** 54 unit tests now assert measured ground anchors in player and all five enemy atlas tests; iso map E2E produces [`captures/map-bleeding-seam-iso-footprints.png`](../captures/map-bleeding-seam-iso-footprints.png) on the first mission with the debug overlay on, then switches it off for normal captures. All four missions pass default and iso map E2E.
+
+**Remaining:** default mode is still top-down (iso is opt-in `?iso=1`); optional true PixelLab bitmap terrain transition tiles within remaining budget; final default-switch decision and manual visual pass on the full move/attack/hit/death loops. Enemy iso sets remain 4-direction/5-state, player 8-direction/6-state.
 
 ## 5. Planned migration phases
 

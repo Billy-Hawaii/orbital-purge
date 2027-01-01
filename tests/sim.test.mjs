@@ -1281,6 +1281,7 @@ test('Isometric player actor: eight screen-compass directions × six states in a
   assert.deepEqual(p.dirs, ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']);
   assert.equal(p.cell, 64); assert.equal(p.columns, 16); assert.equal(p.rows, 15);
   assert.equal(p.slotsPerDirection, 30);
+  assert.ok(p.groundAnchor.y > 0.7 && p.groundAnchor.y < 0.85, 'player ground-footprint anchor measured');
   assert.deepEqual(Object.keys(p.states), ['idle', 'move', 'attack', 'defend', 'hit', 'death']);
   let cursor = 0; for (const st of Object.values(p.states)) { assert.equal(st.slot, cursor); cursor += st.frameCount; }
   assert.equal(cursor, 30);
@@ -1297,6 +1298,7 @@ test('Isometric enemies: five actors × four primary iso directions × five stat
     assert.deepEqual(p.dirs, ['SE','SW','NW','NE']); assert.equal(p.slotsPerDirection, 26);
     assert.deepEqual(Object.keys(p.states), ['idle','move','attack','hit','death']);
     assert.equal(p.cell, cell); assert.equal(p.columns, 16); assert.equal(p.rows, 7);
+    assert.ok(p.groundAnchor.y > 0.6 && p.groundAnchor.y < 0.85, name + ' ground-footprint anchor measured');
     let cursor = 0; for (const st of Object.values(p.states)) { assert.equal(st.slot, cursor); cursor += st.frameCount; }
     assert.equal(cursor, 26);
     const img = fs.readFileSync(new URL('../assets/pixellab/' + p.image, import.meta.url));

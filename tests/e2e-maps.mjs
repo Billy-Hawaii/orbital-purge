@@ -82,6 +82,12 @@ async function main() {
     const shot = path.join(ROOT, 'captures', `map-${m.layout}${shotSuffix}.png`);
     await client.screenshot(shot);
     assert.ok(fs.existsSync(shot) && fs.statSync(shot).size > 20000, 'map capture written');
+    if (isoTest && m.id === 'quiet-seed') {
+      await snap("__ORBITAL_PURGE__.state.renderer.debugFootprints = true"); await sleep(250);
+      const dbgShot = path.join(ROOT, 'captures', 'map-bleeding-seam-iso-footprints.png');
+      await client.screenshot(dbgShot); assert.ok(fs.existsSync(dbgShot) && fs.statSync(dbgShot).size > 20000, 'iso footprint debug capture written');
+      await snap("__ORBITAL_PURGE__.state.renderer.debugFootprints = false"); await sleep(120);
+    }
     // Elevation boundary / gate close-up for cliff tileset and stair review.
     const boundary = { 'quiet-seed': [1040, 1565], 'foundry-choir': [1500, 650], 'ripe-chimney': [2070, 720], 'fallow-crown': [1800, 1885] }[m.id];
     await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; g.player.x=${boundary[0]}; g.player.y=${boundary[1]}; })()`);

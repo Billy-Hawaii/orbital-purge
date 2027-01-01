@@ -6873,8 +6873,12 @@
       },
       "bytes": 309630,
       "sha256": "a86f391624c2bda46f6710e221fafc062683bd65588f8129cf65ba47a60e45f8",
-      "promotedAt": "2027-01-01T19:46:38.274Z",
-      "slotsPerDirection": 30
+      "promotedAt": "2027-01-01T20:15:09.499Z",
+      "slotsPerDirection": 30,
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.7688
+      }
     },
     "skitter": {
       "actor": "skitter",
@@ -6925,7 +6929,11 @@
       "slotsPerDirection": 26,
       "bytes": 98440,
       "sha256": "9e6db211fe5bb297e48b28cac137f0183a91e55a7942423ceef4e01ab4c91815",
-      "promotedAt": "2027-01-01T19:46:38.437Z"
+      "promotedAt": "2027-01-01T20:15:09.659Z",
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.6542
+      }
     },
     "spitter": {
       "actor": "spitter",
@@ -6976,7 +6984,11 @@
       "slotsPerDirection": 26,
       "bytes": 175014,
       "sha256": "12087a638c443c6e78592d2d99d2e3ace300ee76cd410a3eaeefa100180da727",
-      "promotedAt": "2027-01-01T19:46:38.620Z"
+      "promotedAt": "2027-01-01T20:15:09.858Z",
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.7844
+      }
     },
     "brute": {
       "actor": "brute",
@@ -7027,7 +7039,11 @@
       "slotsPerDirection": 26,
       "bytes": 429143,
       "sha256": "269f088d2a85f339d5148a6702afffa0e2f9c61eb02783e46ecdbb5fe0d72222",
-      "promotedAt": "2027-01-01T19:46:38.899Z"
+      "promotedAt": "2027-01-01T20:15:10.164Z",
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.7271
+      }
     },
     "shrieker": {
       "actor": "shrieker",
@@ -7078,7 +7094,11 @@
       "slotsPerDirection": 26,
       "bytes": 207095,
       "sha256": "5bb33fd579fa1417bf33b865a0c80b67503fd85bb99fd919b6d581e4dc896c4d",
-      "promotedAt": "2027-01-01T19:46:39.097Z"
+      "promotedAt": "2027-01-01T20:15:10.356Z",
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.7375
+      }
     },
     "burrower": {
       "actor": "burrower",
@@ -7129,7 +7149,11 @@
       "slotsPerDirection": 26,
       "bytes": 262407,
       "sha256": "010b16286279ad873a59557514ce447f4f6c7a66b51473ae90a53afda0356636",
-      "promotedAt": "2027-01-01T19:46:39.310Z"
+      "promotedAt": "2027-01-01T20:15:10.583Z",
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.6813
+      }
     }
   },
   "balance": {

@@ -54,6 +54,10 @@ export const ISO_ACTORS = {
         "fps": 9,
         "loop": false
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.7688
     }
   },
   "skitter": {
@@ -100,6 +104,10 @@ export const ISO_ACTORS = {
         "fps": 9,
         "loop": false
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.6542
     }
   },
   "spitter": {
@@ -146,6 +154,10 @@ export const ISO_ACTORS = {
         "fps": 9,
         "loop": false
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.7844
     }
   },
   "brute": {
@@ -192,6 +204,10 @@ export const ISO_ACTORS = {
         "fps": 9,
         "loop": false
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.7271
     }
   },
   "shrieker": {
@@ -238,6 +254,10 @@ export const ISO_ACTORS = {
         "fps": 9,
         "loop": false
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.7375
     }
   },
   "burrower": {
@@ -284,6 +304,10 @@ export const ISO_ACTORS = {
         "fps": 9,
         "loop": false
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.6813
     }
   }
 };

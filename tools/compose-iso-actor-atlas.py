@@ -6,6 +6,7 @@ Eight directions = 240 cells; default grid is 16 columns x 15 rows.
 """
 import argparse
 import json
+import statistics
 from pathlib import Path
 from PIL import Image
 
@@ -48,12 +49,21 @@ def main():
                 s = di * block + i + sum(f for st, f in STATES[:[x for x, _ in STATES].index(state)])
                 atlas.paste(im, ((s % cols) * cell, (s // cols) * cell))
             slot += frames
+    # Ground-footprint anchor: bottom vertex of the baked diamond base minus the
+    # half-height of a 2:1 diamond footprint (~0.2 × cell), median over directions.
+    anchors = []
+    for d in DIRS:
+        im = Image.open(PIX / f"iso/actors/{actor}/stills/{d}.png").convert("RGBA")
+        bb = im.getchannel("A").getbbox()
+        if bb:
+            anchors.append((bb[3] - 0.2 * cell) / cell)
+    ground_anchor_y = round(statistics.median(anchors), 4) if anchors else 0.5
     out = PIX / "iso" / "actors" / actor / "iso-atlas.png"
     atlas.save(out, optimize=True)
     print(json.dumps({"actor": actor, "file": f"iso/actors/{actor}/iso-atlas.png", "width": atlas.width, "height": atlas.height,
                       "cell": cell, "columns": cols, "rows": rows, "dirs": DIRS, "layout": "isometric-direction-major",
                       "slotsPerDirection": block,
-                      "states": dict(STATES) }))
+                      "states": dict(STATES), "groundAnchorY": ground_anchor_y }))
 
 
 if __name__ == "__main__":
