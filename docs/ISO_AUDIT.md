@@ -1,0 +1,79 @@
+# ORBITAL PURGE — 2:1 isometric migration audit
+
+Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
+
+> **Status: round 1 of the isometric migration — audit + projection math foundation only.**
+> The running game is still rendered top-down. No existing runtime image has been overwritten in this round and the PixelLab balance is unchanged (444.65406933704 generations). The new `src/isometric.js` module is pure and tested; it is not yet wired into the renderer.
+
+## 1. Visual asset inventory
+
+The exhaustive inventory remains [ASSET_AUDIT.md](ASSET_AUDIT.md) and [asset-audit.json](asset-audit.json). Current totals:
+
+- **1,490 visual files** (1,482 PNG + 8 GIF) under `assets/pixellab/`
+- **2,850 populated frames/cells**, **19 groups**
+- Per file: path, width×height, frame count, bytes, SHA-256, registry key, runtime loader, and endpoint mapping
+- Runtime asset families: `art/*` 14, `ui/*` 8, `expansion/*` 24, `armory/*` + `armory-expansion/*` 10, `campaign/*` 7, `combat/*` 2, `carnage/*` 7 (3 art + 2 VFX sheets + 2 GIFs), `vfx/*` 4 (2 sheets + 2 GIFs), `maps/*` 20, `map-detail/*` 380, `directions/*` 6 atlases (plus generation sources), `objects/*` 11 clip atlases
+- Directional actors: player/skitter/spitter/brute/shrieker/burrower — each `direction-major`, 4 directions `east/south/west/north`, 30 slots per direction (`idle 4`, `move 6`, `attack 8`, `defend 4`, `hit 4`, `death 4`) in `10×12` grids of 48/64/80/96px cells
+- Object clips: 11 single-direction atlases (`spire`, `dropship`, `dropPod`, `supplyPod`, `sentinel` idle+attack, `poiSurvey`, `poiCache`, `poiClutch`, `hazardGeyser`, `hazardCryo`, `hazardSpores`)
+
+## 2. Current projection / spatial logic (top-down)
+
+| Concern | Current implementation | Where |
+| --- | --- | --- |
+| World units | Axis-aligned top-down world `3600×2400`, margin 56, tile pitch 32 | `src/config.js` `WORLD`, `src/worldgen.js` |
+| Pre-rendered ground | `_buildMap()` builds a **3600×2400 top-down canvas** once: base terrain patterns, cliff tileset cells at raw (x,y), road masks, lava channels, bridges, props. No projection is applied at build time | `src/renderer.js` `_buildMap()` ~line 94 |
+| World render transform | `ctx.translate(w/2,h/2); ctx.scale(zoom,zoom); ctx.translate(-camera.x,-camera.y)`; everything (ground, map, actors, structures, ground VFX, sparks, dropship) shares the same linear top-down transform | `src/renderer.js` `render()` ~lines 411–441 |
+| Camera | `camera = {x,y}` in world pixels; follows `player + clamped aim look-ahead`; clamp uses half viewport in world units (`hw=width/(2zoom)`), center-locks when world fits; screen shake in screen pixels; zoom from `min(width/1760,height/1100)` clamped 0.72–0.86 | constructor/setGame/resize, `_clampCamera` 73, `_followCamera` 400, render 411 |
+| Screen↔world | Pure linear top-down: `screenToWorld = (s-camera)/zoom + center`; `worldToScreen` inverse | `screenToWorld` 79, `worldToScreen` 86 |
+| Input / targeting | Pointer click world position via `screenToWorld`; crosshair/target ring in screen space; orbital target picked in world | `src/main.js` ~1385, ~1623; renderer `_drawCrosshair` ~1468, `_drawEdgeMarkers` ~1419 |
+| Y/depth sorting | `items.sort((a,b)=>a.y-b.y)` on rocks/props/corpses/spires/drop pod/supply pods/turrets/pickups/POIs/enemies/player; structures are drawn **before** the item queue sorted by `y+h`; low biome decor and charges drawn before sorting | `_drawWorld` 515–570; `_drawStructures` ~594 / sort ~619 |
+| Entity pivots / anchors | `_sprite(ctx,img,x,y,size)` translates to `(x,y)` and centers the whole frame there; `_drawMapProp` uses top = `y - h*0.8`; kit rooms are anchored bottom (`oy = s.y+s.h-rows*24`); directional `_drawCharacter` centers the cell at `(x,y)`; `_drawObjectClip` centers clip cell at `(x,y)` | `_sprite` 273; `_drawMapProp` ~581; `_drawKitStructure` ~688; `_drawCharacter` 292; `_drawObjectClip` 367 |
+| Shadows / footprints | Ground circles use `ctx.arc` directly (top-down circles); shadows manual ellipse width/height; character/body collision is a logical world-space circle | `_shadow`, `_drawRock`, `_drawHazard`, etc. |
+| Collision / movement | All axis-aligned world-space math: circle-vs-circle rocks/actors, circle-vs-AABB structures, terrain rectangle tests, elevation zones + cliff gates; `_tryMove` tries diagonal/x/y; enemies steer around rectangles and cliff gates | `src/sim.js` `_blocked` 244, `_terrainSpeedMultAt` 255, `_elevationAt` 265, `_cliffCrossingAllowed` 273, `_tryMove` 302, `_enemyMoveToward` 1102 |
+| Minimap | Independent **top-down** 240×160 canvas: draws pre-rendered `this.map` scaled `W/worldW,H/worldH`; structures as top-down rectangles; circles for actors; player arrow uses raw world angle | `src/renderer.js` `_renderMinimap` ~1495 |
+| Map art metadata | Cliff tilesets store 32×32 top-down `corners`/`pattern_4x4`; road autotiles N/E/S/W masks; building kits `square_topdown`; landmarks 1-direction flat top-down; prop anchors bottom-ish | `assets/pixellab/map-detail/manifest.json`, `src/map-detail-assets.js`, `src/map-assets.js` |
+
+### Gaps that block an isometric switch
+
+1. Ground and upright entities share one transform, so a single global shear would turn characters/buildings into parallelograms. Ground and billboards must be split into separate passes.
+2. Depth uses world `y`, not projected ground depth `(x+y)/2`; objects with the same `y` but different `x` sort incorrectly in iso.
+3. All sprite pivots are image centers or bounding-box tops, not ground footprint anchors. Vertical height + shadow headroom are not represented in metadata.
+4. `screenToWorld`/`worldToScreen` and keyboard/aim vectors assume screen axes = world axes. In iso, screen right = world (+x,−y) ground diagonal.
+5. Tilesets/buildings/roads/directional atlases are top-down or 4-way cardinal; no 8-way isometric direction banks or 2:1 diamond tile masks exist yet.
+6. Minimap, edge markers, orbital rings and other screen-space overlays convert through the top-down camera.
+
+## 3. PixelLab v2 view capabilities relevant to the migration
+
+| Asset kind | Endpoint capability | Implication |
+| --- | --- | --- |
+| Tiles / ground / roads / cliffs | `POST /create-tiles-pro` supports `tile_type: "isometric"` and continuous `tile_view_angle` / `tile_view` / `tile_depth_ratio`; `POST /create-isometric-tile` is dedicated. `create-tileset` is top-down (pro `view` only high top-down) | Iso terrain must be generated through `create-tiles-pro`/`create-isometric-tile`, not the old cliff tileset endpoint. Existing `pattern_4x4` cliff sets cannot be reused as-is. |
+| Static objects / props / UI | `create-image-pixen` `view` is a prompt hint; use "2:1 isometric, angled 3/4 view, matching light from upper-left" + same palette; `edit-image-pixen` keeps composition and is limited to 256px inputs | Regenerate each static prop as a 3/4-ground sprite; reserve extra canvas height for roof/shadow headroom only where needed. |
+| Characters / enemies | `create-character-v3` `view` enum is only `low top-down` / `high top-down` / `side` (no isometric enum); `animate-with-text-v3` has no view switch. Old `generate-8-rotations-v3` returns 8 clockwise rotations from an east-facing reference | Generate a 2:1 isometric still with the image endpoint + explicit prompt, then rotate/animate through eight screen-compass directions. Prompt-only isometric is less exact than a true camera parameter; must be reviewed per asset. |
+| Interactive objects / ambient | `create-1-direction-object` / `map-objects` + `/animate-with-text-v3`; object animations have directions but no isometric camera enum | Generate iso stills first, then 8-direction clips; verify footprints/pivots against iso projection. |
+| VFX | `POST /vfx` produces top-down effect sheets; no projection switch in schema | Regenerate/tilt via prompt and validate ground-plane ellipse orientation with `isoFootprint`. |
+
+## 4. Isometric standard and implemented foundation (this round)
+
+New pure module: [`src/isometric.js`](../src/isometric.js).
+
+- Forward: `worldToIso(x, y) = { x: x - y, y: (x + y) * 0.5 }`
+- Inverse: `isoToWorld(px, py)` restores world coordinates
+- 32px world tile → diamond **64px wide × 32px high** (strict 2:1), verified by unit test
+- Depth: `isoDepth(x, y) = (x + y) * 0.5`, so higher `x+y` draws in front
+- Ground circle radius `r` → ellipse `rx = √2 r`, `ry = r/√2` (2:1); use for shadows, auras, range rings and hitbox debug overlays
+- Grid helpers: `worldToGrid`, `gridToWorld`, `gridToIso`, `isoToGrid` (32px pitch default)
+- Screen-compass facings: `isoFacing(dx,dy)` returns one of `E,SE,S,SW,W,NW,N,NE`; world east projects down-right (SE), world south down-left (SW), west up-left (NW), north up-right (NE); `isoFacingAngle` gives the screen-plane angle for the atlas row/bank selection
+- Unit coverage added in `tests/sim.test.mjs` (`Isometric 2:1 projection: …`), bringing the suite to **47 tests**
+
+The logical simulation stays in top-down world coordinates for now. That is deliberate: collision rectangles, cliff gates, arena bounds, AI steering and worldgen anchors keep working unchanged while rendering is migrated.
+
+## 5. Planned migration phases
+
+1. **Foundation — done this round:** audit, projection helpers, ground-circle footprint math, facing/grid helpers and tests.
+2. **Dual-view renderer foundation — next:** split ground and upright entity passes; add iso camera (`screenToIso` / `isoToScreen`), `isoDepth` powering item sorting, ground shadow ellipses using `isoFootprint`, projected range/telegraph rings, iso-aware crosshair/aim conversion and minimap. Keep a temporary top-down flag until the scene is complete.
+3. **Isometric tile regeneration:** `create-tiles-pro` with `tile_type:"isometric"` / `create-isometric-tile` for 2:1 diamond floors, cliff diamonds, roads and building kits; resize sheet bounds only for vertical height/shadow headroom. Regenerate `map-detail` and map-specific props in place; retire top-down-only masks from runtime metadata.
+4. **Isometric actors:** 8 screen-compass directional banks (NE/SE/SW/NW + cardinal diagonals as needed), generation via iso still → rotations → `animate-with-text-v3`; states idle/move/attack/defend/hit/death for all six actors. Replace `DIRECTIONAL_ASSETS` row/column mapping with iso ground-footprint pivots and bank selection.
+5. **Isometric objects/VFX/ambient:** objects, POIs, hazards, dropship/pods/Sentinel and four combat VFX through iso prompts; ground ellipse hitboxes and depth queues.
+6. **Verification:** update renderer/unit/e2e tests for 2:1 tile dimensions, screen↔iso round-trips, ground pivot alignment, occlusion/depth order, collision footprint overlay, and capture before/after screenshots on all four missions.
+
+The remaining visual work is intentionally not claimed complete. Round 1 establishes the math and audit needed to convert the renderer without invalidating gameplay.

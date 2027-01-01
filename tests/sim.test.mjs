@@ -14,6 +14,7 @@ import { generateWorld, LAYOUTS } from '../src/worldgen.js';
 import { MAP_DETAIL } from '../src/map-detail-assets.js';
 import { DIRECTIONAL_ASSETS } from '../src/directional-assets.js';
 import { OBJECT_ANIMATIONS } from '../src/object-animation-assets.js';
+import { worldToIso, isoToWorld, isoDepth, isoDiamond, isoFootprint, worldToGrid, gridToWorld, gridToIso, isoToGrid, isoFacing, isoFacingAngle } from '../src/isometric.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 
 function quietGame(seed = 12345) {
@@ -1201,6 +1202,32 @@ test('Seeded biome hazards stay clear of objectives and damage the trooper when 
   assert.ok(g.player.hp < hp, 'active vent should hurt the trooper');
   assert.ok(g.stats.damageTaken > 0);
   assert.equal(h.active || !h.active, true);
+});
+
+test('Isometric 2:1 projection: forward/inverse, diamond ratio, depth, footprints, grid and eight facings', () => {
+  for (const [x, y] of [[0, 0], [1800, 2140], [3600, 2400], [123.5, 987.25], [-50, 300]]) {
+    const p = worldToIso(x, y), back = isoToWorld(p.x, p.y);
+    assert.ok(Math.abs(back.x - x) < 1e-9 && Math.abs(back.y - y) < 1e-9, 'round trip ' + x + ',' + y);
+  }
+  const tile = isoDiamond(100, 100, 32);
+  assert.deepEqual(tile, [{ x: 68, y: 100 }, { x: 100, y: 84 }, { x: 132, y: 100 }, { x: 100, y: 116 }]);
+  const tileWidth = tile[2].x - tile[0].x, tileHeight = tile[3].y - tile[1].y;
+  assert.equal(tileWidth / tileHeight, 2, '2:1 isometric tile ratio');
+  assert.equal(isoDepth(40, 60), 50);
+  assert.ok(isoDepth(120, 90) > isoDepth(100, 100), 'higher x+y draws in front');
+  const fp = isoFootprint(20);
+  assert.ok(Math.abs(fp.rx / fp.ry - 2) < 1e-12, 'ground circle becomes a 2:1 ellipse');
+  const g = worldToGrid(105, 77, 32);
+  assert.deepEqual(g, { col: 3, row: 2 });
+  const w = gridToWorld(g.col, g.row, 32); assert.deepEqual(w, { x: 112, y: 80 });
+  const gi = gridToIso(g.col, g.row, 32); assert.deepEqual(isoToGrid(gi.x, gi.y, 32), g);
+  assert.deepEqual(isoFacing(1, 0), 'SE');
+  assert.deepEqual(isoFacing(0, 1), 'SW');
+  assert.deepEqual(isoFacing(-1, 0), 'NW');
+  assert.deepEqual(isoFacing(0, -1), 'NE');
+  const dirs = new Set([[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]].map(([dx, dy]) => isoFacing(dx, dy)));
+  assert.equal(dirs.size, 8, 'eight distinct isometric facings');
+  for (const f of dirs) { const p = worldToIso(Math.cos(isoFacingAngle(f)), Math.sin(isoFacingAngle(f))); assert.ok(Number.isFinite(p.x)); }
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {
