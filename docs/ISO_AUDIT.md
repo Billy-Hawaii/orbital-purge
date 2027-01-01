@@ -2,7 +2,7 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 4 — `?iso=1` now uses generated isometric-native floor tiles and 13 isometric 3/4-view structure sprites; actors, props, VFX, roads/cliffs and minimap are still pending. Default game remains top-down.**
+> **Status: round 5 — `?iso=1` uses generated isometric floor tiles, 13 isometric structures, 10 isometric terrain props/boulder/spore pod and an isometric minimap branch; actors, VFX, roads/cliffs etc remain pending. Default game remains top-down.**
 > Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
 > Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
@@ -97,6 +97,14 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 - **Renderer:** iso mode continues to use the sprite path (building kits disabled in iso). Upright iso structure draw now anchors at the **projected front ground footprint** `worldToScreen(s.x+s.w/2, s.y+s.h)`, draws the sprite upward from that point, and uses an ellipse footprint shadow. Vertical `root-wall` segments still use the rotated sprite path around their footprint centre.
 - **Limits of this pass:** these are single static iso-view sprites. Per-structure multi-state animations and true isometric building-kit wall/floor/door/pillar pieces are still required. Raster dimensions were not enlarged (existing canvases already had enough headroom; the iso view uses more of the frame height).
 - **Validation:** 49 unit tests (new test asserts 13 completed iso prompts, original dimensions and in-place promotion), default top-down E2E/maps and iso map E2E all pass; captures refreshed. Budget 344.65406933704 → **324.65406933704** (22 generations).
+
+## 4e. Round 5 — isometric props + projected minimap
+
+- **Generated:** 10 assets via `POST /create-image-pixen` (`view: "low top-down"`, `outline: "single color outline"`, `detail: "highly detailed"`, `no_background: true`) with explicit 2:1 isometric 3/4-view prompts: 8 map-detail props (rock-outcrop 128×128, basalt-spires 128×128, dead-tree 96×128, fern-clump 96×96, vanguard-banner 64×96, barricade 112×80, rubble-pile 96×80, bone-totem 80×112), `art/boulder.png` 96×96 and `art/spore-pod.png` 48×48. All were dimension-checked and promoted over the original paths; total **10 generations**. Manifest/results: [`assets/pixellab/iso/props/manifest.json`](../assets/pixellab/iso/props/manifest.json), `iso/props/results/...`, contact sheet [`captures/iso-props.png`](../captures/iso-props.png).
+- **Renderer:** existing upright billboard draw paths for rocks/props/spore pods use the new iso art automatically; `_drawMapProp` still uses its bottom-weighted anchor. `_renderMinimap` now has an iso branch: draws the prebuilt iso floor canvas letterboxed 240×120 inside the 240×160 minimap, projects structures to four-corner footprints through `worldToIso`, projects LZ/spire/pickup/turret/POI/enemy positions with the same mapping, uses an ellipse for the LZ ring, and rotates the player arrow by the projected screen-facing angle. Default top-down minimap code is unchanged.
+- **Validation:** 50 unit tests (new test verifies 10 completed iso props, prompts and in-place promotion); default top-down E2E/maps unchanged; `MAPS_E2E_QUERY=iso=1` maps E2E passes all four missions, refreshed `map-*-iso.png`. Budget: 324.65406933704 → **314.65406933704** (10 generations).
+
+**Still pending:** isometric roads/bridges/cliffs/high-ground transitions, isometric 8-direction character/enemy animation banks, isometric object/VFX/ambient clips, isometric building construction kits (if replacing the static iso building sprites), and final footprint/hitbox/occlusion alignment tests. The old top-down map is still overlaid at 34% as a transition feature layer in iso mode.
 
 ## 5. Planned migration phases
 

@@ -1656,23 +1656,41 @@ export class Renderer {
   _renderMinimap() {
     const g = this.game, m = this.mctx;
     const W = 240, H = 160;
+    const iso = this.isoMode;
+    const mapH = iso ? 120 : H, mapY = iso ? 20 : 0;
     m.setTransform(this.minimap.width / W, 0, 0, this.minimap.height / H, 0, 0);
     m.clearRect(0, 0, W, H);
     m.fillStyle = '#0a0e17'; m.fillRect(0, 0, W, H);
-    m.globalAlpha = 0.86; m.drawImage(this.map, 0, 0, W, H); m.globalAlpha = 1;
-    m.fillStyle = 'rgba(4,7,13,0.32)'; m.fillRect(0, 0, W, H);
+    m.globalAlpha = 0.86;
+    if (iso && this.isoFloor) m.drawImage(this.isoFloor, 0, 0, this.isoFloor.width, this.isoFloor.height, 0, mapY, W, mapH);
+    else m.drawImage(this.map, 0, 0, W, H);
+    m.globalAlpha = 1;
+    m.fillStyle = 'rgba(4,7,13,0.32)'; m.fillRect(0, mapY, W, mapH);
     const sx = W / this.worldW, sy = H / this.worldH;
-    // Solid buildings and walls as dark block footprints.
+    const ib = this._isoBounds;
+    const mp = (wx, wy) => {
+      if (iso) { const p = worldToIso(wx, wy); return { x: (p.x - ib.minX) / (ib.maxX - ib.minX) * W, y: mapY + (p.y - ib.minY) / (ib.maxY - ib.minY) * mapH }; }
+      return { x: wx * sx, y: wy * sy };
+    };
+    // Solid buildings and walls as dark ground footprints.
     m.fillStyle = 'rgba(218,180,133,0.42)';
-    for (const s of g.world.structures || []) m.fillRect(s.x * sx, s.y * sy, Math.max(1.5, s.w * sx), Math.max(1.5, s.h * sy));
+    for (const s of g.world.structures || []) {
+      if (iso) {
+        const pts = [[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]].map(([x, y]) => mp(x, y));
+        m.beginPath(); m.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < 4; i++) m.lineTo(pts[i].x, pts[i].y); m.closePath(); m.fill();
+      } else m.fillRect(s.x * sx, s.y * sy, Math.max(1.5, s.w * sx), Math.max(1.5, s.h * sy));
+    }
     // Extraction point.
+    const lz = mp(this.lz.x, this.lz.y);
     m.strokeStyle = g.extraction.available ? '#b8ff59' : 'rgba(150,174,183,0.6)';
     m.lineWidth = 1.4;
-    m.beginPath(); m.arc(this.lz.x * sx, this.lz.y * sy, 5, 0, TAU); m.stroke();
-    if (g.extraction.called) { m.fillStyle = '#b8ff59'; m.globalAlpha = 0.5 + 0.3 * Math.sin(g.time * 6); m.beginPath(); m.arc(this.lz.x * sx, this.lz.y * sy, 3, 0, TAU); m.fill(); m.globalAlpha = 1; }
+    m.beginPath();
+    if (iso) m.ellipse(lz.x, lz.y, 5, 2.6, 0, 0, TAU); else m.arc(lz.x, lz.y, 5, 0, TAU);
+    m.stroke();
+    if (g.extraction.called) { m.fillStyle = '#b8ff59'; m.globalAlpha = 0.5 + 0.3 * Math.sin(g.time * 6); m.beginPath(); m.arc(lz.x, lz.y, 3, 0, TAU); m.fill(); m.globalAlpha = 1; }
     // Spires: orange diamonds, destroyed ones as grey crosses.
     for (const s of g.spires) {
-      const x = s.x * sx, y = s.y * sy;
+      const { x, y } = mp(s.x, s.y);
       if (s.alive) {
         m.save(); m.translate(x, y); m.rotate(Math.PI / 4); m.fillStyle = '#ffb057'; m.fillRect(-3, -3, 6, 6); m.restore();
         m.strokeStyle = 'rgba(255,176,87,0.45)'; m.lineWidth = 1; m.beginPath(); m.arc(x, y, 7, 0, TAU); m.stroke();
@@ -1680,32 +1698,25 @@ export class Renderer {
         m.strokeStyle = 'rgba(128,143,150,0.5)'; m.lineWidth = 1; m.beginPath(); m.moveTo(x - 3, y - 3); m.lineTo(x + 3, y + 3); m.moveTo(x + 3, y - 3); m.lineTo(x - 3, y + 3); m.stroke();
       }
     }
-    // Samples.
-    for (const p of g.pickups) { m.fillStyle = '#6ce9ff'; m.fillRect(p.x * sx - 1.5, p.y * sy - 1.5, 3, 3); }
-    for (const t of g.turrets) {
-      m.strokeStyle = '#6ce9ff'; m.lineWidth = 1;
-      m.beginPath(); m.arc(t.x * sx, t.y * sy, 3, 0, TAU); m.stroke();
-    }
-    for (const poi of g.pois) {
-      if (poi.done) continue;
-      m.strokeStyle = poi.kind === 'clutch' ? '#b8ff59' : '#6ce9ff'; m.lineWidth = 1;
-      m.beginPath(); m.arc(poi.x * sx, poi.y * sy, 2.5, 0, TAU); m.stroke();
-    }
-    // Nearby hostiles only — and Spore Fog blacks out the tactical picture.
+    // Samples, turrets, POIs and nearby hostiles.
+    for (const p of g.pickups) { const q = mp(p.x, p.y); m.fillStyle = '#6ce9ff'; m.fillRect(q.x - 1.5, q.y - 1.5, 3, 3); }
+    for (const t of g.turrets) { const q = mp(t.x, t.y); m.strokeStyle = '#6ce9ff'; m.lineWidth = 1; m.beginPath(); m.arc(q.x, q.y, 3, 0, TAU); m.stroke(); }
+    for (const poi of g.pois) { if (poi.done) continue; const q = mp(poi.x, poi.y); m.strokeStyle = poi.kind === 'clutch' ? '#b8ff59' : '#6ce9ff'; m.lineWidth = 1; m.beginPath(); m.arc(q.x, q.y, 2.5, 0, TAU); m.stroke(); }
     if (!g.hasModifier('sporeFog') && !g.biomeDef.minimapHidden) {
       for (const e of g.enemies) {
         if (!e.alive) continue;
         if (Math.hypot(e.x - g.player.x, e.y - g.player.y) > 1040) continue;
-        m.fillStyle = e.type === 'brute' ? '#ffca70' : '#ff6d59';
-        m.beginPath(); m.arc(e.x * sx, e.y * sy, e.type === 'brute' ? 2.2 : 1.35, 0, TAU); m.fill();
+        const q = mp(e.x, e.y); m.fillStyle = e.type === 'brute' ? '#ffca70' : '#ff6d59';
+        m.beginPath(); m.arc(q.x, q.y, e.type === 'brute' ? 2.2 : 1.35, 0, TAU); m.fill();
       }
     }
-    // Player arrow.
-    const px = g.player.x * sx, py = g.player.y * sy, ang = g.player.angle;
-    m.save(); m.translate(px, py); m.rotate(ang);
+    // Player arrow (screen-facing angle in isometric mode).
+    const pp = mp(g.player.x, g.player.y);
+    let ang = g.player.angle;
+    if (iso) { const d = worldToIso(Math.cos(g.player.angle), Math.sin(g.player.angle)); ang = Math.atan2(d.y, d.x); }
+    m.save(); m.translate(pp.x, pp.y); m.rotate(ang);
     m.fillStyle = '#f6f0df'; m.beginPath(); m.moveTo(5, 0); m.lineTo(-3.5, -3.5); m.lineTo(-1.5, 0); m.lineTo(-3.5, 3.5); m.closePath(); m.fill();
     m.restore();
-    // Frame ticks.
     m.strokeStyle = 'rgba(255,176,87,0.35)'; m.lineWidth = 1; m.strokeRect(0.5, 0.5, W - 1, H - 1);
     const bl = 10;
     m.strokeStyle = '#ffb057'; m.lineWidth = 1.5;
@@ -1713,4 +1724,5 @@ export class Renderer {
     m.moveTo(W - 1, H - bl); m.lineTo(W - 1, H - 1); m.lineTo(W - bl, H - 1); m.stroke();
     m.font = '700 7px "Cascadia Mono", Consolas, monospace'; m.fillStyle = 'rgba(255,220,170,0.66)'; m.fillText(tr('SECTOR 7G'), 7, H - 7);
   }
+
 }

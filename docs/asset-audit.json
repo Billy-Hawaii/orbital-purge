@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T19:15:57.287Z",
+  "generatedAt": "2027-01-01T19:23:26.088Z",
   "docs": "https://api.pixellab.ai/v2/docs",
   "openapi": "https://api.pixellab.ai/v2/openapi.json",
   "root": "assets/pixellab",
   "totals": {
-    "files": 1519,
-    "png": 1511,
+    "files": 1529,
+    "png": 1521,
     "gif": 8,
-    "frames": 2879
+    "frames": 2889
   },
   "groups": {
     "armory-expansion": {
@@ -37,7 +37,7 @@
     "art": {
       "files": 14,
       "frames": 14,
-      "bytes": 146525,
+      "bytes": 148897,
       "runtimeFiles": 14,
       "dimensions": {
         "96×96": 4,
@@ -150,16 +150,23 @@
       }
     },
     "iso": {
-      "files": 29,
-      "frames": 29,
-      "bytes": 212881,
+      "files": 39,
+      "frames": 39,
+      "bytes": 268597,
       "runtimeFiles": 16,
       "dimensions": {
         "32×32": 16,
+        "96×96": 3,
+        "48×48": 1,
+        "112×80": 1,
+        "128×128": 2,
+        "80×112": 1,
+        "96×128": 1,
+        "96×80": 1,
+        "64×96": 1,
         "256×172": 1,
         "256×128": 2,
         "192×128": 2,
-        "96×96": 1,
         "256×160": 3,
         "192×216": 1,
         "256×192": 1,
@@ -168,13 +175,13 @@
       },
       "loaders": {
         "loadArt()": 16,
-        "source/intermediate (no runtime reference)": 13
+        "source/intermediate (no runtime reference)": 23
       }
     },
     "map-detail": {
       "files": 380,
       "frames": 380,
-      "bytes": 741433,
+      "bytes": 744262,
       "runtimeFiles": 380,
       "dimensions": {
         "52×63": 58,
@@ -475,8 +482,8 @@
       "width": 96,
       "height": 96,
       "frames": 1,
-      "bytes": 3227,
-      "sha256": "9088910815eb8b4432122a840b9b834544564104fd4605feb879aa591e89dcb5",
+      "bytes": 4796,
+      "sha256": "da8b01de3b81baebd7b0f41795e1449667886924375a8693de977052afa400a2",
       "registryKey": "boulder",
       "loader": "loadArt() → ART.boulder → Renderer.assets.boulder",
       "detail": "single frame"
@@ -607,8 +614,8 @@
       "width": 48,
       "height": 48,
       "frames": 1,
-      "bytes": 1218,
-      "sha256": "eb2812580ba0cf6dbdf6daad3836de0f584f83246f5acd0c584cc55ceeeb161c",
+      "bytes": 2021,
+      "sha256": "e02e86f5177fdff796341be4fd73853a78c1a263ae543ab8609cdd9e91e0c81e",
       "registryKey": "sporePod",
       "loader": "loadArt() → ART.sporePod → Renderer.assets.sporePod",
       "detail": "single frame"
@@ -2867,6 +2874,126 @@
       "sha256": "1b9164a57bbba602006bcd8f966f6c88e610591441651fb54932b7239ee5d132",
       "registryKey": "iso/floor/crown-rootworks/tile_3.png",
       "loader": "loadArt() → ART.iso/floor/crown-rootworks/tile_3.png → Renderer.assets.iso/floor/crown-rootworks/tile_3.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/art/boulder.png",
+      "group": "iso",
+      "width": 96,
+      "height": 96,
+      "frames": 1,
+      "bytes": 4796,
+      "sha256": "da8b01de3b81baebd7b0f41795e1449667886924375a8693de977052afa400a2",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/art/spore-pod.png",
+      "group": "iso",
+      "width": 48,
+      "height": 48,
+      "frames": 1,
+      "bytes": 2021,
+      "sha256": "e02e86f5177fdff796341be4fd73853a78c1a263ae543ab8609cdd9e91e0c81e",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/map-detail/props/barricade.png",
+      "group": "iso",
+      "width": 112,
+      "height": 80,
+      "frames": 1,
+      "bytes": 3004,
+      "sha256": "b5438f93af473137f52210af76b7c636e91c182147edd18589501136b81e709f",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/map-detail/props/basalt-spires.png",
+      "group": "iso",
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "bytes": 8173,
+      "sha256": "6debb42973da83be1472dfd94b072808827f8485405d99fe30aef9a8e5a1092f",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/map-detail/props/bone-totem.png",
+      "group": "iso",
+      "width": 80,
+      "height": 112,
+      "frames": 1,
+      "bytes": 4246,
+      "sha256": "c82257310bb8f196ff2f0bc457f4e6f43e9b552ba8eb2720f72ae98a6378a2cb",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/map-detail/props/dead-tree.png",
+      "group": "iso",
+      "width": 96,
+      "height": 128,
+      "frames": 1,
+      "bytes": 7078,
+      "sha256": "12be6d1dd6a848b451c3f0aa5b3dfcfb2b6bd330178054f51582949a0b532bd5",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/map-detail/props/fern-clump.png",
+      "group": "iso",
+      "width": 96,
+      "height": 96,
+      "frames": 1,
+      "bytes": 10016,
+      "sha256": "04d675bc3969a9f6d8c65bd3b102838482ab5e57cb1fb878efd5f773727c5f95",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/map-detail/props/rock-outcrop.png",
+      "group": "iso",
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "bytes": 10290,
+      "sha256": "b90be425b0b512636e3665a83aa91beb2aad70a84f1eabf4db9c5c0228abb643",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/map-detail/props/rubble-pile.png",
+      "group": "iso",
+      "width": 96,
+      "height": 80,
+      "frames": 1,
+      "bytes": 3943,
+      "sha256": "ae7f27dd6b880fe77340e4277beb8c7ec9fa6e05d586506c648c9096f65c7cb3",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/props/results/map-detail/props/vanguard-banner.png",
+      "group": "iso",
+      "width": 64,
+      "height": 96,
+      "frames": 1,
+      "bytes": 2149,
+      "sha256": "068929bbb650d2352f4b1e37974a6e3a98b984e2fa97115a40d2e7f227ae2869",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
       "detail": "single frame"
     },
     {
@@ -5839,8 +5966,8 @@
       "width": 112,
       "height": 80,
       "frames": 1,
-      "bytes": 5140,
-      "sha256": "f1d83c67eaff01233f1a4cc67022fab6172409cb8e136b5d2bfedf18d1d4b925",
+      "bytes": 3004,
+      "sha256": "b5438f93af473137f52210af76b7c636e91c182147edd18589501136b81e709f",
       "registryKey": "map-detail/props/barricade.png",
       "loader": "loadArt() → ART.map-detail/props/barricade.png → Renderer.assets.map-detail/props/barricade.png",
       "detail": "environment map-object prop"
@@ -5851,8 +5978,8 @@
       "width": 128,
       "height": 128,
       "frames": 1,
-      "bytes": 11119,
-      "sha256": "6709bc3b6c44b5b0a99700179e0168cb1072a213665c18ef3b5781ba1ca0d109",
+      "bytes": 8173,
+      "sha256": "6debb42973da83be1472dfd94b072808827f8485405d99fe30aef9a8e5a1092f",
       "registryKey": "map-detail/props/basalt-spires.png",
       "loader": "loadArt() → ART.map-detail/props/basalt-spires.png → Renderer.assets.map-detail/props/basalt-spires.png",
       "detail": "environment map-object prop"
@@ -5863,8 +5990,8 @@
       "width": 80,
       "height": 112,
       "frames": 1,
-      "bytes": 5914,
-      "sha256": "f52d8d550db70f82412d00759ba3c3aa8d957d0943070d37fe76efc5b1d34a23",
+      "bytes": 4246,
+      "sha256": "c82257310bb8f196ff2f0bc457f4e6f43e9b552ba8eb2720f72ae98a6378a2cb",
       "registryKey": "map-detail/props/bone-totem.png",
       "loader": "loadArt() → ART.map-detail/props/bone-totem.png → Renderer.assets.map-detail/props/bone-totem.png",
       "detail": "environment map-object prop"
@@ -5875,8 +6002,8 @@
       "width": 96,
       "height": 128,
       "frames": 1,
-      "bytes": 4049,
-      "sha256": "943a0f8c8d9fcbd4067c6e341435097b7642d5fb4f2838ec58d0f9676b518175",
+      "bytes": 7078,
+      "sha256": "12be6d1dd6a848b451c3f0aa5b3dfcfb2b6bd330178054f51582949a0b532bd5",
       "registryKey": "map-detail/props/dead-tree.png",
       "loader": "loadArt() → ART.map-detail/props/dead-tree.png → Renderer.assets.map-detail/props/dead-tree.png",
       "detail": "environment map-object prop"
@@ -5887,8 +6014,8 @@
       "width": 96,
       "height": 96,
       "frames": 1,
-      "bytes": 9829,
-      "sha256": "8ff2b195036eea9fe8ebcbcbe6a6fe89bcb0ab6c048ed6454ac15aa73d5f17fe",
+      "bytes": 10016,
+      "sha256": "04d675bc3969a9f6d8c65bd3b102838482ab5e57cb1fb878efd5f773727c5f95",
       "registryKey": "map-detail/props/fern-clump.png",
       "loader": "loadArt() → ART.map-detail/props/fern-clump.png → Renderer.assets.map-detail/props/fern-clump.png",
       "detail": "environment map-object prop"
@@ -5899,8 +6026,8 @@
       "width": 128,
       "height": 128,
       "frames": 1,
-      "bytes": 5406,
-      "sha256": "c9532f6fccc87ae8e1f5a31543cadf4dbdcc18247ec3304edca5b4bd7561dea7",
+      "bytes": 10290,
+      "sha256": "b90be425b0b512636e3665a83aa91beb2aad70a84f1eabf4db9c5c0228abb643",
       "registryKey": "map-detail/props/rock-outcrop.png",
       "loader": "loadArt() → ART.map-detail/props/rock-outcrop.png → Renderer.assets.map-detail/props/rock-outcrop.png",
       "detail": "environment map-object prop"
@@ -5911,8 +6038,8 @@
       "width": 96,
       "height": 80,
       "frames": 1,
-      "bytes": 2809,
-      "sha256": "adc4ce119db8b77180e0bf799db3bef4cf5c6fa776c37dcd352d597b8d882550",
+      "bytes": 3943,
+      "sha256": "ae7f27dd6b880fe77340e4277beb8c7ec9fa6e05d586506c648c9096f65c7cb3",
       "registryKey": "map-detail/props/rubble-pile.png",
       "loader": "loadArt() → ART.map-detail/props/rubble-pile.png → Renderer.assets.map-detail/props/rubble-pile.png",
       "detail": "environment map-object prop"
@@ -5923,8 +6050,8 @@
       "width": 64,
       "height": 96,
       "frames": 1,
-      "bytes": 1804,
-      "sha256": "4c01cd009ac2f4b25a14d3e1dd8527cb1bc004942a5e6fc657ba228374d86498",
+      "bytes": 2149,
+      "sha256": "068929bbb650d2352f4b1e37974a6e3a98b984e2fa97115a40d2e7f227ae2869",
       "registryKey": "map-detail/props/vanguard-banner.png",
       "loader": "loadArt() → ART.map-detail/props/vanguard-banner.png → Renderer.assets.map-detail/props/vanguard-banner.png",
       "detail": "environment map-object prop"

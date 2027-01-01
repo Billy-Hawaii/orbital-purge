@@ -1,0 +1,143 @@
+{
+  "name": "ORBITAL PURGE isometric props",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/create-image-pixen",
+  "assets": {
+    "map-detail/props/rock-outcrop.png": {
+      "status": "completed",
+      "title": "Slate rock outcrop",
+      "originalFile": "map-detail/props/rock-outcrop.png",
+      "result": "iso/props/results/map-detail/props/rock-outcrop.png",
+      "width": 128,
+      "height": 128,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Slate rock outcrop: cluster of jagged dark blue-grey slate boulders with rust-orange mineral seams, pale ash and small rubble at the base. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 10290,
+      "sha256": "b90be425b0b512636e3665a83aa91beb2aad70a84f1eabf4db9c5c0228abb643",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:20:53.880Z"
+    },
+    "map-detail/props/basalt-spires.png": {
+      "status": "completed",
+      "title": "Volcanic basalt spires",
+      "originalFile": "map-detail/props/basalt-spires.png",
+      "result": "iso/props/results/map-detail/props/basalt-spires.png",
+      "width": 128,
+      "height": 128,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Volcanic basalt spires: cluster of black basalt columns with glowing orange ember cracks and glowing heat at the base. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 8173,
+      "sha256": "6debb42973da83be1472dfd94b072808827f8485405d99fe30aef9a8e5a1092f",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:21:02.100Z"
+    },
+    "map-detail/props/dead-tree.png": {
+      "status": "completed",
+      "title": "Scorched dead alien tree",
+      "originalFile": "map-detail/props/dead-tree.png",
+      "result": "iso/props/results/map-detail/props/dead-tree.png",
+      "width": 96,
+      "height": 128,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Scorched dead alien tree: twisted charcoal dead tree with bare rust-orange branches and exposed tangled roots. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 7078,
+      "sha256": "12be6d1dd6a848b451c3f0aa5b3dfcfb2b6bd330178054f51582949a0b532bd5",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:21:12.501Z"
+    },
+    "map-detail/props/fern-clump.png": {
+      "status": "completed",
+      "title": "Alien fern clump",
+      "originalFile": "map-detail/props/fern-clump.png",
+      "result": "iso/props/results/map-detail/props/fern-clump.png",
+      "width": 96,
+      "height": 96,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Alien fern clump: dense clump of teal and lime-green alien fern fronds with glowing tips. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 10016,
+      "sha256": "04d675bc3969a9f6d8c65bd3b102838482ab5e57cb1fb878efd5f773727c5f95",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:21:20.646Z"
+    },
+    "map-detail/props/vanguard-banner.png": {
+      "status": "completed",
+      "title": "Vanguard banner",
+      "originalFile": "map-detail/props/vanguard-banner.png",
+      "result": "iso/props/results/map-detail/props/vanguard-banner.png",
+      "width": 64,
+      "height": 96,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Vanguard banner: tattered ivory military banner with orange emblem on a battered steel pole, anchored in a small rock base. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 2149,
+      "sha256": "068929bbb650d2352f4b1e37974a6e3a98b984e2fa97115a40d2e7f227ae2869",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:21:32.373Z"
+    },
+    "map-detail/props/barricade.png": {
+      "status": "completed",
+      "title": "Forward barricade",
+      "originalFile": "map-detail/props/barricade.png",
+      "result": "iso/props/results/map-detail/props/barricade.png",
+      "width": 112,
+      "height": 80,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Forward barricade: portable riveted steel barricade with stacked crates, stretched dark tarp cover and hazard-orange trim. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 3004,
+      "sha256": "b5438f93af473137f52210af76b7c636e91c182147edd18589501136b81e709f",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:21:52.403Z"
+    },
+    "map-detail/props/rubble-pile.png": {
+      "status": "completed",
+      "title": "Rubble pile",
+      "originalFile": "map-detail/props/rubble-pile.png",
+      "result": "iso/props/results/map-detail/props/rubble-pile.png",
+      "width": 96,
+      "height": 80,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Rubble pile: broken concrete slabs, bent pipes, rusted steel debris, gravel and small glowing embers. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 3943,
+      "sha256": "ae7f27dd6b880fe77340e4277beb8c7ec9fa6e05d586506c648c9096f65c7cb3",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:22:17.453Z"
+    },
+    "map-detail/props/bone-totem.png": {
+      "status": "completed",
+      "title": "Brood bone totem",
+      "originalFile": "map-detail/props/bone-totem.png",
+      "result": "iso/props/results/map-detail/props/bone-totem.png",
+      "width": 80,
+      "height": 112,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Brood bone totem: ancient alien totem of dark horn, chitin and crimson sinew with a small glowing lime core. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 4246,
+      "sha256": "c82257310bb8f196ff2f0bc457f4e6f43e9b552ba8eb2720f72ae98a6378a2cb",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:22:36.104Z"
+    },
+    "art/boulder.png": {
+      "status": "completed",
+      "title": "Isometric boulder",
+      "originalFile": "art/boulder.png",
+      "result": "iso/props/results/art/boulder.png",
+      "width": 96,
+      "height": 96,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Isometric boulder: single chunky faceted dark slate boulder with magenta-lime moss patches and a few loose pebbles, readable rock mass. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 4796,
+      "sha256": "da8b01de3b81baebd7b0f41795e1449667886924375a8693de977052afa400a2",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:22:44.040Z"
+    },
+    "art/spore-pod.png": {
+      "status": "completed",
+      "title": "Isometric spore pod",
+      "originalFile": "art/spore-pod.png",
+      "result": "iso/props/results/art/spore-pod.png",
+      "width": 48,
+      "height": 48,
+      "prompt": "Pixel-art game environment asset for ORBITAL PURGE. Isometric spore pod: cluster of bulbous glowing lime-green alien spore sacs on a dark purple organic base with a few orange flecks. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable shape, transparent background, ground footprint at bottom center, no text.",
+      "bytes": 2021,
+      "sha256": "e02e86f5177fdff796341be4fd73853a78c1a263ae543ab8609cdd9e91e0c81e",
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T19:22:50.487Z"
+    }
+  },
+  "balance": {
+    "startingGenerations": 324.65406933704,
+    "lastSeenGenerations": 314.65406933704,
+    "spent": 10,
+    "checkedAt": "2027-01-01T19:22:50.772Z"
+  }
+}

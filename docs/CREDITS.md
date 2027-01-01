@@ -12,7 +12,7 @@ campaign bible in [`CAMPAIGN_STORYLINES.md`](CAMPAIGN_STORYLINES.md).
 All runtime pixel sprites, animations, VFX frames, icons, biome swatches,
 props and hazard art were generated with **PixelLab** and integrated from
 recorded manifests. Prompt, seed, dimensions, hashes and budget records live
-under [`assets/pixellab/`](../assets/pixellab/). Eighteen recorded art passes total **849.56682 generations**; remaining balance at the last recorded pass is **324.65406933704**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/). The mission-map art pass adds four terrain tiles, road/lava/bridge route tiles and thirteen top-down building sprites (35 generations including one transparent-size regeneration batch), documented in [`assets/pixellab/maps/`](../assets/pixellab/maps/).
+under [`assets/pixellab/`](../assets/pixellab/). Nineteen recorded art passes total **859.56682 generations**; remaining balance at the last recorded pass is **314.65406933704**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/). The mission-map art pass adds four terrain tiles, road/lava/bridge route tiles and thirteen top-down building sprites (35 generations including one transparent-size regeneration batch), documented in [`assets/pixellab/maps/`](../assets/pixellab/maps/).
 
 ## Research and attribution
 
@@ -57,3 +57,5 @@ The interactive-object/ambient clip pass adds 12 `/animate-with-text-v3` jobs (2
 The isometric ground pass uses `/create-tiles-pro` (quality crisp, tile_type isometric, 32px, view angle 30, depth ratio 0, 4 tiles per theme) for four 2:1 diamond floor sets: 80 generations, plus 20 for an earlier default-depth raised-block probe that was rejected and kept only as provenance (100 generations total).
 
 The isometric structure pass regenerates all 13 map structure sprites as 2:1 3/4-view buildings via `/create-image-pixen` (22 generations), preserving each original map file and canvas dimensions; sources are in `assets/pixellab/iso/structures/results/`.
+
+The isometric props pass regenerates ten 3/4-view terrain props, boulder and spore pod through create-image-pixen (10 generations, same paths/dimensions) and adds an isometric minimap projection branch.
