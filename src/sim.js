@@ -36,7 +36,7 @@ export class Game {
   constructor({
     seed = 0x071b17, missionId = 'purge', difficultyId = 'standard',
     modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard', worldId = 'kestrel', layoutId = null,
-    stratagemIds = ['orbital', 'resupply'], attachmentId = 'none', moduleIds = [], weaponIds = null,
+    stratagemIds = ['orbital', 'resupply'], attachmentId = 'none', moduleIds = [], weaponIds = null, testerMode = false,
   } = {}) {
     this.seed = seed;
     this.worldId = WORLD_ORDER.includes(worldId) ? worldId : WORLD_ORDER[0];
@@ -46,6 +46,7 @@ export class Game {
     this.modifierIds = Array.isArray(modifiers) ? modifiers.filter((id) => MODIFIERS.some((m) => m.id === id)).slice(0, 2) : [];
     this.perkDef = PERKS[perkId] ?? PERKS.standard;
     this.armorDef = ARMORS[armorId] ?? ARMORS.vanguard;
+    this.testerMode = Boolean(testerMode);
     this.requestedWeapon = WEAPON_DEFS[weaponId] ? weaponId : 'rifle';
     const ownedWeaponIds = new Set(Array.isArray(weaponIds) ? weaponIds.filter((id) => WEAPON_DEFS[id]) : ['rifle', 'ripper', 'grinder', 'longspur']);
     this.weaponOrder = WEAPON_ORDER.filter((id) => ownedWeaponIds.has(id));
@@ -475,20 +476,21 @@ export class Game {
     const def = WEAPON_DEFS[p.weapon];
     const pellets = def.pellets || 1;
     const spread = def.spread * (p.spreadMult || 1);
+    const testerMult = this.testerMode ? 3 : 1;
     const mx = p.x + Math.cos(p.angle) * 24, my = p.y + Math.sin(p.angle) * 24;
     for (let i = 0; i < pellets; i++) {
       const a = p.angle + (this.rand() - 0.5) * 2 * spread;
       this.projectiles.push({
         x: mx, y: my, px: mx, py: my,
         vx: Math.cos(a) * def.bulletSpeed, vy: Math.sin(a) * def.bulletSpeed,
-        life: def.bulletLife, damage: def.damage * (p.damageMult || 1), radius: def.bulletRadius,
+        life: def.bulletLife, damage: def.damage * (p.damageMult || 1) * testerMult, radius: def.bulletRadius,
         source: p.weapon, gore: def.gore, knockback: def.knockback,
-        burnDamage: def.burnDamage || 0, burnDuration: def.burnDuration || 0,
+        burnDamage: (def.burnDamage || 0) * testerMult, burnDuration: def.burnDuration || 0,
         pierce: def.pierce || 0, hitIds: def.pierce ? new Set() : null,
-        splashDamage: def.splashDamage || 0, splashRadius: def.splashRadius || 0,
+        splashDamage: (def.splashDamage || 0) * testerMult, splashRadius: def.splashRadius || 0,
       });
     }
-    p.ammo--;
+    if (this.testerMode) { p.ammo = def.magSize; p.reserve = def.reserveMax; } else p.ammo--;
     this._storeWeaponAmmo();
     p.fireCooldown = def.fireDelay;
     p.muzzle = def.muzzle;
@@ -552,6 +554,7 @@ export class Game {
   }
 
   _updateCooldowns(dt) {
+    if (this.testerMode) { for (const id of Object.keys(this.stratagemCd)) this.stratagemCd[id] = 0; return; }
     for (const id of Object.keys(this.stratagemCd)) this.stratagemCd[id] = Math.max(0, this.stratagemCd[id] - dt);
   }
 
@@ -956,6 +959,7 @@ export class Game {
   damagePlayer(amount, sourceX = this.player.x, sourceY = this.player.y, source = 'enemy') {
     const p = this.player;
     if (this.status !== 'playing' || p.invuln > 0 || amount <= 0) return false;
+    if (this.testerMode) return false;
     amount = Math.max(1, Math.round(amount * (p.damageTakenMult || 1)));
     p.hp -= amount;
     p.invuln = Math.max(p.invuln, 0.1);

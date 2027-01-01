@@ -22,6 +22,7 @@
     "test": "node --test tests/sim.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:armory-gameplay": "node tests/e2e-armory-gameplay.mjs",
+    "test:tester": "node tests/e2e-tester-mode.mjs",
     "test:balance": "node tests/balance-probe.mjs",
     "art:directions": "node tools/pixellab-directions.mjs",
     "art:actions": "node tools/pixellab-actions.mjs",

@@ -774,6 +774,29 @@ test('X-9 Gravewarden direct hit detonates a splash blast on nearby enemies', ()
   assert.ok(g.vfx.some((v) => v.kind === 'grenadeExplosion'), 'splash explosion VFX is queued');
 });
 
+test('Tester Mode super player: god mode, infinite ammo, triple damage and zero stratagem cooldowns', () => {
+  const g = new Game({ seed: 45, weaponId: 'rifle', testerMode: true });
+  g.waveTimer = 99999; g.enemies = []; g.projectiles = [];
+  const p = g.player;
+  p.hp = 100;
+  assert.equal(g.damagePlayer(80, p.x, p.y, 'tester-test'), false);
+  assert.equal(p.hp, 100, 'god mode ignores damage');
+  assert.equal(g.stats.damageTaken, 0);
+  g.stratagemCd.orbital = 20; g.stratagemCd.resupply = 15;
+  g._updateCooldowns(0.016);
+  assert.equal(g.stratagemCd.orbital, 0);
+  assert.equal(g.stratagemCd.resupply, 0);
+  p.angle = 0; g.aim.x = p.x + 200; g.aim.y = p.y;
+  g._firePlayer();
+  assert.equal(g.projectiles.length, 1);
+  assert.ok(Math.abs(g.projectiles[0].damage - WEAPON_DEFS.rifle.damage * 3) < 1e-9, 'tester rounds do triple damage');
+  assert.equal(p.ammo, WEAPON_DEFS.rifle.magSize, 'test firing leaves a full magazine');
+  assert.equal(p.reserve, WEAPON_DEFS.rifle.reserveMax);
+  g._firePlayer();
+  assert.equal(p.ammo, WEAPON_DEFS.rifle.magSize);
+  assert.equal(g.projectiles.length, 2);
+});
+
 test('Armory armor passives: Vanguard reload/spread, Sable Runner speed/dash, Iron Bulwark reduction, Cinder Veil mobility, Quarry Warden HP', () => {
   const base = new Game({ seed: 11, armorId: 'vanguard' });
   base.enemies = []; base.waveTimer = 99999;

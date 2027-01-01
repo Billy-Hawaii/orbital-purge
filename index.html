@@ -92,6 +92,7 @@
           <button id="btn-start" class="btn btn-primary" type="button"><span>Begin Drop</span><b>SELECT OPERATION</b></button>
           <button id="btn-manual-title" class="btn btn-ghost" type="button">Field Manual</button>
           <button id="btn-credits-title" class="btn btn-ghost" type="button">Credits</button>
+          <button id="btn-tester-title" class="btn btn-ghost btn-small" type="button">Tester mode</button>
         </div>
         <div class="title-proof">
           <span><i></i> TWIN-STICK COMBAT</span>
@@ -132,6 +133,7 @@
             <div class="rank-bar"><i id="profile-progress"></i></div>
             <small id="profile-xp">0 XP</small>
           </div>
+          <button id="btn-tester-sandbox" class="btn btn-ghost btn-small hidden" type="button">Tester Sandbox</button>
           <button id="btn-campaign" class="btn btn-ghost btn-small" type="button">Campaign</button>
           <button id="btn-armory" class="btn btn-ghost btn-small" type="button">Armory</button>
           <button id="btn-ledger" class="btn btn-ghost btn-small" type="button">Sector Ledger</button>
@@ -220,6 +222,18 @@
           </section>
         </div>
         <div class="armory-foot">SECTOR LEDGER // ORIGINAL LOCAL CAMPAIGN · KESTREL-9 → MORROW'S ANVIL → CINDER REACH → TALLOW GATE → VELVET NULL → THORNE'S WAKE</div>
+      </div>
+    </section>
+
+    <section id="tester-screen" class="overlay modal-screen hidden" aria-label="Tester sandbox">
+      <div class="dialog tester-dialog">
+        <div class="deployment-head">
+          <div><span class="eyebrow">VANGUARD ORBITAL CORPS // TESTER</span><h2>Tester sandbox.</h2></div>
+          <button id="btn-close-tester" class="btn btn-ghost btn-small" type="button">Back to Board</button>
+        </div>
+        <p class="armory-lead">Super player mode is ON: god mode, infinite ammo, 3× weapon damage and zero stratagem cooldowns. All gear, ranks, resources and campaign missions are unlocked. Pick any world, mission loop, difficulty and conditions; sandbox wins do not advance campaign completion.</p>
+        <div id="tester-options"></div>
+        <button id="btn-tester-deploy" class="btn btn-primary tester-deploy" type="button"><span>Launch sandbox drop</span><b>TEST DROP</b></button>
       </div>
     </section>
 
