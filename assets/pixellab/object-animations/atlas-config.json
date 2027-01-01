@@ -1,0 +1,204 @@
+[
+  {
+    "id": "spire",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\spire\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\spire\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\spire\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\spire\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\spire\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\spire\\idle\\05.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\spire\\idle\\06.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\spire\\idle\\07.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropship",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropship\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropship\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropship\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropship\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropship\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropship\\idle\\05.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropship\\idle\\06.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropship\\idle\\07.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropPod",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropPod\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropPod\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropPod\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropPod\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropPod\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\dropPod\\idle\\05.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "supplyPod",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\supplyPod\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\supplyPod\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\supplyPod\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\supplyPod\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\supplyPod\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\supplyPod\\idle\\05.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sentinel",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\idle\\05.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\idle\\06.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\idle\\07.png"
+        ]
+      },
+      {
+        "id": "attack",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\attack\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\attack\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\attack\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\sentinel\\attack\\03.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "poiSurvey",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiSurvey\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiSurvey\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiSurvey\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiSurvey\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiSurvey\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiSurvey\\idle\\05.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "poiCache",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiCache\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiCache\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiCache\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiCache\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiCache\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiCache\\idle\\05.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "poiClutch",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiClutch\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiClutch\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiClutch\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiClutch\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiClutch\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\poiClutch\\idle\\05.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hazardGeyser",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardGeyser\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardGeyser\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardGeyser\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardGeyser\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardGeyser\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardGeyser\\idle\\05.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hazardCryo",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardCryo\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardCryo\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardCryo\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardCryo\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardCryo\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardCryo\\idle\\05.png"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hazardSpores",
+    "columns": 8,
+    "states": [
+      {
+        "id": "idle",
+        "files": [
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardSpores\\idle\\00.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardSpores\\idle\\01.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardSpores\\idle\\02.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardSpores\\idle\\03.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardSpores\\idle\\04.png",
+          "C:\\Users\\Project\\Documents\\GitHub\\demo-ember-game\\orbital-purge\\assets\\pixellab\\object-animations\\frames\\hazardSpores\\idle\\05.png"
+        ]
+      }
+    ]
+  }
+]

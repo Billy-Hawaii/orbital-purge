@@ -13,6 +13,7 @@ import {
 import { generateWorld, LAYOUTS } from '../src/worldgen.js';
 import { MAP_DETAIL } from '../src/map-detail-assets.js';
 import { DIRECTIONAL_ASSETS } from '../src/directional-assets.js';
+import { OBJECT_ANIMATIONS } from '../src/object-animation-assets.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 
 function quietGame(seed = 12345) {
@@ -1075,6 +1076,26 @@ test('Hit reaction timers and non-gibbed death corpses feed the new animation st
   assert.ok(g.corpses[0].age > 0, 'corpse animation advances');
   run(g, 0.7);
   assert.equal(g.corpses.length, 0, 'corpse expires after death animation');
+});
+
+test('Interactive objects and ambient hazards have looping clip atlases plus Sentinel attack frames', () => {
+  const expected = ['dropPod', 'dropship', 'hazardCryo', 'hazardGeyser', 'hazardSpores', 'poiCache', 'poiClutch', 'poiSurvey', 'sentinel', 'spire', 'supplyPod'];
+  assert.deepEqual(Object.keys(OBJECT_ANIMATIONS).sort(), expected);
+  for (const [id, clip] of Object.entries(OBJECT_ANIMATIONS)) {
+    assert.ok(clip.frameWidth > 0 && clip.frameHeight > 0, id + ' frame size');
+    assert.equal(clip.columns, 8, id + ' atlas columns');
+    assert.ok(fs.existsSync(new URL('../assets/pixellab/' + clip.image, import.meta.url)), id + ' atlas exists');
+    let slot = 0;
+    for (const [state, anim] of Object.entries(clip.states)) {
+      assert.equal(anim.slot, slot, id + '/' + state + ' slot'); slot += anim.frameCount;
+      assert.ok(anim.fps > 0 && anim.frameCount > 0, id + '/' + state + ' timing');
+    }
+    assert.ok(slot <= clip.columns * clip.rows, id + ' frames fit the atlas');
+    assert.equal(clip.states.idle.loop, true, id + ' ambient loop');
+  }
+  assert.equal(OBJECT_ANIMATIONS.sentinel.states.attack.loop, false, 'Sentinel attack is one-shot');
+  assert.equal(OBJECT_ANIMATIONS.sentinel.states.idle.frameCount, 8);
+  assert.equal(OBJECT_ANIMATIONS.sentinel.states.attack.frameCount, 4);
 });
 
 test('Mission-specific garrisons, patrol routes and reinforcement plans differ', () => {

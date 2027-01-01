@@ -13,6 +13,7 @@ import { CAMPAIGN_ART } from '../src/campaign-assets.js';
 import { MAP_ART } from '../src/map-assets.js';
 import { MAP_DETAIL_ART, MAP_DETAIL } from '../src/map-detail-assets.js';
 import { ARMORY_ART } from '../src/armory-assets.js';
+import { OBJECT_ANIMATIONS, OBJECT_ANIMATION_ART } from '../src/object-animation-assets.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PIX = path.join(ROOT, 'assets', 'pixellab');
@@ -56,7 +57,7 @@ const baseArt = {
   spire: 'art/hive-spire.png', dropPod: 'art/drop-pod.png', dropship: 'art/dropship.png',
   supplyPod: 'art/supply-pod.png', sample: 'art/sample.png', boulder: 'art/boulder.png', sporePod: 'art/spore-pod.png',
 };
-addArt(baseArt); addArt(SUPPORT_ART); addArt(ENEMY_ART); addArt({ bloodPool: CARNAGE_ART.bloodPool }); addArt(EXPANSION_ART); addArt(CAMPAIGN_ART); addArt(MAP_ART); addArt(MAP_DETAIL_ART);
+addArt(baseArt); addArt(SUPPORT_ART); addArt(ENEMY_ART); addArt({ bloodPool: CARNAGE_ART.bloodPool }); addArt(EXPANSION_ART); addArt(CAMPAIGN_ART); addArt(MAP_ART); addArt(MAP_DETAIL_ART); addArt(OBJECT_ANIMATION_ART);
 
 const vfxFrameCounts = new Map();
 for (const def of Object.values(CARNAGE_VFX)) if (def?.image) vfxFrameCounts.set(def.image, def.meta?.frames?.length || 1);
@@ -118,6 +119,14 @@ for (const abs of files) {
   }
   if (group === 'reanimate') {
     frames = 1; detail = parts.includes('frames') ? 'v3 generated frame source (composed into combat-atlas.png)' : 'generation manifest'; loader = 'source/intermediate (not loaded at runtime)';
+  }
+  if (group === 'objects') {
+    const clip = Object.values(OBJECT_ANIMATIONS).find((o) => o.image === rel);
+    if (clip) {
+      frames = Object.values(clip.states).reduce((n, s) => n + s.frameCount, 0);
+      detail = `single-direction clip atlas ${clip.columns}×${clip.rows} of ${clip.frameWidth}×${clip.frameHeight}; states: ` + Object.entries(clip.states).map(([k, s]) => `${k} ${s.frameCount}@${s.fps}`).join(', ');
+      loader = 'loadArt() → Renderer._drawObjectClip'; key = artPathToKey.get(rel) || key;
+    }
   }
   // Atlas tile groups: give a compact semantic frame count.
   if (group === 'map-detail') {
@@ -185,6 +194,7 @@ const endpointMap = [
   ['pro-edit/* (3 illustration results + manifest)', 'Output of the executed POST /edit-images-v2 Pro pass (3 jobs, 75 generations)', '512×288 title art, campaign key art and ending art refreshed with method=edit_with_text; promoted over original files.'],
   ['enemies/shrieker + burrower (art/*.png static 96×96)', 'POST /animate-with-text-v3 on existing still → animate additional states; optionally /create-character-v3 + /characters/animations', 'Keep art/shrieker.png, art/burrower.png 96×96; add per-direction or single-direction atlas metadata in DIRECTIONAL_ASSETS if promoted to animation.'],
   ['combat/sentinel-turret.png (96×96), art/dropship.png (128×96), drop-pod/supply-pod/hive-spire', 'POST /create-1-direction-object for interactive objects; POST /objects/{id}/animations or /animate-with-text-v3; static fallback /create-image-pixen', 'Keep source dimensions; if using object endpoints preserve object ids/jobs in manifest.'],
+  ['objects/<id>/clip-atlas.png + object-animations/frames', 'EXECUTED: POST /animate-with-text-v3 (12 jobs, 23 generations) from the refreshed static first frames', '11 single-direction object clips: spire 8, dropship 8, dropPod 6, supplyPod 6, sentinel idle8+attack4, poiSurvey/poiCache/poiClutch each6, hazardGeyser/hazardCryo/hazardSpores each6. Renderer uses idle loops for ambient objects/POIs/hazards/dropship/drop pods and switches Sentinel to its attack clip via turret attackAnimTimer.'],
 ];
 for (const [a,b,c] of endpointMap) md.push(`| ${a} | ${b} | ${c} |`);
 md.push('');

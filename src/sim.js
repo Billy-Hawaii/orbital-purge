@@ -485,6 +485,7 @@ export class Game {
         id: `t${this.nextId++}`, x: q.x, y: q.y, radius: TURRET_DEF.radius,
         age: 0, life: TURRET_DEF.lifetime, fireCd: 0.35, angle: p.angle,
         muzzle: 0, ammo: TURRET_DEF.ammo, targetId: null, source: 'sentinel',
+        attackAnimTimer: 0, attackAnimStart: 0,
       };
       this.turrets.push(turret);
       this._push('turretDeployed', { id: turret.id, x: turret.x, y: turret.y });
@@ -627,6 +628,7 @@ export class Game {
       t.life -= dt;
       t.fireCd -= dt;
       t.muzzle = Math.max(0, t.muzzle - dt);
+      t.attackAnimTimer = Math.max(0, t.attackAnimTimer - dt);
       if (t.life <= 0 || t.ammo <= 0) {
         this._push('turretExpired', { id: t.id, x: t.x, y: t.y });
         continue;
@@ -652,6 +654,8 @@ export class Game {
           t.ammo--;
           t.fireCd = TURRET_DEF.fireDelay;
           t.muzzle = 0.055;
+          t.attackAnimStart = this.time;
+          t.attackAnimTimer = 0.27;
           this._push('turretShot', { x: mx, y: my, angle: a });
         }
       } else {

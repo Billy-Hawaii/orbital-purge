@@ -10,6 +10,7 @@ import { mulberry32 } from './sim.js';
 import { directionFromAngle } from './directions.js';
 import { t as tr } from './i18n.js';
 import { MAP_DETAIL } from './map-detail-assets.js';
+import { OBJECT_ANIMATIONS } from './object-animation-assets.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -359,6 +360,28 @@ export class Renderer {
     ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, corpse.age - (corpse.duration - 0.22)) / 0.22);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, corpse.x - size / 2, corpse.y - size / 2, size, size);
+    ctx.restore();
+    return true;
+  }
+
+  _drawObjectClip(ctx, key, x, y, size, state = 'idle', alpha = 1, angle = 0, phase = 0, age = null) {
+    const clip = OBJECT_ANIMATIONS[key];
+    const img = clip && this.assets[clip.image];
+    if (!img) return false;
+    const anim = clip.states[state] || clip.states.idle;
+    if (!anim) return false;
+    const fps = anim.fps || 8;
+    let frame;
+    if (anim.loop) frame = ((Math.floor((this.game.time + phase) * fps) % anim.frameCount) + anim.frameCount) % anim.frameCount;
+    else frame = Math.min(anim.frameCount - 1, Math.max(0, Math.floor(Math.max(0, age || 0) * fps)));
+    const slot = anim.slot + frame;
+    const sx = (slot % clip.columns) * clip.frameWidth, sy = Math.floor(slot / clip.columns) * clip.frameHeight;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(x, y);
+    if (angle) ctx.rotate(angle);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, sx, sy, clip.frameWidth, clip.frameHeight, -size / 2, -size / 2, size, size);
     ctx.restore();
     return true;
   }
@@ -751,7 +774,7 @@ export class Renderer {
       this._shadow(ctx, s.x, s.y + 17, 24, 10);
       ctx.save();
       ctx.globalAlpha = s.alive ? 1 : 0.62;
-      this._sprite(ctx, this.assets.dropPod, s.x, s.y, 76);
+      if (!this._drawObjectClip(ctx, 'dropPod', s.x, s.y, 76, 'idle', 1, 0, s.x * 0.013)) this._sprite(ctx, this.assets.dropPod, s.x, s.y, 76);
       ctx.restore();
       ctx.save();
       ctx.lineWidth = 3;
@@ -794,10 +817,12 @@ export class Renderer {
     }
     this._shadow(ctx, s.x, s.y + (nest ? 16 : 22), s.radius * (nest ? 0.95 : 1.08), s.radius * (nest ? 0.4 : 0.46));
     if (s.alive) {
-      this._sprite(ctx, img, s.x, s.y, size);
+      const clipDrawn = kind === 'spire' && this._drawObjectClip(ctx, 'spire', s.x, s.y, size, 'idle', 1, 0, s.x * 0.011);
+      if (!clipDrawn) this._sprite(ctx, img, s.x, s.y, size);
       if (s.hitFlash > 0) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.75, s.hitFlash * 5);
-        this._sprite(ctx, img, s.x, s.y, size); ctx.restore();
+        if (!(kind === 'spire' && this._drawObjectClip(ctx, 'spire', s.x, s.y, size, 'idle', 1, 0, s.x * 0.011))) this._sprite(ctx, img, s.x, s.y, size);
+        ctx.restore();
       }
       ctx.save();
       ctx.globalAlpha = 0.45 + pulse * 0.25;
@@ -830,7 +855,7 @@ export class Renderer {
   _drawSupplyPod(ctx, pod) {
     this._shadow(ctx, pod.x, pod.y + 18, 24, 10);
     const img = this.assets.supplyPod;
-    this._sprite(ctx, img, pod.x, pod.y, 64);
+    if (!this._drawObjectClip(ctx, 'supplyPod', pod.x, pod.y, 64, 'idle', 1, 0, pod.x * 0.017)) this._sprite(ctx, img, pod.x, pod.y, 64);
     ctx.save();
     ctx.fillStyle = 'rgba(255,189,89,0.85)';
     ctx.fillRect(pod.x - 2, pod.y - 39 - Math.abs(Math.sin(pod.age * 2.8)) * 2, 4, 4);
@@ -847,7 +872,7 @@ export class Renderer {
       ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
       ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius, 0, TAU); ctx.stroke();
       ctx.setLineDash([]);
-      this._sprite(ctx, this.assets.poiSurvey || this.assets.supplyPod, poi.x, poi.y, 62, 0.96);
+      if (!this._drawObjectClip(ctx, 'poiSurvey', poi.x, poi.y, 62, 'idle', 0.96, 0, poi.x * 0.013)) this._sprite(ctx, this.assets.poiSurvey || this.assets.supplyPod, poi.x, poi.y, 62, 0.96);
       if (poi.progress > 0) {
         ctx.strokeStyle = '#b8ff59'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius + 7, -Math.PI / 2, -Math.PI / 2 + TAU * poi.progress); ctx.stroke();
@@ -863,7 +888,7 @@ export class Renderer {
       glow.addColorStop(0, 'rgba(184,255,89,0.25)'); glow.addColorStop(1, 'rgba(184,255,89,0)');
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(poi.x, poi.y, 38, 0, TAU); ctx.fill();
       ctx.restore();
-      this._sprite(ctx, this.assets.poiCache || this.assets.supplyPod, poi.x, poi.y, 60, 0.96);
+      if (!this._drawObjectClip(ctx, 'poiCache', poi.x, poi.y, 60, 'idle', 0.96, 0, poi.x * 0.013)) this._sprite(ctx, this.assets.poiCache || this.assets.supplyPod, poi.x, poi.y, 60, 0.96);
       ctx.save();
       ctx.font = '700 9px "Cascadia Mono", Consolas, monospace'; ctx.textAlign = 'center';
       ctx.fillStyle = '#d7ffad'; ctx.fillText(tr('FIELD CACHE'), poi.x, poi.y - 40);
@@ -876,10 +901,11 @@ export class Renderer {
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(poi.x, poi.y, poi.radius + 24, 0, TAU); ctx.fill();
       ctx.restore();
       this._shadow(ctx, poi.x, poi.y + 13, poi.radius * 0.9, poi.radius * 0.4);
-      this._sprite(ctx, this.assets.poiClutch || this.assets.sporePod, poi.x, poi.y, 64);
+      if (!this._drawObjectClip(ctx, 'poiClutch', poi.x, poi.y, 64, 'idle', 1, 0, poi.x * 0.013)) this._sprite(ctx, this.assets.poiClutch || this.assets.sporePod, poi.x, poi.y, 64);
       if (poi.hitFlash > 0) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.75, poi.hitFlash * 5);
-        this._sprite(ctx, this.assets.poiClutch || this.assets.sporePod, poi.x, poi.y, 64); ctx.restore();
+        if (!this._drawObjectClip(ctx, 'poiClutch', poi.x, poi.y, 64, 'idle', 1, 0, poi.x * 0.013)) this._sprite(ctx, this.assets.poiClutch || this.assets.sporePod, poi.x, poi.y, 64);
+        ctx.restore();
       }
       this._bar(ctx, poi.x, poi.y - 47, 56, 5, Math.max(0, poi.hp / poi.maxHp), '#b8ff59');
       ctx.save();
@@ -896,7 +922,9 @@ export class Renderer {
       if (!def) continue;
       ctx.save();
       const artKey = { geyser: 'hazardGeyser', cryo: 'hazardCryo', spores: 'hazardSpores' }[h.kind];
-      if (artKey && this.assets[artKey]) this._sprite(ctx, this.assets[artKey], h.x, h.y, h.radius * 1.7, h.active ? 1 : 0.72);
+      if (artKey) {
+        if (!this._drawObjectClip(ctx, artKey, h.x, h.y, h.radius * 1.7, 'idle', h.active ? 1 : 0.72, 0, h.x * 0.013) && this.assets[artKey]) this._sprite(ctx, this.assets[artKey], h.x, h.y, h.radius * 1.7, h.active ? 1 : 0.72);
+      }
       ctx.beginPath(); ctx.arc(h.x, h.y, h.radius, 0, TAU); ctx.fillStyle = def.color;
       ctx.globalAlpha = h.active ? 0.22 : h.warning ? 0.09 : 0.035; ctx.fill();
       ctx.globalAlpha = h.active ? 0.9 : h.warning ? 0.65 : 0.28;
@@ -927,7 +955,8 @@ export class Renderer {
     ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(t.x, t.y, 28 + pulse * 2, 0, TAU); ctx.stroke();
     ctx.restore();
-    this._sprite(ctx, this.assets.sentinel, t.x, t.y, 80, 1, t.angle);
+    const firing = t.attackAnimTimer > 0;
+    if (!this._drawObjectClip(ctx, 'sentinel', t.x, t.y, 80, firing ? 'attack' : 'idle', 1, t.angle, 0, firing ? this.game.time - (t.attackAnimStart || 0) : 0)) this._sprite(ctx, this.assets.sentinel, t.x, t.y, 80, 1, t.angle);
     if (t.muzzle > 0) {
       const mx = t.x + Math.cos(t.angle) * 34, my = t.y + Math.sin(t.angle) * 34;
       ctx.save();
@@ -1099,7 +1128,7 @@ export class Renderer {
       ctx.fillStyle = fl; ctx.beginPath(); ctx.moveTo(x + dx - 8, y + 18); ctx.lineTo(x + dx + 8, y + 18); ctx.lineTo(x + dx + 13, y + 50 + Math.sin(t * 18 + dx) * 3); ctx.lineTo(x + dx - 13, y + 50 + Math.sin(t * 18 + dx) * 3); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
-    this._sprite(ctx, this.assets.dropship, x, y, 152);
+    if (!this._drawObjectClip(ctx, 'dropship', x, y, 152, 'idle', 1)) this._sprite(ctx, this.assets.dropship, x, y, 152);
   }
 
   // ── FX ────────────────────────────────────────────────────────────────────

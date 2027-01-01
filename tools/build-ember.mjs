@@ -302,6 +302,24 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Interactive-object / ambient animation clip atlases.
+  const objectAnimMetaFile = path.join(ROOT, 'assets', 'pixellab', 'object-animations', 'manifest.json');
+  if (fs.existsSync(objectAnimMetaFile)) {
+    const objectAnimMeta = JSON.parse(fs.readFileSync(objectAnimMetaFile, 'utf8'));
+    for (const objectMeta of Object.values(objectAnimMeta.objects ?? {})) {
+      const rel = objectMeta.image;
+      if (!rel || !/\.(png|gif)$/i.test(rel)) continue;
+      const name = uploadName(rel);
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

@@ -11,6 +11,7 @@ import { EXPANSION_ART } from './expansion-assets.js';
 import { CAMPAIGN_ART } from './campaign-assets.js';
 import { MAP_ART } from './map-assets.js';
 import { MAP_DETAIL_ART } from './map-detail-assets.js';
+import { OBJECT_ANIMATION_ART } from './object-animation-assets.js';
 import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
 import {
   CAMPAIGN, CAMPAIGN_ENDING, LORE_ENTRIES, getCampaignMission,
@@ -74,6 +75,7 @@ const ART = {
   ...CAMPAIGN_ART,
   ...MAP_ART,
   ...MAP_DETAIL_ART,
+  ...OBJECT_ANIMATION_ART,
 };
 
 const audio = new AudioEngine();
