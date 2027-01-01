@@ -12,7 +12,7 @@ campaign bible in [`CAMPAIGN_STORYLINES.md`](CAMPAIGN_STORYLINES.md).
 All runtime pixel sprites, animations, VFX frames, icons, biome swatches,
 props and hazard art were generated with **PixelLab** and integrated from
 recorded manifests. Prompt, seed, dimensions, hashes and budget records live
-under [`assets/pixellab/`](../assets/pixellab/). Ten recorded art passes total **132.56682 generations**; remaining balance at the last recorded pass is **1004.654069337044**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/).
+under [`assets/pixellab/`](../assets/pixellab/). Eleven recorded art passes total **167.56682 generations**; remaining balance at the last recorded pass is **969.65406933704**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/). The mission-map art pass adds four terrain tiles, road/lava/bridge route tiles and thirteen top-down building sprites (35 generations including one transparent-size regeneration batch), documented in [`assets/pixellab/maps/`](../assets/pixellab/maps/).
 
 ## Research and attribution
 

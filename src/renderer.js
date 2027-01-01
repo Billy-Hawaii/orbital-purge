@@ -104,14 +104,20 @@ export class Renderer {
     base.addColorStop(1, '#101923');
     x.fillStyle = base;
     x.fillRect(0, 0, W, H);
+    const baseArt = { 'bleeding-seam': 'mapTerrainSeam', bellworks: 'mapTerrainFoundry', 'caldera-cistern': 'mapTerrainCaldera', 'crown-rootworks': 'mapTerrainRoot' }[layout];
+    const baseTile = this.assets[baseArt];
+    if (baseTile) {
+      const basePattern = x.createPattern(baseTile, 'repeat');
+      if (basePattern) { x.save(); x.globalAlpha = 0.92; x.fillStyle = basePattern; x.fillRect(0, 0, W, H); x.restore(); }
+    }
     const patches = ['rgba(70,49,85,0.16)', 'rgba(45,69,76,0.16)', 'rgba(77,58,52,0.12)', 'rgba(24,54,45,0.15)', 'rgba(5,10,18,0.2)'];
-    for (let i = 0; i < 460; i++) {
+    for (let i = 0; i < (baseTile ? 140 : 460); i++) {
       x.beginPath();
       x.ellipse(rnd() * W, rnd() * H, 40 + rnd() * 250, 20 + rnd() * 150, rnd() * TAU, 0, TAU);
       x.fillStyle = patches[Math.floor(rnd() * patches.length)];
       x.fill();
     }
-    for (let i = 0; i < 12500; i++) {
+    for (let i = 0; i < (baseTile ? 3600 : 12500); i++) {
       const px = rnd() * W, py = rnd() * H;
       x.fillStyle = rnd() > 0.52 ? 'rgba(217,168,137,0.055)' : 'rgba(3,7,14,0.18)';
       x.fillRect(px, py, 1 + rnd() * 2, 1 + rnd() * 2);
@@ -132,34 +138,45 @@ export class Renderer {
     }
     const terrain = world.terrain || [];
     const order = { highGround: 0, road: 1, channel: 2, bridge: 3 };
+    const paintTile = (img, z) => {
+      if (!img) return false;
+      const pattern = x.createPattern(img, 'repeat');
+      if (!pattern) return false;
+      x.save(); x.beginPath(); x.rect(z.x, z.y, z.w, z.h); x.clip();
+      x.fillStyle = pattern; x.fillRect(z.x, z.y, z.w, z.h); x.restore();
+      return true;
+    };
+    const roadTile = this.assets.mapRouteRoad, lavaTile = this.assets.mapTerrainLava, bridgeTile = this.assets.mapRouteBridge;
     for (const z of terrain.slice().sort((a, b) => (order[a.kind] ?? 0) - (order[b.kind] ?? 0))) {
       if (z.kind === 'highGround') {
-        x.fillStyle = 'rgba(255,221,170,0.055)'; x.fillRect(z.x, z.y, z.w, z.h);
-        x.strokeStyle = 'rgba(255,181,100,0.28)'; x.lineWidth = 3; x.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
-        for (let xx = z.x + 18; xx < z.x + z.w; xx += 38) { x.fillStyle = 'rgba(255,190,120,0.055)'; x.fillRect(xx, z.y + 5, 2, z.h - 10); }
+        if (baseTile) { x.save(); x.globalAlpha = 0.46; x.fillStyle = x.createPattern(baseTile, 'repeat'); x.fillRect(z.x, z.y, z.w, z.h); x.restore(); }
+        x.fillStyle = 'rgba(255,221,170,0.08)'; x.fillRect(z.x, z.y, z.w, z.h);
+        x.strokeStyle = 'rgba(20,13,16,0.75)'; x.lineWidth = 7; x.strokeRect(z.x, z.y, z.w, z.h);
+        x.strokeStyle = 'rgba(255,204,144,0.42)'; x.lineWidth = 3; x.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
+        x.strokeStyle = 'rgba(255,186,120,0.18)'; x.lineWidth = 2; x.setLineDash([22, 12]);
+        const inset = 18; const len = 22;
+        for (const [cx, cy, sx, sy] of [[z.x + inset, z.y + inset, 1, 1], [z.x + z.w - inset, z.y + inset, -1, 1], [z.x + inset, z.y + z.h - inset, 1, -1], [z.x + z.w - inset, z.y + z.h - inset, -1, -1]]) { x.beginPath(); x.moveTo(cx + sx * len, cy); x.lineTo(cx, cy); x.lineTo(cx, cy + sy * len); x.stroke(); }
+        x.setLineDash([]);
       } else if (z.kind === 'road') {
-        x.fillStyle = 'rgba(230,195,140,0.075)'; x.fillRect(z.x, z.y, z.w, z.h);
-        x.strokeStyle = 'rgba(255,190,120,0.22)'; x.lineWidth = 2; x.setLineDash([9, 14]); x.strokeRect(z.x + 5, z.y + 5, z.w - 10, z.h - 10); x.setLineDash([]);
+        if (!paintTile(roadTile, z)) { x.fillStyle = 'rgba(230,195,140,0.075)'; x.fillRect(z.x, z.y, z.w, z.h); }
+        x.strokeStyle = 'rgba(18,13,16,0.7)'; x.lineWidth = 7; x.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
+        x.strokeStyle = 'rgba(255,192,125,0.5)'; x.lineWidth = 2; x.setLineDash([11, 13]); x.strokeRect(z.x + 7, z.y + 7, z.w - 14, z.h - 14); x.setLineDash([]);
       } else if (z.kind === 'channel') {
-        const hot = world.biomeId === 'volcanic';
-        x.fillStyle = hot ? 'rgba(20,14,17,0.9)' : 'rgba(8,20,28,0.82)';
-        x.fillRect(z.x, z.y, z.w, z.h);
-        x.strokeStyle = hot ? 'rgba(255,107,57,0.56)' : 'rgba(103,205,220,0.44)';
-        x.lineWidth = 8; x.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
-        x.strokeStyle = hot ? 'rgba(255,190,90,0.22)' : 'rgba(185,255,240,0.22)';
-        x.lineWidth = 2;
-        for (let yy = z.y + 28; yy < z.y + z.h; yy += 48) {
-          x.beginPath();
-          for (let xx = z.x + 12; xx <= z.x + z.w - 12; xx += 18) x.lineTo(xx, yy + Math.sin(xx * 0.06 + yy * 0.04) * 8);
-          x.stroke();
-        }
+        if (!paintTile(lavaTile, z)) { x.fillStyle = 'rgba(20,14,17,0.9)'; x.fillRect(z.x, z.y, z.w, z.h); }
+        x.strokeStyle = 'rgba(17,10,13,0.85)'; x.lineWidth = 14; x.strokeRect(z.x + 5, z.y + 5, z.w - 10, z.h - 10);
+        x.strokeStyle = 'rgba(255,139,67,0.75)'; x.lineWidth = 4; x.strokeRect(z.x + 11, z.y + 11, z.w - 22, z.h - 22);
+        x.strokeStyle = 'rgba(255,220,145,0.25)'; x.lineWidth = 2; x.setLineDash([15, 16]);
+        x.strokeRect(z.x + 17, z.y + 17, z.w - 34, z.h - 34); x.setLineDash([]);
       } else if (z.kind === 'bridge') {
-        x.fillStyle = 'rgba(164,131,91,0.9)'; x.fillRect(z.x, z.y, z.w, z.h);
-        x.strokeStyle = 'rgba(255,220,160,0.56)'; x.lineWidth = 4; x.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
-        x.strokeStyle = 'rgba(52,35,28,0.42)'; x.lineWidth = 2;
-        const horizontal = z.w >= z.h;
-        if (horizontal) for (let xx = z.x + 24; xx < z.x + z.w; xx += 28) { x.beginPath(); x.moveTo(xx, z.y + 8); x.lineTo(xx, z.y + z.h - 8); x.stroke(); }
-        else for (let yy = z.y + 24; yy < z.y + z.h; yy += 28) { x.beginPath(); x.moveTo(z.x + 8, yy); x.lineTo(z.x + z.w - 8, yy); x.stroke(); }
+        x.save(); x.beginPath(); x.rect(z.x, z.y, z.w, z.h); x.clip();
+        if (bridgeTile) {
+          x.translate(z.x + z.w / 2, z.y + z.h / 2);
+          if (z.h > z.w * 1.15) { x.rotate(Math.PI / 2); x.drawImage(bridgeTile, -z.h / 2, -z.w / 2, z.h, z.w); }
+          else x.drawImage(bridgeTile, -z.w / 2, -z.h / 2, z.w, z.h);
+        } else { x.fillStyle = 'rgba(164,131,91,0.9)'; x.fillRect(z.x, z.y, z.w, z.h); }
+        x.restore();
+        x.strokeStyle = 'rgba(22,16,16,0.86)'; x.lineWidth = 7; x.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
+        x.strokeStyle = 'rgba(255,219,160,0.72)'; x.lineWidth = 2; x.strokeRect(z.x + 6, z.y + 6, z.w - 12, z.h - 12);
       }
     }
     // Glowing spawn pools near objectives.
@@ -441,6 +458,13 @@ export class Renderer {
   _drawStructures(ctx) {
     const structures = this.game.world.structures || [];
     if (!structures.length) return;
+    const spriteByType = {
+      mineworks: 'mapStructureMineworks', 'pump-house': 'mapStructurePump', bunker: 'mapStructureBunker',
+      'foundry-hall': 'mapStructureFoundryHall', 'boiler-house': 'mapStructureBoiler', annex: 'mapStructureAnnex',
+      gatehouse: 'mapStructureGatehouse', 'cargo-cover': 'mapStructureCargoCover',
+      'crown-core': 'mapStructureCrownCore', 'root-bastion': 'mapStructureRootBastion', 'root-wall': 'mapStructureRootWall',
+      cistern: 'mapStructureCistern', 'survey-post': 'mapStructureSurvey',
+    };
     const styleFor = (type) => {
       if (type === 'foundry-hall' || type === 'boiler-house' || type === 'annex' || type === 'gatehouse') return { body: '#312a2d', edge: '#c5885a', light: 'rgba(255,159,85,0.78)', pattern: 'foundry' };
       if (type === 'cargo-cover') return { body: '#40372d', edge: '#d2a262', light: 'rgba(255,201,115,0.72)', pattern: 'cargo' };
@@ -452,6 +476,20 @@ export class Renderer {
     };
     for (const s of structures) {
       const st = styleFor(s.type);
+      const sprite = this.assets[spriteByType[s.type]];
+      if (sprite) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(s.x + 6, s.y + 9, s.w, s.h);
+        if (s.type === 'root-wall' && s.h > s.w * 1.15) {
+          ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
+          ctx.rotate(Math.PI / 2);
+          ctx.drawImage(sprite, -s.h / 2, -s.w / 2, s.h, s.w);
+        } else {
+          ctx.drawImage(sprite, s.x, s.y, s.w, s.h);
+        }
+        ctx.restore();
+        continue;
+      }
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.fillRect(s.x + 7, s.y + 10, s.w, s.h);
       ctx.fillStyle = st.body; ctx.fillRect(s.x, s.y, s.w, s.h);

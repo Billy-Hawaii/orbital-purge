@@ -1,0 +1,537 @@
+{
+  "name": "ORBITAL PURGE mission map art pass",
+  "startedAt": "2027-01-01T16:38:00.748Z",
+  "spec": "orbital-purge/tools/pixellab-maps.mjs",
+  "balance": {
+    "previousBalance": null,
+    "startingGenerations": 1004.654069337044,
+    "lastSeenGenerations": 969.65406933704,
+    "spent": 35,
+    "checkedAt": "2027-01-01T16:42:35.403Z"
+  },
+  "assets": {
+    "terrain-seam": {
+      "title": "Bleeding Seam mining-canyon terrain tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/terrain-seam.png",
+      "files": [
+        {
+          "file": "maps/terrain-seam.png",
+          "bytes": 16334,
+          "sha256": "a9384821e6c9cf88bbb339ea49bfcbfd31d18afe4dad84411e9122b97253f19b",
+          "width": 128,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:38:15.008Z",
+      "seed": 98101,
+      "prompt": "Top-down seamless pixel-art terrain tile for a dark mining canyon: charcoal basalt gravel, broad slate flagstones, fine cracks, thin rust-orange mineral seams, pale ash dust, small riveted metal grates. Muted violet and teal shadows, readable on a large battlefield. No walls, no props, no text, no characters."
+    },
+    "terrain-foundry": {
+      "title": "Bellworks foundry-yard terrain tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/terrain-foundry.png",
+      "files": [
+        {
+          "file": "maps/terrain-foundry.png",
+          "bytes": 18178,
+          "sha256": "4fec43e36e794134fc6b3675a1093cd817a1f4392dd4668c82af9c598811b99d",
+          "width": 128,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:38:22.560Z",
+      "seed": 98102,
+      "prompt": "Top-down seamless pixel-art terrain tile for a dark foundry courtyard: heavy riveted iron floor plates, dark bronze steel, oil stains, worn amber hazard stripes, bolt heads, subtle orange heat glow in the seams. Rich but not noisy; no buildings, no text, no characters."
+    },
+    "terrain-caldera": {
+      "title": "Caldera Cistern bank terrain tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/terrain-caldera.png",
+      "files": [
+        {
+          "file": "maps/terrain-caldera.png",
+          "bytes": 16984,
+          "sha256": "d51119934351c22e8cbbc49c4fea40e379e4c6a35c8145bca6f3f6a176270a7f",
+          "width": 128,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:38:29.921Z",
+      "seed": 98103,
+      "prompt": "Top-down seamless pixel-art terrain tile for a volcanic caldera bank: scorched dark basalt, ash drifts, thin glowing orange ember cracks, charred crust, sparse pale sulfur dust. No river, no props, no text, no characters."
+    },
+    "terrain-root": {
+      "title": "Crown Rootworks infested stone terrain tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/terrain-root.png",
+      "files": [
+        {
+          "file": "maps/terrain-root.png",
+          "bytes": 19025,
+          "sha256": "3f59212f1facd534c92ddb38f7cdf68c3e550d84ec7b59e615615848a354bc0c",
+          "width": 128,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:38:36.608Z",
+      "seed": 98104,
+      "prompt": "Top-down seamless pixel-art terrain tile for a brood-infested highland fortress: dark violet-black compacted stone with woven crimson-purple root fibers, pale lichen veins, cracked tiles, subtle warm rim light. Menacing and readable; no objects, no text, no characters."
+    },
+    "route-road": {
+      "title": "Worn industrial service-road route tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/route-road.png",
+      "files": [
+        {
+          "file": "maps/route-road.png",
+          "bytes": 20517,
+          "sha256": "7b47dfcecbf35c1ce9875ee46122074dcf1702a91af70c7e8f5447fec695b764",
+          "width": 128,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:38:44.248Z",
+      "seed": 98105,
+      "prompt": "Top-down seamless pixel-art terrain tile of a worn industrial service road: dark grated steel plates and cracked paving, faded amber hazard chevrons, bolts, dust and rust, subtle worn lane stripes. No vehicles, no text, no characters."
+    },
+    "terrain-lava": {
+      "title": "Caldera lava channel terrain tile",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/terrain-lava.png",
+      "files": [
+        {
+          "file": "maps/terrain-lava.png",
+          "bytes": 15491,
+          "sha256": "728d0c9d9f6c75969fb3129620cff4372a514111aa675f6af93857ea09a1beb4",
+          "width": 128,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:38:51.745Z",
+      "seed": 98106,
+      "prompt": "Top-down seamless pixel-art lava-flow terrain tile: molten red-orange lava with yellow hot veins, thick black basalt crust islands, glowing cracks and small bright embers, flowing diagonally. No banks, no props, no text, no characters."
+    },
+    "route-bridge": {
+      "title": "Top-down iron and timber bridge deck",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/route-bridge.png",
+      "files": [
+        {
+          "file": "maps/route-bridge.png",
+          "bytes": 17607,
+          "sha256": "0055b2eb010df0d353d417dda7afca6e9f19f24ab63ad35c5fbc5ce4ef90006c",
+          "width": 256,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:39:02.051Z",
+      "seed": 98107,
+      "prompt": "Top-down pixel-art horizontal bridge deck filling the whole image: heavy riveted iron rails and dark timber planks, steel cross-braces, bolts, a hazard-orange centre stripe, scuffed worn deck. Orthographic high top-down view, no water, no landscape, no text, no characters."
+    },
+    "structure-mineworks": {
+      "title": "Top-down mining gantry / crusher building",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-mineworks.png",
+      "files": [
+        {
+          "file": "maps/structure-mineworks.png",
+          "bytes": 17419,
+          "sha256": "e44704b1a785d3a0304d3bf6f6e96df5cecc1728419f0466434091cca6d4cc20",
+          "width": 256,
+          "height": 160
+        }
+      ],
+      "usageGenerations": 2,
+      "generatedAt": "2027-01-01T16:39:10.589Z",
+      "seed": 98111,
+      "prompt": "Top-down pixel-art mining gantry and crusher shed: rusty corrugated dark-steel roof, heavy horizontal conveyor, chunky pipes, small derrick tower, orange hazard markings, bolts, grime and a faint cyan lamp. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-pump": {
+      "title": "Top-down pump / valve station",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-pump.png",
+      "files": [
+        {
+          "file": "maps/structure-pump.png",
+          "bytes": 16704,
+          "sha256": "d6c809973ca99eba010f9e73a3ec6b4c962203e16c14ae5e59f3f7a1cf213330",
+          "width": 256,
+          "height": 160
+        }
+      ],
+      "usageGenerations": 2,
+      "generatedAt": "2027-01-01T16:39:22.078Z",
+      "seed": 98112,
+      "prompt": "Top-down pixel-art pump station: two round metal storage tanks, thick copper pipes, valve wheels, cyan gauge lights, rusted steel housing, hazard-orange trim. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-bunker": {
+      "title": "Top-down mining bunker",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-bunker.png",
+      "files": [
+        {
+          "file": "maps/structure-bunker.png",
+          "bytes": 12158,
+          "sha256": "2c5ab42a53e1ab5e789f275429f34af59a41b3d5ecd6ac0650cec1f97f92bf9e",
+          "width": 192,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:39:33.011Z",
+      "seed": 98113,
+      "prompt": "Top-down pixel-art low mining bunker: thick riveted dark steel roof, concrete rim, narrow vent slits, dusty rust patches, amber warning lights and small pipes. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-foundry-hall": {
+      "title": "Top-down large foundry hall",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-foundry-hall.png",
+      "files": [
+        {
+          "file": "maps/structure-foundry-hall.png",
+          "bytes": 28391,
+          "sha256": "ffc8201dfdb918a1c8214a120925fb5fa83fb7f2a7f7fbcc1a00e474ea47d9b7",
+          "width": 256,
+          "height": 192
+        }
+      ],
+      "usageGenerations": 2,
+      "generatedAt": "2027-01-01T16:41:58.208Z",
+      "seed": 98114,
+      "prompt": "Top-down pixel-art large foundry hall: long dark iron roof with sawtooth ventilation ridges, giant furnace vents glowing orange at the edges, brick chimneys, riveted steel gutters, brass pipes and worn hazard stripes. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-boiler": {
+      "title": "Top-down wide boiler house",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-boiler.png",
+      "files": [
+        {
+          "file": "maps/structure-boiler.png",
+          "bytes": 18650,
+          "sha256": "4c6bcb4fb2c8364bc8e7c42af0ce2aa54fbb42c8c2807e5b01aad89839015402",
+          "width": 256,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:42:15.811Z",
+      "seed": 98115,
+      "prompt": "Top-down pixel-art wide boiler house: three massive rounded boiler tanks in a row, three short chimney stacks, thick orange pipes, glowing furnace grates, dark steel roof and rivets. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-annex": {
+      "title": "Top-down foundry annex / hangar",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-annex.png",
+      "files": [
+        {
+          "file": "maps/structure-annex.png",
+          "bytes": 27315,
+          "sha256": "fcb46058f51f6f18c62a72a42377f5537c772aecf69d3824ef98d39a5a3a62f5",
+          "width": 256,
+          "height": 172
+        }
+      ],
+      "usageGenerations": 2,
+      "generatedAt": "2027-01-01T16:42:24.782Z",
+      "seed": 98116,
+      "prompt": "Top-down pixel-art foundry annex and hangar: medium dark steel warehouse roof, rolled access door, slatted vents, rooftop pipes, rust and oil stains, warm orange lamps. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-gatehouse": {
+      "title": "Top-down foundry gatehouse",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-gatehouse.png",
+      "files": [
+        {
+          "file": "maps/structure-gatehouse.png",
+          "bytes": 24652,
+          "sha256": "0ff46250f73c7cc1605fa1cd3e66308f505cd5bca22312a13214b4b865c6b444",
+          "width": 320,
+          "height": 168
+        }
+      ],
+      "usageGenerations": 2,
+      "generatedAt": "2027-01-01T16:40:25.991Z",
+      "seed": 98117,
+      "prompt": "Top-down pixel-art foundry checkpoint gatehouse: twin rounded roof sections joined by a steel gantry, hazard-orange stripes, ventilation fans, a pair of guard lamps, thick bolts and pipes. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-cargo": {
+      "title": "Top-down cargo cover / crate stack",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-cargo.png",
+      "files": [
+        {
+          "file": "maps/structure-cargo.png",
+          "bytes": 4895,
+          "sha256": "20ce6fcdf4d899b7f07da9a56e359f58f7d9c4757cca25ca57f0d2ab7f3b86dd",
+          "width": 96,
+          "height": 96
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:40:34.532Z",
+      "seed": 98118,
+      "prompt": "Top-down pixel-art cargo cover: stacked reinforced crates and a stretched dark tarp over steel frames, hazard-orange bands, metal corners, bolts and worn paint. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-crown-core": {
+      "title": "Top-down Brood Crown root temple core",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-crown-core.png",
+      "files": [
+        {
+          "file": "maps/structure-crown-core.png",
+          "bytes": 20810,
+          "sha256": "47b6d28d4aa59e409a3eef6fea1fc9c0c2fb80aff99473a0d9b8bd804d89134f",
+          "width": 192,
+          "height": 216
+        }
+      ],
+      "usageGenerations": 2,
+      "generatedAt": "2027-01-01T16:42:33.954Z",
+      "seed": 98119,
+      "prompt": "Top-down pixel-art colossal Brood Crown root temple core: twisted purple-black chitin arches forming a broken crown around a glowing lime-green heart, thick crimson roots, dark basalt plating, orange ember seams, small spore bulbs. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-root-bastion": {
+      "title": "Top-down Brood root bastion",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-root-bastion.png",
+      "files": [
+        {
+          "file": "maps/structure-root-bastion.png",
+          "bytes": 12890,
+          "sha256": "c64576279aabe3f927df101de15b63f48ebad3cd3111ba6c5d3b019c1767f6eb",
+          "width": 192,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:40:54.018Z",
+      "seed": 98120,
+      "prompt": "Top-down pixel-art Brood root bastion: thick armored purple-black chitin wall segment with twisted root ridges, glowing lime-green nodes, orange ember cracks and bony spikes. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-root-wall": {
+      "title": "Top-down modular Brood root rampart",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-root-wall.png",
+      "files": [
+        {
+          "file": "maps/structure-root-wall.png",
+          "bytes": 14852,
+          "sha256": "41c46e347275113e884723892c3fe9703cbeb3bb691dce63926bd3a0b039e146",
+          "width": 256,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:41:10.515Z",
+      "seed": 98121,
+      "prompt": "Top-down pixel-art modular Brood root rampart segment: interwoven dark purple-black roots and chitin ribs forming a thick wall, small lime-green glowing nodes, orange ember seams and bone spurs. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-cistern": {
+      "title": "Top-down caldera cistern / condenser facility",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-cistern.png",
+      "files": [
+        {
+          "file": "maps/structure-cistern.png",
+          "bytes": 25411,
+          "sha256": "729b23349e14912d73640c2feeb1845c68c0b5327dc42e5d7f0854606231f72c",
+          "width": 256,
+          "height": 160
+        }
+      ],
+      "usageGenerations": 2,
+      "generatedAt": "2027-01-01T16:41:20.857Z",
+      "seed": 98122,
+      "prompt": "Top-down pixel-art volcanic cistern facility: dark teal industrial condensation tank, heavy pipes, rusted vents glowing orange, metal catwalk grates, valves, small cyan lamp. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    },
+    "structure-survey": {
+      "title": "Top-down survey outpost platform",
+      "kind": "pixen",
+      "status": "completed",
+      "output": "maps/structure-survey.png",
+      "files": [
+        {
+          "file": "maps/structure-survey.png",
+          "bytes": 9852,
+          "sha256": "a9bbed5c7cccb09538b4720a040a261f931df6e12ec832e0239d61c54bbeb564",
+          "width": 224,
+          "height": 128
+        }
+      ],
+      "usageGenerations": 1,
+      "generatedAt": "2027-01-01T16:41:33.435Z",
+      "seed": 98123,
+      "prompt": "Top-down pixel-art survey outpost platform: small dark metal relay shack and antenna mast, taut cables, a few equipment crates, cyan beacon light and orange hazard trim. Chunky bold silhouette, thick dark outline, transparent background, no text, no people."
+    }
+  },
+  "files": [
+    {
+      "file": "maps/terrain-seam.png",
+      "bytes": 16334,
+      "sha256": "a9384821e6c9cf88bbb339ea49bfcbfd31d18afe4dad84411e9122b97253f19b",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "maps/terrain-foundry.png",
+      "bytes": 18178,
+      "sha256": "4fec43e36e794134fc6b3675a1093cd817a1f4392dd4668c82af9c598811b99d",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "maps/terrain-caldera.png",
+      "bytes": 16984,
+      "sha256": "d51119934351c22e8cbbc49c4fea40e379e4c6a35c8145bca6f3f6a176270a7f",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "maps/terrain-root.png",
+      "bytes": 19025,
+      "sha256": "3f59212f1facd534c92ddb38f7cdf68c3e550d84ec7b59e615615848a354bc0c",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "maps/route-road.png",
+      "bytes": 20517,
+      "sha256": "7b47dfcecbf35c1ce9875ee46122074dcf1702a91af70c7e8f5447fec695b764",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "maps/terrain-lava.png",
+      "bytes": 15491,
+      "sha256": "728d0c9d9f6c75969fb3129620cff4372a514111aa675f6af93857ea09a1beb4",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "maps/route-bridge.png",
+      "bytes": 17607,
+      "sha256": "0055b2eb010df0d353d417dda7afca6e9f19f24ab63ad35c5fbc5ce4ef90006c",
+      "width": 256,
+      "height": 96
+    },
+    {
+      "file": "maps/structure-mineworks.png",
+      "bytes": 17419,
+      "sha256": "e44704b1a785d3a0304d3bf6f6e96df5cecc1728419f0466434091cca6d4cc20",
+      "width": 256,
+      "height": 160
+    },
+    {
+      "file": "maps/structure-pump.png",
+      "bytes": 16704,
+      "sha256": "d6c809973ca99eba010f9e73a3ec6b4c962203e16c14ae5e59f3f7a1cf213330",
+      "width": 256,
+      "height": 160
+    },
+    {
+      "file": "maps/structure-bunker.png",
+      "bytes": 12158,
+      "sha256": "2c5ab42a53e1ab5e789f275429f34af59a41b3d5ecd6ac0650cec1f97f92bf9e",
+      "width": 192,
+      "height": 128
+    },
+    {
+      "file": "maps/structure-foundry-hall.png",
+      "bytes": 28391,
+      "sha256": "ffc8201dfdb918a1c8214a120925fb5fa83fb7f2a7f7fbcc1a00e474ea47d9b7",
+      "width": 256,
+      "height": 192
+    },
+    {
+      "file": "maps/structure-boiler.png",
+      "bytes": 18650,
+      "sha256": "4c6bcb4fb2c8364bc8e7c42af0ce2aa54fbb42c8c2807e5b01aad89839015402",
+      "width": 256,
+      "height": 128
+    },
+    {
+      "file": "maps/structure-annex.png",
+      "bytes": 27315,
+      "sha256": "fcb46058f51f6f18c62a72a42377f5537c772aecf69d3824ef98d39a5a3a62f5",
+      "width": 256,
+      "height": 172
+    },
+    {
+      "file": "maps/structure-gatehouse.png",
+      "bytes": 24652,
+      "sha256": "0ff46250f73c7cc1605fa1cd3e66308f505cd5bca22312a13214b4b865c6b444",
+      "width": 320,
+      "height": 168
+    },
+    {
+      "file": "maps/structure-cargo.png",
+      "bytes": 4895,
+      "sha256": "20ce6fcdf4d899b7f07da9a56e359f58f7d9c4757cca25ca57f0d2ab7f3b86dd",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "maps/structure-crown-core.png",
+      "bytes": 20810,
+      "sha256": "47b6d28d4aa59e409a3eef6fea1fc9c0c2fb80aff99473a0d9b8bd804d89134f",
+      "width": 192,
+      "height": 216
+    },
+    {
+      "file": "maps/structure-root-bastion.png",
+      "bytes": 12890,
+      "sha256": "c64576279aabe3f927df101de15b63f48ebad3cd3111ba6c5d3b019c1767f6eb",
+      "width": 192,
+      "height": 128
+    },
+    {
+      "file": "maps/structure-root-wall.png",
+      "bytes": 14852,
+      "sha256": "41c46e347275113e884723892c3fe9703cbeb3bb691dce63926bd3a0b039e146",
+      "width": 256,
+      "height": 128
+    },
+    {
+      "file": "maps/structure-cistern.png",
+      "bytes": 25411,
+      "sha256": "729b23349e14912d73640c2feeb1845c68c0b5327dc42e5d7f0854606231f72c",
+      "width": 256,
+      "height": 160
+    },
+    {
+      "file": "maps/structure-survey.png",
+      "bytes": 9852,
+      "sha256": "a9bbed5c7cccb09538b4720a040a261f931df6e12ec832e0239d61c54bbeb564",
+      "width": 224,
+      "height": 128
+    }
+  ],
+  "updatedAt": "2027-01-01T16:42:35.403Z"
+}

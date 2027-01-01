@@ -9,6 +9,7 @@ import { SUPPORT_ART } from './support-assets.js';
 import { ENEMY_ART } from './enemy-assets.js';
 import { EXPANSION_ART } from './expansion-assets.js';
 import { CAMPAIGN_ART } from './campaign-assets.js';
+import { MAP_ART } from './map-assets.js';
 import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
 import {
   CAMPAIGN, CAMPAIGN_ENDING, LORE_ENTRIES, getCampaignMission,
@@ -70,6 +71,7 @@ const ART = {
   bloodPool: CARNAGE_ART.bloodPool,
   ...EXPANSION_ART,
   ...CAMPAIGN_ART,
+  ...MAP_ART,
 };
 
 const audio = new AudioEngine();

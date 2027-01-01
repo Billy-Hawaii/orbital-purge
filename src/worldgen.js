@@ -185,7 +185,7 @@ function buildCrownRootworks(rng, structures, terrain, placeStructure) {
   terrain.push({ kind: 'highGround', x: 620, y: 280, w: 2360, h: 1540, speedMult: 1.04 });
   terrain.push({ kind: 'channel', x: 520, y: 1850, w: 1260, h: 150, speedMult: 0.62 });
   terrain.push({ kind: 'channel', x: 2120, y: 1850, w: 1260, h: 150, speedMult: 0.62 });
-  terrain.push({ kind: 'bridge', x: 1680, y: 1825, w: 240, h: 200, speedMult: 1 });
+  terrain.push({ kind: 'bridge', x: 1710, y: 1750, w: 180, h: 340, speedMult: 1 });
   // Outer gate wall with a central breach.
   placeStructure(620, 1750, 800, 74, 'root-wall', { clearance: 94, gap: 0 });
   placeStructure(2140, 1750, 800, 74, 'root-wall', { clearance: 94, gap: 0 });
