@@ -320,6 +320,26 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Flat 2:1 isometric ground tile sets.
+  const isoFloorMetaFile = path.join(ROOT, 'assets', 'pixellab', 'iso', 'floor', 'manifest.json');
+  if (fs.existsSync(isoFloorMetaFile)) {
+    const isoFloorMeta = JSON.parse(fs.readFileSync(isoFloorMetaFile, 'utf8'));
+    for (const theme of Object.values(isoFloorMeta.themes ?? {})) {
+      for (const file of theme.files ?? []) {
+        const rel = file.file;
+        if (!rel || !/\.(png|gif)$/i.test(rel)) continue;
+        const name = uploadName(rel);
+        let up = existing.get(name);
+        if (!up) {
+          const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+          up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+          uploadedCount++;
+        }
+        urls[rel] = absoluteUrl(up.url);
+        assetIds.push(up.id);
+      }
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

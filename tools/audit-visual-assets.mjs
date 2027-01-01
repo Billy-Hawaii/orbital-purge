@@ -14,6 +14,7 @@ import { MAP_ART } from '../src/map-assets.js';
 import { MAP_DETAIL_ART, MAP_DETAIL } from '../src/map-detail-assets.js';
 import { ARMORY_ART } from '../src/armory-assets.js';
 import { OBJECT_ANIMATIONS, OBJECT_ANIMATION_ART } from '../src/object-animation-assets.js';
+import { ISO_FLOORS, ISO_FLOOR_ART } from '../src/iso-floor-assets.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PIX = path.join(ROOT, 'assets', 'pixellab');
@@ -57,7 +58,7 @@ const baseArt = {
   spire: 'art/hive-spire.png', dropPod: 'art/drop-pod.png', dropship: 'art/dropship.png',
   supplyPod: 'art/supply-pod.png', sample: 'art/sample.png', boulder: 'art/boulder.png', sporePod: 'art/spore-pod.png',
 };
-addArt(baseArt); addArt(SUPPORT_ART); addArt(ENEMY_ART); addArt({ bloodPool: CARNAGE_ART.bloodPool }); addArt(EXPANSION_ART); addArt(CAMPAIGN_ART); addArt(MAP_ART); addArt(MAP_DETAIL_ART); addArt(OBJECT_ANIMATION_ART);
+addArt(baseArt); addArt(SUPPORT_ART); addArt(ENEMY_ART); addArt({ bloodPool: CARNAGE_ART.bloodPool }); addArt(EXPANSION_ART); addArt(CAMPAIGN_ART); addArt(MAP_ART); addArt(MAP_DETAIL_ART); addArt(OBJECT_ANIMATION_ART); addArt(ISO_FLOOR_ART);
 
 const vfxFrameCounts = new Map();
 for (const def of Object.values(CARNAGE_VFX)) if (def?.image) vfxFrameCounts.set(def.image, def.meta?.frames?.length || 1);
@@ -195,6 +196,7 @@ const endpointMap = [
   ['enemies/shrieker + burrower (art/*.png static 96×96)', 'POST /animate-with-text-v3 on existing still → animate additional states; optionally /create-character-v3 + /characters/animations', 'Keep art/shrieker.png, art/burrower.png 96×96; add per-direction or single-direction atlas metadata in DIRECTIONAL_ASSETS if promoted to animation.'],
   ['combat/sentinel-turret.png (96×96), art/dropship.png (128×96), drop-pod/supply-pod/hive-spire', 'POST /create-1-direction-object for interactive objects; POST /objects/{id}/animations or /animate-with-text-v3; static fallback /create-image-pixen', 'Keep source dimensions; if using object endpoints preserve object ids/jobs in manifest.'],
   ['objects/<id>/clip-atlas.png + object-animations/frames', 'EXECUTED: POST /animate-with-text-v3 (12 jobs, 23 generations) from the refreshed static first frames', '11 single-direction object clips: spire 8, dropship 8, dropPod 6, supplyPod 6, sentinel idle8+attack4, poiSurvey/poiCache/poiClutch each6, hazardGeyser/hazardCryo/hazardSpores each6. Renderer uses idle loops for ambient objects/POIs/hazards/dropship/drop pods and switches Sentinel to its attack clip via turret attackAnimTimer.'],
+  ['iso/floor/<theme>/tile_0..3.png (16 runtime tiles)', 'EXECUTED: POST /create-tiles-pro quality=crisp, tile_type=isometric, tile_size=32, tile_view_angle=30, tile_view=low top-down, tile_depth_ratio=0, n_tiles=4 — 20 generations per theme', 'Four flat 2:1 diamond floor sets (32×32 canvas with 32×16 diamond art) for bleeding-seam slate, bellworks iron, caldera basalt, crown-rootworks infested stone. One earlier default-depth probe (raised blocks) cost 20 and was rejected/kept only as provenance. Renderer._buildIsoFloor tiles them in projected space for ?iso=1; old top-down map remains as a low-alpha feature overlay in this transition pass.'],
 ];
 for (const [a,b,c] of endpointMap) md.push(`| ${a} | ${b} | ${c} |`);
 md.push('');

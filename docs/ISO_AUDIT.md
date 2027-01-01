@@ -2,7 +2,7 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 2 — opt-in isometric renderer pilot behind `?iso=1`; the default game remains top-down.**
+> **Status: round 3 — opt-in isometric renderer pilot behind `?iso=1` now uses generated 2:1 isometric-native floor tiles; other art, actors and geometry still need isometric regeneration. Default game remains top-down.**
 > Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
 > Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
@@ -81,6 +81,15 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 - **Verification**: 47 unit tests pass; default top-down map E2E and main smoke E2E pass unchanged; `MAPS_E2E_QUERY=iso=1 node tests/e2e-maps.mjs` passes all four missions, checks the iso round-trip and writes new `captures/map-*-iso.png` screenshots. No API calls this round; balance remains 444.65406933704.
 
 **Remaining iso work:** generate 2:1 isometric tilesets/roads/buildings through `create-tiles-pro` (isometric) / `create-isometric-tile`; regenerate interactive/static assets with 3/4 iso prompts; author 8-direction iso actor banks; replace sheared top-down textures and fallback structure sprites; project minimap to iso; resize canvas headroom for vertical assets; validate ground-footprint hitboxes and occlusion across every map.
+
+## 4c. Round 3 — isometric-native ground tile pass
+
+- **Generated with PixelLab:** four flat 2:1 diamond floor sets through `POST /create-tiles-pro`, `quality: "crisp"`, `tile_type: "isometric"`, `tile_size: 32`, `tile_view: "low top-down"`, `tile_view_angle: 30`, `tile_depth_ratio: 0`, `n_tiles: 4`. Output tiles are 32×32 PNGs with a 32×16 diamond (bbox y=8..24), i.e. flat 2:1 isometric cells. Themes: `bleeding-seam` slate, `bellworks` riveted iron, `caldera-cistern` volcanic ash/basalt, `crown-rootworks` violet root-infested stone. Each set costs 20 generations (80 total). Raw data/runtime mapping: [`assets/pixellab/iso/floor/manifest.json`](../assets/pixellab/iso/floor/manifest.json), [`src/iso-floor-assets.js`](../src/iso-floor-assets.js), tiles under `assets/pixellab/iso/floor/<layout>/tile_0..3.png`, preview [`captures/iso-floor-tiles.png`](../captures/iso-floor-tiles.png).
+- **Rejected probe:** the first `create-tiles-pro` call omitted `tile_depth_ratio: 0`; it produced thick raised 32×32 blocks (diamond body plus sides, bbox 32×21) unsuitable for seamless floor coverage. It cost 20 generations and is recorded as `experiments.rejectedRaisedBlockProbe` rather than used.
+- **Renderer integration:** `Renderer._buildIsoFloor()` pre-renders a projected-space floor canvas of the world diamond bounds: every 32px world tile is placed at `worldToIso(center)`, drawn as a 64×64 copy of one of four diamond tiles chosen by a deterministic per-cell hash. The iso render pass draws this floor canvas before the ground affine transform, then retains the old top-down `this.map` at 34% opacity as a temporary feature overlay. Default top-down mode is untouched and all previous assets remain in place.
+- **Validation:** 48 unit tests (new iso floor metadata/dimensions test); default top-down E2E and map E2E pass unchanged; `MAPS_E2E_QUERY=iso=1` map E2E passes all four missions and refreshed `captures/map-*-iso.png`. Budget: 444.65406933704 → **344.65406933704** (100 generations: 80 used + 20 rejected probe).
+
+**Still not isometric-native:** cliff transitions/highGround terrain, roads, building kits/structures, props/decor, characters/enemies 8-direction banks, object/ambient clips, VFX, and the minimap. The old map's 34% feature overlay is only a bridge until those are regenerated/integrated.
 
 ## 5. Planned migration phases
 

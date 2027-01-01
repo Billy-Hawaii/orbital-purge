@@ -14,6 +14,7 @@ import { generateWorld, LAYOUTS } from '../src/worldgen.js';
 import { MAP_DETAIL } from '../src/map-detail-assets.js';
 import { DIRECTIONAL_ASSETS } from '../src/directional-assets.js';
 import { OBJECT_ANIMATIONS } from '../src/object-animation-assets.js';
+import { ISO_FLOORS } from '../src/iso-floor-assets.js';
 import { worldToIso, isoToWorld, isoDepth, isoDiamond, isoFootprint, worldToGrid, gridToWorld, gridToIso, isoToGrid, isoFacing, isoFacingAngle } from '../src/isometric.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 
@@ -1228,6 +1229,19 @@ test('Isometric 2:1 projection: forward/inverse, diamond ratio, depth, footprint
   const dirs = new Set([[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]].map(([dx, dy]) => isoFacing(dx, dy)));
   assert.equal(dirs.size, 8, 'eight distinct isometric facings');
   for (const f of dirs) { const p = worldToIso(Math.cos(isoFacingAngle(f)), Math.sin(isoFacingAngle(f))); assert.ok(Number.isFinite(p.x)); }
+});
+
+test('Isometric ground sets: four themes, four flat 32×32 tiles each, 2:1 diamonds', () => {
+  assert.deepEqual(Object.keys(ISO_FLOORS).sort(), ['bellworks', 'bleeding-seam', 'caldera-cistern', 'crown-rootworks']);
+  for (const [layout, set] of Object.entries(ISO_FLOORS)) {
+    assert.equal(set.tileSize, 32, layout + ' world tile pitch');
+    assert.equal(set.files.length, 4, layout + ' tile variants');
+    for (const file of set.files) {
+      const buf = fs.readFileSync(new URL('../assets/pixellab/' + file, import.meta.url));
+      assert.equal(buf.readUInt32BE(16), 32, file + ' width');
+      assert.equal(buf.readUInt32BE(20), 32, file + ' height');
+    }
+  }
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {

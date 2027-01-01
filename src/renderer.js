@@ -12,6 +12,7 @@ import { t as tr } from './i18n.js';
 import { MAP_DETAIL } from './map-detail-assets.js';
 import { OBJECT_ANIMATIONS } from './object-animation-assets.js';
 import { worldToIso, isoToWorld, isoDepth } from './isometric.js';
+import { ISO_FLOORS } from './iso-floor-assets.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -40,6 +41,7 @@ export class Renderer {
     this.camera = this.isoMode ? worldToIso(game.player.x, game.player.y - 40) : { x: game.player.x, y: game.player.y - 40 };
     this.mouse = { sx: 0, sy: 0, inside: false };
     this.map = this._buildMap();
+    this.isoFloor = this.isoMode ? this._buildIsoFloor() : null;
     this.resize();
     this._clampCamera();
   }
@@ -50,6 +52,7 @@ export class Renderer {
     this.worldH = game.world.height;
     this.lz = game.world.lz;
     this.map = this._buildMap();
+    this.isoFloor = this.isoMode ? this._buildIsoFloor() : null;
     this.camera = this.isoMode ? worldToIso(game.player.x, game.player.y - 40) : { x: game.player.x, y: game.player.y - 40 };
     this.mouse.inside = false;
     this._clampCamera();
@@ -109,6 +112,28 @@ export class Renderer {
       x: (wx - this.camera.x) * this.zoom + this.width / 2,
       y: (wy - this.camera.y) * this.zoom + this.height / 2,
     };
+  }
+
+  _buildIsoFloor() {
+    const floorSet = ISO_FLOORS?.[this.game.world.layoutId];
+    const imgs = floorSet?.files?.map((f) => this.assets[f]).filter(Boolean) || [];
+    if (!imgs.length) return null;
+    const b = this._isoBounds, W = b.maxX - b.minX, H = b.maxY - b.minY;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.fillStyle = '#090d15'; x.fillRect(0, 0, W, H); x.imageSmoothingEnabled = false;
+    const salt = Array.from(this.game.world.layoutId).reduce((n, ch) => n + ch.charCodeAt(0), 0);
+    const tile = 32;
+    for (let row = 0; row * tile < this.worldH; row++) {
+      for (let col = 0; col * tile < this.worldW; col++) {
+        const p = worldToIso((col + 0.5) * tile, (row + 0.5) * tile);
+        const h = (((col * 73856093) ^ (row * 19349663) ^ salt) >>> 0);
+        const img = imgs[h % imgs.length];
+        x.drawImage(img, p.x - b.minX - 32, p.y - b.minY - 32, 64, 64);
+      }
+    }
+    return c;
   }
 
   // ── Procedural alien-canyon terrain ─────────────────────────────────────
@@ -513,10 +538,13 @@ export class Renderer {
     ctx.translate(w / 2 + sx, h / 2 + sy);
     ctx.scale(this.zoom, this.zoom);
     ctx.translate(-this.camera.x, -this.camera.y);
+    if (this.isoMode && this.isoFloor) ctx.drawImage(this.isoFloor, this._isoBounds.minX, this._isoBounds.minY);
     if (this.isoMode) ctx.transform(1, 0.5, -1, 0.5, 0, 0);
     this._screenShake = { x: sx, y: sy };
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.map, 0, 0);
+    if (this.isoMode && this.isoFloor) {
+      ctx.save(); ctx.globalAlpha = 0.34; ctx.drawImage(this.map, 0, 0); ctx.restore();
+    } else ctx.drawImage(this.map, 0, 0);
     this._drawBiomeGround(ctx);
     this._drawBiomeTint(ctx);
     this._drawGround(ctx);

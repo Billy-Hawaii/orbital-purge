@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T18:46:59.839Z",
+  "generatedAt": "2027-01-01T19:07:16.869Z",
   "docs": "https://api.pixellab.ai/v2/docs",
   "openapi": "https://api.pixellab.ai/v2/openapi.json",
   "root": "assets/pixellab",
   "totals": {
-    "files": 1490,
-    "png": 1482,
+    "files": 1506,
+    "png": 1498,
     "gif": 8,
-    "frames": 2850
+    "frames": 2866
   },
   "groups": {
     "armory-expansion": {
@@ -147,6 +147,18 @@
       },
       "loaders": {
         "loadArt()": 24
+      }
+    },
+    "iso": {
+      "files": 16,
+      "frames": 16,
+      "bytes": 6180,
+      "runtimeFiles": 16,
+      "dimensions": {
+        "32×32": 16
+      },
+      "loaders": {
+        "loadArt()": 16
       }
     },
     "map-detail": {
@@ -2653,6 +2665,198 @@
       "sha256": "d457ecf82706d8f3b4d51ffdd149761810173a892e8b8b08a8670628d46c1a36",
       "registryKey": "groundVolcanic",
       "loader": "loadArt() → ART.groundVolcanic → Renderer.assets.groundVolcanic",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/bellworks/tile_0.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 338,
+      "sha256": "5157cd4efbe4fbfc6e5be1d0413371b34b52126e6e9ad8049d07832f38788159",
+      "registryKey": "iso/floor/bellworks/tile_0.png",
+      "loader": "loadArt() → ART.iso/floor/bellworks/tile_0.png → Renderer.assets.iso/floor/bellworks/tile_0.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/bellworks/tile_1.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 348,
+      "sha256": "8f11913e4ec47eabc8757c340bd23c9667192d644329cf3fe777e3dae4b3f792",
+      "registryKey": "iso/floor/bellworks/tile_1.png",
+      "loader": "loadArt() → ART.iso/floor/bellworks/tile_1.png → Renderer.assets.iso/floor/bellworks/tile_1.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/bellworks/tile_2.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 362,
+      "sha256": "253a38012cecac159417c4630caa6513168e15946100d36d88c89d77120cdd5d",
+      "registryKey": "iso/floor/bellworks/tile_2.png",
+      "loader": "loadArt() → ART.iso/floor/bellworks/tile_2.png → Renderer.assets.iso/floor/bellworks/tile_2.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/bellworks/tile_3.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 375,
+      "sha256": "ee2c7830e82a95b5aa7f16846097fe628fe061fa161b63f23a7467172ef68e7a",
+      "registryKey": "iso/floor/bellworks/tile_3.png",
+      "loader": "loadArt() → ART.iso/floor/bellworks/tile_3.png → Renderer.assets.iso/floor/bellworks/tile_3.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/bleeding-seam/tile_0.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 390,
+      "sha256": "2309982308325a4c9ca14e6bd048d79dc16884f0fa274644529aa4b2cd00d037",
+      "registryKey": "iso/floor/bleeding-seam/tile_0.png",
+      "loader": "loadArt() → ART.iso/floor/bleeding-seam/tile_0.png → Renderer.assets.iso/floor/bleeding-seam/tile_0.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/bleeding-seam/tile_1.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 400,
+      "sha256": "dd44f0d2c66a0965f460437676e9f9fbe599ad9df7a97f666cad5138ef966004",
+      "registryKey": "iso/floor/bleeding-seam/tile_1.png",
+      "loader": "loadArt() → ART.iso/floor/bleeding-seam/tile_1.png → Renderer.assets.iso/floor/bleeding-seam/tile_1.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/bleeding-seam/tile_2.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 459,
+      "sha256": "edbb8feb6c7d8d0ca0c9bdba94261fe3845126f6bf2df30c368ff6929e055195",
+      "registryKey": "iso/floor/bleeding-seam/tile_2.png",
+      "loader": "loadArt() → ART.iso/floor/bleeding-seam/tile_2.png → Renderer.assets.iso/floor/bleeding-seam/tile_2.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/bleeding-seam/tile_3.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 356,
+      "sha256": "23774e08d0411e3216529fe0af4b7b2cc69a7b9db761a6eacf5e295b691cc096",
+      "registryKey": "iso/floor/bleeding-seam/tile_3.png",
+      "loader": "loadArt() → ART.iso/floor/bleeding-seam/tile_3.png → Renderer.assets.iso/floor/bleeding-seam/tile_3.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/caldera-cistern/tile_0.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 315,
+      "sha256": "2aff052c08bb73e7684356793ab0e703f97f3db15c00df77b95eb41150ad6505",
+      "registryKey": "iso/floor/caldera-cistern/tile_0.png",
+      "loader": "loadArt() → ART.iso/floor/caldera-cistern/tile_0.png → Renderer.assets.iso/floor/caldera-cistern/tile_0.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/caldera-cistern/tile_1.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 377,
+      "sha256": "735ef90ce8440bf75359f092c975a8d7dee89e76fc037f9d7937a7fbb26af155",
+      "registryKey": "iso/floor/caldera-cistern/tile_1.png",
+      "loader": "loadArt() → ART.iso/floor/caldera-cistern/tile_1.png → Renderer.assets.iso/floor/caldera-cistern/tile_1.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/caldera-cistern/tile_2.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 436,
+      "sha256": "6e40252185200f2e0a2a98aabd49331c59b1c2da8b1c7cbb9ff0c44636cfe623",
+      "registryKey": "iso/floor/caldera-cistern/tile_2.png",
+      "loader": "loadArt() → ART.iso/floor/caldera-cistern/tile_2.png → Renderer.assets.iso/floor/caldera-cistern/tile_2.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/caldera-cistern/tile_3.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 332,
+      "sha256": "17d80bc88181540a29931da694a16930c7cceb11dbed3d6a5be86aa318ea81eb",
+      "registryKey": "iso/floor/caldera-cistern/tile_3.png",
+      "loader": "loadArt() → ART.iso/floor/caldera-cistern/tile_3.png → Renderer.assets.iso/floor/caldera-cistern/tile_3.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/crown-rootworks/tile_0.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 355,
+      "sha256": "07a71efc6add1ff42bf3c07858aa11b6717d035d7e8151a985e3afb22c77aafa",
+      "registryKey": "iso/floor/crown-rootworks/tile_0.png",
+      "loader": "loadArt() → ART.iso/floor/crown-rootworks/tile_0.png → Renderer.assets.iso/floor/crown-rootworks/tile_0.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/crown-rootworks/tile_1.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 453,
+      "sha256": "f382270cb76f1fa7b16e93676a7598a832cd71132110388113c5c2444b9701c6",
+      "registryKey": "iso/floor/crown-rootworks/tile_1.png",
+      "loader": "loadArt() → ART.iso/floor/crown-rootworks/tile_1.png → Renderer.assets.iso/floor/crown-rootworks/tile_1.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/crown-rootworks/tile_2.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 418,
+      "sha256": "eb6d1af23cad436f8d360ab2836b6ab10466571abb130e2090f09009fa682b7d",
+      "registryKey": "iso/floor/crown-rootworks/tile_2.png",
+      "loader": "loadArt() → ART.iso/floor/crown-rootworks/tile_2.png → Renderer.assets.iso/floor/crown-rootworks/tile_2.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/floor/crown-rootworks/tile_3.png",
+      "group": "iso",
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "bytes": 466,
+      "sha256": "1b9164a57bbba602006bcd8f966f6c88e610591441651fb54932b7239ee5d132",
+      "registryKey": "iso/floor/crown-rootworks/tile_3.png",
+      "loader": "loadArt() → ART.iso/floor/crown-rootworks/tile_3.png → Renderer.assets.iso/floor/crown-rootworks/tile_3.png",
       "detail": "single frame"
     },
     {

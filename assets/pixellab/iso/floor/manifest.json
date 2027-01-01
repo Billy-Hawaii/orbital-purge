@@ -1,0 +1,279 @@
+{
+  "name": "ORBITAL PURGE 2:1 isometric ground tiles",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/create-tiles-pro",
+  "common": {
+    "quality": "crisp",
+    "tile_type": "isometric",
+    "tile_size": 32,
+    "tile_view": "low top-down",
+    "tile_view_angle": 30,
+    "tile_depth_ratio": 0,
+    "n_tiles": 4
+  },
+  "themes": {
+    "bleeding-seam": {
+      "layout": "bleeding-seam",
+      "title": "Bleeding Seam slate mining floor",
+      "tileType": "isometric",
+      "tileSize": 32,
+      "tileViewAngle": 30,
+      "tileDepthRatio": 0,
+      "flatDiamond": true,
+      "jobId": "bd9b6124-a1f3-4b34-9847-8fefbd75ea2f",
+      "tileId": "0a9619b8-8f48-4d20-a6b3-ddcb55af68cb",
+      "usage": {
+        "type": "generations",
+        "generations": 20
+      },
+      "request": {
+        "quality": "crisp",
+        "tile_type": "isometric",
+        "tile_size": 32,
+        "tile_view_angle": 30,
+        "tile_view": "low top-down",
+        "tile_depth_ratio": 0,
+        "n_tiles": 4,
+        "description": "1) flat seamless 2:1 isometric diamond tile of dark blue-grey slate mining valley floor, subtle cracks and rust-orange mineral seams 2) flat seamless diamond of dark slate floor with embedded riveted steel grate and rust edge 3) flat seamless diamond of cracked slate floor with scattered gravel and pale ash 4) flat seamless diamond of worn slate flagstone with faint amber mineral vein. Pure flat ground tiles with no raised block sides, no object, no text, consistent soft upper-left light."
+      },
+      "rules": null,
+      "files": [
+        {
+          "key": "tile_0",
+          "file": "iso/floor/bleeding-seam/tile_0.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 390,
+          "sha256": "2309982308325a4c9ca14e6bd048d79dc16884f0fa274644529aa4b2cd00d037"
+        },
+        {
+          "key": "tile_1",
+          "file": "iso/floor/bleeding-seam/tile_1.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 400,
+          "sha256": "dd44f0d2c66a0965f460437676e9f9fbe599ad9df7a97f666cad5138ef966004"
+        },
+        {
+          "key": "tile_2",
+          "file": "iso/floor/bleeding-seam/tile_2.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 459,
+          "sha256": "edbb8feb6c7d8d0ca0c9bdba94261fe3845126f6bf2df30c368ff6929e055195"
+        },
+        {
+          "key": "tile_3",
+          "file": "iso/floor/bleeding-seam/tile_3.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 356,
+          "sha256": "23774e08d0411e3216529fe0af4b7b2cc69a7b9db761a6eacf5e295b691cc096"
+        }
+      ]
+    },
+    "bellworks": {
+      "layout": "bellworks",
+      "title": "Bellworks foundry iron floor",
+      "tileType": "isometric",
+      "tileSize": 32,
+      "tileViewAngle": 30,
+      "tileDepthRatio": 0,
+      "flatDiamond": true,
+      "jobId": "89320da0-e63b-4f59-8c4c-8e4582b2a587",
+      "tileId": "a381f201-c043-4cbf-b5f7-4ca5e496df8e",
+      "usage": {
+        "type": "generations",
+        "generations": 20
+      },
+      "request": {
+        "quality": "crisp",
+        "tile_type": "isometric",
+        "tile_size": 32,
+        "tile_view": "low top-down",
+        "tile_view_angle": 30,
+        "tile_depth_ratio": 0,
+        "n_tiles": 4,
+        "description": "1) flat seamless 2:1 isometric diamond tile of dark riveted iron foundry floor plates, subtle rust seams 2) flat diamond of riveted steel floor with square grate inset and oil stain 3) flat diamond of dark brick-and-iron floor with worn amber hazard chevrons 4) flat diamond of soot-stained steel plates with bolts and a faint heat glow in seams. Pure flat ground tiles with no raised block sides, no object, no text, consistent soft upper-left light."
+      },
+      "rules": null,
+      "files": [
+        {
+          "key": "tile_0",
+          "file": "iso/floor/bellworks/tile_0.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 338,
+          "sha256": "5157cd4efbe4fbfc6e5be1d0413371b34b52126e6e9ad8049d07832f38788159"
+        },
+        {
+          "key": "tile_1",
+          "file": "iso/floor/bellworks/tile_1.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 348,
+          "sha256": "8f11913e4ec47eabc8757c340bd23c9667192d644329cf3fe777e3dae4b3f792"
+        },
+        {
+          "key": "tile_2",
+          "file": "iso/floor/bellworks/tile_2.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 362,
+          "sha256": "253a38012cecac159417c4630caa6513168e15946100d36d88c89d77120cdd5d"
+        },
+        {
+          "key": "tile_3",
+          "file": "iso/floor/bellworks/tile_3.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 375,
+          "sha256": "ee2c7830e82a95b5aa7f16846097fe628fe061fa161b63f23a7467172ef68e7a"
+        }
+      ]
+    },
+    "caldera-cistern": {
+      "layout": "caldera-cistern",
+      "title": "Caldera volcanic ash bank floor",
+      "tileType": "isometric",
+      "tileSize": 32,
+      "tileViewAngle": 30,
+      "tileDepthRatio": 0,
+      "flatDiamond": true,
+      "jobId": "ed3ae8ab-b1c1-4686-bdcb-3aa3e5ffc64f",
+      "tileId": "5c13e6aa-21cf-42d1-ba6a-6dfa611459c9",
+      "usage": {
+        "type": "generations",
+        "generations": 20
+      },
+      "request": {
+        "quality": "crisp",
+        "tile_type": "isometric",
+        "tile_size": 32,
+        "tile_view": "low top-down",
+        "tile_view_angle": 30,
+        "tile_depth_ratio": 0,
+        "n_tiles": 4,
+        "description": "1) flat seamless 2:1 isometric diamond tile of scorched black basalt caldera bank with ash drifts 2) flat diamond of dark basalt crust with thin glowing orange ember cracks 3) flat diamond of charred rock with pale sulfur dust and small warm cracks 4) flat diamond of cooled lava crust with dark polygonal plates and orange heat in the gaps. Pure flat ground tiles with no raised block sides, no lava river, no object, no text, consistent soft upper-left light."
+      },
+      "rules": null,
+      "files": [
+        {
+          "key": "tile_0",
+          "file": "iso/floor/caldera-cistern/tile_0.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 315,
+          "sha256": "2aff052c08bb73e7684356793ab0e703f97f3db15c00df77b95eb41150ad6505"
+        },
+        {
+          "key": "tile_1",
+          "file": "iso/floor/caldera-cistern/tile_1.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 377,
+          "sha256": "735ef90ce8440bf75359f092c975a8d7dee89e76fc037f9d7937a7fbb26af155"
+        },
+        {
+          "key": "tile_2",
+          "file": "iso/floor/caldera-cistern/tile_2.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 436,
+          "sha256": "6e40252185200f2e0a2a98aabd49331c59b1c2da8b1c7cbb9ff0c44636cfe623"
+        },
+        {
+          "key": "tile_3",
+          "file": "iso/floor/caldera-cistern/tile_3.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 332,
+          "sha256": "17d80bc88181540a29931da694a16930c7cceb11dbed3d6a5be86aa318ea81eb"
+        }
+      ]
+    },
+    "crown-rootworks": {
+      "layout": "crown-rootworks",
+      "title": "Crown Rootworks infested violet stone floor",
+      "tileType": "isometric",
+      "tileSize": 32,
+      "tileViewAngle": 30,
+      "tileDepthRatio": 0,
+      "flatDiamond": true,
+      "jobId": "28bcb286-5c24-4d55-a396-c4b53d97d613",
+      "tileId": "d3b197fe-b730-4313-b42a-06e1910b12d5",
+      "usage": {
+        "type": "generations",
+        "generations": 20
+      },
+      "request": {
+        "quality": "crisp",
+        "tile_type": "isometric",
+        "tile_size": 32,
+        "tile_view": "low top-down",
+        "tile_view_angle": 30,
+        "tile_depth_ratio": 0,
+        "n_tiles": 4,
+        "description": "1) flat seamless 2:1 isometric diamond tile of dark violet-black stone with fine crimson root fibers 2) flat diamond of cracked violet basalt with woven reddish root veins and pale lichen 3) flat diamond of dark infested soil with small lime-green glowing fungus flecks 4) flat diamond of chitin-textured dark stone with thin crimson roots and bone-dust cracks. Pure flat ground tiles with no raised block sides, no walls, no object, no text, consistent soft upper-left light."
+      },
+      "rules": null,
+      "files": [
+        {
+          "key": "tile_0",
+          "file": "iso/floor/crown-rootworks/tile_0.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 355,
+          "sha256": "07a71efc6add1ff42bf3c07858aa11b6717d035d7e8151a985e3afb22c77aafa"
+        },
+        {
+          "key": "tile_1",
+          "file": "iso/floor/crown-rootworks/tile_1.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 453,
+          "sha256": "f382270cb76f1fa7b16e93676a7598a832cd71132110388113c5c2444b9701c6"
+        },
+        {
+          "key": "tile_2",
+          "file": "iso/floor/crown-rootworks/tile_2.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 418,
+          "sha256": "eb6d1af23cad436f8d360ab2836b6ab10466571abb130e2090f09009fa682b7d"
+        },
+        {
+          "key": "tile_3",
+          "file": "iso/floor/crown-rootworks/tile_3.png",
+          "width": 32,
+          "height": 32,
+          "bytes": 466,
+          "sha256": "1b9164a57bbba602006bcd8f966f6c88e610591441651fb54932b7239ee5d132"
+        }
+      ]
+    }
+  },
+  "experiments": {
+    "rejectedRaisedBlockProbe": {
+      "note": "First probe used default tile depth and produced thick raised iso blocks (32×32, bbox 32×21); rejected for seamless flat floors, retained only as provenance.",
+      "request": {
+        "quality": "crisp",
+        "tile_type": "isometric",
+        "tile_size": 32,
+        "tile_view_angle": 30,
+        "tile_view": "low top-down",
+        "n_tiles": 4,
+        "description": "1) dark blue-grey slate mining valley floor, cracked stone diamond tile, thin rust-orange mineral seams and pale ash dust 2) dark blue-grey slate floor with embedded riveted steel grate and rust edge 3) cracked slate floor with scattered gravel and pale ash 4) worn slate flagstone floor with faint amber mineral vein. Seamless 2:1 isometric diamond ground tiles, consistent soft upper-left key light, readable pixel-art blocks, no walls, no text."
+      },
+      "jobId": "cdcfaa08-1e37-4d95-99b2-41811905f1ec",
+      "usageGenerations": 20
+    }
+  },
+  "balance": {
+    "startingGenerations": 444.65406933704,
+    "lastSeenGenerations": 344.65406933704,
+    "spent": 100,
+    "checkedAt": "2027-01-01T19:06:37.555Z",
+    "note": "80 generations for four flat 2:1 floor sets (4x20) plus 20 for the rejected default-depth raised-block probe recorded in experiments.rejectedRaisedBlockProbe"
+  }
+}
