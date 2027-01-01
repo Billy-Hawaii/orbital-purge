@@ -131,6 +131,7 @@ function buildBleedingSeam(rng, structures, terrain, placeStructure) {
     anchors: [{ x: 1040, y: 1430 }, { x: 2500, y: 1120 }, { x: 1760, y: 500 }],
     patrolCenters: [{ x: 1560, y: 1870 }, { x: 1830, y: 1320 }, { x: 2240, y: 880 }],
     patrolHints: [route],
+    cliffGates: [{ x: 990, y: 1500, w: 110, h: 60 }, { x: 1780, y: 585, w: 100, h: 60 }],
   };
 }
 
@@ -139,6 +140,11 @@ function buildBellworks(rng, structures, terrain, placeStructure) {
   terrain.push({ kind: 'road', x: 1380, y: 780, w: 840, h: 600, speedMult: 1.05 });
   terrain.push({ kind: 'road', x: 850, y: 860, w: 420, h: 350, speedMult: 1.04 });
   terrain.push({ kind: 'road', x: 2350, y: 860, w: 500, h: 350, speedMult: 1.04 });
+  terrain.push({ kind: 'road', x: 1250, y: 995, w: 150, h: 64, speedMult: 1.04 });
+  terrain.push({ kind: 'road', x: 2210, y: 995, w: 150, h: 64, speedMult: 1.04 });
+  terrain.push({ kind: 'road', x: 1778, y: 1365, w: 64, h: 765, speedMult: 1.04 });
+  terrain.push({ kind: 'road', x: 1400, y: 600, w: 80, h: 190, speedMult: 1.04 });
+  terrain.push({ kind: 'highGround', x: 1400, y: 250, w: 800, h: 340, speedMult: 1.04 });
   // A real block plan: big foundry halls, boiler house, annexes and cargo covers.
   placeStructure(380, 500, 480, 340, 'foundry-hall', { clearance: 120 });
   placeStructure(2740, 500, 480, 340, 'foundry-hall', { clearance: 120 });
@@ -155,6 +161,7 @@ function buildBellworks(rng, structures, terrain, placeStructure) {
     anchors: [{ x: 1800, y: 1020 }, { x: 1010, y: 1040 }, { x: 2590, y: 1040 }],
     patrolCenters: [{ x: 1720, y: 1360 }, { x: 2460, y: 1420 }],
     patrolHints: [],
+    cliffGates: [{ x: 1400, y: 535, w: 90, h: 80 }],
   };
 }
 
@@ -177,6 +184,7 @@ function buildCalderaCistern(rng, structures, terrain, placeStructure) {
     anchors: [{ x: 760, y: 1550 }, { x: 1160, y: 800 }, { x: 2070, y: 620 }, { x: 3000, y: 1480 }],
     patrolCenters: [{ x: 1830, y: 1560 }, { x: 2180, y: 1120 }],
     patrolHints: [],
+    cliffGates: [{ x: 2025, y: 635, w: 90, h: 60 }],
   };
 }
 
@@ -205,6 +213,7 @@ function buildCrownRootworks(rng, structures, terrain, placeStructure) {
     anchors: [{ x: 1800, y: 560 }, { x: 1050, y: 1080 }, { x: 2550, y: 1080 }, { x: 1800, y: 1550 }],
     patrolCenters: [{ x: 1680, y: 1280 }, { x: 2180, y: 1420 }, { x: 1380, y: 1640 }],
     patrolHints: [],
+    cliffGates: [{ x: 1710, y: 1790, w: 180, h: 100 }],
   };
 }
 
@@ -431,11 +440,48 @@ export function generateWorld({
   }
 
   const enemyPlan = buildEnemyPlan(layout, anchors, structures, rocks, rng, lz, theme.patrolCenters || []);
+  const mapProps = buildMapProps(layout, anchors, structures, rocks, terrain, lz, path, hazards, rng);
   return {
     seed, worldId: id, biomeId: world.biome || 'canyon', layoutId: layout,
     mapName: meta.name, mapSubtitle: meta.subtitle,
     width: WORLD.width, height: WORLD.height, margin: WORLD.margin,
     lz, rocks, structures, terrain, decor, objectiveAnchors: anchors, pois, hazards, enemyPlan, wavePlan: enemyPlan.wave,
-    path,
+    path, cliffGates: theme.cliffGates || [], mapProps,
   };
+}
+
+function buildMapProps(layout, anchors, structures, rocks, terrain, lz, path, hazards, rng) {
+  const pools = {
+    'bleeding-seam': ['rock-outcrop', 'dead-tree', 'fern-clump', 'vanguard-banner', 'rubble-pile', 'bone-totem', 'basalt-spires'],
+    bellworks: ['barricade', 'rubble-pile', 'vanguard-banner', 'rock-outcrop', 'fern-clump', 'dead-tree'],
+    'caldera-cistern': ['basalt-spires', 'rock-outcrop', 'rubble-pile', 'vanguard-banner', 'dead-tree', 'bone-totem'],
+    'crown-rootworks': ['bone-totem', 'rock-outcrop', 'dead-tree', 'fern-clump', 'vanguard-banner', 'rubble-pile', 'basalt-spires'],
+  };
+  const pool = pools[layout] || pools['bleeding-seam'];
+  const props = [];
+  const fits = (x, y, margin = 0) => {
+    if (x < 110 || y < 130 || x > WORLD.width - 110 || y > WORLD.height - 140) return false;
+    if (Math.hypot(x - lz.x, y - lz.y) < lz.radius + 90 + margin) return false;
+    if (anchors.some((a) => Math.hypot(x - a.x, y - a.y) < 125 + margin)) return false;
+    if (rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + 52 + margin)) return false;
+    if (structures.some((s) => circleHitsRect(x, y, 38 + margin, s))) return false;
+    if (hazards.some((h) => Math.hypot(x - h.x, y - h.y) < h.radius + 70)) return false;
+    if (terrain.some((z) => (z.kind === 'channel' || z.kind === 'bridge') && circleHitsRect(x, y, 42, z))) return false;
+    if (path && path.length > 1 && distanceToPath(path, x, y) < 78 + margin) return false;
+    if (props.some((p) => Math.hypot(x - p.x, y - p.y) < 105 + margin)) return false;
+    return true;
+  };
+  for (let attempt = 0; attempt < 2200 && props.length < 30; attempt++) {
+    const x = 150 + rng() * (WORLD.width - 300), y = 180 + rng() * (WORLD.height - 360);
+    if (!fits(x, y)) continue;
+    const kind = pool[Math.floor(rng() * pool.length)];
+    props.push({ kind, x: Math.round(x), y: Math.round(y), flip: rng() > 0.5 });
+  }
+  // Two deliberate banners flanking the route out of the landing zone.
+  for (const side of [-1, 1]) {
+    let x = lz.x + side * 175, y = lz.y - 140;
+    if (!fits(x, y, -35)) { x = lz.x + side * 230; y = lz.y - 60; }
+    if (fits(x, y, -35)) props.push({ kind: 'vanguard-banner', x: Math.round(x), y: Math.round(y), flip: side < 0 });
+  }
+  return props;
 }

@@ -69,6 +69,8 @@ export class Game {
     this.rocks = this.world.rocks;
     this.structures = this.world.structures || [];
     this.terrain = this.world.terrain || [];
+    this.elevationZones = this.terrain.filter((zone) => zone.kind === 'highGround');
+    this.cliffGates = this.world.cliffGates || [];
     this.decor = this.world.decor;
     this.worldWidth = this.world.width;
     this.worldHeight = this.world.height;
@@ -258,6 +260,29 @@ export class Game {
     return onBridge ? 1 : mult;
   }
 
+  _elevationAt(x, y) {
+    return this.elevationZones.some((zone) => x >= zone.x && y >= zone.y && x <= zone.x + zone.w && y <= zone.y + zone.h) ? 1 : 0;
+  }
+
+  _inCliffGate(x, y) {
+    return this.cliffGates.some((gate) => x >= gate.x && y >= gate.y && x <= gate.x + gate.w && y <= gate.y + gate.h);
+  }
+
+  _cliffCrossingAllowed(x0, y0, x1, y1) {
+    if (this._elevationAt(x0, y0) === this._elevationAt(x1, y1)) return true;
+    return this._inCliffGate(x0, y0) || this._inCliffGate(x1, y1) || this._inCliffGate((x0 + x1) / 2, (y0 + y1) / 2);
+  }
+
+  _nearestCliffGate(x, y) {
+    let best = null, dist = Infinity;
+    for (const gate of this.cliffGates) {
+      const cx = gate.x + gate.w / 2, cy = gate.y + gate.h / 2;
+      const d = Math.hypot(x - cx, y - cy);
+      if (d < dist) { dist = d; best = { x: cx, y: cy }; }
+    }
+    return best;
+  }
+
   _openPointNear(x, y, radius = 16, spread = 90) {
     x = clamp(x, this.worldMargin + radius, this.worldWidth - this.worldMargin - radius);
     y = clamp(y, this.worldMargin + radius, this.worldHeight - this.worldMargin - radius);
@@ -276,9 +301,9 @@ export class Game {
     const ox = entity.x, oy = entity.y;
     const nx = clamp(ox + dx, this.worldMargin + radius, this.worldWidth - this.worldMargin - radius);
     const ny = clamp(oy + dy, this.worldMargin + radius, this.worldHeight - this.worldMargin - radius);
-    if (!this._blocked(nx, ny, radius)) { entity.x = nx; entity.y = ny; return true; }
-    if (!this._blocked(nx, oy, radius)) { entity.x = nx; return true; }
-    if (!this._blocked(ox, ny, radius)) { entity.y = ny; return true; }
+    if (!this._blocked(nx, ny, radius) && this._cliffCrossingAllowed(ox, oy, nx, ny)) { entity.x = nx; entity.y = ny; return true; }
+    if (!this._blocked(nx, oy, radius) && this._cliffCrossingAllowed(ox, oy, nx, oy)) { entity.x = nx; return true; }
+    if (!this._blocked(ox, ny, radius) && this._cliffCrossingAllowed(ox, oy, ox, ny)) { entity.y = ny; return true; }
     return false;
   }
 
@@ -641,6 +666,12 @@ export class Game {
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.life <= 0 || b.x < 0 || b.y < 0 || b.x > this.worldWidth || b.y > this.worldHeight) continue;
       let hit = false;
+      if (!this._cliffCrossingAllowed(b.px, b.py, b.x, b.y)) {
+        this._sparks(b.x, b.y, '#ffd27a', 5, 150);
+        if (b.splashDamage) this._weaponSplash(b);
+        hit = true;
+      }
+      if (hit) continue;
       for (const rock of this.rocks) {
         if (dist(b.x, b.y, rock.x, rock.y) < rock.r + b.radius) {
           this._sparks(b.x, b.y, '#ffd27a', 5, 150);
@@ -1029,6 +1060,7 @@ export class Game {
       a.x += a.vx * dt; a.y += a.vy * dt; a.life -= dt;
       if (a.life <= 0 || a.x < 0 || a.y < 0 || a.x > this.worldWidth || a.y > this.worldHeight) continue;
       let blocked = false;
+      if (!this._cliffCrossingAllowed(a.x - a.vx * dt, a.y - a.vy * dt, a.x, a.y)) blocked = true;
       for (const r of this.rocks) if (dist(a.x, a.y, r.x, r.y) < r.r + a.radius) { blocked = true; break; }
       if (!blocked) for (const s of this.structures) {
         const nx = clamp(a.x, s.x, s.x + s.w), ny = clamp(a.y, s.y, s.y + s.h);
@@ -1048,8 +1080,12 @@ export class Game {
   }
 
   _enemyMoveToward(e, tx, ty, speed, dt, strafe = 0) {
-    const dx = tx - e.x, dy = ty - e.y;
-    const d = Math.hypot(dx, dy);
+    let dx = tx - e.x, dy = ty - e.y;
+    let d = Math.hypot(dx, dy);
+    if (d > 0.001 && this._elevationAt(e.x, e.y) !== this._elevationAt(tx, ty) && !this._inCliffGate(e.x, e.y) && !this._inCliffGate(tx, ty)) {
+      const gate = this._nearestCliffGate(e.x, e.y);
+      if (gate) { tx = gate.x; ty = gate.y; dx = tx - e.x; dy = ty - e.y; d = Math.hypot(dx, dy); }
+    }
     if (d < 0.001) return;
     e.moving = true;
     speed *= this._terrainSpeedMultAt(e.x, e.y);

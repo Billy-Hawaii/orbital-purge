@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 import { Game } from '../src/sim.js';
 import { CARDINAL_DIRECTIONS, directionFromAngle, directionFromVector } from '../src/directions.js';
@@ -10,6 +11,7 @@ import {
   WORLDS, WORLD_ORDER,
 } from '../src/config.js';
 import { generateWorld, LAYOUTS } from '../src/worldgen.js';
+import { MAP_DETAIL } from '../src/map-detail-assets.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 
 function quietGame(seed = 12345) {
@@ -882,7 +884,7 @@ test('Expanded mission maps: 3600×2400, distinct terrain/structure grammar and 
   assert.deepEqual([LZ.x, LZ.y], [1800, 2140]);
   const specs = [
     { missionId: 'purge', worldId: 'kestrel', layoutId: 'bleeding-seam', mapName: 'BLEEDING SEAM', count: 3, structures: ['mineworks', 'pump-house', 'bunker'], terrain: ['highGround', 'road'], enemies: 12 },
-    { missionId: 'uplink', worldId: 'anvil', layoutId: 'bellworks', mapName: 'BELLWORKS', count: 3, structures: ['foundry-hall', 'boiler-house', 'annex', 'gatehouse', 'cargo-cover'], terrain: ['road'], enemies: 13 },
+    { missionId: 'uplink', worldId: 'anvil', layoutId: 'bellworks', mapName: 'BELLWORKS', count: 3, structures: ['foundry-hall', 'boiler-house', 'annex', 'gatehouse', 'cargo-cover'], terrain: ['road', 'highGround'], enemies: 13 },
     { missionId: 'recovery', worldId: 'cinder', layoutId: 'caldera-cistern', mapName: 'CALDERA CISTERN', count: 4, structures: ['pump-house', 'cistern', 'survey-post'], terrain: ['channel', 'bridge', 'highGround'], enemies: 12 },
     { missionId: 'hatch', worldId: 'cinder', layoutId: 'crown-rootworks', mapName: 'CROWN ROOTWORKS', count: 4, structures: ['root-wall', 'crown-core', 'root-bastion'], terrain: ['highGround', 'channel', 'bridge'], enemies: 13 },
   ];
@@ -922,6 +924,10 @@ test('Expanded mission maps: 3600×2400, distinct terrain/structure grammar and 
         return Math.hypot(x - nx, y - ny) < 18;
       });
     };
+    const elevAt = (x, y) => w.terrain.some((z) => z.kind === 'highGround' && x >= z.x && y >= z.y && x <= z.x + z.w && y <= z.y + z.h) ? 1 : 0;
+    const gateAt = (x, y) => w.cliffGates.some((g) => x >= g.x && y >= g.y && x <= g.x + g.w && y <= g.y + g.h);
+    const canCross = (x0, y0, x1, y1) => elevAt(x0, y0) === elevAt(x1, y1) || gateAt(x0, y0) || gateAt(x1, y1) || gateAt((x0 + x1) / 2, (y0 + y1) / 2);
+    assert.ok(w.cliffGates.length >= 1, spec.missionId + ' has at least one cliff gate');
     const start = [Math.round(w.lz.x / cell), Math.round(w.lz.y / cell)];
     const queue = [start], seen = new Set([start.join(',')]), reached = [];
     while (queue.length) {
@@ -929,7 +935,8 @@ test('Expanded mission maps: 3600×2400, distinct terrain/structure grammar and 
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nx = cx + dx, ny = cy + dy, key = `${nx},${ny}`;
         if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen.has(key)) continue;
-        if (blockedAt(nx * cell + cell / 2, ny * cell + cell / 2)) continue;
+        const px = nx * cell + cell / 2, py = ny * cell + cell / 2;
+        if (blockedAt(px, py) || !canCross(cx * cell + cell / 2, cy * cell + cell / 2, px, py)) continue;
         seen.add(key); queue.push([nx, ny]);
       }
     }
@@ -962,6 +969,69 @@ test('Mission terrain affects movement and structures block both walking and bul
   g.projectiles = [b];
   for (let i = 0; i < 20; i++) g._updateProjectiles(1 / 60);
   assert.equal(g.projectiles.length, 0, 'a bullet is stopped by a structure');
+});
+
+test('Advanced PixelLab map kits: building pieces, 18-way roads and extended cliff tilesets are complete', () => {
+  const manifest = JSON.parse(fs.readFileSync(new URL('../assets/pixellab/map-detail/manifest.json', import.meta.url), 'utf8'));
+  const expectedWallHeight = { seam: 2, bellworks: 3, cistern: 1, rootworks: 2 };
+  for (const [name, height] of Object.entries(expectedWallHeight)) {
+    const kit = MAP_DETAIL.buildings[name];
+    assert.ok(kit && Object.keys(kit.tiles).length >= 58, name + ' building kit tile count');
+    assert.equal(kit.rules.wall_tiles, height, name + ' wall storeys');
+    for (const id of ['floor', 'pillar']) assert.equal(typeof kit.rules.parts[id], 'number', name + ' ' + id + ' part');
+    for (const side of ['N', 'E', 'S', 'W']) assert.equal(typeof kit.rules.parts.sides[side], 'number', name + ' side ' + side);
+    for (const corner of ['NW', 'NE', 'SW', 'SE']) assert.equal(typeof kit.rules.parts.corners[corner], 'number', name + ' corner ' + corner);
+    assert.ok(Object.keys(kit.rules.parts.doors).length >= 8 && kit.rules.parts.stairs.length >= 2, name + ' doors and stairs');
+    const asset = manifest.assets[{ seam: 'building-seam', bellworks: 'building-foundry', cistern: 'building-cistern', rootworks: 'building-rootworks' }[name]];
+    assert.ok(asset.request.building_wall_description && asset.request.building_floor_description, name + ' building descriptions');
+    assert.equal(asset.request.building_wall_tiles, height, name + ' requested wall height');
+    assert.equal(asset.request.tile_feature, 'building');
+  }
+  assert.equal(Object.keys(MAP_DETAIL.roads.tiles).length, 18, '18 road autotile images');
+  const masks = new Set(Object.values(MAP_DETAIL.roads.rules.tiles).map((rule) => rule.mask));
+  for (let mask = 1; mask < 16; mask++) assert.ok(masks.has(mask), 'road mask ' + mask + ' exists');
+  for (const [layout, tileset] of Object.entries(MAP_DETAIL.tilesets)) {
+    assert.equal(tileset.tileSize.width, 32, layout + ' cliff tile size');
+    assert.equal(tileset.tileSize.height, 32, layout + ' cliff tile size');
+    assert.equal(tileset.totalTiles, 30, layout + ' has 25 transitions plus 5... extended tiles');
+    assert.ok(tileset.tiles.every((tile) => tile.pattern_4x4 && tile.corners && tile.file), layout + ' tile patterns');
+    const assetId = { 'bleeding-seam': 'tileset-seam', bellworks: 'tileset-foundry', 'caldera-cistern': 'tileset-caldera', 'crown-rootworks': 'tileset-rootworks' }[layout];
+    const asset = manifest.assets[assetId];
+    assert.equal(asset.request.mode, 'pro'); assert.equal(asset.request.extended, true); assert.equal(asset.request.lower_walkable, true); assert.equal(asset.request.upper_walkable, true); assert.ok([0.5, 1].includes(asset.request.transition_size));
+    assert.equal(asset.kind, 'tileset');
+  }
+  assert.equal(Object.keys(MAP_DETAIL.props).length, 8, 'eight map-object props');
+  assert.equal(Object.keys(MAP_DETAIL.landmarks).length, 2, 'two one-direction landmarks');
+  assert.equal(manifest.balance.spent, 178, 'advanced map pass generation total');
+});
+
+test('Cliff gates control elevation movement while enemies avoid cliffs and all objectives stay reachable', () => {
+  for (const [missionId, worldId] of [['purge', 'kestrel'], ['uplink', 'anvil'], ['recovery', 'cinder'], ['hatch', 'cinder']]) {
+    const g = new Game({ seed: 12345, worldId, missionId });
+    g.enemies = []; g.hazards = []; g.waveTimer = 99999;
+    const zone = g.world.terrain.find((z) => z.kind === 'highGround');
+    const gate = g.world.cliffGates[0];
+    assert.ok(zone && gate, missionId + ' has a high-ground plateau and cliff gate');
+    const middleX = zone.x + zone.w / 2, lowerY = zone.y + zone.h + 45, upperY = zone.y + zone.h - 45;
+    assert.equal(g._elevationAt(middleX, upperY), 1, missionId + ' plateau is upper');
+    assert.equal(g._elevationAt(middleX, lowerY), 0, missionId + ' outside is lower');
+    let farX = zone.x + 20;
+    if (g._inCliffGate(farX, lowerY) || g._inCliffGate(farX, upperY)) farX = zone.x + zone.w - 20;
+    assert.equal(g._inCliffGate(farX, lowerY) || g._inCliffGate(farX, upperY), false, missionId + ' test point is away from gates');
+    assert.equal(g._cliffCrossingAllowed(farX, lowerY, farX, upperY), false, missionId + ' cliff blocks crossing away from gate');
+    const gateX = gate.x + gate.w / 2;
+    assert.equal(g._cliffCrossingAllowed(gateX, lowerY, gateX, upperY), true, missionId + ' gate permits crossing');
+    const probe = { x: farX, y: lowerY };
+    g._blocked = () => false;
+    const probeBefore = probe.y; g._tryMove(probe, 0, -70, 12);
+    assert.equal(probe.y, probeBefore, missionId + ' movement cannot pass a cliff');
+    const gateProbe = { x: gateX, y: lowerY };
+    g._tryMove(gateProbe, 0, -70, 12);
+    assert.ok(gateProbe.y < lowerY - 30, missionId + ' gate movement succeeds');
+    const enemy = { x: middleX, y: lowerY };
+    const target = g._nearestCliffGate(enemy.x, enemy.y);
+    assert.ok(Math.hypot(target.x - gateX, target.y - (gate.y + gate.h / 2)) < 1, missionId + ' enemy paths via nearest gate');
+  }
 });
 
 test('Mission-specific garrisons, patrol routes and reinforcement plans differ', () => {

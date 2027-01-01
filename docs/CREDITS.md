@@ -12,7 +12,7 @@ campaign bible in [`CAMPAIGN_STORYLINES.md`](CAMPAIGN_STORYLINES.md).
 All runtime pixel sprites, animations, VFX frames, icons, biome swatches,
 props and hazard art were generated with **PixelLab** and integrated from
 recorded manifests. Prompt, seed, dimensions, hashes and budget records live
-under [`assets/pixellab/`](../assets/pixellab/). Eleven recorded art passes total **167.56682 generations**; remaining balance at the last recorded pass is **969.65406933704**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/). The mission-map art pass adds four terrain tiles, road/lava/bridge route tiles and thirteen top-down building sprites (35 generations including one transparent-size regeneration batch), documented in [`assets/pixellab/maps/`](../assets/pixellab/maps/).
+under [`assets/pixellab/`](../assets/pixellab/). Twelve recorded art passes total **345.56682 generations**; remaining balance at the last recorded pass is **826.65406933704**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/). The mission-map art pass adds four terrain tiles, road/lava/bridge route tiles and thirteen top-down building sprites (35 generations including one transparent-size regeneration batch), documented in [`assets/pixellab/maps/`](../assets/pixellab/maps/).
 
 ## Research and attribution
 
@@ -43,3 +43,5 @@ Thank you to everyone who played, tested and reported issues.
 ---
 
 *In-game version: title screen → Credits; Campaign ending → View Credits.*
+
+The advanced map-detail pass adds four building construction kits (58 pieces each), an 18-piece road autotile set, four pro cliff tilesets (30 tiles each with `transition_size: 1.0`, `extended: true`, `lower_walkable`/`upper_walkable: true`), eight map-object props and two one-direction landmark objects (178 generations), documented in [`assets/pixellab/map-detail/`](../assets/pixellab/map-detail/).

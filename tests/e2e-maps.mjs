@@ -41,7 +41,7 @@ async function main() {
   await snap('__ORBITAL_PURGE__.setTesterMode(true)');
   const missions = [
     { id: 'quiet-seed', layout: 'bleeding-seam', map: 'BLEEDING SEAM', terrain: ['highGround', 'road'], structure: ['mineworks', 'pump-house', 'bunker'], enemy: 12, patrol: 3 },
-    { id: 'foundry-choir', layout: 'bellworks', map: 'BELLWORKS', terrain: ['road'], structure: ['foundry-hall', 'boiler-house', 'annex', 'gatehouse', 'cargo-cover'], enemy: 13, patrol: 2 },
+    { id: 'foundry-choir', layout: 'bellworks', map: 'BELLWORKS', terrain: ['road', 'highGround'], structure: ['foundry-hall', 'boiler-house', 'annex', 'gatehouse', 'cargo-cover'], enemy: 13, patrol: 2 },
     { id: 'ripe-chimney', layout: 'caldera-cistern', map: 'CALDERA CISTERN', terrain: ['channel', 'bridge', 'highGround'], structure: ['pump-house', 'cistern', 'survey-post'], enemy: 12, patrol: 4 },
     { id: 'fallow-crown', layout: 'crown-rootworks', map: 'CROWN ROOTWORKS', terrain: ['highGround', 'channel', 'bridge'], structure: ['root-wall', 'crown-core', 'root-bastion'], enemy: 13, patrol: 2 },
   ];
@@ -67,6 +67,13 @@ async function main() {
     const shot = path.join(ROOT, 'captures', `map-${m.layout}.png`);
     await client.screenshot(shot);
     assert.ok(fs.existsSync(shot) && fs.statSync(shot).size > 20000, 'map capture written');
+    // Elevation boundary / gate close-up for cliff tileset and stair review.
+    const boundary = { 'quiet-seed': [1040, 1565], 'foundry-choir': [1500, 650], 'ripe-chimney': [2070, 720], 'fallow-crown': [1800, 1885] }[m.id];
+    await snap(`(() => { const g=__ORBITAL_PURGE__.state.game; g.player.x=${boundary[0]}; g.player.y=${boundary[1]}; })()`);
+    await sleep(550);
+    const cliffShot = path.join(ROOT, 'captures', `map-${m.layout}-cliff.png`);
+    await client.screenshot(cliffShot);
+    assert.ok(fs.existsSync(cliffShot) && fs.statSync(cliffShot).size > 20000, 'cliff boundary capture written');
   }
   assert.deepEqual(errors, [], 'browser log should be clean');
   console.log('PASS    All four redesigned mission maps load with distinct terrain, structures, garrisons and camera/minimap support');

@@ -9,6 +9,7 @@ import {
 import { mulberry32 } from './sim.js';
 import { directionFromAngle } from './directions.js';
 import { t as tr } from './i18n.js';
+import { MAP_DETAIL } from './map-detail-assets.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -105,7 +106,12 @@ export class Renderer {
     x.fillStyle = base;
     x.fillRect(0, 0, W, H);
     const baseArt = { 'bleeding-seam': 'mapTerrainSeam', bellworks: 'mapTerrainFoundry', 'caldera-cistern': 'mapTerrainCaldera', 'crown-rootworks': 'mapTerrainRoot' }[layout];
-    const baseTile = this.assets[baseArt];
+    const cliffSet = MAP_DETAIL.tilesets?.[layout] || null;
+    const cliffTiles = cliffSet?.tiles || [];
+    const pureTerrainTile = (terrainName) => cliffTiles.find((tile) => Object.values(tile.corners || {}).every((c) => c === terrainName)
+      && Object.values(tile.pattern_4x4 || {}).every((row) => row.every((v) => v === 255 || v === (terrainName === 'upper' ? 1 : 0))));
+    const detailLower = pureTerrainTile('lower'), detailUpper = pureTerrainTile('upper');
+    const baseTile = detailLower ? this.assets[detailLower.file] : this.assets[baseArt];
     if (baseTile) {
       const basePattern = x.createPattern(baseTile, 'repeat');
       if (basePattern) { x.save(); x.globalAlpha = 0.92; x.fillStyle = basePattern; x.fillRect(0, 0, W, H); x.restore(); }
@@ -138,6 +144,21 @@ export class Renderer {
     }
     const terrain = world.terrain || [];
     const order = { highGround: 0, road: 1, channel: 2, bridge: 3 };
+    const inCliffHighGround = (px, py) => terrain.some((zone) => zone.kind === 'highGround' && px >= zone.x && px <= zone.x + zone.w && py >= zone.y && py <= zone.y + zone.h);
+    const chooseCliffTile = (desired) => {
+      let best = null, penaltyBest = 99;
+      for (const tile of cliffTiles) {
+        let penalty = 0, ok = true;
+        for (const dir of ['NW', 'NE', 'SW', 'SE']) {
+          const actual = tile.corners?.[dir];
+          if (actual === desired[dir]) continue;
+          if (actual === 'transition') { penalty++; continue; }
+          ok = false; break;
+        }
+        if (ok && penalty < penaltyBest) { best = tile; penaltyBest = penalty; }
+      }
+      return best || (Object.values(desired).every((v) => v === 'upper') ? detailUpper : detailLower);
+    };
     const paintTile = (img, z) => {
       if (!img) return false;
       const pattern = x.createPattern(img, 'repeat');
@@ -147,20 +168,59 @@ export class Renderer {
       return true;
     };
     const roadTile = this.assets.mapRouteRoad, lavaTile = this.assets.mapTerrainLava, bridgeTile = this.assets.mapRouteBridge;
+    const inRoadZone = (px, py) => terrain.some((zone) => zone.kind === 'road' && px >= zone.x && px <= zone.x + zone.w && py >= zone.y && py <= zone.y + zone.h);
+    const roadAutotile = new Map();
+    if (MAP_DETAIL.roads) {
+      for (const [key, rule] of Object.entries(MAP_DETAIL.roads.rules?.tiles || {})) {
+        const file = MAP_DETAIL.roads.tiles[key];
+        if (file && !roadAutotile.has(rule.mask)) roadAutotile.set(rule.mask, file);
+      }
+    }
     for (const z of terrain.slice().sort((a, b) => (order[a.kind] ?? 0) - (order[b.kind] ?? 0))) {
       if (z.kind === 'highGround') {
-        if (baseTile) { x.save(); x.globalAlpha = 0.46; x.fillStyle = x.createPattern(baseTile, 'repeat'); x.fillRect(z.x, z.y, z.w, z.h); x.restore(); }
-        x.fillStyle = 'rgba(255,221,170,0.08)'; x.fillRect(z.x, z.y, z.w, z.h);
-        x.strokeStyle = 'rgba(20,13,16,0.75)'; x.lineWidth = 7; x.strokeRect(z.x, z.y, z.w, z.h);
-        x.strokeStyle = 'rgba(255,204,144,0.42)'; x.lineWidth = 3; x.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
-        x.strokeStyle = 'rgba(255,186,120,0.18)'; x.lineWidth = 2; x.setLineDash([22, 12]);
-        const inset = 18; const len = 22;
-        for (const [cx, cy, sx, sy] of [[z.x + inset, z.y + inset, 1, 1], [z.x + z.w - inset, z.y + inset, -1, 1], [z.x + inset, z.y + z.h - inset, 1, -1], [z.x + z.w - inset, z.y + z.h - inset, -1, -1]]) { x.beginPath(); x.moveTo(cx + sx * len, cy); x.lineTo(cx, cy); x.lineTo(cx, cy + sy * len); x.stroke(); }
-        x.setLineDash([]);
+        if (cliffTiles.length) {
+          const cell = 32;
+          const x0 = Math.floor(z.x / cell) * cell, x1 = Math.ceil((z.x + z.w) / cell) * cell;
+          const y0 = Math.floor(z.y / cell) * cell, y1 = Math.ceil((z.y + z.h) / cell) * cell;
+          for (let gy = y0; gy < y1; gy += cell) {
+            for (let gx = x0; gx < x1; gx += cell) {
+              const desired = {
+                NW: inCliffHighGround(gx, gy) ? 'upper' : 'lower', NE: inCliffHighGround(gx + cell, gy) ? 'upper' : 'lower',
+                SW: inCliffHighGround(gx, gy + cell) ? 'upper' : 'lower', SE: inCliffHighGround(gx + cell, gy + cell) ? 'upper' : 'lower',
+              };
+              if (Object.values(desired).every((v) => v === 'lower')) continue;
+              const tile = chooseCliffTile(desired);
+              const img = tile && this.assets[tile.file];
+              if (img) x.drawImage(img, gx, gy, cell, cell);
+            }
+          }
+          x.strokeStyle = 'rgba(12,9,14,0.42)'; x.lineWidth = 3; x.strokeRect(z.x + 1.5, z.y + 1.5, z.w - 3, z.h - 3);
+        } else {
+          if (baseTile) { x.save(); x.globalAlpha = 0.46; x.fillStyle = x.createPattern(baseTile, 'repeat'); x.fillRect(z.x, z.y, z.w, z.h); x.restore(); }
+          x.fillStyle = 'rgba(255,221,170,0.08)'; x.fillRect(z.x, z.y, z.w, z.h);
+          x.strokeStyle = 'rgba(20,13,16,0.75)'; x.lineWidth = 7; x.strokeRect(z.x, z.y, z.w, z.h);
+          x.strokeStyle = 'rgba(255,204,144,0.42)'; x.lineWidth = 3; x.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
+        }
       } else if (z.kind === 'road') {
-        if (!paintTile(roadTile, z)) { x.fillStyle = 'rgba(230,195,140,0.075)'; x.fillRect(z.x, z.y, z.w, z.h); }
-        x.strokeStyle = 'rgba(18,13,16,0.7)'; x.lineWidth = 7; x.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
-        x.strokeStyle = 'rgba(255,192,125,0.5)'; x.lineWidth = 2; x.setLineDash([11, 13]); x.strokeRect(z.x + 7, z.y + 7, z.w - 14, z.h - 14); x.setLineDash([]);
+        if (roadAutotile && inRoadZone(z.x + 8, z.y + 8)) {
+          const cell = 32;
+          const x0 = Math.floor(z.x / cell) * cell, x1 = Math.ceil((z.x + z.w) / cell) * cell;
+          const y0 = Math.floor(z.y / cell) * cell, y1 = Math.ceil((z.y + z.h) / cell) * cell;
+          for (let gy = y0; gy < y1; gy += cell) {
+            for (let gx = x0; gx < x1; gx += cell) {
+              if (!inRoadZone(gx + cell / 2, gy + cell / 2)) continue;
+              const mask = (inRoadZone(gx + cell / 2, gy - cell / 2) ? 1 : 0) | (inRoadZone(gx + cell + cell / 2, gy + cell / 2) ? 2 : 0)
+                | (inRoadZone(gx + cell / 2, gy + cell + cell / 2) ? 4 : 0) | (inRoadZone(gx - cell / 2, gy + cell / 2) ? 8 : 0);
+              const file = mask === 0 ? null : roadAutotile.get(mask);
+              const img = file && this.assets[file];
+              if (img) x.drawImage(img, gx, gy, cell, cell);
+            }
+          }
+        } else {
+          if (!paintTile(roadTile, z)) { x.fillStyle = 'rgba(230,195,140,0.075)'; x.fillRect(z.x, z.y, z.w, z.h); }
+          x.strokeStyle = 'rgba(18,13,16,0.7)'; x.lineWidth = 7; x.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
+          x.strokeStyle = 'rgba(255,192,125,0.5)'; x.lineWidth = 2; x.setLineDash([11, 13]); x.strokeRect(z.x + 7, z.y + 7, z.w - 14, z.h - 14); x.setLineDash([]);
+        }
       } else if (z.kind === 'channel') {
         if (!paintTile(lavaTile, z)) { x.fillStyle = 'rgba(20,14,17,0.9)'; x.fillRect(z.x, z.y, z.w, z.h); }
         x.strokeStyle = 'rgba(17,10,13,0.85)'; x.lineWidth = 14; x.strokeRect(z.x + 5, z.y + 5, z.w - 10, z.h - 10);
@@ -425,6 +485,7 @@ export class Renderer {
     this._drawStructures(ctx);
     const items = [];
     for (const r of this.game.world.rocks) items.push({ y: r.y, kind: 'rock', o: r });
+    for (const p of this.game.world.mapProps || []) items.push({ y: p.y, kind: 'prop', o: p });
     for (const s of g.spires) items.push({ y: s.y, kind: 'spire', o: s });
     items.push({ y: this.lz.y + 8, kind: 'dropPod', o: { x: this.lz.x, y: this.lz.y + 5 } });
     for (const pod of g.supplyPods) items.push({ y: pod.y, kind: 'supplyPod', o: pod });
@@ -436,6 +497,7 @@ export class Renderer {
     items.sort((x, y) => x.y - y.y);
     for (const item of items) {
       if (item.kind === 'rock') this._drawRock(ctx, item.o);
+      else if (item.kind === 'prop') this._drawMapProp(ctx, item.o);
       else if (item.kind === 'spire') this._drawSpire(ctx, item.o);
       else if (item.kind === 'dropPod') this._sprite(ctx, a.dropPod, item.o.x, item.o.y, 82);
       else if (item.kind === 'supplyPod') this._drawSupplyPod(ctx, item.o);
@@ -455,9 +517,28 @@ export class Renderer {
     }
   }
 
+  _drawMapProp(ctx, p) {
+    const file = MAP_DETAIL.props?.[p.kind]?.file;
+    const img = file && this.assets[file];
+    if (!img) return;
+    const size = { 'rock-outcrop': 94, 'basalt-spires': 102, 'dead-tree': 80, 'fern-clump': 66, 'vanguard-banner': 54, 'barricade': 94, 'rubble-pile': 78, 'bone-totem': 64 }[p.kind] || 76;
+    const h = size * img.naturalHeight / img.naturalWidth;
+    this._shadow(ctx, p.x, p.y + h * 0.18, size * 0.36, h * 0.15);
+    ctx.save();
+    if (p.flip) { ctx.translate(p.x, 0); ctx.scale(-1, 1); ctx.drawImage(img, -size / 2, p.y - h * 0.8, size, h); }
+    else ctx.drawImage(img, p.x - size / 2, p.y - h * 0.8, size, h);
+    ctx.restore();
+  }
+
   _drawStructures(ctx) {
     const structures = this.game.world.structures || [];
     if (!structures.length) return;
+    const layout = this.game.world.layoutId;
+    const kitKey = { 'bleeding-seam': 'seam', bellworks: 'bellworks', 'caldera-cistern': 'cistern', 'crown-rootworks': 'rootworks' }[layout];
+    const kit = MAP_DETAIL.buildings?.[kitKey] || null;
+    const useKit = (s) => kit && ((layout === 'bellworks' && s.type !== 'cargo-cover') || layout === 'bleeding-seam' || layout === 'caldera-cistern' || (layout === 'crown-rootworks' && s.type === 'root-bastion'));
+    const landmarkCore = MAP_DETAIL.landmarks?.['crown-core']?.files?.[0]?.file;
+    const landmarkFurnace = MAP_DETAIL.landmarks?.['anvil-furnace']?.files?.[0]?.file;
     const spriteByType = {
       mineworks: 'mapStructureMineworks', 'pump-house': 'mapStructurePump', bunker: 'mapStructureBunker',
       'foundry-hall': 'mapStructureFoundryHall', 'boiler-house': 'mapStructureBoiler', annex: 'mapStructureAnnex',
@@ -474,9 +555,16 @@ export class Renderer {
       if (type === 'survey-post' || type === 'pump-house') return { body: '#1e3035', edge: '#6fb4bb', light: 'rgba(108,233,255,0.66)', pattern: 'pump' };
       return { body: '#232d28', edge: '#89a56d', light: 'rgba(184,255,89,0.65)', pattern: 'bunker' };
     };
-    for (const s of structures) {
+    for (const s of structures.slice().sort((a, b) => (a.y + a.h) - (b.y + b.h))) {
       const st = styleFor(s.type);
-      const sprite = this.assets[spriteByType[s.type]];
+      if (useKit(s) && this._drawKitStructure(ctx, s, kit)) {
+        if (layout === 'bellworks' && s.type === 'boiler-house' && landmarkFurnace) {
+          const img = this.assets[landmarkFurnace];
+          if (img) { const size = Math.min(s.w * 0.42, 176); ctx.drawImage(img, s.x + s.w / 2 - size / 2, s.y + 34 - size * 0.32, size, size); }
+        }
+        continue;
+      }
+      const sprite = this.assets[s.type === 'crown-core' && landmarkCore ? landmarkCore : spriteByType[s.type]];
       if (sprite) {
         ctx.save();
         ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(s.x + 6, s.y + 9, s.w, s.h);
@@ -534,6 +622,56 @@ export class Renderer {
       }
       ctx.restore();
     }
+  }
+
+  _drawKitStructure(ctx, s, kit) {
+    const parts = kit?.rules?.parts;
+    const tiles = kit?.tiles;
+    if (!parts || !tiles) return false;
+    const fileFor = (id) => (id === null || id === undefined ? null : tiles['tile_' + id]);
+    const floorFile = fileFor(parts.floor);
+    if (!floorFile || !this.assets[floorFile]) return false;
+    const CW = 32, CH = 24;
+    const cols = Math.max(2, Math.round(s.w / CW)), rows = Math.max(2, Math.round(s.h / CH));
+    const ox = Math.round(s.x + (s.w - cols * CW) / 2), oy = Math.round(s.y + s.h - rows * CH);
+    const drawTile = (id, cx, cy) => {
+      const file = fileFor(id), img = file && this.assets[file];
+      if (!img) return;
+      const baseBottom = oy + (cy + 1) * CH;
+      ctx.drawImage(img, ox + cx * CW - 10, baseBottom - (img.naturalHeight - 8), img.naturalWidth, img.naturalHeight);
+    };
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.fillRect(s.x + 7, s.y + 9, s.w, s.h);
+    // Floor field.
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) drawTile(parts.floor, i, j);
+    const side = parts.sides || {}, corner = parts.corners || {}, doors = parts.doors || {};
+    // Boundary walls with a south-facing doorway and a stair outside it.
+    const doorCol = Math.floor((cols - 1) / 2);
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        if (i !== 0 && i !== cols - 1 && j !== 0 && j !== rows - 1) continue;
+        let id;
+        if (i === 0 && j === 0) id = corner.NW;
+        else if (i === cols - 1 && j === 0) id = corner.NE;
+        else if (i === 0 && j === rows - 1) id = corner.SW;
+        else if (i === cols - 1 && j === rows - 1) id = corner.SE;
+        else if (j === 0) id = side.N;
+        else if (j === rows - 1) id = side.S;
+        else if (i === 0) id = side.W;
+        else id = side.E;
+        if (j === rows - 1 && i === doorCol && doors.Sa !== undefined) id = doors.Sa;
+        drawTile(id, i, j);
+      }
+    }
+    if (parts.stairs && parts.stairs.length) drawTile(parts.stairs[0], doorCol, rows);
+    if (parts.pillar !== undefined && cols >= 5 && rows >= 4) {
+      drawTile(parts.pillar, 1, 1);
+      drawTile(parts.pillar, cols - 2, 1);
+      if (rows >= 6) drawTile(parts.pillar, 1, rows - 2);
+    }
+    ctx.strokeStyle = 'rgba(14,10,14,0.32)'; ctx.lineWidth = 2; ctx.strokeRect(s.x + 1, s.y + 1, s.w - 2, s.h - 2);
+    ctx.restore();
+    return true;
   }
 
   _drawSpire(ctx, s) {
