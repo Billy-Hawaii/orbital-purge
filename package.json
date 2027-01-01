@@ -35,7 +35,12 @@
     "art:campaign": "node tools/pixellab-campaign.mjs",
     "art:armory-expansion": "node tools/pixellab-armory-expansion.mjs",
     "art:maps": "node tools/pixellab-maps.mjs",
-    "art:map-detail": "node tools/pixellab-map-detail.mjs"
+    "art:map-detail": "node tools/pixellab-map-detail.mjs",
+    "art:reanimate": "node tools/pixellab-reanimate.mjs",
+    "art:promote-reanimate": "node tools/promote-reanimated.mjs",
+    "art:vfx": "node tools/pixellab-vfx-regen.mjs",
+    "art:static-refresh": "node tools/pixellab-static-refresh.mjs",
+    "audit:assets": "node tools/audit-visual-assets.mjs"
   },
   "devDependencies": {
     "electron": "^45.8.3",

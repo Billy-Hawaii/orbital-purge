@@ -1,0 +1,4486 @@
+{
+  "name": "ORBITAL PURGE reanimated directional atlases",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/animate-with-text-v3",
+  "states": [
+    {
+      "id": "idle",
+      "frames": 4,
+      "fps": 6,
+      "loop": true,
+      "slot": 0
+    },
+    {
+      "id": "move",
+      "frames": 6,
+      "fps": 12,
+      "loop": true,
+      "slot": 4
+    },
+    {
+      "id": "attack",
+      "frames": 8,
+      "fps": 11,
+      "loop": false,
+      "slot": 10
+    },
+    {
+      "id": "defend",
+      "frames": 4,
+      "fps": 14,
+      "loop": false,
+      "slot": 18
+    },
+    {
+      "id": "hit",
+      "frames": 4,
+      "fps": 22,
+      "loop": false,
+      "slot": 22
+    },
+    {
+      "id": "death",
+      "frames": 4,
+      "fps": 9,
+      "loop": false,
+      "slot": 26
+    }
+  ],
+  "dirs": [
+    "east",
+    "south",
+    "west",
+    "north"
+  ],
+  "startedAt": "2027-01-01T18:02:48.400Z",
+  "jobs": {
+    "player:idle:east": {
+      "char": "player",
+      "state": "idle",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "c286c9e2-7b59-4343-98b9-43a526c91492",
+      "seed": 9100,
+      "submittedAt": "2027-01-01T18:02:49.710Z",
+      "request": {
+        "action": "standing alert and breathing calmly, shoulders and pulse rifle bobbing gently in a seamless idle loop; smooth seamless loop, the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9100,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:21.871Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/idle/east/00.png",
+          "bytes": 2590,
+          "sha256": "8b4dfdbbd15bde528e0def4b0dcc4c1787e9e05b05cb055a85a8245d3c7175b6"
+        },
+        {
+          "file": "reanimate/frames/player/idle/east/01.png",
+          "bytes": 2466,
+          "sha256": "97f8dfc6c3dd9d9fcefaa32c6101c0367631d9d8692c7fe29ab45f26fdc91518"
+        },
+        {
+          "file": "reanimate/frames/player/idle/east/02.png",
+          "bytes": 2491,
+          "sha256": "769c2c701e7b5c942a4a3e922543b8d22fee9b21cf1c0e64ee19cbcee8550caa"
+        },
+        {
+          "file": "reanimate/frames/player/idle/east/03.png",
+          "bytes": 2472,
+          "sha256": "b08a3e67e37a79e3238efc289f04a7c4faf90b787510129e0bf1023104b02fdf"
+        }
+      ]
+    },
+    "player:idle:south": {
+      "char": "player",
+      "state": "idle",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "cd2af3fd-65d2-4226-82db-b393335b4e51",
+      "seed": 9101,
+      "submittedAt": "2027-01-01T18:02:50.023Z",
+      "request": {
+        "action": "standing alert and breathing calmly, shoulders and pulse rifle bobbing gently in a seamless idle loop; smooth seamless loop, the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9101,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:22.249Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/idle/south/00.png",
+          "bytes": 2319,
+          "sha256": "80122b7ef84aef74b8dd9c5dc5d7332a1a0059efd820bf51769d8eeca7b01520"
+        },
+        {
+          "file": "reanimate/frames/player/idle/south/01.png",
+          "bytes": 2276,
+          "sha256": "c1b9365f6349267835a19f954a479a2edd25c6508ed799b911d5fd65abbec711"
+        },
+        {
+          "file": "reanimate/frames/player/idle/south/02.png",
+          "bytes": 2247,
+          "sha256": "3ec9d01de214570f9d5c474b0347bc63d729e9288f938a7d1d7d03691a305a98"
+        },
+        {
+          "file": "reanimate/frames/player/idle/south/03.png",
+          "bytes": 2233,
+          "sha256": "0a31bdf1613b37666a6294461701571543e0973da1f7b2bbea7e4e18b46ffb28"
+        }
+      ]
+    },
+    "player:idle:west": {
+      "char": "player",
+      "state": "idle",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "05737e37-302b-4ac9-8e06-d4cf15b9e5ef",
+      "seed": 9102,
+      "submittedAt": "2027-01-01T18:02:50.362Z",
+      "request": {
+        "action": "standing alert and breathing calmly, shoulders and pulse rifle bobbing gently in a seamless idle loop; smooth seamless loop, the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9102,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:22.254Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/idle/west/00.png",
+          "bytes": 2506,
+          "sha256": "0704ded254280b74d3daac47ba6659e6506b8f626916ce689726bcbee0c930a1"
+        },
+        {
+          "file": "reanimate/frames/player/idle/west/01.png",
+          "bytes": 2489,
+          "sha256": "a497c987638fff0dca086993804a4965e1d9f2fc5760b7e52ab91d73e5b6d41f"
+        },
+        {
+          "file": "reanimate/frames/player/idle/west/02.png",
+          "bytes": 2498,
+          "sha256": "66203f7ad0701c85d5d630432fd04a2be5abff4d0f9d40ef1f0c240dfed492b9"
+        },
+        {
+          "file": "reanimate/frames/player/idle/west/03.png",
+          "bytes": 2472,
+          "sha256": "686983990daadb2dca85bfdea92d9832ae42452e1e3fd41f69bbf8d927278634"
+        }
+      ]
+    },
+    "player:idle:north": {
+      "char": "player",
+      "state": "idle",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "21938f22-662b-40ad-8f06-ed536ed96927",
+      "seed": 9103,
+      "submittedAt": "2027-01-01T18:02:50.669Z",
+      "request": {
+        "action": "standing alert and breathing calmly, shoulders and pulse rifle bobbing gently in a seamless idle loop; smooth seamless loop, the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9103,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:22.298Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/idle/north/00.png",
+          "bytes": 2105,
+          "sha256": "09eb1d3c0bf76fac28a0707615a5889b296fc5b6bbb65443a1500334b4de7350"
+        },
+        {
+          "file": "reanimate/frames/player/idle/north/01.png",
+          "bytes": 2066,
+          "sha256": "308feb151dabf5267fb4f455e6a06dfe4fd005c10c552f968d727a8d5137a174"
+        },
+        {
+          "file": "reanimate/frames/player/idle/north/02.png",
+          "bytes": 2026,
+          "sha256": "1a0d12d245f217c648fa316c0582f318af7b4ef67d2a6a1d71db5a2afd8debe8"
+        },
+        {
+          "file": "reanimate/frames/player/idle/north/03.png",
+          "bytes": 2012,
+          "sha256": "8be7b462c29bb0d65721b22aa422ad64a8bd050280fc82e5f6f096ff3204d8ee"
+        }
+      ]
+    },
+    "player:move:east": {
+      "char": "player",
+      "state": "move",
+      "dir": "east",
+      "frames": 6,
+      "jobId": "2baf3c54-ffb4-47a4-b3e4-cf36d402a153",
+      "seed": 9140,
+      "submittedAt": "2027-01-01T18:02:50.964Z",
+      "request": {
+        "action": "sprinting forward in a tactical run cycle with heavy boot strides and swinging pulse rifle; smooth seamless loop, the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9140,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:22.277Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/player/move/east/00.png",
+          "bytes": 2646,
+          "sha256": "1434d95754d04eb9ff8dd8d1f2d345e34e2c8c00a84de95e3bb6827906b65a9d"
+        },
+        {
+          "file": "reanimate/frames/player/move/east/01.png",
+          "bytes": 2487,
+          "sha256": "29d4bdf236f9ce4c86c4b2b1921460d8d4e14a646c8212a307cecda8ecceabca"
+        },
+        {
+          "file": "reanimate/frames/player/move/east/02.png",
+          "bytes": 2578,
+          "sha256": "c544a8bcffb3a19ab3acbf70a137aac8880edc567e9ad9ae154b8707428e689b"
+        },
+        {
+          "file": "reanimate/frames/player/move/east/03.png",
+          "bytes": 2391,
+          "sha256": "7ceb95813aab27b8bafdfa8d740001b25cb88325d13bddeeb5a0a317348a7fea"
+        },
+        {
+          "file": "reanimate/frames/player/move/east/04.png",
+          "bytes": 2490,
+          "sha256": "38afdf7d8ba4b6bb2ae0f17fac1c79d87fbb2438017c3c59a0b80fc651e14e49"
+        },
+        {
+          "file": "reanimate/frames/player/move/east/05.png",
+          "bytes": 2433,
+          "sha256": "144897047a0cdb5cc1d18bef885cd6577c1a9b574ceddfcab12f209741f209c9"
+        }
+      ]
+    },
+    "player:move:south": {
+      "char": "player",
+      "state": "move",
+      "dir": "south",
+      "frames": 6,
+      "jobId": "aef60959-8bfe-4338-a25c-292a46a8b131",
+      "seed": 9141,
+      "submittedAt": "2027-01-01T18:02:51.261Z",
+      "request": {
+        "action": "sprinting forward in a tactical run cycle with heavy boot strides and swinging pulse rifle; smooth seamless loop, the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9141,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:22.321Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/player/move/south/00.png",
+          "bytes": 2386,
+          "sha256": "91bcdeee9f6f26b1de3782e60d1ed53c1adbc5fae1e80d73ef090868f6063158"
+        },
+        {
+          "file": "reanimate/frames/player/move/south/01.png",
+          "bytes": 2247,
+          "sha256": "626bd79d14580465b64da6b46923280a4d10bbdd77950ab3a8b53771c837532b"
+        },
+        {
+          "file": "reanimate/frames/player/move/south/02.png",
+          "bytes": 2292,
+          "sha256": "4023c5fb4778f0ff10faa4693acec98458caebc5a0a0590913f43b4158d36f18"
+        },
+        {
+          "file": "reanimate/frames/player/move/south/03.png",
+          "bytes": 2305,
+          "sha256": "f13b7cd0918d618dd4c3e68ab1302952b272a8ad6c4a44114aab466ced35d32b"
+        },
+        {
+          "file": "reanimate/frames/player/move/south/04.png",
+          "bytes": 2377,
+          "sha256": "dce9c972f1654c97f14f105fc3e8feaba58d368255b2023ada5eab5ceafe851b"
+        },
+        {
+          "file": "reanimate/frames/player/move/south/05.png",
+          "bytes": 2228,
+          "sha256": "24f16a86a374f4c6e168b9a8f84419fa53f674a254c8e8de713756734c711266"
+        }
+      ]
+    },
+    "player:move:west": {
+      "char": "player",
+      "state": "move",
+      "dir": "west",
+      "frames": 6,
+      "jobId": "6647872f-02e7-4089-ac27-8188dd12ca8c",
+      "seed": 9142,
+      "submittedAt": "2027-01-01T18:02:51.565Z",
+      "request": {
+        "action": "sprinting forward in a tactical run cycle with heavy boot strides and swinging pulse rifle; smooth seamless loop, the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9142,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:22.260Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/player/move/west/00.png",
+          "bytes": 2565,
+          "sha256": "3cf46bebad42708ff3b838d168e8ab4de3c399729c2f5c7b4823b62b4892fbbc"
+        },
+        {
+          "file": "reanimate/frames/player/move/west/01.png",
+          "bytes": 2555,
+          "sha256": "4169ed1cbb5cdd3c8630a0cc59f952f654960c31c372991450cda0cdba7d5ea5"
+        },
+        {
+          "file": "reanimate/frames/player/move/west/02.png",
+          "bytes": 2494,
+          "sha256": "3ece48d8e2dee53633febf4f322e65c18ff21e91087ea7c807b59f5b05e3e376"
+        },
+        {
+          "file": "reanimate/frames/player/move/west/03.png",
+          "bytes": 2354,
+          "sha256": "74b07a323435a086061478a6a893b6edd669183951df62eb98319ab039447ff1"
+        },
+        {
+          "file": "reanimate/frames/player/move/west/04.png",
+          "bytes": 2508,
+          "sha256": "89e1a416cd25698fbdd3c8bff3a3614863059bcb3c765443dfd646dd36ac83e2"
+        },
+        {
+          "file": "reanimate/frames/player/move/west/05.png",
+          "bytes": 2523,
+          "sha256": "47625e7e0886dd869a06eb81c79cf7e53c07b65039395a25ca46d071a901d337"
+        }
+      ]
+    },
+    "player:move:north": {
+      "char": "player",
+      "state": "move",
+      "dir": "north",
+      "frames": 6,
+      "jobId": "7c1dc051-9c2c-4cd4-ad0a-594251973b5f",
+      "seed": 9143,
+      "submittedAt": "2027-01-01T18:02:51.911Z",
+      "request": {
+        "action": "sprinting forward in a tactical run cycle with heavy boot strides and swinging pulse rifle; smooth seamless loop, the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9143,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:22.246Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/player/move/north/00.png",
+          "bytes": 1829,
+          "sha256": "9a3ec6b5b72fe3c8a371c15c05b37e69f190bdc932d6a954945d26b7bd8c5b23"
+        },
+        {
+          "file": "reanimate/frames/player/move/north/01.png",
+          "bytes": 1761,
+          "sha256": "eefc8fc1ffdd0c557a2abefeb53628af80a307ea743d4e913dcfda01c70ff33f"
+        },
+        {
+          "file": "reanimate/frames/player/move/north/02.png",
+          "bytes": 1941,
+          "sha256": "75490feb0164fa5af3efa269566b5dfd74b404e7fd47f33628cdde2992fe8898"
+        },
+        {
+          "file": "reanimate/frames/player/move/north/03.png",
+          "bytes": 1881,
+          "sha256": "5b17cbbf5c40c02d94bf567aabd84479df743397713b09e7259c014b887c2ac8"
+        },
+        {
+          "file": "reanimate/frames/player/move/north/04.png",
+          "bytes": 1752,
+          "sha256": "f21fadca6cdba54cc53d3b2aec44ecf23370f16dd33ad00f5b11a6185b057d42"
+        },
+        {
+          "file": "reanimate/frames/player/move/north/05.png",
+          "bytes": 1713,
+          "sha256": "f8fe2b735bf26a55cbad4479895563c492db593af4ca9632c6acb36a52e8784f"
+        }
+      ]
+    },
+    "player:attack:east": {
+      "char": "player",
+      "state": "attack",
+      "dir": "east",
+      "frames": 8,
+      "jobId": "0243b86e-edb4-4431-8498-87c7e5702d09",
+      "seed": 9200,
+      "submittedAt": "2027-01-01T18:03:22.688Z",
+      "request": {
+        "action": "firing the pulse rifle with a sharp muzzle flash, strong shoulder recoil and rapid recovery; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9200,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:46.338Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/player/attack/east/00.png",
+          "bytes": 2498,
+          "sha256": "3dd88a99842796460e3301954c159f38d05abb52832ccf4cc9e60d2020fdbbb2"
+        },
+        {
+          "file": "reanimate/frames/player/attack/east/01.png",
+          "bytes": 2608,
+          "sha256": "154a8772717f67749bb5005c9b18439d8f8169e16922d1cb645a164480f8dd26"
+        },
+        {
+          "file": "reanimate/frames/player/attack/east/02.png",
+          "bytes": 2595,
+          "sha256": "d1ff67652e9fbdf77fa18252373cad595d47973daa1657987a7f1857bea73dd7"
+        },
+        {
+          "file": "reanimate/frames/player/attack/east/03.png",
+          "bytes": 2493,
+          "sha256": "245dd266476a64dbd73a898fb0d6e9fb0d57cfbb80256de17e33fd9982a8084e"
+        },
+        {
+          "file": "reanimate/frames/player/attack/east/04.png",
+          "bytes": 2545,
+          "sha256": "d29552ceb8f3177ce371e4a6e4fe80c48bbc7d77fbd74f77d0de7258a205dfe5"
+        },
+        {
+          "file": "reanimate/frames/player/attack/east/05.png",
+          "bytes": 2594,
+          "sha256": "086376f206d5323587ad718a2cb02d9160edabdcded6d3f43203560a8ad9fb39"
+        },
+        {
+          "file": "reanimate/frames/player/attack/east/06.png",
+          "bytes": 2515,
+          "sha256": "6f164e873b7973d0bdf7d636697dc00291ee0e0291be4c9db13e6e341a3425d5"
+        },
+        {
+          "file": "reanimate/frames/player/attack/east/07.png",
+          "bytes": 2518,
+          "sha256": "d3f467168b80b5c09278632e148feeb046fdb2386304004fb69bcd46cdf366fe"
+        }
+      ]
+    },
+    "player:attack:south": {
+      "char": "player",
+      "state": "attack",
+      "dir": "south",
+      "frames": 8,
+      "jobId": "b01c90de-c4cc-409e-8aba-1cd8a4de6b81",
+      "seed": 9201,
+      "submittedAt": "2027-01-01T18:03:23.048Z",
+      "request": {
+        "action": "firing the pulse rifle with a sharp muzzle flash, strong shoulder recoil and rapid recovery; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9201,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:02.181Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/player/attack/south/00.png",
+          "bytes": 2290,
+          "sha256": "44646e527e861f4e67a4b4d09aa7456d2e28f2ad1b56bf60ce2de97d0244a1d0"
+        },
+        {
+          "file": "reanimate/frames/player/attack/south/01.png",
+          "bytes": 2444,
+          "sha256": "fd97dcc2bc54c6de73d413ebe91b58938df6d6c9d7e07809b638bc8560707b20"
+        },
+        {
+          "file": "reanimate/frames/player/attack/south/02.png",
+          "bytes": 2434,
+          "sha256": "cb8df7cd01ae2e6934ddd150bfa7231859e69da6f43c47351dd138739d25bee0"
+        },
+        {
+          "file": "reanimate/frames/player/attack/south/03.png",
+          "bytes": 2379,
+          "sha256": "fc98924575fbcf7afba28b27dcdf1ecfa6e8f75c850b6b316ed83fa2bc8ce0b6"
+        },
+        {
+          "file": "reanimate/frames/player/attack/south/04.png",
+          "bytes": 2246,
+          "sha256": "bd9f06f674656eb472472b100a3df4ef3059ec319b3cbddb7271fa48e02611a9"
+        },
+        {
+          "file": "reanimate/frames/player/attack/south/05.png",
+          "bytes": 2335,
+          "sha256": "5ff931aa15d49ce1aad2f1451e9d7b5f5a9da405a8a59ce87bd67c949266f80d"
+        },
+        {
+          "file": "reanimate/frames/player/attack/south/06.png",
+          "bytes": 2420,
+          "sha256": "a51daaf0c42a9136b695a7f3b3e97455374bf313c918d14e7601ee8562905716"
+        },
+        {
+          "file": "reanimate/frames/player/attack/south/07.png",
+          "bytes": 2187,
+          "sha256": "8e60f222bf3f45ba6c2601476d374b24ed71ae4c1f7fe3054cb92dc3f5555ec5"
+        }
+      ]
+    },
+    "player:attack:west": {
+      "char": "player",
+      "state": "attack",
+      "dir": "west",
+      "frames": 8,
+      "jobId": "114e36bb-2d19-446b-a4c7-ed1aeb60456e",
+      "seed": 9202,
+      "submittedAt": "2027-01-01T18:03:23.364Z",
+      "request": {
+        "action": "firing the pulse rifle with a sharp muzzle flash, strong shoulder recoil and rapid recovery; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9202,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:46.267Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/player/attack/west/00.png",
+          "bytes": 2591,
+          "sha256": "b6135e9b767d4886a9707382d80530912862bcb804367e5d409216b86f0cecfa"
+        },
+        {
+          "file": "reanimate/frames/player/attack/west/01.png",
+          "bytes": 2567,
+          "sha256": "c2340e9bbd6604ee6fad1a908a1233def7adfcf0e0ef51b5f6a7c398c002d346"
+        },
+        {
+          "file": "reanimate/frames/player/attack/west/02.png",
+          "bytes": 2464,
+          "sha256": "b9171d81010ecf2d89ed47a819524fd8d5fb425ab125462479ef38b20359ed7a"
+        },
+        {
+          "file": "reanimate/frames/player/attack/west/03.png",
+          "bytes": 2378,
+          "sha256": "0f5b435a08e3a60c58f676769cee863642ee5cb9968b976f408119b0cb53fa74"
+        },
+        {
+          "file": "reanimate/frames/player/attack/west/04.png",
+          "bytes": 2374,
+          "sha256": "ecf7fb8cf86ad6bb8fae9e41518014ee6f77d4287ff57c70873df0da8760dcc7"
+        },
+        {
+          "file": "reanimate/frames/player/attack/west/05.png",
+          "bytes": 2383,
+          "sha256": "38dcf0725ec09e026bcdd6321de336e94a713f9a239df9662782ba2c953dc2cb"
+        },
+        {
+          "file": "reanimate/frames/player/attack/west/06.png",
+          "bytes": 2481,
+          "sha256": "975b9473a85b2208b6df1cb8194187b44a8be412a9bc3b52c4f3e5e56077ff0d"
+        },
+        {
+          "file": "reanimate/frames/player/attack/west/07.png",
+          "bytes": 2454,
+          "sha256": "2b169f182e6ea47f6efdbb332129f59772bf963d47e9183725bb9923abfaacb0"
+        }
+      ]
+    },
+    "player:attack:north": {
+      "char": "player",
+      "state": "attack",
+      "dir": "north",
+      "frames": 8,
+      "jobId": "1aedc126-3c2c-4cb3-8657-d52b8651de43",
+      "seed": 9203,
+      "submittedAt": "2027-01-01T18:03:23.724Z",
+      "request": {
+        "action": "firing the pulse rifle with a sharp muzzle flash, strong shoulder recoil and rapid recovery; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9203,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:46.272Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/player/attack/north/00.png",
+          "bytes": 1919,
+          "sha256": "b42cf6b6b979d64813a9081eeda36f311609f0013906c6b4379386f922035705"
+        },
+        {
+          "file": "reanimate/frames/player/attack/north/01.png",
+          "bytes": 1926,
+          "sha256": "7cfdf512dcac88f3ac124db25c827dad803d2995fe6346e19b7ea206a1b7b4d0"
+        },
+        {
+          "file": "reanimate/frames/player/attack/north/02.png",
+          "bytes": 1993,
+          "sha256": "09d26259e6760305df4edf8a3d7465252abea11dc28533945b805ede80099fe4"
+        },
+        {
+          "file": "reanimate/frames/player/attack/north/03.png",
+          "bytes": 1863,
+          "sha256": "0085f749a908a68c53cd972ce727ee4ad86e4dc40a6d4531a012b625f47a1591"
+        },
+        {
+          "file": "reanimate/frames/player/attack/north/04.png",
+          "bytes": 1984,
+          "sha256": "912b99cb68672c577e3ccd8dfd9685629c16f9b510d78f32eff58a95e4634b3e"
+        },
+        {
+          "file": "reanimate/frames/player/attack/north/05.png",
+          "bytes": 1986,
+          "sha256": "2fc3a562e3c04b865087f89b20f53d4ba1708812d8193fc067dbca50767f64c6"
+        },
+        {
+          "file": "reanimate/frames/player/attack/north/06.png",
+          "bytes": 1956,
+          "sha256": "1abbc8058f2cd4bbbc7b139aaecea4dba0fc433acb80fb5b76365768b44313ba"
+        },
+        {
+          "file": "reanimate/frames/player/attack/north/07.png",
+          "bytes": 1797,
+          "sha256": "9606ce80c1e5b8904e46aa2a8d2444968c7c8501b335ec2f2b63993f43a42667"
+        }
+      ]
+    },
+    "player:defend:east": {
+      "char": "player",
+      "state": "defend",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "48df8382-2ea6-4174-ae6a-79e8f52bce62",
+      "seed": 9280,
+      "submittedAt": "2027-01-01T18:03:24.037Z",
+      "request": {
+        "action": "bracing behind the raised armored shoulder guard and absorbing an incoming hit; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9280,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:41.004Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/defend/east/00.png",
+          "bytes": 2537,
+          "sha256": "ebb31572324d02f6879cad5ca38b146ecef11cef120650eb52e5535a53ed8481"
+        },
+        {
+          "file": "reanimate/frames/player/defend/east/01.png",
+          "bytes": 2443,
+          "sha256": "8d815e22f97ca7f119743928f9f6fa93880c545268b800360f16a8a897987da7"
+        },
+        {
+          "file": "reanimate/frames/player/defend/east/02.png",
+          "bytes": 2463,
+          "sha256": "aa732a5327c36bc71409660ef26474c35beafb2a01b11a263e9881bdd02a940d"
+        },
+        {
+          "file": "reanimate/frames/player/defend/east/03.png",
+          "bytes": 2480,
+          "sha256": "e7eb2f15aff4fd0d142d585708b5ac4349bd5b957013e3925f5d4184ef0a006c"
+        }
+      ]
+    },
+    "player:defend:south": {
+      "char": "player",
+      "state": "defend",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "2bdd4fa9-efa5-4c78-96f2-34f2ccff65e3",
+      "seed": 9281,
+      "submittedAt": "2027-01-01T18:03:24.357Z",
+      "request": {
+        "action": "bracing behind the raised armored shoulder guard and absorbing an incoming hit; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9281,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:35.766Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/defend/south/00.png",
+          "bytes": 2424,
+          "sha256": "5bc1ede2ccfbf9c2f6e8cad37eb3dbb4c779536dd71eaeb04914e86a6967b18a"
+        },
+        {
+          "file": "reanimate/frames/player/defend/south/01.png",
+          "bytes": 2356,
+          "sha256": "55d09be0d71418e44afb62e83a15e12857cdd28c947640cc348223f52a539a0f"
+        },
+        {
+          "file": "reanimate/frames/player/defend/south/02.png",
+          "bytes": 2330,
+          "sha256": "99cecff9291f29570a5fcf8e9c007a14ca0d144663d7d46b53bb6b4d8975804a"
+        },
+        {
+          "file": "reanimate/frames/player/defend/south/03.png",
+          "bytes": 2328,
+          "sha256": "a338c06252f671c679c03382774ac82f95e66f5fc7bf9f040b5a170564fe2589"
+        }
+      ]
+    },
+    "player:defend:west": {
+      "char": "player",
+      "state": "defend",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "8225d9c4-9506-4f98-81da-9a3012a395b8",
+      "seed": 9282,
+      "submittedAt": "2027-01-01T18:03:24.675Z",
+      "request": {
+        "action": "bracing behind the raised armored shoulder guard and absorbing an incoming hit; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9282,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:35.762Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/defend/west/00.png",
+          "bytes": 2620,
+          "sha256": "368eafe34c0bc549b2228f10a88c159d443fbdd216c2c9260ec1021bf20302aa"
+        },
+        {
+          "file": "reanimate/frames/player/defend/west/01.png",
+          "bytes": 2616,
+          "sha256": "0e5b8a5b6e31482d5a7620403e06872a06b57f8c0796c2fc7af910b51b340b9f"
+        },
+        {
+          "file": "reanimate/frames/player/defend/west/02.png",
+          "bytes": 2664,
+          "sha256": "2eb3c462acc16cac6d7ff2c06e297baea3f3b9aa66e70db00aa4c8cc8b5dd3e6"
+        },
+        {
+          "file": "reanimate/frames/player/defend/west/03.png",
+          "bytes": 2605,
+          "sha256": "a922959acdf574c48eb752a677b5fd4e012e7d0a5cb4d33a632f175958ca22c8"
+        }
+      ]
+    },
+    "player:defend:north": {
+      "char": "player",
+      "state": "defend",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "1ae18f18-abf9-4b41-b07c-aa42ce18807c",
+      "seed": 9283,
+      "submittedAt": "2027-01-01T18:03:24.998Z",
+      "request": {
+        "action": "bracing behind the raised armored shoulder guard and absorbing an incoming hit; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9283,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:03:41.016Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/defend/north/00.png",
+          "bytes": 2077,
+          "sha256": "16f0cf60c8c8f5cc764de84a07438b011f515a2a865cd819805fec8cf6d49473"
+        },
+        {
+          "file": "reanimate/frames/player/defend/north/01.png",
+          "bytes": 2048,
+          "sha256": "c70007f168a48eb0c6d321548f00428975483301d051dd910dbaf4b982bcc945"
+        },
+        {
+          "file": "reanimate/frames/player/defend/north/02.png",
+          "bytes": 2035,
+          "sha256": "462719ded0db442e2553dc25a740874307597853ab9750a7489911a99f855703"
+        },
+        {
+          "file": "reanimate/frames/player/defend/north/03.png",
+          "bytes": 1986,
+          "sha256": "b839c8eab93d3b71474891833a2e3f38804fc4fa453b8a594924fe4e3a668a8d"
+        }
+      ]
+    },
+    "player:hit:east": {
+      "char": "player",
+      "state": "hit",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "e3d9c3a3-c4c1-4d76-98fd-d96b3de81ec0",
+      "seed": 9320,
+      "submittedAt": "2027-01-01T18:04:02.545Z",
+      "request": {
+        "action": "jolting backward from a bullet impact, armor flashing as the body staggers briefly; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9320,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:15.712Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/hit/east/00.png",
+          "bytes": 2571,
+          "sha256": "8f903c01a309479e7ba15be910afffcdfdfcf5c82d4097a3b36ca76790033b26"
+        },
+        {
+          "file": "reanimate/frames/player/hit/east/01.png",
+          "bytes": 2503,
+          "sha256": "d47ab15d636e4641c4a75350eb56f5381280437d447519fc1a38ea8235f8178a"
+        },
+        {
+          "file": "reanimate/frames/player/hit/east/02.png",
+          "bytes": 2573,
+          "sha256": "c9c31cf1aa0d95c695ed2520af994b886189d323adcaba39339c30af5a43f8d1"
+        },
+        {
+          "file": "reanimate/frames/player/hit/east/03.png",
+          "bytes": 2570,
+          "sha256": "fa4930809ee71cac0d97f0a16231e09a98b409b1d284055476af2acce1120a08"
+        }
+      ]
+    },
+    "player:hit:south": {
+      "char": "player",
+      "state": "hit",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "49e7a70f-43e4-433b-9d25-d9a8f56f7298",
+      "seed": 9321,
+      "submittedAt": "2027-01-01T18:04:02.857Z",
+      "request": {
+        "action": "jolting backward from a bullet impact, armor flashing as the body staggers briefly; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9321,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:15.620Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/hit/south/00.png",
+          "bytes": 2432,
+          "sha256": "a858014d43b99060ae48a55c3ab3b5fb4139cf2cc2c930e6d7bf6f0a90bee87f"
+        },
+        {
+          "file": "reanimate/frames/player/hit/south/01.png",
+          "bytes": 2251,
+          "sha256": "a997bf2e1382dd4f7d4cd2cd462d95b792fee9d863a002636b2b5e780a46fc13"
+        },
+        {
+          "file": "reanimate/frames/player/hit/south/02.png",
+          "bytes": 2274,
+          "sha256": "7c00e77895bcb6c9134bd90d2cbc5e2047dc5f4a331c589768150e93b0fd274e"
+        },
+        {
+          "file": "reanimate/frames/player/hit/south/03.png",
+          "bytes": 2263,
+          "sha256": "8b4b256e9299b921209ffb92f143549cbc11a46052263f000d12d20e0440ec9e"
+        }
+      ]
+    },
+    "player:hit:west": {
+      "char": "player",
+      "state": "hit",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "adf09e13-e43e-4c3e-8f00-190b886012c8",
+      "seed": 9322,
+      "submittedAt": "2027-01-01T18:04:03.176Z",
+      "request": {
+        "action": "jolting backward from a bullet impact, armor flashing as the body staggers briefly; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9322,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:15.625Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/hit/west/00.png",
+          "bytes": 2522,
+          "sha256": "9846273c7c9913410b51bea9ba7cf01eb1c0710737e0926642fe0307374d77fa"
+        },
+        {
+          "file": "reanimate/frames/player/hit/west/01.png",
+          "bytes": 2583,
+          "sha256": "f7409b4eada0d43dbc50a999b64a048b39afe54a1cc40d6191a202410ec57d04"
+        },
+        {
+          "file": "reanimate/frames/player/hit/west/02.png",
+          "bytes": 2484,
+          "sha256": "a3498443898b65fe59636f8234b7ce553809e2a9f2b52314bda8643817d83cc4"
+        },
+        {
+          "file": "reanimate/frames/player/hit/west/03.png",
+          "bytes": 2504,
+          "sha256": "dc561ff1385d7acc67f6b450941ae5c475c1d76e93b432ebfeac6159e09f43af"
+        }
+      ]
+    },
+    "player:hit:north": {
+      "char": "player",
+      "state": "hit",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "6842824d-cff3-48ff-9317-62bbb8e6b5dd",
+      "seed": 9323,
+      "submittedAt": "2027-01-01T18:04:03.549Z",
+      "request": {
+        "action": "jolting backward from a bullet impact, armor flashing as the body staggers briefly; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9323,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:15.652Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/hit/north/00.png",
+          "bytes": 1991,
+          "sha256": "bf70695d9f44aa562945b665458258eab9737d17503f1a7c85fd083471d1f64a"
+        },
+        {
+          "file": "reanimate/frames/player/hit/north/01.png",
+          "bytes": 2144,
+          "sha256": "3cd670c47d956cb84843af48f3da277d7392b1ce0d938f108b4eb2a9a2843ff0"
+        },
+        {
+          "file": "reanimate/frames/player/hit/north/02.png",
+          "bytes": 2102,
+          "sha256": "b8d72c5f15a8db438fb28a1125f61d2bf90a37130e153eacb9b583fa8924979d"
+        },
+        {
+          "file": "reanimate/frames/player/hit/north/03.png",
+          "bytes": 1941,
+          "sha256": "f3d5360c2c54735280726679a7ba8a4f4806ce7996cb304be7222c89375b0820"
+        }
+      ]
+    },
+    "player:death:east": {
+      "char": "player",
+      "state": "death",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "25a03a3e-7e24-40bd-9f47-f7598574a040",
+      "seed": 9360,
+      "submittedAt": "2027-01-01T18:04:03.914Z",
+      "request": {
+        "action": "collapsing heavily onto the ground after taking fatal damage, limbs going still; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9360,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:15.613Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/death/east/00.png",
+          "bytes": 2657,
+          "sha256": "ae80df97a414cb12a451a9c7acc8a5fa66c63ee431c2b6541631f6fdb846198e"
+        },
+        {
+          "file": "reanimate/frames/player/death/east/01.png",
+          "bytes": 2580,
+          "sha256": "9a9ba9b922efa053e76c97f873bf80c86ded944c2ad4d57fcf7c3525106e6857"
+        },
+        {
+          "file": "reanimate/frames/player/death/east/02.png",
+          "bytes": 2371,
+          "sha256": "7e25ed7cacc798bedc5f56ce3e203c3fbbb6a4c06eaaf92aefcaf77766cf9f7f"
+        },
+        {
+          "file": "reanimate/frames/player/death/east/03.png",
+          "bytes": 2350,
+          "sha256": "3474867f480b6754ae946c738c1b3299f5ad6b9c6148c97b53433359c2389969"
+        }
+      ]
+    },
+    "player:death:south": {
+      "char": "player",
+      "state": "death",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "d705916b-8e9c-4a30-9019-7eb3324274c5",
+      "seed": 9361,
+      "submittedAt": "2027-01-01T18:04:04.231Z",
+      "request": {
+        "action": "collapsing heavily onto the ground after taking fatal damage, limbs going still; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9361,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:15.667Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/death/south/00.png",
+          "bytes": 2518,
+          "sha256": "4005ec637c6365d9a8602f0f521fd837e53001959bda3466937d72726007aa9b"
+        },
+        {
+          "file": "reanimate/frames/player/death/south/01.png",
+          "bytes": 2353,
+          "sha256": "b2c6bb623102c77450c80422c4ceb25c8bce145d4a4a0a351d94618135025507"
+        },
+        {
+          "file": "reanimate/frames/player/death/south/02.png",
+          "bytes": 2058,
+          "sha256": "0c7433b6bb9eb3fac31fe167f03cc39d0d848550e5eb2bae74ff1170e8f6e98f"
+        },
+        {
+          "file": "reanimate/frames/player/death/south/03.png",
+          "bytes": 2191,
+          "sha256": "b2be4dc049495764d2d078ffa424c16eb58fdf47c5297b1e3dee7351b8b3af5d"
+        }
+      ]
+    },
+    "player:death:west": {
+      "char": "player",
+      "state": "death",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "8aad1c1e-9a92-4e0f-9ac1-c63928b41368",
+      "seed": 9362,
+      "submittedAt": "2027-01-01T18:04:04.540Z",
+      "request": {
+        "action": "collapsing heavily onto the ground after taking fatal damage, limbs going still; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9362,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:20.884Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/death/west/00.png",
+          "bytes": 2486,
+          "sha256": "3545825ec04f6cc4bbe560d09eacba633d73ebbfe2fe397d4694943ec90ef280"
+        },
+        {
+          "file": "reanimate/frames/player/death/west/01.png",
+          "bytes": 2452,
+          "sha256": "b88769d82428eddc322ce1a6ae4b780fa0fab8520a70dcc6de3eddee39ffc03d"
+        },
+        {
+          "file": "reanimate/frames/player/death/west/02.png",
+          "bytes": 2252,
+          "sha256": "751b4115d89bcb0007dcef3b0966c2d6960ed0884775d3055825ae847ea68cb4"
+        },
+        {
+          "file": "reanimate/frames/player/death/west/03.png",
+          "bytes": 2089,
+          "sha256": "5637e2bece53b6f88fdf8e8826e79a61e443da1af22c41a47177ca35131c15bf"
+        }
+      ]
+    },
+    "player:death:north": {
+      "char": "player",
+      "state": "death",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "305273fc-03db-4a02-9753-504cd2e8fb5a",
+      "seed": 9363,
+      "submittedAt": "2027-01-01T18:04:04.873Z",
+      "request": {
+        "action": "collapsing heavily onto the ground after taking fatal damage, limbs going still; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9363,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:20.896Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/player/death/north/00.png",
+          "bytes": 2009,
+          "sha256": "6f5381b4c2bfa7c2fc9133e4f63f2dfa1c16b1d0789ef4baeb18f8224e5b0ec9"
+        },
+        {
+          "file": "reanimate/frames/player/death/north/01.png",
+          "bytes": 1953,
+          "sha256": "4af2b7c273c873586edce1f517d4267032742e42b2a13d08bb00289596a63760"
+        },
+        {
+          "file": "reanimate/frames/player/death/north/02.png",
+          "bytes": 2052,
+          "sha256": "35ff8d480f2a83c63727ec3f35921243108fece8e37878cc5adfa0170a1ec8eb"
+        },
+        {
+          "file": "reanimate/frames/player/death/north/03.png",
+          "bytes": 2081,
+          "sha256": "3dc3218ec39c84d6472a0616b5281bc57ce8272d8e19f6b888368b9fef9a9a4b"
+        }
+      ]
+    },
+    "skitter:idle:east": {
+      "char": "skitter",
+      "state": "idle",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "383a9333-c8bb-48d8-b519-b9946c21fd45",
+      "seed": 9200,
+      "submittedAt": "2027-01-01T18:04:44.983Z",
+      "request": {
+        "action": "crouched low and twitching mandibles in a seamless menacing idle loop; smooth seamless loop, the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9200,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:57.994Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/idle/east/00.png",
+          "bytes": 1516,
+          "sha256": "2d8eb0870356c50fd8a7a4836193550bee0f0176fd439cd9400a3d6cd540b3c6"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/east/01.png",
+          "bytes": 1484,
+          "sha256": "a815f87617c1237d0bcc139c49cd5105741120f8627dd46bfa9abfe7fd0eb43e"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/east/02.png",
+          "bytes": 1479,
+          "sha256": "eb1718c49deba72ad32fab7f438dd767b505a37e246e17d590772c9ddd09112c"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/east/03.png",
+          "bytes": 1532,
+          "sha256": "c6acee7fba1795dabde2c37e531311400ec2379f6c414b153038528b5f5557b6"
+        }
+      ]
+    },
+    "skitter:idle:south": {
+      "char": "skitter",
+      "state": "idle",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "fe0eaf12-d355-464f-bb1b-f723116c48c5",
+      "seed": 9201,
+      "submittedAt": "2027-01-01T18:04:45.284Z",
+      "request": {
+        "action": "crouched low and twitching mandibles in a seamless menacing idle loop; smooth seamless loop, the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9201,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:58.709Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/idle/south/00.png",
+          "bytes": 1620,
+          "sha256": "53e59c06cc4650ff496229dfaafbe56c3f4ef2c9ea894efa1991d8f66f1090d7"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/south/01.png",
+          "bytes": 1658,
+          "sha256": "098a5bd08d8cc2537270f3a854bedd64d5404582dcf91a5018d4b94d2fe77905"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/south/02.png",
+          "bytes": 1625,
+          "sha256": "6af96eb61ae97df4c39f2b4c9a67df912acb8173991b8321dc9add09d17ea072"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/south/03.png",
+          "bytes": 1659,
+          "sha256": "6ba9b273b8f534ba560e44a5498d3bdda0f38f1c92650515b3b47984849dd550"
+        }
+      ]
+    },
+    "skitter:idle:west": {
+      "char": "skitter",
+      "state": "idle",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "7b16b2a2-54ef-42b2-8083-7cd06d445bb2",
+      "seed": 9202,
+      "submittedAt": "2027-01-01T18:04:45.576Z",
+      "request": {
+        "action": "crouched low and twitching mandibles in a seamless menacing idle loop; smooth seamless loop, the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9202,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:04:58.633Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/idle/west/00.png",
+          "bytes": 1412,
+          "sha256": "8b1f5fc2cfb21e5240fd916a2975ba7453ece80e943d7fe79fb902141631738c"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/west/01.png",
+          "bytes": 1343,
+          "sha256": "f28393ec8d15cf0fc370b8e7f71075c92759b91fcc4ddafc8f2d4cd15f9cfda9"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/west/02.png",
+          "bytes": 1319,
+          "sha256": "f3caa91fbbef451e59d579567dfab941dabfd371c74b8e610348067d0d368ebf"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/west/03.png",
+          "bytes": 1359,
+          "sha256": "0f1e7b6dde691e4792a810a971c89b79b755e066df6fb3291bf578f938ce2e7f"
+        }
+      ]
+    },
+    "skitter:idle:north": {
+      "char": "skitter",
+      "state": "idle",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "f1abcb6f-8578-4b94-823b-bb9dcc03b4a4",
+      "seed": 9203,
+      "submittedAt": "2027-01-01T18:04:45.919Z",
+      "request": {
+        "action": "crouched low and twitching mandibles in a seamless menacing idle loop; smooth seamless loop, the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9203,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:03.958Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/idle/north/00.png",
+          "bytes": 1608,
+          "sha256": "a38696a4cab6896f8113ec6b1f3e845afe99b5641bd2052e1eb4fa8d598714ce"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/north/01.png",
+          "bytes": 1572,
+          "sha256": "ad456c2e9afdc48a47ba4b5bc82d760d2a57abd31d792c0c9bb0b0f48b704e47"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/north/02.png",
+          "bytes": 1622,
+          "sha256": "dfc447cbc5003afdd42e4b06eae92bcf97faa949ed116c7feab9a6e998fd0398"
+        },
+        {
+          "file": "reanimate/frames/skitter/idle/north/03.png",
+          "bytes": 1625,
+          "sha256": "59b085ed634984de3b27bc33f0e267563cf2b30fead05b2d3083f2a15d785f76"
+        }
+      ]
+    },
+    "skitter:move:east": {
+      "char": "skitter",
+      "state": "move",
+      "dir": "east",
+      "frames": 6,
+      "jobId": "cab9c63d-50d7-4c31-85e5-8628414bb72b",
+      "seed": 9240,
+      "submittedAt": "2027-01-01T18:04:46.232Z",
+      "request": {
+        "action": "scuttling rapidly forward on four clawed legs with a twitchy insectoid run cycle; smooth seamless loop, the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9240,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:04.031Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/move/east/00.png",
+          "bytes": 1505,
+          "sha256": "068e48375447e1b66c6d4e834e82046ff55b4a7977179af086746cc69209c525"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/east/01.png",
+          "bytes": 1373,
+          "sha256": "17788cbd5db0cd0c5f1c5db7a9b56e4addfe5bf06623fd971695e1b216576305"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/east/02.png",
+          "bytes": 1456,
+          "sha256": "8b3413f1d8aee98c953ca82b8323ab6d288b697669a5577e51fa1f4c7a172d40"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/east/03.png",
+          "bytes": 1288,
+          "sha256": "779d714c39a4fea891b6d3dd0555c0cba1fe8bcf65ff5cc0d67132f4d5f0760a"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/east/04.png",
+          "bytes": 1455,
+          "sha256": "4fd8063912bd81ff4ba78fea9c86fcf115dea9ebd3e24834a57877f14df814fe"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/east/05.png",
+          "bytes": 1370,
+          "sha256": "8ef2cac9190449b32ca0812d50172f18cd050a442441927d206d938d436c7ded"
+        }
+      ]
+    },
+    "skitter:move:south": {
+      "char": "skitter",
+      "state": "move",
+      "dir": "south",
+      "frames": 6,
+      "jobId": "7d2632a4-f466-4381-a656-1b47a38451bd",
+      "seed": 9241,
+      "submittedAt": "2027-01-01T18:04:46.527Z",
+      "request": {
+        "action": "scuttling rapidly forward on four clawed legs with a twitchy insectoid run cycle; smooth seamless loop, the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9241,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:03.953Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/move/south/00.png",
+          "bytes": 1597,
+          "sha256": "d246c784d7b73cf9377a71610bc4175c9bbaeb7a4d84114861088ba7c9a5eaef"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/south/01.png",
+          "bytes": 1573,
+          "sha256": "c8d98d631db9b93574ef03e2f4408690ab346bcb3c75befdbd2b85fc88ad010f"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/south/02.png",
+          "bytes": 1606,
+          "sha256": "46d00f11e13cdf1fb4390e05238b8c02dbae0c6b050934ab9a3428c251c85bd8"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/south/03.png",
+          "bytes": 1528,
+          "sha256": "fe6ec985160bd07045093bd5ae4e0de9825e434e54d426b815c6375b4aeb3376"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/south/04.png",
+          "bytes": 1584,
+          "sha256": "672422347ce9ce71fcfccef473d47dc7af1f41175595e706854c3161424fa0d8"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/south/05.png",
+          "bytes": 1500,
+          "sha256": "b5227d4dcf5a56811ca7042d36d1daefc5124356f61156f29d316374de098cf1"
+        }
+      ]
+    },
+    "skitter:move:west": {
+      "char": "skitter",
+      "state": "move",
+      "dir": "west",
+      "frames": 6,
+      "jobId": "ac90f93a-4b1c-47df-a0c0-09dec43d0d68",
+      "seed": 9242,
+      "submittedAt": "2027-01-01T18:04:46.825Z",
+      "request": {
+        "action": "scuttling rapidly forward on four clawed legs with a twitchy insectoid run cycle; smooth seamless loop, the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9242,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:03.885Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/move/west/00.png",
+          "bytes": 1357,
+          "sha256": "2b1029f273354f91bcf466c2fe4d4b79a1d77a520c510ca60bcdf956f43626ad"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/west/01.png",
+          "bytes": 1257,
+          "sha256": "59e906ad2287c67535821f571cb934283286ec4b6f320acade8eda82bc75722d"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/west/02.png",
+          "bytes": 1244,
+          "sha256": "a5d2b6b71f20924ec4082c48233e98b4379bc9353c0ec1259c77c323ef21c021"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/west/03.png",
+          "bytes": 1292,
+          "sha256": "e50eefdfd4a093fa46084cce0507c4c045d940151914dc0bea2f5a16dd180a9d"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/west/04.png",
+          "bytes": 1325,
+          "sha256": "15a677ff75eb9fd26f54563ef71fb0cccf7d306ecd3734a70c7122a5d6a1f10e"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/west/05.png",
+          "bytes": 1238,
+          "sha256": "a7cc0d818cc610708f50c806730637867e7058ba9086a1d25d904ea113cdc078"
+        }
+      ]
+    },
+    "skitter:move:north": {
+      "char": "skitter",
+      "state": "move",
+      "dir": "north",
+      "frames": 6,
+      "jobId": "59f003de-cc62-47ee-a91f-6c082ce78c22",
+      "seed": 9243,
+      "submittedAt": "2027-01-01T18:04:47.207Z",
+      "request": {
+        "action": "scuttling rapidly forward on four clawed legs with a twitchy insectoid run cycle; smooth seamless loop, the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9243,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:03.975Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/move/north/00.png",
+          "bytes": 1468,
+          "sha256": "f7d365e19f56ac25e68e71099c6f47a74d4bb38f2c15c3131977d35fd4b0205c"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/north/01.png",
+          "bytes": 1447,
+          "sha256": "f77166d04f9acc066113e7de0479601642c768d2137501384a856509a003ac40"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/north/02.png",
+          "bytes": 1469,
+          "sha256": "33eedd21b901eec10c8c4fb3c2ffd328ada1d482009d5103ae5be297e1000474"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/north/03.png",
+          "bytes": 1367,
+          "sha256": "a5c0d36f5c708b1d2b3874a25aa90754d609860ecba296dc2bcf380d7ad8763d"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/north/04.png",
+          "bytes": 1472,
+          "sha256": "ed2c47f26fdd12a21f00b41858f4c35af85c4b354f3d9f31dcbc01b77ca4b126"
+        },
+        {
+          "file": "reanimate/frames/skitter/move/north/05.png",
+          "bytes": 1432,
+          "sha256": "cc42184d35b0cb898ab433f6d92c311372d6941be7cea59422610e41b82b31f4"
+        }
+      ]
+    },
+    "skitter:attack:east": {
+      "char": "skitter",
+      "state": "attack",
+      "dir": "east",
+      "frames": 8,
+      "jobId": "9b020bb4-933f-42f3-a10c-77714bc52627",
+      "seed": 9300,
+      "submittedAt": "2027-01-01T18:05:04.325Z",
+      "request": {
+        "action": "leaping into a rapid mandible and claw slash with a snap and quick recovery; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9300,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:27.789Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/attack/east/00.png",
+          "bytes": 1484,
+          "sha256": "64f010e3e5fde48209ab709d5486307ae604f5828bee7bb812190fd3dbb9f0a7"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/east/01.png",
+          "bytes": 1356,
+          "sha256": "1900f33431cd7d0a877482cfedf35c56ce281dda39d6462aa44c86826a4eb6c0"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/east/02.png",
+          "bytes": 1401,
+          "sha256": "5f3892feaa71a1bb2ca9f0e86a714838970fa9b8a34edaebb4138abeb1b03162"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/east/03.png",
+          "bytes": 1320,
+          "sha256": "a4d5a9cf657aabc7b643a8b994042b7356d11c4669ab181beafee974af5a4183"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/east/04.png",
+          "bytes": 1524,
+          "sha256": "d0ec2594b3ee7446ff232e62a56e65db45327f10f5430138d1619fecb78e6edd"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/east/05.png",
+          "bytes": 1372,
+          "sha256": "1d18ba33fc57fbb89f153283e6a2d4aa6a28c6841b752b9c1268a1b7e8f3c840"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/east/06.png",
+          "bytes": 1440,
+          "sha256": "0128715f807d9fbaf041141370f6ba75106306026bc830a7a57d6b046e2c77c9"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/east/07.png",
+          "bytes": 1450,
+          "sha256": "e8d56c87fa4847c89ef5459dbb439e9128ff8e42452f58785b19e79286675f6f"
+        }
+      ]
+    },
+    "skitter:attack:south": {
+      "char": "skitter",
+      "state": "attack",
+      "dir": "south",
+      "frames": 8,
+      "jobId": "960e59e5-6900-4985-81d4-fe39beeda41f",
+      "seed": 9301,
+      "submittedAt": "2027-01-01T18:05:04.613Z",
+      "request": {
+        "action": "leaping into a rapid mandible and claw slash with a snap and quick recovery; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9301,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:27.740Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/attack/south/00.png",
+          "bytes": 1683,
+          "sha256": "b18326557ec07948500ad8d40f00d7a608a28aa7c1dd04ee4a573566fae0ffb2"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/south/01.png",
+          "bytes": 1555,
+          "sha256": "76d20204653fd2096112ba769b6816ef302e45fde7f660064bf4a2e1e9a5ae91"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/south/02.png",
+          "bytes": 1656,
+          "sha256": "3a5fa65d39c777eb2da3c605b362be29eb395fc8f8830b206fa691380edcf5fe"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/south/03.png",
+          "bytes": 1561,
+          "sha256": "6aed1e7e74f8dd185257dc88bbca425ac8c5865e14af8039344d0d3609ea8d02"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/south/04.png",
+          "bytes": 1598,
+          "sha256": "a0976fc72224e6fad20e163756c388126d3a5933c306b2ff1866a2a0a9b776cf"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/south/05.png",
+          "bytes": 1575,
+          "sha256": "0f55b18f66e7af03e7db0c983022b42333f517e5d1c5b709860a83205bd6eee6"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/south/06.png",
+          "bytes": 1629,
+          "sha256": "bcd6f5478e25351c18a875319e2d8832df55b465b8c9c0859345a8875db1ac28"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/south/07.png",
+          "bytes": 1510,
+          "sha256": "c3cefa8d0911f9159ab3c3dd8896dacb1377a6b5901569908f0edded6b43524a"
+        }
+      ]
+    },
+    "skitter:attack:west": {
+      "char": "skitter",
+      "state": "attack",
+      "dir": "west",
+      "frames": 8,
+      "jobId": "87d1ca57-d641-4213-8161-6d44368a276e",
+      "seed": 9302,
+      "submittedAt": "2027-01-01T18:05:04.899Z",
+      "request": {
+        "action": "leaping into a rapid mandible and claw slash with a snap and quick recovery; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9302,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:27.899Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/attack/west/00.png",
+          "bytes": 1424,
+          "sha256": "d35d8b92410eaa0548bb3f963c8dacbaf0d1bd324c3f218f1b73a7a6a5eb7fa6"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/west/01.png",
+          "bytes": 1320,
+          "sha256": "1c14ab01f5287cfb5d883f005af0baa25ef0618c069ec71aae6653e05e58fda4"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/west/02.png",
+          "bytes": 1372,
+          "sha256": "fa0d5c70f72a51c1686550e8d2a76f40ae262ec3d5502f2f4aa29430d207d848"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/west/03.png",
+          "bytes": 1324,
+          "sha256": "dccaedf7b3ab25b7eff57ae09cb3fe4944bdd5db0181060df2546c4575a9226e"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/west/04.png",
+          "bytes": 1302,
+          "sha256": "4724f3fc28209685edde2cc1e197f9441a879a2798510b6832380b70522c44b7"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/west/05.png",
+          "bytes": 1356,
+          "sha256": "c8afe7bc66f984086afcd27f14ae5e8809ab8d036e5b7ff5f2efbcfd05498afa"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/west/06.png",
+          "bytes": 1365,
+          "sha256": "0e512a589209f732f2e36d5c91615875b39f4c549245fb59e36648cd8be62124"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/west/07.png",
+          "bytes": 1279,
+          "sha256": "14a2488f332a519c3bba98691614d958e28cb945e2ea397ea948e99c2089b5cb"
+        }
+      ]
+    },
+    "skitter:attack:north": {
+      "char": "skitter",
+      "state": "attack",
+      "dir": "north",
+      "frames": 8,
+      "jobId": "1147ec19-5c2f-4b77-95a4-417dc18a642d",
+      "seed": 9303,
+      "submittedAt": "2027-01-01T18:05:05.226Z",
+      "request": {
+        "action": "leaping into a rapid mandible and claw slash with a snap and quick recovery; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9303,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:27.856Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/attack/north/00.png",
+          "bytes": 1462,
+          "sha256": "f0fd0666d31fa4606b8058f967fe866704ae7e68ce65a2c80f2e663742995c77"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/north/01.png",
+          "bytes": 1376,
+          "sha256": "b81323e9548d7dff3d96f00a09c4301a76752c56bf4a5bebff3b3252546a08a3"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/north/02.png",
+          "bytes": 1332,
+          "sha256": "ffb02b313b285e40c16b385d14e14c405e0ef751666a2461e5c46fbff445931e"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/north/03.png",
+          "bytes": 1331,
+          "sha256": "f8cda16c0f4d2b434f998c1e2666622247c825ca2c5f690a387c93dfa85086ee"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/north/04.png",
+          "bytes": 1426,
+          "sha256": "d064d0a1508e2089902792cce739a347c2db483f9d4afaf7cace049c81446992"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/north/05.png",
+          "bytes": 1257,
+          "sha256": "7fa0061918c4bc393cb7c1290d4865407b9c59c4e9bf6cc5a2560d6428607b19"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/north/06.png",
+          "bytes": 1390,
+          "sha256": "3563abeb8fcc5268f2ca71b8adb1110f709562d1f4e0e338ab74f17527b7d783"
+        },
+        {
+          "file": "reanimate/frames/skitter/attack/north/07.png",
+          "bytes": 1364,
+          "sha256": "6aca346095f707a119be70c0973353d8e7df10c6f0a3f5d64a0aac537fb62c8d"
+        }
+      ]
+    },
+    "skitter:defend:east": {
+      "char": "skitter",
+      "state": "defend",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "d236b7d6-0c5a-4fa7-b4be-7e6ddc7b06d2",
+      "seed": 9380,
+      "submittedAt": "2027-01-01T18:05:05.521Z",
+      "request": {
+        "action": "hunkering down, tucking its claws in and flaring chitin plates to absorb a hit; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9380,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:33.018Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/defend/east/00.png",
+          "bytes": 1568,
+          "sha256": "7f95ff293327ba819060b8a7626ef9e3c5af85937694606542d81e32bfe2e4a0"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/east/01.png",
+          "bytes": 1510,
+          "sha256": "b8952c9c6253c0eec95f5bad0ad63ecf0f0774f95b9568ea973fe813a65e30c3"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/east/02.png",
+          "bytes": 1564,
+          "sha256": "1f208a9ca90cfa5d38d492817c2e0ea5f415fced1867053d445aef5f9927d62d"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/east/03.png",
+          "bytes": 1457,
+          "sha256": "4e814155c1fd2884624b437ac6fa68f34720e182c13213a447cc88fb039e2ff8"
+        }
+      ]
+    },
+    "skitter:defend:south": {
+      "char": "skitter",
+      "state": "defend",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "96ee4630-5b72-4c0b-82f0-7bab716a0c1f",
+      "seed": 9381,
+      "submittedAt": "2027-01-01T18:05:05.849Z",
+      "request": {
+        "action": "hunkering down, tucking its claws in and flaring chitin plates to absorb a hit; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9381,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:22.618Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/defend/south/00.png",
+          "bytes": 1578,
+          "sha256": "c2cce70c18d1495f89d40898ba7e74643551d43427b247ced0bd205f31768d62"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/south/01.png",
+          "bytes": 1507,
+          "sha256": "d6d6c0c1c7dcd26437cde4b7c4730d731429b2dc7f555d825a4481ed84e85d85"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/south/02.png",
+          "bytes": 1571,
+          "sha256": "b98836b7999e6cf42f31c75f9f459bf23f2e59256d25595ce2f4bc57c6d98cec"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/south/03.png",
+          "bytes": 1564,
+          "sha256": "c2bffef49fb5e6bc410517b4b2aa72d197e701696ca9dff5f206860b787929bd"
+        }
+      ]
+    },
+    "skitter:defend:west": {
+      "char": "skitter",
+      "state": "defend",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "4ab859a5-a93d-4b9f-b163-59ff67508c7f",
+      "seed": 9382,
+      "submittedAt": "2027-01-01T18:05:06.140Z",
+      "request": {
+        "action": "hunkering down, tucking its claws in and flaring chitin plates to absorb a hit; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9382,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:17.237Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/defend/west/00.png",
+          "bytes": 1494,
+          "sha256": "4a5d037c481c0422f2319b13e9b653126944b789ee3cd0a3362df2245a18d5df"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/west/01.png",
+          "bytes": 1363,
+          "sha256": "40423e0118ebc80f139652b5f93153361b76038b3eb67e46c38f5ea298b1f6ac"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/west/02.png",
+          "bytes": 1402,
+          "sha256": "0f662665c8be8d5141ab9a9859ecf9798c091f27ddace6c4eb99a3ea100032d7"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/west/03.png",
+          "bytes": 1372,
+          "sha256": "73a30068c6b248ab44eb3201760f9794ac3b003c93c6b10717c82c9621218675"
+        }
+      ]
+    },
+    "skitter:defend:north": {
+      "char": "skitter",
+      "state": "defend",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "c5de25b1-2831-4263-b879-a183a5487fe9",
+      "seed": 9383,
+      "submittedAt": "2027-01-01T18:05:06.471Z",
+      "request": {
+        "action": "hunkering down, tucking its claws in and flaring chitin plates to absorb a hit; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9383,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:17.328Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/defend/north/00.png",
+          "bytes": 1610,
+          "sha256": "ba5f74e532c41e62d035403296409c4f9f76e4c5942c4b6230bf2c7e5fd11234"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/north/01.png",
+          "bytes": 1493,
+          "sha256": "49d6c69c9240588ff9e818a39a202a2ad638bceaea04a1bf504c1093e743b8f7"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/north/02.png",
+          "bytes": 1503,
+          "sha256": "92785e201cd9119eda125ec45316bf55d0011ff27a14b0d9937c9f6e6d35ac93"
+        },
+        {
+          "file": "reanimate/frames/skitter/defend/north/03.png",
+          "bytes": 1579,
+          "sha256": "1d2777951508d3f3176413637882b389b1f48d778eb560e6993e0a161bd97293"
+        }
+      ]
+    },
+    "skitter:hit:east": {
+      "char": "skitter",
+      "state": "hit",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "ce9db743-6b50-4d82-b676-4bd72d3ae0ac",
+      "seed": 9420,
+      "submittedAt": "2027-01-01T18:05:33.348Z",
+      "request": {
+        "action": "jerking sideways from a bullet impact, chitin flashing and legs flailing briefly; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9420,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:46.458Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/hit/east/00.png",
+          "bytes": 1576,
+          "sha256": "9f0e51c98176a0dd346db8281a50b25aa8d792b0ce4332973b4395e8376d8316"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/east/01.png",
+          "bytes": 1470,
+          "sha256": "0706f530bb8cb3062f54608d1e17a7a963b5749683a02aef4788f2f6c4f1cf4e"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/east/02.png",
+          "bytes": 1525,
+          "sha256": "7bc5675947422c941e60c699dcd682699228003546fbc4f2f167eea6e6399c05"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/east/03.png",
+          "bytes": 1425,
+          "sha256": "f31679bfbef8ce0d5a9e31c6bbcd2e1a14e1deb9f1817160e9b195a354e8bd6a"
+        }
+      ]
+    },
+    "skitter:hit:south": {
+      "char": "skitter",
+      "state": "hit",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "c02e29ad-5895-463e-a97f-b3d6c09efbae",
+      "seed": 9421,
+      "submittedAt": "2027-01-01T18:05:33.687Z",
+      "request": {
+        "action": "jerking sideways from a bullet impact, chitin flashing and legs flailing briefly; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9421,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:46.380Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/hit/south/00.png",
+          "bytes": 1637,
+          "sha256": "6f38e02fcbba1e05eaafbf4132d21d32ba369f8fe0cf966effc016a8851ecff8"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/south/01.png",
+          "bytes": 1545,
+          "sha256": "538d128d7114d0838585a52f5b1c94845977cbc1318e437999efe42ff60ad9eb"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/south/02.png",
+          "bytes": 1617,
+          "sha256": "7133b0957f268163ea4335011edf4ceedcb48fea8eab7f47ce76101d36658073"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/south/03.png",
+          "bytes": 1535,
+          "sha256": "f706e4d775c7d89a409df3f405d35f9df79f409f56ecc5052b31e31a4f7acd54"
+        }
+      ]
+    },
+    "skitter:hit:west": {
+      "char": "skitter",
+      "state": "hit",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "3a7b1ef6-3352-4f83-af76-de7a1d130b4c",
+      "seed": 9422,
+      "submittedAt": "2027-01-01T18:05:33.987Z",
+      "request": {
+        "action": "jerking sideways from a bullet impact, chitin flashing and legs flailing briefly; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9422,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:46.384Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/hit/west/00.png",
+          "bytes": 1539,
+          "sha256": "5f236c57c5df5714e11f2bfd436b82a2f8957d18ff24572707f2c568d8a3762a"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/west/01.png",
+          "bytes": 1393,
+          "sha256": "d4740898afbf0589660cd695406e40b46fa1a8e7e93ea707cc33c27f1fee0742"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/west/02.png",
+          "bytes": 1317,
+          "sha256": "04ca5fe556b47610590d86dd94e4f48b6f58b670f36e2b656fda782f9c06206f"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/west/03.png",
+          "bytes": 1449,
+          "sha256": "2497eeeb1f3266846aa2dd2e5f946ab33e360fcac9f9eb882f5721c17662fc2d"
+        }
+      ]
+    },
+    "skitter:hit:north": {
+      "char": "skitter",
+      "state": "hit",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "224d2bfa-257b-4e7f-aca7-5b2ecbfc5050",
+      "seed": 9423,
+      "submittedAt": "2027-01-01T18:05:34.339Z",
+      "request": {
+        "action": "jerking sideways from a bullet impact, chitin flashing and legs flailing briefly; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9423,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:51.691Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/hit/north/00.png",
+          "bytes": 1477,
+          "sha256": "bd1747f132d05ce63f11389abae04d023e6a1cc77f55ae387591d25b3b691f8f"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/north/01.png",
+          "bytes": 1392,
+          "sha256": "ba31d67d1ebf377da6814d95f3b23f3e1fe0bbfa8c346f792674ff5bc3dd2b97"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/north/02.png",
+          "bytes": 1388,
+          "sha256": "1d0ca74c49faec06d651ecf16ebf2f193079cc4b34486165955154c01ac94956"
+        },
+        {
+          "file": "reanimate/frames/skitter/hit/north/03.png",
+          "bytes": 1481,
+          "sha256": "0d386975748699f95866b09f4bebb5624105e5ccef2756d0c7eab0dfc5815267"
+        }
+      ]
+    },
+    "skitter:death:east": {
+      "char": "skitter",
+      "state": "death",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "7823bec1-37e5-4b23-886e-c9a1be44e729",
+      "seed": 9460,
+      "submittedAt": "2027-01-01T18:05:34.641Z",
+      "request": {
+        "action": "curling onto its back and collapsing leg-over-leg after fatal damage; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9460,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:46.394Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/death/east/00.png",
+          "bytes": 1554,
+          "sha256": "3b11925fab10153340e64d497a87389a31cc8f9723c5a8657234f0673559dacf"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/east/01.png",
+          "bytes": 1458,
+          "sha256": "25d34cea00b2778aca6cd6554ce5a1e779149c4fddd2f4a901b241015a737d34"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/east/02.png",
+          "bytes": 1454,
+          "sha256": "b263124db48eaac3ee37977ed93a44ed12ceb3dc8a45e336d6031606d90d9222"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/east/03.png",
+          "bytes": 1375,
+          "sha256": "8430f5746709b6f1a331628a6690db8bb77a31c1c0cb564c9f7f6329e90db532"
+        }
+      ]
+    },
+    "skitter:death:south": {
+      "char": "skitter",
+      "state": "death",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "52b7d4e7-ba63-45b5-9a94-1ce4f1ab4a5f",
+      "seed": 9461,
+      "submittedAt": "2027-01-01T18:05:35.003Z",
+      "request": {
+        "action": "curling onto its back and collapsing leg-over-leg after fatal damage; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9461,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:51.616Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/death/south/00.png",
+          "bytes": 1642,
+          "sha256": "f6c1a2dd4ed5f0cf483b918d4ed05246f3c2352165566597b0e949085a9c379e"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/south/01.png",
+          "bytes": 1582,
+          "sha256": "ee0180c8cd81627903c135e6074967a0b8d3a68a8a17e93bfc1e394c35397e49"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/south/02.png",
+          "bytes": 1567,
+          "sha256": "ce5b361268ccd62b2a8d7291ac1a5389672346356ab1d251bad890d36c6fd232"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/south/03.png",
+          "bytes": 1453,
+          "sha256": "579afdc9f1a11458901bcee61cad86e27fc9320ca8b78a2a26bd12b7f1cd724e"
+        }
+      ]
+    },
+    "skitter:death:west": {
+      "char": "skitter",
+      "state": "death",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "c459f8f6-3111-424a-9460-c2f2e27aeb0b",
+      "seed": 9462,
+      "submittedAt": "2027-01-01T18:05:35.303Z",
+      "request": {
+        "action": "curling onto its back and collapsing leg-over-leg after fatal damage; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9462,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:51.610Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/death/west/00.png",
+          "bytes": 1429,
+          "sha256": "869992633de0b0bc2f60823140ca32355840c72b1fa0a350ade53b71fe5ddd49"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/west/01.png",
+          "bytes": 1305,
+          "sha256": "40dd76e9252bb0509bff40dbfedea2065e349a8fea27bd50c6dbd1d7e54c4ed2"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/west/02.png",
+          "bytes": 1426,
+          "sha256": "e296b8b6dd638facb657cc5b251992384305f99a1a41a17744d67405b46bedf0"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/west/03.png",
+          "bytes": 1301,
+          "sha256": "83a89784c26ae9c7b55335ca0ed90803dd79cd40b66dead9a865af7d32f59d43"
+        }
+      ]
+    },
+    "skitter:death:north": {
+      "char": "skitter",
+      "state": "death",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "3ca19f62-23a4-4139-aba5-5fb0e1829026",
+      "seed": 9463,
+      "submittedAt": "2027-01-01T18:05:35.609Z",
+      "request": {
+        "action": "curling onto its back and collapsing leg-over-leg after fatal damage; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9463,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:05:51.614Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/skitter/death/north/00.png",
+          "bytes": 1606,
+          "sha256": "470f7bfb941fbd2cc1cc6007fe6cfa8308b7a569ce8a35181b32d6d985edb2a3"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/north/01.png",
+          "bytes": 1447,
+          "sha256": "7c01caf736d60d6e5df925677060e2a4e71758acc5dcc4174b16329308bac62c"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/north/02.png",
+          "bytes": 1233,
+          "sha256": "a245255bf622beecfcab803a55a63041ab1466fb87a8a64ecc1c4b7501b09aa2"
+        },
+        {
+          "file": "reanimate/frames/skitter/death/north/03.png",
+          "bytes": 1165,
+          "sha256": "a9772843e086e8ea88b88a1053c87e841e7030e3bc877cb12a9232a90d669352"
+        }
+      ]
+    },
+    "spitter:idle:east": {
+      "char": "spitter",
+      "state": "idle",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "7452b21c-a5f7-4044-ae3f-e6a817db7983",
+      "seed": 9300,
+      "submittedAt": "2027-01-01T18:05:52.044Z",
+      "request": {
+        "action": "pulsing its glowing acid sac and breathing heavily in a seamless idle loop; smooth seamless loop, the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9300,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:04.865Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/idle/east/00.png",
+          "bytes": 2552,
+          "sha256": "9010d0f1da2c2316969abb217e44560553d29707ab5405aa5cb3ece318dc0cf6"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/east/01.png",
+          "bytes": 2539,
+          "sha256": "937799634cae0cdf8e2154afc1cb79e4122dba805f13dd8f0513165ebd33723f"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/east/02.png",
+          "bytes": 2656,
+          "sha256": "87d9761d558783bc7d405f5673c85ed1acb91e3b04e21d170af925a071ebfd2f"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/east/03.png",
+          "bytes": 2619,
+          "sha256": "6828b3430cf94682f638dc0adc95ab321dbc026a9c04d408a885564b327c0581"
+        }
+      ]
+    },
+    "spitter:idle:south": {
+      "char": "spitter",
+      "state": "idle",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "367337a7-8c94-4ae8-a336-ce0236f6584a",
+      "seed": 9301,
+      "submittedAt": "2027-01-01T18:05:52.334Z",
+      "request": {
+        "action": "pulsing its glowing acid sac and breathing heavily in a seamless idle loop; smooth seamless loop, the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9301,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:04.861Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/idle/south/00.png",
+          "bytes": 2542,
+          "sha256": "b27393d66aa1140bd2d2a640e561b8762a591f4c38ac0ba4eb027c784e2613a6"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/south/01.png",
+          "bytes": 2372,
+          "sha256": "fb35c8a1dbb6d8ea84c8d97246ef014460bc79f0835842260bda1443e694db07"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/south/02.png",
+          "bytes": 2417,
+          "sha256": "9923ee99ab6f7da4b0722e0d772fc693bda1cf5163a5d3436cca37b1c49f5698"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/south/03.png",
+          "bytes": 2414,
+          "sha256": "64c85e4fef3676efd464c69ca97ce28e75f38e3ee27d49e69cf83061ce028789"
+        }
+      ]
+    },
+    "spitter:idle:west": {
+      "char": "spitter",
+      "state": "idle",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "5751b0b5-e9ed-4889-81db-ae685e78f6bd",
+      "seed": 9302,
+      "submittedAt": "2027-01-01T18:05:52.620Z",
+      "request": {
+        "action": "pulsing its glowing acid sac and breathing heavily in a seamless idle loop; smooth seamless loop, the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9302,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:04.858Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/idle/west/00.png",
+          "bytes": 2576,
+          "sha256": "18e270359b9714753e51683e503012cb9fbed136f3f1590b8a41bec0b24fc661"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/west/01.png",
+          "bytes": 2329,
+          "sha256": "0637c6031fafdeeacb6a8138d022a0f04cb2b199be8ff06111d178f9edffaf01"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/west/02.png",
+          "bytes": 2496,
+          "sha256": "2f6b19ae3906eeeb49e16f95d0083dbbee0596af2304a00d839e3281aaceb9e0"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/west/03.png",
+          "bytes": 2207,
+          "sha256": "ea2b8b42b2c655416b66f1f318bd5447624632e298ac2c8719235d0ca8711799"
+        }
+      ]
+    },
+    "spitter:idle:north": {
+      "char": "spitter",
+      "state": "idle",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "ae54ccdd-aecc-45d4-96f2-e37585f9d4a8",
+      "seed": 9303,
+      "submittedAt": "2027-01-01T18:05:52.926Z",
+      "request": {
+        "action": "pulsing its glowing acid sac and breathing heavily in a seamless idle loop; smooth seamless loop, the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9303,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:10.196Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/idle/north/00.png",
+          "bytes": 2441,
+          "sha256": "31f4f5793df2fae4b682c8cce8ac03ced40d89a0b595055d87abf148adede807"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/north/01.png",
+          "bytes": 2434,
+          "sha256": "3a349caa1b0a008c7d51d2f3c0f9e593c014757326c2d9b098f0ec8404e28ad0"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/north/02.png",
+          "bytes": 2423,
+          "sha256": "fcecd6e4d52866c0524a37ecd0e1d21e1388d1bf0abba4c7e87d81243f7abc63"
+        },
+        {
+          "file": "reanimate/frames/spitter/idle/north/03.png",
+          "bytes": 2455,
+          "sha256": "bd8f1e5bcf92fe524bf75f9ab425aa336edc945d6785610e30e2008709e43508"
+        }
+      ]
+    },
+    "spitter:move:east": {
+      "char": "spitter",
+      "state": "move",
+      "dir": "east",
+      "frames": 6,
+      "jobId": "96c5acbb-53d5-4b9a-9732-731bdb7bd910",
+      "seed": 9340,
+      "submittedAt": "2027-01-01T18:05:53.214Z",
+      "request": {
+        "action": "waddling forward with labored strides as its heavy acid sac sloshes side to side; smooth seamless loop, the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9340,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:10.284Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/move/east/00.png",
+          "bytes": 2520,
+          "sha256": "e83bf004cdf7060af4d5d24fc5b12f440a185d75587bd4a5b85e1eb3ba909ae1"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/east/01.png",
+          "bytes": 2444,
+          "sha256": "92f056f0ca6719573677cfde3c50e3ba2f61e636e1f53ed2d0788e5b80eb6d3e"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/east/02.png",
+          "bytes": 2578,
+          "sha256": "1e8d1b77071e0de670abd056cfc0f79856895ab241cbffd95352622920b3ebff"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/east/03.png",
+          "bytes": 2584,
+          "sha256": "0e987ffa3692906d68605d660b187bba9876fa3b4cbea869a4a2b6948c57a866"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/east/04.png",
+          "bytes": 2567,
+          "sha256": "cdcf02d6bf69971cf8fca54018a8c55cf82f4e593123e47baa25e2acaba1f2a1"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/east/05.png",
+          "bytes": 2400,
+          "sha256": "6abe2b4a02dd37075c59a1a512f3004ba70156e05e15789ac376caa267437f85"
+        }
+      ]
+    },
+    "spitter:move:south": {
+      "char": "spitter",
+      "state": "move",
+      "dir": "south",
+      "frames": 6,
+      "jobId": "c40da66d-6636-4c8b-9da6-147e6df84eb9",
+      "seed": 9341,
+      "submittedAt": "2027-01-01T18:05:53.547Z",
+      "request": {
+        "action": "waddling forward with labored strides as its heavy acid sac sloshes side to side; smooth seamless loop, the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9341,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:10.205Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/move/south/00.png",
+          "bytes": 2739,
+          "sha256": "e66b7816c6414cd9e734bc4679a1ec0b9819be10af4a2dab565bad52981ea8a1"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/south/01.png",
+          "bytes": 2545,
+          "sha256": "70f1a759a9a43fe43b79e76587a6b678b9ddfb796d3819b2dcfebece787b666c"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/south/02.png",
+          "bytes": 2669,
+          "sha256": "418bab6f5f9df2f584d51a49bf47851b33620bef25b74e481e07765fff0ca2c2"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/south/03.png",
+          "bytes": 2613,
+          "sha256": "3863e163b33f11cbacec46bc20fb20f0216c5998623045133d688b6d9dd63fa1"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/south/04.png",
+          "bytes": 2816,
+          "sha256": "16b064343003ae8dfac676c949d185f1e51e5d54275ba1d6810e032a8d604b0a"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/south/05.png",
+          "bytes": 2595,
+          "sha256": "3f954450bd0ff1780a6479c90704ca6c9d2b58cdd0b7716acbf3fb2c586d5989"
+        }
+      ]
+    },
+    "spitter:move:west": {
+      "char": "spitter",
+      "state": "move",
+      "dir": "west",
+      "frames": 6,
+      "jobId": "80d7a590-55d2-49de-9d6d-684bc18c04fe",
+      "seed": 9342,
+      "submittedAt": "2027-01-01T18:05:53.837Z",
+      "request": {
+        "action": "waddling forward with labored strides as its heavy acid sac sloshes side to side; smooth seamless loop, the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9342,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:15.422Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/move/west/00.png",
+          "bytes": 2571,
+          "sha256": "2892856c2fc798be1312ade90ea0ede9935b9415ceae16d7e1e4a2b59b029eed"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/west/01.png",
+          "bytes": 2436,
+          "sha256": "47a5932e30d397d0e5c0c78dc25a02667c5d64dd3348eb336bfcd626ba21e5e5"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/west/02.png",
+          "bytes": 2491,
+          "sha256": "8f39ae06bb46be06539959b8b7f64e6e58a2354836bbf579acf8ff4327073b88"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/west/03.png",
+          "bytes": 2382,
+          "sha256": "0c111a3003d887271981d5e97526dde7574482cdae20a034789bc5814ffc036b"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/west/04.png",
+          "bytes": 2450,
+          "sha256": "1cb40510de696cf1ac72bf488be689da81a390b90be1c7db20c396a53ff301bf"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/west/05.png",
+          "bytes": 2461,
+          "sha256": "2ea65bfaf7aba1dad5a2c2a5452c44d2f05b1b3306efb275ae0d6f4e480b9e91"
+        }
+      ]
+    },
+    "spitter:move:north": {
+      "char": "spitter",
+      "state": "move",
+      "dir": "north",
+      "frames": 6,
+      "jobId": "0a90b139-a431-44c0-977f-0cdf6c125263",
+      "seed": 9343,
+      "submittedAt": "2027-01-01T18:05:54.122Z",
+      "request": {
+        "action": "waddling forward with labored strides as its heavy acid sac sloshes side to side; smooth seamless loop, the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9343,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:10.277Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/move/north/00.png",
+          "bytes": 2250,
+          "sha256": "1056afaf631801bd39fb950d9f8e1c84fc9193019d4e70d0ef796cc0a3699c16"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/north/01.png",
+          "bytes": 2043,
+          "sha256": "2407a779a5aa2903869140b34039e1d4aaa7dc08d253b02f010d6730d0ab9891"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/north/02.png",
+          "bytes": 2308,
+          "sha256": "5f59b666c3a9c4317d8436c1128488ecb41d5ca5e59ac4b14afaf176b871cdc8"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/north/03.png",
+          "bytes": 2109,
+          "sha256": "dbf7e10d14372e97b772fae97508c19fc290c5af4d6363793f541858c7649125"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/north/04.png",
+          "bytes": 2346,
+          "sha256": "201cfa818bd7a600eb978953d5e3bcf3d4ae00495e9fe1b9d2077997b338b4c7"
+        },
+        {
+          "file": "reanimate/frames/spitter/move/north/05.png",
+          "bytes": 2169,
+          "sha256": "6e826a9c9d99e0fe0e6a6eadc58cd5699c12ecb3189eb4dd93593433704c24c6"
+        }
+      ]
+    },
+    "spitter:attack:east": {
+      "char": "spitter",
+      "state": "attack",
+      "dir": "east",
+      "frames": 8,
+      "jobId": "2543a866-87d7-46b4-bbeb-421102702cda",
+      "seed": 9400,
+      "submittedAt": "2027-01-01T18:06:15.809Z",
+      "request": {
+        "action": "swelling up and spitting a pressurized glob of acid forward with a recoil and recovery; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9400,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:33.960Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/attack/east/00.png",
+          "bytes": 2770,
+          "sha256": "ea2334e078dedbdd4855a18ea8bbec6a3eb8bc18017bebf6d897d41abec3bd41"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/east/01.png",
+          "bytes": 2573,
+          "sha256": "ac5298922f955f69532597234c806489d0024cb76b822481ccc9afe2d367b432"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/east/02.png",
+          "bytes": 2541,
+          "sha256": "b5a3d71ad09a500dd1cd705664b3683f3e6baacf10bae9dbc1238f19f809e2f7"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/east/03.png",
+          "bytes": 2592,
+          "sha256": "5f097442649bfb4315967eddb2850fcdac037257bd9bfdeab5c22f27fc38668e"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/east/04.png",
+          "bytes": 2620,
+          "sha256": "5679d15b83281a53a8d0badc04caa3d74098c8b66ec3fc7cb4d69783ddec10f2"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/east/05.png",
+          "bytes": 2462,
+          "sha256": "773e73c55a72759acb301f8ce37c35de73993893f20710c897f6b51f7c450b1e"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/east/06.png",
+          "bytes": 2481,
+          "sha256": "72858ca905bb2cf7cd7b129b9e671ff28666165bca9b91e4ba28185c97c85327"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/east/07.png",
+          "bytes": 2376,
+          "sha256": "6cee4325b87bad564f5f289e043f87076ddb99ba0758c65ce89899dc87972685"
+        }
+      ]
+    },
+    "spitter:attack:south": {
+      "char": "spitter",
+      "state": "attack",
+      "dir": "south",
+      "frames": 8,
+      "jobId": "e67d90ec-0b9a-4ef9-8c81-c9f0d4e8e8f9",
+      "seed": 9401,
+      "submittedAt": "2027-01-01T18:06:16.105Z",
+      "request": {
+        "action": "swelling up and spitting a pressurized glob of acid forward with a recoil and recovery; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9401,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:39.346Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/attack/south/00.png",
+          "bytes": 2371,
+          "sha256": "a78fd4d8768cab270872d5154553e7b393b92953149be9b98df5c6a5e44d529a"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/south/01.png",
+          "bytes": 2255,
+          "sha256": "b0227cfb9d838c7f7ff50d3dd2000a1f4ee644bb82e38dbcfa6be8080904f106"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/south/02.png",
+          "bytes": 2224,
+          "sha256": "f8bc6886de59241b1dc9b6fc87a22e8a47f104643b8ceed92d3c80c5fdfa2dc8"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/south/03.png",
+          "bytes": 2142,
+          "sha256": "2db596aa15ec4ecb09eee0206855f11288ba945b3063fe8abfde1e5cf2030b9f"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/south/04.png",
+          "bytes": 2394,
+          "sha256": "8df18bed0e50ae5dee1e530c9f291c8daf908b3aa49ab444255cab3116f80851"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/south/05.png",
+          "bytes": 2072,
+          "sha256": "ac733e0bf90d69cfb77121f98a3faad9fd9eb471ca9fe1405749d1b4650e1cd1"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/south/06.png",
+          "bytes": 2290,
+          "sha256": "08061fa2d4f210fde2df9ada6b2db6b54710b7cac5d4f001f17cabdc3cb31a3a"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/south/07.png",
+          "bytes": 2076,
+          "sha256": "b48dbb8a10c7d6cfe83997f5a630d7e06c1e10a58ae6f5e84173985523ab7b7f"
+        }
+      ]
+    },
+    "spitter:attack:west": {
+      "char": "spitter",
+      "state": "attack",
+      "dir": "west",
+      "frames": 8,
+      "jobId": "32260793-4f0c-4111-b94b-f962af68c245",
+      "seed": 9402,
+      "submittedAt": "2027-01-01T18:06:16.428Z",
+      "request": {
+        "action": "swelling up and spitting a pressurized glob of acid forward with a recoil and recovery; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9402,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:39.258Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/attack/west/00.png",
+          "bytes": 2449,
+          "sha256": "f68fcfa7a35be8d5576ec45fae61829bdf03037118e15566ee7744ec58ad2fda"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/west/01.png",
+          "bytes": 2390,
+          "sha256": "24f0ef3058c321b7a7257db9ac9bbc4d855973fc926e59e0c01847985b63a8f9"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/west/02.png",
+          "bytes": 2512,
+          "sha256": "9b2c8487612e12ecfa174ffffabc51b5b9eeef852bfd0b73293d7ec721c1bd93"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/west/03.png",
+          "bytes": 2420,
+          "sha256": "977fcd88009b41f818a179e3a09f681f7b95b28462e3beea1e3f6933abe80a75"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/west/04.png",
+          "bytes": 2477,
+          "sha256": "957410e383ab9df83f4d56571ec762525f90af932b020fa0aec599638da78dfb"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/west/05.png",
+          "bytes": 2439,
+          "sha256": "cb4183c43bd766420b9ad52424a5d3eb2cd056539dc8805eba4e78fdb5b1bdb6"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/west/06.png",
+          "bytes": 2424,
+          "sha256": "c2c86d551523f1517e5f332a68f3c81c84c724cd2356d4590a62d42a781acdfe"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/west/07.png",
+          "bytes": 2288,
+          "sha256": "702b2283d926b07016dc8e455057ec5d72447c8aeec872068b2c5a0877037c0b"
+        }
+      ]
+    },
+    "spitter:attack:north": {
+      "char": "spitter",
+      "state": "attack",
+      "dir": "north",
+      "frames": 8,
+      "jobId": "936d508e-1f83-4cc0-bc72-18b9fd0759f0",
+      "seed": 9403,
+      "submittedAt": "2027-01-01T18:06:16.760Z",
+      "request": {
+        "action": "swelling up and spitting a pressurized glob of acid forward with a recoil and recovery; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9403,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:39.242Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/attack/north/00.png",
+          "bytes": 2341,
+          "sha256": "c72fefd1528f8a0539a6e590da20d57a47ef10c160cd086481e51b379046a5f4"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/north/01.png",
+          "bytes": 2377,
+          "sha256": "fd626da95c985d116b0b49a4c044e1e91b5f01770c3a73f987dc9cbb36b8edd5"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/north/02.png",
+          "bytes": 2425,
+          "sha256": "c5c164c72f22ae4344fec11f6cccce03fc64e2dc4a12c932faf2a7b6f067d856"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/north/03.png",
+          "bytes": 2126,
+          "sha256": "3106acc74d063f676198397c450530056e2bd3ddb73bb0cdecbb71513f8e0f5b"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/north/04.png",
+          "bytes": 2123,
+          "sha256": "d9bcb69f5446fbd41079939a99048d3545474f6bc92a4e2d78321ea644611909"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/north/05.png",
+          "bytes": 2109,
+          "sha256": "4afe6b661913f056b335ee0d9b329eaebfe7125282a006217d0c1df6372c0cd6"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/north/06.png",
+          "bytes": 2250,
+          "sha256": "b9f836b566fb2c8ba3335195956b45721dd0dcbf716df6a4e42d92521250c2e2"
+        },
+        {
+          "file": "reanimate/frames/spitter/attack/north/07.png",
+          "bytes": 2211,
+          "sha256": "583156edc432e91a1622d3994c817c07456ef9b47c61bb9f35ab9a6d5e0e2368"
+        }
+      ]
+    },
+    "spitter:defend:east": {
+      "char": "spitter",
+      "state": "defend",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "c72d6c43-ec42-4599-95c8-46afa407cef6",
+      "seed": 9480,
+      "submittedAt": "2027-01-01T18:06:17.051Z",
+      "request": {
+        "action": "hunkering behind its spiny carapace and pulling the acid sac in to absorb a hit; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9480,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:28.807Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/defend/east/00.png",
+          "bytes": 2602,
+          "sha256": "28f9dd1362bf33ad342f628cfb48cc2f75b944a60406e76d12359ae6f041ba8c"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/east/01.png",
+          "bytes": 2588,
+          "sha256": "02ca8754a8511af52cbb0b93f369d56709b07d8e935dbe64a3e5e1eea7f192b7"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/east/02.png",
+          "bytes": 2412,
+          "sha256": "0ae66bc1d72ecaed207a8e725e23ae3e76d194d32a979c2ea6d9ece98bb68948"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/east/03.png",
+          "bytes": 2392,
+          "sha256": "7fb669490cf93e76bc017a76e5473e3cfc95fd87f9d0e19254bcdd1572e5c834"
+        }
+      ]
+    },
+    "spitter:defend:south": {
+      "char": "spitter",
+      "state": "defend",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "432dac39-380c-48b0-81cb-621b8882553b",
+      "seed": 9481,
+      "submittedAt": "2027-01-01T18:06:17.356Z",
+      "request": {
+        "action": "hunkering behind its spiny carapace and pulling the acid sac in to absorb a hit; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9481,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:33.975Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/defend/south/00.png",
+          "bytes": 2673,
+          "sha256": "abee080446722dc078bd962cdac1b4841d53f9140b1825fe4a1329ccef902556"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/south/01.png",
+          "bytes": 2632,
+          "sha256": "7b82d87160d61a430ce525ca93ab1105e99dc52ed4f51590189a7ba873164e35"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/south/02.png",
+          "bytes": 2617,
+          "sha256": "166faaa0b767a818c699737102e7da321990dc65ae61d058180bb17f5839e958"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/south/03.png",
+          "bytes": 2586,
+          "sha256": "ea00c803389fad48ac78b2b275f9e64a87aec53f83faee186ad6684123dc6b9f"
+        }
+      ]
+    },
+    "spitter:defend:west": {
+      "char": "spitter",
+      "state": "defend",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "ed6f9812-a5f1-4465-b431-732a1c6069e5",
+      "seed": 9482,
+      "submittedAt": "2027-01-01T18:06:17.700Z",
+      "request": {
+        "action": "hunkering behind its spiny carapace and pulling the acid sac in to absorb a hit; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9482,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:34.093Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/defend/west/00.png",
+          "bytes": 2576,
+          "sha256": "1412ef15de941ce1dc228bcd2cb6af7182c8fa83a85f50ffcc8a442e8cb5378e"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/west/01.png",
+          "bytes": 2448,
+          "sha256": "decf7730c4079316c6edb804eceb1d8306c01928c4a7c0e1a3cd97a3b7c944f4"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/west/02.png",
+          "bytes": 2617,
+          "sha256": "625d40fc6a0c18ac5c976a606d73785eb6df0904450d68a687555bd0974c8b26"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/west/03.png",
+          "bytes": 2450,
+          "sha256": "a6af228201d9c7922c14979594aead0072b1ee4b5b0265816b174e76c5b64439"
+        }
+      ]
+    },
+    "spitter:defend:north": {
+      "char": "spitter",
+      "state": "defend",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "be803852-6cef-45ad-ba01-fa38bc2e87e9",
+      "seed": 9483,
+      "submittedAt": "2027-01-01T18:06:17.997Z",
+      "request": {
+        "action": "hunkering behind its spiny carapace and pulling the acid sac in to absorb a hit; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9483,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:28.829Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/defend/north/00.png",
+          "bytes": 2444,
+          "sha256": "6cd413e2ad17ab051d735aa1cce45ec8b2841165f039a068736aa32fa0bda4ed"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/north/01.png",
+          "bytes": 2353,
+          "sha256": "82f5cda63e50349c22ca88f55dfbd9dca28704c406b288d0f29fe2dfbe2282a0"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/north/02.png",
+          "bytes": 2488,
+          "sha256": "6c78700298aa44ba1dbe97f995a76d8c0f438ae20249e9609693948e4f7843d7"
+        },
+        {
+          "file": "reanimate/frames/spitter/defend/north/03.png",
+          "bytes": 2345,
+          "sha256": "a7c71bfede85855052644611a78d1287e662abbfa3f2183fe361ea707e4fbbc0"
+        }
+      ]
+    },
+    "spitter:hit:east": {
+      "char": "spitter",
+      "state": "hit",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "83c7cab4-9772-4556-b1bf-3a3288e8e6f4",
+      "seed": 9520,
+      "submittedAt": "2027-01-01T18:06:39.664Z",
+      "request": {
+        "action": "reeling backward from a bullet impact, its acid sac flashing and body wobbling; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9520,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:52.638Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/hit/east/00.png",
+          "bytes": 2625,
+          "sha256": "4a3815d84d6081bccb4a8a44f9673d06bfecd77b0614744b5b3236aeacd96107"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/east/01.png",
+          "bytes": 2548,
+          "sha256": "0d9d7ce7b751eab6723fa7ad9fb68d8dd8f7b1a10a49a8b03131cae135721bab"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/east/02.png",
+          "bytes": 2571,
+          "sha256": "495f4348eead5b75ca891df76de7e8aec073a7208cfb97ccda033ce81637f7c4"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/east/03.png",
+          "bytes": 2586,
+          "sha256": "4bf3487046e31938625147206bfa440ab66503f84f524f5e91075c10cd811db7"
+        }
+      ]
+    },
+    "spitter:hit:south": {
+      "char": "spitter",
+      "state": "hit",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "2a49d25c-2cac-4636-9aa0-3c46029e5894",
+      "seed": 9521,
+      "submittedAt": "2027-01-01T18:06:39.954Z",
+      "request": {
+        "action": "reeling backward from a bullet impact, its acid sac flashing and body wobbling; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9521,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:52.614Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/hit/south/00.png",
+          "bytes": 2585,
+          "sha256": "c4e78e7ef8b98dde737b616e1f3e72da461ff2fb09030bea2f5aff091b6c4aa2"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/south/01.png",
+          "bytes": 2361,
+          "sha256": "6606cf005f542b12e0c777370522cf052849bd70b0ef2e59eccd9c4d39f633be"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/south/02.png",
+          "bytes": 2521,
+          "sha256": "2be0f0a6d029e50675ad8750196f2fed040ee2955c062678a19218df8b94c2f8"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/south/03.png",
+          "bytes": 2380,
+          "sha256": "ff678f9c850b782a5b314f3ce8c9860cd667b3f73423eebc21f8e90276790600"
+        }
+      ]
+    },
+    "spitter:hit:west": {
+      "char": "spitter",
+      "state": "hit",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "98793e34-4e6c-4401-b270-f1a3ace130d9",
+      "seed": 9522,
+      "submittedAt": "2027-01-01T18:06:40.250Z",
+      "request": {
+        "action": "reeling backward from a bullet impact, its acid sac flashing and body wobbling; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9522,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:52.687Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/hit/west/00.png",
+          "bytes": 2783,
+          "sha256": "ef289091768e45d4e95fc793bda09c935312f22d3bd7106b8daf8043bc4cde30"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/west/01.png",
+          "bytes": 2539,
+          "sha256": "554dc17967e766757ef9f33172716e75498b4cec557c84ae17d2643d2f5d71f1"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/west/02.png",
+          "bytes": 2628,
+          "sha256": "e074a22d9a89f32ec24f3d7585710f47f4ac67974238309ccd1e3d2470a36e16"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/west/03.png",
+          "bytes": 2455,
+          "sha256": "e80d968683f7eee752fcf11d02b8ad6ccd988a381be53a534d71e145c7d56972"
+        }
+      ]
+    },
+    "spitter:hit:north": {
+      "char": "spitter",
+      "state": "hit",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "84da2669-93f6-431a-a10f-a87f4c92a728",
+      "seed": 9523,
+      "submittedAt": "2027-01-01T18:06:40.545Z",
+      "request": {
+        "action": "reeling backward from a bullet impact, its acid sac flashing and body wobbling; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9523,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:52.715Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/hit/north/00.png",
+          "bytes": 2476,
+          "sha256": "f4cb07f28466e9e1a02ba8db03712ada8eda461db9026a8b166c3f0378cf7fe4"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/north/01.png",
+          "bytes": 2130,
+          "sha256": "2c957dce34fefdb30329be10b6cddf7a1c0919b5e365a5492fa04ceaa77775ce"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/north/02.png",
+          "bytes": 2338,
+          "sha256": "39f03b54298ad22d474d5561f9db07152e9436e54d1511f9d5495700e196dce0"
+        },
+        {
+          "file": "reanimate/frames/spitter/hit/north/03.png",
+          "bytes": 2221,
+          "sha256": "5e24effab76676ce9ae5ac0c294ca32aa8274bb66d0753a42df36d92b648d3ed"
+        }
+      ]
+    },
+    "spitter:death:east": {
+      "char": "spitter",
+      "state": "death",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "346e123b-661e-4402-92d6-b74e879642d6",
+      "seed": 9560,
+      "submittedAt": "2027-01-01T18:06:40.943Z",
+      "request": {
+        "action": "deflating and slumping onto its side after fatal damage, final sickly twitch; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9560,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:52.761Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/death/east/00.png",
+          "bytes": 2576,
+          "sha256": "d17abd31e7d46139bf9ca354c8ddeea0a894911b77a52c6a8351221f4b3456c0"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/east/01.png",
+          "bytes": 2593,
+          "sha256": "09925577ed37443334057c2f7f7ad8218f702f5ad717312cb71f87e5a309e3bd"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/east/02.png",
+          "bytes": 2528,
+          "sha256": "b89b73ca4b74125d317b036da97447fa67eaf0ca6e292e8838187925fe51d3a3"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/east/03.png",
+          "bytes": 2458,
+          "sha256": "30b8eaf881284f2a0b1241fd4c91196a2c9ee27388c84335550d345c3b19e15c"
+        }
+      ]
+    },
+    "spitter:death:south": {
+      "char": "spitter",
+      "state": "death",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "a5282f5a-936a-46be-89f6-84bc11f331f3",
+      "seed": 9561,
+      "submittedAt": "2027-01-01T18:06:41.306Z",
+      "request": {
+        "action": "deflating and slumping onto its side after fatal damage, final sickly twitch; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9561,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:52.731Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/death/south/00.png",
+          "bytes": 2744,
+          "sha256": "d6eff1fd1b156807655c3412d728c58c87853c85aeb1433e3c70e5afd3f3f68f"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/south/01.png",
+          "bytes": 2533,
+          "sha256": "1254e059737e3cada3a995568c1e41e091311faef0b02c1dc8f87b6a8671ec28"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/south/02.png",
+          "bytes": 2654,
+          "sha256": "1b7fd812a4d9565af71e775eafbdf1f2f3fed217d4d5ceb5d100a932c22ff59e"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/south/03.png",
+          "bytes": 2461,
+          "sha256": "f87fe55c4a1bd3b7482a97e8279b47a69db9d27fb064bf960c2358a2a5194c93"
+        }
+      ]
+    },
+    "spitter:death:west": {
+      "char": "spitter",
+      "state": "death",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "8fc52b9d-b6e3-4057-a9ef-ef2e9ed0010a",
+      "seed": 9562,
+      "submittedAt": "2027-01-01T18:06:41.599Z",
+      "request": {
+        "action": "deflating and slumping onto its side after fatal damage, final sickly twitch; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9562,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:52.626Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/death/west/00.png",
+          "bytes": 2787,
+          "sha256": "03f85096523a847ab3b03659382935926f5cda2d17f72668d511a308665ff934"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/west/01.png",
+          "bytes": 2608,
+          "sha256": "cff44a33a9ffe2114f933abb5b11b3da1b95c7cc70e3e2714a882f64c1a06c24"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/west/02.png",
+          "bytes": 2658,
+          "sha256": "c53f775aba2b32989bf5efa053c476ee639a9b1372f6dbf593be7141e61959d8"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/west/03.png",
+          "bytes": 2629,
+          "sha256": "2b53a8c9193a39af4c46280243ca3082ea07e5f56dcf175bbd6a5e49bd44b386"
+        }
+      ]
+    },
+    "spitter:death:north": {
+      "char": "spitter",
+      "state": "death",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "21153f25-9eff-4aba-9c39-e91cb6cd6a52",
+      "seed": 9563,
+      "submittedAt": "2027-01-01T18:06:41.887Z",
+      "request": {
+        "action": "deflating and slumping onto its side after fatal damage, final sickly twitch; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9563,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:06:57.986Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/spitter/death/north/00.png",
+          "bytes": 2475,
+          "sha256": "ac7d195ad309051cce10e115d355a07280387811ac63bc8437bd5bb2cb67b731"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/north/01.png",
+          "bytes": 2301,
+          "sha256": "8ad6cc5f7f7cc8848b490d266230461e1c2ac2a681774c984a98c0b598cef322"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/north/02.png",
+          "bytes": 2439,
+          "sha256": "de790da60c602dbc2f8cc7e27cb0e86acdd1db5bc5010633f758649e88deab36"
+        },
+        {
+          "file": "reanimate/frames/spitter/death/north/03.png",
+          "bytes": 2236,
+          "sha256": "c704805caa0b1bfaaf67aec832ab7d1c944f4a542d0ed0e0ef30ed7f14076412"
+        }
+      ]
+    },
+    "brute:idle:east": {
+      "char": "brute",
+      "state": "idle",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "52e833bb-0f0c-43fe-b71c-0f9fb25ee6a8",
+      "seed": 9400,
+      "submittedAt": "2027-01-01T18:06:58.326Z",
+      "request": {
+        "action": "standing like a wall, shoulders rising and falling in a heavy seamless idle loop; smooth seamless loop, the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9400,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:16.541Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/idle/east/00.png",
+          "bytes": 5429,
+          "sha256": "58513cbceb6bbbdbac07f9187b49e172ff7406fb6750d6a9529ec4ad2eac12e4"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/east/01.png",
+          "bytes": 5042,
+          "sha256": "1e0bebfb236bb5e4bc8d43119c38f68357c3a9fdf33669568d2d785e0965c316"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/east/02.png",
+          "bytes": 5358,
+          "sha256": "6fb0ceb6647678c08011b5fdc4350a77cb964ab5e5a274f1457ca5eb9e4558f3"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/east/03.png",
+          "bytes": 4786,
+          "sha256": "229e8a5f0eaf28b093757e32428483cd6a51b15365c76d75b4409f8e8e7c89f2"
+        }
+      ]
+    },
+    "brute:idle:south": {
+      "char": "brute",
+      "state": "idle",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "218a421d-5455-40d5-8c9f-faafb8a8bcda",
+      "seed": 9401,
+      "submittedAt": "2027-01-01T18:06:58.662Z",
+      "request": {
+        "action": "standing like a wall, shoulders rising and falling in a heavy seamless idle loop; smooth seamless loop, the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9401,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:11.285Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/idle/south/00.png",
+          "bytes": 6025,
+          "sha256": "0c124a9c9f944859f14103657cbb3f51b74fbf3d25516e1688f63330bcecae70"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/south/01.png",
+          "bytes": 5600,
+          "sha256": "471b5c20b5288a020ceefb259111b57fd9c7f81bc6b13c94617d671547c4f914"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/south/02.png",
+          "bytes": 5855,
+          "sha256": "d2a47200fe94ca3a877a148e60a25fa7bd1c4d23255c4b6df9a76afca3f245b9"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/south/03.png",
+          "bytes": 5574,
+          "sha256": "197999ef5893f808db7cc796a20ee37ed33ff68fbc9be2c072ae942a88015db0"
+        }
+      ]
+    },
+    "brute:idle:west": {
+      "char": "brute",
+      "state": "idle",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "43fd0b17-90c8-4615-8d45-bd7abeebf9e1",
+      "seed": 9402,
+      "submittedAt": "2027-01-01T18:06:58.964Z",
+      "request": {
+        "action": "standing like a wall, shoulders rising and falling in a heavy seamless idle loop; smooth seamless loop, the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9402,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:21.792Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/idle/west/00.png",
+          "bytes": 5318,
+          "sha256": "a9c50b9365b63ef4156f56daf1fe477352f0784c295c41e654635e1760a44efb"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/west/01.png",
+          "bytes": 5160,
+          "sha256": "cd23869d011839c837ef0c76da6cc81824f622a5b82d3b153aeb6c574458e9a7"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/west/02.png",
+          "bytes": 5484,
+          "sha256": "bb8ad08929f8c049d2af5d73a97bf35bc7a53a5f0b1371a29e1048bca31bba72"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/west/03.png",
+          "bytes": 5282,
+          "sha256": "beefc0fbbefa38f9a9806624603cff97ebd1e09f94129802b90dca0201d9cb3d"
+        }
+      ]
+    },
+    "brute:idle:north": {
+      "char": "brute",
+      "state": "idle",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "7fc216b0-3b6f-40d3-8d75-f44cd213027d",
+      "seed": 9403,
+      "submittedAt": "2027-01-01T18:06:59.296Z",
+      "request": {
+        "action": "standing like a wall, shoulders rising and falling in a heavy seamless idle loop; smooth seamless loop, the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9403,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:21.850Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/idle/north/00.png",
+          "bytes": 5385,
+          "sha256": "0fe0a0ff84564fffba081a1bfdc3fde6751aaf25e8babbc6c942506d542627bd"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/north/01.png",
+          "bytes": 4784,
+          "sha256": "740b79f3e860a611e578687ee53473d979da43b187051f4e7a1246890e79acb1"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/north/02.png",
+          "bytes": 5063,
+          "sha256": "164c09b8aa0da54466d6b8706649172a85d209fdb7db9f92c1bc1da41d72177f"
+        },
+        {
+          "file": "reanimate/frames/brute/idle/north/03.png",
+          "bytes": 4846,
+          "sha256": "6db3f268434c5a54a3a5a9fc986f16c35dadad325c66396981fef1e6f15ad383"
+        }
+      ]
+    },
+    "brute:move:east": {
+      "char": "brute",
+      "state": "move",
+      "dir": "east",
+      "frames": 6,
+      "jobId": "33842e8c-2ba7-48a3-bd77-ece9f0825311",
+      "seed": 9440,
+      "submittedAt": "2027-01-01T18:06:59.592Z",
+      "request": {
+        "action": "stomping forward with heavy deliberate strides, shoulders rolling and fists swinging; smooth seamless loop, the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9440,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:16.562Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/move/east/00.png",
+          "bytes": 5205,
+          "sha256": "378168a989bb37ce7c53441e65294089196ed59f4e09d0c8d7ab2170886769d5"
+        },
+        {
+          "file": "reanimate/frames/brute/move/east/01.png",
+          "bytes": 4691,
+          "sha256": "15fb52fb40036e41e7264156eeaa8d8a8141406a40cfa9b7e3ea274a207ebdb6"
+        },
+        {
+          "file": "reanimate/frames/brute/move/east/02.png",
+          "bytes": 4894,
+          "sha256": "f73be83e098fcbd02a2bcc1be0379ebc1008a77624519d9779f6439a8399fa1a"
+        },
+        {
+          "file": "reanimate/frames/brute/move/east/03.png",
+          "bytes": 4516,
+          "sha256": "c51c3a98f135ba1d8d78279369315edd15571c3d9a664d87ab3e41aed12befab"
+        },
+        {
+          "file": "reanimate/frames/brute/move/east/04.png",
+          "bytes": 4725,
+          "sha256": "5483f588c3948bd39d122752eaf8b1a6c660ca626ffd6230ff2767d7786a51e3"
+        },
+        {
+          "file": "reanimate/frames/brute/move/east/05.png",
+          "bytes": 4560,
+          "sha256": "0ec00b22238d609a084f5a807bcc23bc9bcbb6f08ebe1222598c75416541748b"
+        }
+      ]
+    },
+    "brute:move:south": {
+      "char": "brute",
+      "state": "move",
+      "dir": "south",
+      "frames": 6,
+      "jobId": "ddad9a1c-06cb-48c1-a1a3-5830de82ca86",
+      "seed": 9441,
+      "submittedAt": "2027-01-01T18:06:59.925Z",
+      "request": {
+        "action": "stomping forward with heavy deliberate strides, shoulders rolling and fists swinging; smooth seamless loop, the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9441,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:32.251Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/move/south/00.png",
+          "bytes": 5540,
+          "sha256": "0cc5b2e3284fce3701d5fab3facef4655de2a064ca2f8568570cc20443f31684"
+        },
+        {
+          "file": "reanimate/frames/brute/move/south/01.png",
+          "bytes": 5178,
+          "sha256": "a93cbdf6241d45213142cfc55aa0400c0849f5562a23db2678f6d42a80e2ea00"
+        },
+        {
+          "file": "reanimate/frames/brute/move/south/02.png",
+          "bytes": 5426,
+          "sha256": "20f856e4b284ad4640b723b92aefbdea6a332690723a860ab56e101304ee2cf2"
+        },
+        {
+          "file": "reanimate/frames/brute/move/south/03.png",
+          "bytes": 5058,
+          "sha256": "81454b5322d1cc77804fff2192676b05701299343e94d88fadfc5abf4612632b"
+        },
+        {
+          "file": "reanimate/frames/brute/move/south/04.png",
+          "bytes": 5418,
+          "sha256": "14b68535263c67a8a8cadaf978e109ce74b500c35ba3f3c121fd0a32a15994d4"
+        },
+        {
+          "file": "reanimate/frames/brute/move/south/05.png",
+          "bytes": 5055,
+          "sha256": "56ea2c625f5f377a9661e6c00eb6a77b560e6883786b9a8811274dfca211760c"
+        }
+      ]
+    },
+    "brute:move:west": {
+      "char": "brute",
+      "state": "move",
+      "dir": "west",
+      "frames": 6,
+      "jobId": "41952483-6d71-485f-a675-b52720455e91",
+      "seed": 9442,
+      "submittedAt": "2027-01-01T18:07:00.233Z",
+      "request": {
+        "action": "stomping forward with heavy deliberate strides, shoulders rolling and fists swinging; smooth seamless loop, the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9442,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:16.880Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/move/west/00.png",
+          "bytes": 5219,
+          "sha256": "01a1ff4378dd79475b5d350e073b99b99619982da0662bdfc54b6c35914dd6aa"
+        },
+        {
+          "file": "reanimate/frames/brute/move/west/01.png",
+          "bytes": 4892,
+          "sha256": "42c499eed702600abbfab1e2a545169c52eea9b53bbb93a9e45219ee117e940c"
+        },
+        {
+          "file": "reanimate/frames/brute/move/west/02.png",
+          "bytes": 4711,
+          "sha256": "f8f922c730b70bc5732e2ac1fb90db1678d3008fb0ea2906d9687256e5a79bcb"
+        },
+        {
+          "file": "reanimate/frames/brute/move/west/03.png",
+          "bytes": 4680,
+          "sha256": "632a19aea1a88ab9c16b60fe9998c3948eb0902c231f2522cda5a9fceeb9b7a5"
+        },
+        {
+          "file": "reanimate/frames/brute/move/west/04.png",
+          "bytes": 4752,
+          "sha256": "b0d93b0a46bdc143a9edf3d96e6ba218a0dca2a4d5f080dd5faea6a45f5f2742"
+        },
+        {
+          "file": "reanimate/frames/brute/move/west/05.png",
+          "bytes": 4771,
+          "sha256": "19a2be2531923f53a5a32638d37d64735843059d0a62216f19c8456760a71375"
+        }
+      ]
+    },
+    "brute:move:north": {
+      "char": "brute",
+      "state": "move",
+      "dir": "north",
+      "frames": 6,
+      "jobId": "57f6d0c6-0536-4ced-9861-c882716a25e7",
+      "seed": 9443,
+      "submittedAt": "2027-01-01T18:07:00.528Z",
+      "request": {
+        "action": "stomping forward with heavy deliberate strides, shoulders rolling and fists swinging; smooth seamless loop, the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 6,
+        "seed": 9443,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:16.602Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/move/north/00.png",
+          "bytes": 4800,
+          "sha256": "63a878a10431ad918a2ea033f875abbac2f3d670a3ed434e38e3a96db1f3a43e"
+        },
+        {
+          "file": "reanimate/frames/brute/move/north/01.png",
+          "bytes": 4490,
+          "sha256": "29d616e009c04d810c0d56397e96d2157c2e1bf86ef3b124da0aa711bdf5b619"
+        },
+        {
+          "file": "reanimate/frames/brute/move/north/02.png",
+          "bytes": 4769,
+          "sha256": "cffc8208d3697bca51a29fc1b2900d79dd60ec86a8bf3f3d329bd79dcf7268ae"
+        },
+        {
+          "file": "reanimate/frames/brute/move/north/03.png",
+          "bytes": 4622,
+          "sha256": "6f59194e82a47592061989b530f36c3f169f9661bf0bcd08c1d7f56aa0fcfba7"
+        },
+        {
+          "file": "reanimate/frames/brute/move/north/04.png",
+          "bytes": 5125,
+          "sha256": "701d76a7c9948970cd2b0304d2ac2ed1ef193da2f9c123907022ed370df9a8de"
+        },
+        {
+          "file": "reanimate/frames/brute/move/north/05.png",
+          "bytes": 4477,
+          "sha256": "438b2cb35e51bf17f66c5ed1d8ddacef0984387337c685222a77efbf0e999312"
+        }
+      ]
+    },
+    "brute:attack:east": {
+      "char": "brute",
+      "state": "attack",
+      "dir": "east",
+      "frames": 8,
+      "jobId": "0deadd09-688d-4eaa-ab94-c65d001c01f0",
+      "seed": 9500,
+      "submittedAt": "2027-01-01T18:07:32.606Z",
+      "request": {
+        "action": "slamming a huge overhead fist down with a heavy impact, then recovering its guard; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9500,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:56.312Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/attack/east/00.png",
+          "bytes": 5419,
+          "sha256": "8b3211e3622a72de843a6582be65b8ea8136c7817346c8f7e016bcd9d71b6c05"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/east/01.png",
+          "bytes": 4387,
+          "sha256": "5d9895d273116fd4edba8aecf5721c64d7ba46118847cecdad6dbdaf1ccc9b15"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/east/02.png",
+          "bytes": 4837,
+          "sha256": "5ff69f31d3bc33956376f0bfb88f428e9586eb64bb74eac662af76b5a1606227"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/east/03.png",
+          "bytes": 4603,
+          "sha256": "2efd9a03a39aa9b481fcc702f1676b75758acf2d4d98cfa29946f9c2b9cdcb2c"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/east/04.png",
+          "bytes": 5027,
+          "sha256": "d2969b362e96436cd800868dc069c8aaa80d7484a57680cece38e472af0f5e71"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/east/05.png",
+          "bytes": 4997,
+          "sha256": "30fde32a76fe291e0dcebc91313b5af44c7365e3131c6eee2797c179b541c992"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/east/06.png",
+          "bytes": 5287,
+          "sha256": "1ddea089b2a4e6ab2168910583219df1484dcdc54dbb572f76cd4d4aa012a6fd"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/east/07.png",
+          "bytes": 4996,
+          "sha256": "68612e579b03825d39c3bb5447ac81599a4cf52ed463119d968a6622bd2c53c4"
+        }
+      ]
+    },
+    "brute:attack:south": {
+      "char": "brute",
+      "state": "attack",
+      "dir": "south",
+      "frames": 8,
+      "jobId": "7d4cc126-cc04-4bf0-8aeb-e5724d19abfc",
+      "seed": 9501,
+      "submittedAt": "2027-01-01T18:07:32.934Z",
+      "request": {
+        "action": "slamming a huge overhead fist down with a heavy impact, then recovering its guard; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9501,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:56.297Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/attack/south/00.png",
+          "bytes": 5642,
+          "sha256": "4f52b2ee862a4966535826358de35b45fef8bad4ab1e136bbfe0af75e1710042"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/south/01.png",
+          "bytes": 4897,
+          "sha256": "154282b87e76f026ab0182b6ef3745da1c92819e56c9d4ff77ea03c4c4492e0e"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/south/02.png",
+          "bytes": 5473,
+          "sha256": "816dc59ab2d48e437c2188998d0ec0f8424aa5bac6d466c9730f412c8bf18307"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/south/03.png",
+          "bytes": 4818,
+          "sha256": "215b9c87039af9be893fb245677b2e902e65d89877df8cfb7b15707c6ea07255"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/south/04.png",
+          "bytes": 5373,
+          "sha256": "946bfd8e42b8025e28f9d711f289e2db4f4d6428a3273e3c4bb20fd45e08461c"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/south/05.png",
+          "bytes": 4753,
+          "sha256": "51f1d6581b40f2d8e2c54f7f5339da98a674c94821f6a26c4606e51ceabe758d"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/south/06.png",
+          "bytes": 5177,
+          "sha256": "ccf9b4039b2a083a90a2f637e4dadb85138c2267e22829e4b5a50a0b613e05f0"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/south/07.png",
+          "bytes": 4765,
+          "sha256": "838c90ba21f03b04e0efc7084ef48e5a617b166d3baff1dbf70d920d45e9b555"
+        }
+      ]
+    },
+    "brute:attack:west": {
+      "char": "brute",
+      "state": "attack",
+      "dir": "west",
+      "frames": 8,
+      "jobId": "5692972d-b027-454e-b255-e28461988d84",
+      "seed": 9502,
+      "submittedAt": "2027-01-01T18:07:33.229Z",
+      "request": {
+        "action": "slamming a huge overhead fist down with a heavy impact, then recovering its guard; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9502,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:56.730Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/attack/west/00.png",
+          "bytes": 5358,
+          "sha256": "0f8173807a0150606639d805fe41f089aeca21d5a7d63d412cc7f3b5f1d4a50f"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/west/01.png",
+          "bytes": 5610,
+          "sha256": "4817a16a55fde0631ce6d5d507e59cd197ee8cdb22cc036267ac05485c7087b7"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/west/02.png",
+          "bytes": 6385,
+          "sha256": "b4dc9a55fa4b8f48c470672600acb2df997aec69464c56a9342c340bd503c433"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/west/03.png",
+          "bytes": 5294,
+          "sha256": "debd581fc2af6f226c45d3b6a0d3685f0749b0b869f3d73c6d71c899963a3215"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/west/04.png",
+          "bytes": 5153,
+          "sha256": "00909396f9822a3c445478f00f681ce609e50c0907e2e5a9a7e0431828055193"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/west/05.png",
+          "bytes": 4441,
+          "sha256": "ec8bef6b1767fc2c9a74bc27114409a68d459e244f104b844c2cd44f8d9dcfbe"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/west/06.png",
+          "bytes": 5096,
+          "sha256": "e832f576b5ef92fe6e81e74baddfd74e5e0603765b6fb60c3d3dd37bb6ccd8b9"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/west/07.png",
+          "bytes": 5040,
+          "sha256": "53a6e2c0c7a2faa29628ec5d9a1a7f812ca7fbdf18cc1f62de38db5feec74d88"
+        }
+      ]
+    },
+    "brute:attack:north": {
+      "char": "brute",
+      "state": "attack",
+      "dir": "north",
+      "frames": 8,
+      "jobId": "f7fefc55-cabe-40dd-bc06-1827f023831b",
+      "seed": 9503,
+      "submittedAt": "2027-01-01T18:07:33.564Z",
+      "request": {
+        "action": "slamming a huge overhead fist down with a heavy impact, then recovering its guard; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 8,
+        "seed": 9503,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:51.232Z",
+      "usageGenerations": 2,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/attack/north/00.png",
+          "bytes": 5059,
+          "sha256": "b1f734fe9768ffda5e9ceaf1630b1fe8529985bcc89595789f80cd9154443bf9"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/north/01.png",
+          "bytes": 5337,
+          "sha256": "2c139eb62c0335758ce3388ab3b113356ca671e7de0a7c3c2c3facc09aefdcb3"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/north/02.png",
+          "bytes": 6695,
+          "sha256": "bb86a541726bbb18075397f15f31d7d84d27389958c885f80ea5f36fc2f4ab36"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/north/03.png",
+          "bytes": 6086,
+          "sha256": "1baf1a67413353fe9f94a173f0f80368d59d12f7a02c18988901610d64439478"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/north/04.png",
+          "bytes": 5241,
+          "sha256": "c1d71b0b2f64164109423b0f10fa142e2b205526ee9fbf2a244c618d3b445875"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/north/05.png",
+          "bytes": 4716,
+          "sha256": "f2912f757f1fc57c1272acb2a96a83fac8d4ddeda211a6c616f0f450830f02ea"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/north/06.png",
+          "bytes": 4917,
+          "sha256": "83162e664282d9638181a3a2f9530934ed2b56040309ea18a4cc48d5f15a9b2a"
+        },
+        {
+          "file": "reanimate/frames/brute/attack/north/07.png",
+          "bytes": 4670,
+          "sha256": "b7a69dd47b831ab3906fcdae0f689d6b1d4974bce3f08a85b5c1e18c7758b089"
+        }
+      ]
+    },
+    "brute:defend:east": {
+      "char": "brute",
+      "state": "defend",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "83b5d305-f494-4128-9950-c8054f09274a",
+      "seed": 9580,
+      "submittedAt": "2027-01-01T18:07:33.917Z",
+      "request": {
+        "action": "planting its feet and covering its body with crossed armored forearms; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9580,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:51.064Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/defend/east/00.png",
+          "bytes": 5386,
+          "sha256": "9b2a2d1aeab65460f39fb4834da793cd94b5f2cc94bcaa9d16db1ac7ca72ef0d"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/east/01.png",
+          "bytes": 4928,
+          "sha256": "aa7ba31a8ab9c745215d4366127e252c30015922514728da2f7ee63e9fd75564"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/east/02.png",
+          "bytes": 5350,
+          "sha256": "229b5726f226848cee9afc181cd31d4b5d2713a2140fed2847d0457a8879245c"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/east/03.png",
+          "bytes": 5007,
+          "sha256": "d49e5ca9eb70a7c786e02df35ab25a0bb5648a0a40ea1fd909d3d6b93983af0e"
+        }
+      ]
+    },
+    "brute:defend:south": {
+      "char": "brute",
+      "state": "defend",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "acf4b59f-75bb-4257-9ad4-228ee03ccee0",
+      "seed": 9581,
+      "submittedAt": "2027-01-01T18:07:34.209Z",
+      "request": {
+        "action": "planting its feet and covering its body with crossed armored forearms; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9581,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:45.646Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/defend/south/00.png",
+          "bytes": 5437,
+          "sha256": "2f2f3c3c7f50772bc03daabb62041e9f37d88ed63c14f61e98614a183bd578aa"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/south/01.png",
+          "bytes": 5183,
+          "sha256": "8dc7de96dbeee8501a4f72c7f3995218379f8d4aab07d968dc98307e8fb22bdd"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/south/02.png",
+          "bytes": 5542,
+          "sha256": "cd0657ec8c6e39d0bfd0712cde0c1952009271cf966538a8136d6ab24ea80f7f"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/south/03.png",
+          "bytes": 5111,
+          "sha256": "1ec63019eb1cb7e6474ce3efb4a2fd8a674448937b25436547ad25bc13a95752"
+        }
+      ]
+    },
+    "brute:defend:west": {
+      "char": "brute",
+      "state": "defend",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "b90ad618-540a-4ea5-acae-23dbab4622d3",
+      "seed": 9582,
+      "submittedAt": "2027-01-01T18:07:34.504Z",
+      "request": {
+        "action": "planting its feet and covering its body with crossed armored forearms; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9582,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:45.615Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/defend/west/00.png",
+          "bytes": 5573,
+          "sha256": "d95f2fbe805585d82fbd066bbe32063d9958dc54d270e1f04219c57e8051bdc5"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/west/01.png",
+          "bytes": 5074,
+          "sha256": "9da164d0110821b2ea0391cb71583b43595fa294250336e47cf86cc4403a158b"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/west/02.png",
+          "bytes": 5402,
+          "sha256": "5fe74b8886d287a9355a429d9e34559b8aa1890749295eb9089af255ca303716"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/west/03.png",
+          "bytes": 4654,
+          "sha256": "ab2f52f6031500ace5a0bfa4a206afb2d8bc7db37aeb6eee1524c90892e2f379"
+        }
+      ]
+    },
+    "brute:defend:north": {
+      "char": "brute",
+      "state": "defend",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "a40e9593-7514-46a4-89f4-9e612db4ca52",
+      "seed": 9583,
+      "submittedAt": "2027-01-01T18:07:34.845Z",
+      "request": {
+        "action": "planting its feet and covering its body with crossed armored forearms; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9583,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:07:50.920Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/defend/north/00.png",
+          "bytes": 5138,
+          "sha256": "631be099fd096531fa3282c9bc5d891da1afdac56f4357ba8f044a317ab66c68"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/north/01.png",
+          "bytes": 4812,
+          "sha256": "2b4ee1ded9af357e90d1f592737081057d606dc93885a9b598e6fbf6aca23cb5"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/north/02.png",
+          "bytes": 5293,
+          "sha256": "187bf8a9f61790d8452471ec33708f8ba2538fa38b1f6c687f474770acaf4154"
+        },
+        {
+          "file": "reanimate/frames/brute/defend/north/03.png",
+          "bytes": 4698,
+          "sha256": "7eda398917cc2e1770969b8d057fdca137cbf665660de14e70e28edabdf585eb"
+        }
+      ]
+    },
+    "brute:hit:east": {
+      "char": "brute",
+      "state": "hit",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "38a0175b-4daa-44e2-8534-a5be17d96225",
+      "seed": 9620,
+      "submittedAt": "2027-01-01T18:07:57.086Z",
+      "request": {
+        "action": "staggering back from a heavy impact, carapace flashing and head snapping sideways; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9620,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:08:10.032Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/hit/east/00.png",
+          "bytes": 5330,
+          "sha256": "ec2073dc96734de5bb5fd8e2cf07d9fd918ecf0dd3b66cb6e94670a8d7f92092"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/east/01.png",
+          "bytes": 3740,
+          "sha256": "9c71f9802abc417f33958a91a54e573fd392a6d0a7937907d80e825d09296ffa"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/east/02.png",
+          "bytes": 4823,
+          "sha256": "37b02e06058fa94474055339c9382a543370bec167db03f71247d655876474db"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/east/03.png",
+          "bytes": 5294,
+          "sha256": "c9ff8a37b3eb5134b887f03dcceeed9f6c565eb62380d914f84b1cda18ba068e"
+        }
+      ]
+    },
+    "brute:hit:south": {
+      "char": "brute",
+      "state": "hit",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "83d1dbe6-73e8-4f21-88a0-bdb90fab4e93",
+      "seed": 9621,
+      "submittedAt": "2027-01-01T18:07:57.381Z",
+      "request": {
+        "action": "staggering back from a heavy impact, carapace flashing and head snapping sideways; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9621,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:08:09.907Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/hit/south/00.png",
+          "bytes": 5672,
+          "sha256": "e811cec52efc21e8b30c49aa75dbc3b7544c2c3566818762f8483c35675eb024"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/south/01.png",
+          "bytes": 5376,
+          "sha256": "d2c9238ca5c7ea2747d08059002024a279ee943c71d49dfffb4f3dba6e0a51a4"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/south/02.png",
+          "bytes": 5979,
+          "sha256": "15f56cedf7508219cf57ec9837edce9b731d1f451f877fc9dd8a63cd98998cd3"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/south/03.png",
+          "bytes": 5180,
+          "sha256": "c7a2948ca0536608ed56e307ee537ddd6ab79cd5782523d0d652cb1dbf47fcbd"
+        }
+      ]
+    },
+    "brute:hit:west": {
+      "char": "brute",
+      "state": "hit",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "c76fa746-1abe-48af-8c80-9daacc3fa783",
+      "seed": 9622,
+      "submittedAt": "2027-01-01T18:07:57.675Z",
+      "request": {
+        "action": "staggering back from a heavy impact, carapace flashing and head snapping sideways; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9622,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:08:10.012Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/hit/west/00.png",
+          "bytes": 5274,
+          "sha256": "d7a957f867c815b4d2b4b3e9a9c19550ad418b3b21957089838f2c5928559617"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/west/01.png",
+          "bytes": 4858,
+          "sha256": "9dc0aa9ff6c047ffe9da1a918c56a2b8a9d386c3e0482bc588587142cfcc8810"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/west/02.png",
+          "bytes": 5311,
+          "sha256": "6393d71193beb6e8a33b7893c82c3170f40d7334aaf2015163b3c5a9fd2f7833"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/west/03.png",
+          "bytes": 4843,
+          "sha256": "5a4789691c99ae9f34f18a91352bb5b7d91a265589b50ea2f1152e7522502bcf"
+        }
+      ]
+    },
+    "brute:hit:north": {
+      "char": "brute",
+      "state": "hit",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "6cf71b15-771c-4727-bceb-af75924fad55",
+      "seed": 9623,
+      "submittedAt": "2027-01-01T18:07:57.960Z",
+      "request": {
+        "action": "staggering back from a heavy impact, carapace flashing and head snapping sideways; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9623,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:08:09.894Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/hit/north/00.png",
+          "bytes": 5161,
+          "sha256": "fbf6bf999bbe20fd290e7b1b3668cbf3e0753a88d248ceb3765b5118412d594e"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/north/01.png",
+          "bytes": 3811,
+          "sha256": "d5eca216b4e1f143c40a23e1b0c3f630bdc636d024740e4b55c2fa1f07ffe435"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/north/02.png",
+          "bytes": 5023,
+          "sha256": "183f72e657c09b664dbc7d593d23b9d36bc7a6a8f56574d7f99a62218bd00075"
+        },
+        {
+          "file": "reanimate/frames/brute/hit/north/03.png",
+          "bytes": 4696,
+          "sha256": "fe4f9740f159f6ba95480e73b45f54860580ffc92b5162f8d270f53a7723c48f"
+        }
+      ]
+    },
+    "brute:death:east": {
+      "char": "brute",
+      "state": "death",
+      "dir": "east",
+      "frames": 4,
+      "jobId": "82f11f8b-0c41-4657-ab78-46ae17a2bf3d",
+      "seed": 9660,
+      "submittedAt": "2027-01-01T18:07:58.257Z",
+      "request": {
+        "action": "toppling forward and crashing heavily onto the ground after fatal damage; the sprite faces right/east; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9660,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:08:10.049Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/death/east/00.png",
+          "bytes": 5376,
+          "sha256": "ec6aa9d4fe05062a1f2a09de7dd3c682caefe9eeba1343ba7a7154a84db1b2b1"
+        },
+        {
+          "file": "reanimate/frames/brute/death/east/01.png",
+          "bytes": 4887,
+          "sha256": "fbe22397123be750a40f492a850cfd682e72cfb2de1eb3f90f0982cc43e70034"
+        },
+        {
+          "file": "reanimate/frames/brute/death/east/02.png",
+          "bytes": 5035,
+          "sha256": "117071cc7facc613f26f4d71d94bf6ecc6a372db85f3190f31acaae4970cbc09"
+        },
+        {
+          "file": "reanimate/frames/brute/death/east/03.png",
+          "bytes": 4503,
+          "sha256": "19979fb424693e48eac36a33c7dea3e297121f2d3c892d345b2878657b5dd689"
+        }
+      ]
+    },
+    "brute:death:south": {
+      "char": "brute",
+      "state": "death",
+      "dir": "south",
+      "frames": 4,
+      "jobId": "9902a54a-87b6-4fba-84e8-51a950b5450f",
+      "seed": 9661,
+      "submittedAt": "2027-01-01T18:07:58.547Z",
+      "request": {
+        "action": "toppling forward and crashing heavily onto the ground after fatal damage; the sprite faces toward the bottom/south; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9661,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:08:09.904Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/death/south/00.png",
+          "bytes": 5750,
+          "sha256": "eb7263f00e6a9fb456456bf7df33cbc7719210d768d0af0f84d519c9140c2804"
+        },
+        {
+          "file": "reanimate/frames/brute/death/south/01.png",
+          "bytes": 5106,
+          "sha256": "2475928bab90f4c465ac132c0895430b49a42cb1a014abb682c7d1e2dfc8f89d"
+        },
+        {
+          "file": "reanimate/frames/brute/death/south/02.png",
+          "bytes": 4773,
+          "sha256": "ca29003c125d182610c97a5c993368b08e851df677c7b30dfb47384d3801c878"
+        },
+        {
+          "file": "reanimate/frames/brute/death/south/03.png",
+          "bytes": 4386,
+          "sha256": "e6041f559e5f01d66b6176a77c4b5487943bd66ce468bdc258c825fac599a93b"
+        }
+      ]
+    },
+    "brute:death:west": {
+      "char": "brute",
+      "state": "death",
+      "dir": "west",
+      "frames": 4,
+      "jobId": "6bbbb2b8-9ea3-44bd-9c00-287b39d9cee3",
+      "seed": 9662,
+      "submittedAt": "2027-01-01T18:07:58.830Z",
+      "request": {
+        "action": "toppling forward and crashing heavily onto the ground after fatal damage; the sprite faces left/west; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9662,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:08:15.157Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/death/west/00.png",
+          "bytes": 5423,
+          "sha256": "09cf62b89ccc6031f72dcfe7aefd004e223153f24e2cfc768d34c6d40cde1eef"
+        },
+        {
+          "file": "reanimate/frames/brute/death/west/01.png",
+          "bytes": 4894,
+          "sha256": "973913f1716c60c3dfdea8fdee3a31fc171ffa07cb672c66369cb396c67a13d7"
+        },
+        {
+          "file": "reanimate/frames/brute/death/west/02.png",
+          "bytes": 5356,
+          "sha256": "90a1006b140814cf631562fd5607874ac79da323cfbe6102e870d9565359a50f"
+        },
+        {
+          "file": "reanimate/frames/brute/death/west/03.png",
+          "bytes": 4531,
+          "sha256": "bfa9f7a521d7269b22aca89ed3c3f5315e4c6f77e6dc43b6b88f3c2af3b0415c"
+        }
+      ]
+    },
+    "brute:death:north": {
+      "char": "brute",
+      "state": "death",
+      "dir": "north",
+      "frames": 4,
+      "jobId": "1875d593-3974-4bdb-8582-69133e518208",
+      "seed": 9663,
+      "submittedAt": "2027-01-01T18:07:59.166Z",
+      "request": {
+        "action": "toppling forward and crashing heavily onto the ground after fatal damage; the sprite faces up/north; keep the exact same top-down pixel art proportions, palette, outlines and transparent background.",
+        "frame_count": 4,
+        "seed": 9663,
+        "no_background": true
+      },
+      "completedAt": "2027-01-01T18:08:10.004Z",
+      "usageGenerations": 1,
+      "files": [
+        {
+          "file": "reanimate/frames/brute/death/north/00.png",
+          "bytes": 5366,
+          "sha256": "c63e17b91dd66d8a18607088f5be2ac686ce5126db3e5b59ce83fabdba710e35"
+        },
+        {
+          "file": "reanimate/frames/brute/death/north/01.png",
+          "bytes": 5006,
+          "sha256": "41e64605593e9d154187f8da7dd0808df2d3f3738ebc98a448915b0c7d04b2a2"
+        },
+        {
+          "file": "reanimate/frames/brute/death/north/02.png",
+          "bytes": 5062,
+          "sha256": "2f56725efffa81176bd3c152133d3865a3e3b503621b6378bb0a19e535cf71b0"
+        },
+        {
+          "file": "reanimate/frames/brute/death/north/03.png",
+          "bytes": 4633,
+          "sha256": "98633b746ec42b9766a133afff73a90e4561c721a84c905d87ebe1d1c3c0bf0f"
+        }
+      ]
+    }
+  },
+  "actors": {
+    "player": {
+      "atlas": "directions/player/combat-atlas.png",
+      "width": 640,
+      "height": 768,
+      "cell": 64,
+      "layout": "direction-major",
+      "slotsPerDirection": 30,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "move": {
+          "slot": 4,
+          "frameCount": 6,
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "slot": 10,
+          "frameCount": 8,
+          "fps": 11,
+          "loop": false
+        },
+        "defend": {
+          "slot": 18,
+          "frameCount": 4,
+          "fps": 14,
+          "loop": false
+        },
+        "hit": {
+          "slot": 22,
+          "frameCount": 4,
+          "fps": 22,
+          "loop": false
+        },
+        "death": {
+          "slot": 26,
+          "frameCount": 4,
+          "fps": 9,
+          "loop": false
+        }
+      },
+      "bytes": 163227,
+      "sha256": "bdfb158dc40198b1a5db567bb3a342a747c93a9988c89f9bd6056d82d04692f7",
+      "promotedAt": "2027-01-01T18:08:18.300Z"
+    },
+    "skitter": {
+      "atlas": "directions/skitter/combat-atlas.png",
+      "width": 480,
+      "height": 576,
+      "cell": 48,
+      "layout": "direction-major",
+      "slotsPerDirection": 30,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "move": {
+          "slot": 4,
+          "frameCount": 6,
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "slot": 10,
+          "frameCount": 8,
+          "fps": 11,
+          "loop": false
+        },
+        "defend": {
+          "slot": 18,
+          "frameCount": 4,
+          "fps": 14,
+          "loop": false
+        },
+        "hit": {
+          "slot": 22,
+          "frameCount": 4,
+          "fps": 22,
+          "loop": false
+        },
+        "death": {
+          "slot": 26,
+          "frameCount": 4,
+          "fps": 9,
+          "loop": false
+        }
+      },
+      "bytes": 110849,
+      "sha256": "884cdc31d079aea4a03fb0726a32deb10cd9ee1bab47deb3347e94d6bcc495b8",
+      "promotedAt": "2027-01-01T18:08:18.469Z"
+    },
+    "spitter": {
+      "atlas": "directions/spitter/combat-atlas.png",
+      "width": 640,
+      "height": 768,
+      "cell": 64,
+      "layout": "direction-major",
+      "slotsPerDirection": 30,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "move": {
+          "slot": 4,
+          "frameCount": 6,
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "slot": 10,
+          "frameCount": 8,
+          "fps": 11,
+          "loop": false
+        },
+        "defend": {
+          "slot": 18,
+          "frameCount": 4,
+          "fps": 14,
+          "loop": false
+        },
+        "hit": {
+          "slot": 22,
+          "frameCount": 4,
+          "fps": 22,
+          "loop": false
+        },
+        "death": {
+          "slot": 26,
+          "frameCount": 4,
+          "fps": 9,
+          "loop": false
+        }
+      },
+      "bytes": 187518,
+      "sha256": "143b5f984856c47d8209dc655e3feab3685039bb16d542891b0f0c37d895dd3a",
+      "promotedAt": "2027-01-01T18:08:18.670Z"
+    },
+    "brute": {
+      "atlas": "directions/brute/combat-atlas.png",
+      "width": 960,
+      "height": 1152,
+      "cell": 96,
+      "layout": "direction-major",
+      "slotsPerDirection": 30,
+      "states": {
+        "idle": {
+          "slot": 0,
+          "frameCount": 4,
+          "fps": 6,
+          "loop": true
+        },
+        "move": {
+          "slot": 4,
+          "frameCount": 6,
+          "fps": 12,
+          "loop": true
+        },
+        "attack": {
+          "slot": 10,
+          "frameCount": 8,
+          "fps": 11,
+          "loop": false
+        },
+        "defend": {
+          "slot": 18,
+          "frameCount": 4,
+          "fps": 14,
+          "loop": false
+        },
+        "hit": {
+          "slot": 22,
+          "frameCount": 4,
+          "fps": 22,
+          "loop": false
+        },
+        "death": {
+          "slot": 26,
+          "frameCount": 4,
+          "fps": 9,
+          "loop": false
+        }
+      },
+      "bytes": 515746,
+      "sha256": "0dd872dde67e53a7dbe0a5965061ed2168bcb316e3f71addc7e7ebb05799c232",
+      "promotedAt": "2027-01-01T18:08:19.000Z"
+    }
+  },
+  "balance": {
+    "startingGenerations": 826.65406933704,
+    "lastSeenGenerations": 698.65406933704,
+    "spent": 128,
+    "checkedAt": "2027-01-01T18:08:15.408Z"
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "name": "ORBITAL PURGE VFX regeneration (PixelLab /vfx)",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/vfx",
+  "startedAt": "2027-01-01T18:10:51.581Z",
+  "assets": {
+    "orbital-impact": {
+      "status": "completed",
+      "title": "Orbital Lance impact",
+      "artist": "pro",
+      "request": {
+        "name": "orbital-impact-v2",
+        "artist": "pro",
+        "description": "Top-down pixel art orbital lance strike: a blazing amber-white energy beam slams down from above into the ground, erupting into a bright circular shockwave, concentric rings of dust and smoke, flying glowing sparks, embers and shattered stone. Strong readable silhouette, ivory and orange palette, transparent background."
+      },
+      "jobId": "68d5a8e6-6c8c-4472-8ac3-ca988ea77fdc",
+      "effectId": "75f2f7f7-1eb0-46f6-ba3e-74b3ab9470d9",
+      "usage": {
+        "type": "generations",
+        "generations": 6
+      },
+      "result": {
+        "name": "orbital-impact-v2",
+        "canvas": {
+          "h": 245,
+          "w": 176
+        },
+        "frames": 30,
+        "fps": 14,
+        "anchor": {
+          "x": 88,
+          "y": 152,
+          "kind": "origin"
+        },
+        "message": "Made an ivory-hot orbital lance with amber edges, expanding circular shockwaves, concentric dust and smoke, cooling sparks, embers, and shattered stone on a transparent background. Try the beam width, spark amount, and dust sliders to tune the impact.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=75f2f7f7-1eb0-46f6-ba3e-74b3ab9470d9",
+        "conversation": "cQKp7ORp2usLymtjGWap1w.cc8e42c287808e279bde97f2e8517cc75cf88e29f48ca80ed367124a1588989a"
+      },
+      "files": [
+        {
+          "name": "orbital-impact-v2.gif",
+          "file": "vfx-regen/orbital-impact/orbital-impact-v2.gif",
+          "bytes": 86311,
+          "sha256": "aa765b64d21f8f99423fabe9d63787e01ea345c661af40affc93a2a6b4887a09"
+        },
+        {
+          "name": "orbital-impact-v2.png",
+          "file": "vfx-regen/orbital-impact/orbital-impact-v2.png",
+          "bytes": 167647,
+          "sha256": "b3af3c8f69c5d81efe85d61a70c1e287b95c46b8adc2dc79c5adc32b7c50dbc0"
+        },
+        {
+          "name": "orbital-impact-v2.json",
+          "file": "vfx-regen/orbital-impact/orbital-impact-v2.json",
+          "bytes": 11828,
+          "sha256": "151bbb15eb482cac7e11612a195a44a2226d909a7c8a56d59fa4fca91018e89e"
+        }
+      ]
+    },
+    "ichor-burst": {
+      "status": "completed",
+      "title": "Ichor burst",
+      "artist": "pro",
+      "request": {
+        "description": "Top-down pixel art ichor burst: glowing lime-green alien blood and dark violet chitin fragments spraying outward from an impact point in a wild crown-shaped splash, suspended droplets, fading droplets and drifting spores. Bright rim light, transparent background, clean readable pixel art.",
+        "artist": "pro",
+        "name": "ichor-burst-v2"
+      },
+      "jobId": "47d59762-fe40-4708-9a5d-5b0ed05f71b7",
+      "quotedGenerations": 6,
+      "submittedAt": "2027-01-01T18:10:53.198Z",
+      "effectId": "2220c839-23f4-4780-9884-b4bf1716f053",
+      "usage": {
+        "type": "generations",
+        "generations": 6
+      },
+      "files": [
+        {
+          "name": "ichor-burst-v2.gif",
+          "file": "vfx-regen/ichor-burst/ichor-burst-v2.gif",
+          "bytes": 25668,
+          "sha256": "fdc52a23d72c96c25c7686084ed7b644c0f1b138da97391b62e96107d1a942a3"
+        },
+        {
+          "name": "ichor-burst-v2.png",
+          "file": "vfx-regen/ichor-burst/ichor-burst-v2.png",
+          "bytes": 43131,
+          "sha256": "936b1b34e5134b512df6e535fa47bc9d9f39bb434be3687c401ebc75f8695c0d"
+        },
+        {
+          "name": "ichor-burst-v2.json",
+          "file": "vfx-regen/ichor-burst/ichor-burst-v2.json",
+          "bytes": 11389,
+          "sha256": "70eea98f22766961f05b84236c211eb2b94f654251ad2b4f0ff64644618e5084"
+        }
+      ],
+      "result": {
+        "name": "ichor-burst-v2",
+        "canvas": {
+          "h": 120,
+          "w": 114
+        },
+        "frames": 28,
+        "fps": 20,
+        "anchor": {
+          "x": 53,
+          "y": 61,
+          "kind": "origin"
+        },
+        "message": "Made a top-down lime ichor burst with a bright-edged splash crown, outward-spraying violet chitin, hanging droplets, and lingering spores on a transparent background. Sliders let you tune the ichor colour and the amounts of droplets, fragments, and spores.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=2220c839-23f4-4780-9884-b4bf1716f053",
+        "conversation": "-1PVF39lLCf2K9fUZzqsLQ.2f51472139f1c91dc4cbbe76ea6e21833994e2b62d321738568b9fd7dedfcfa1"
+      }
+    },
+    "gore-burst": {
+      "status": "completed",
+      "title": "Alien gore burst",
+      "artist": "pro",
+      "request": {
+        "description": "Top-down pixel art alien gore burst: a violent explosion of dark red meat chunks, luminous lime ichor, bone shards and torn purple chitin flying outward from one impact point, ragged splatter, bouncing debris, dense center fading into scattered droplets. Transparent background, strong silhouette, readable pixel art.",
+        "artist": "pro",
+        "name": "gore-burst-v2"
+      },
+      "jobId": "05a35427-79dd-44e8-b00f-94c9ed650cc1",
+      "quotedGenerations": 6,
+      "submittedAt": "2027-01-01T18:11:42.747Z",
+      "effectId": "e994682b-2466-4505-92e4-f8812e237eb2",
+      "usage": {
+        "type": "generations",
+        "generations": 6
+      },
+      "files": [
+        {
+          "name": "gore-burst-v2.gif",
+          "file": "vfx-regen/gore-burst/gore-burst-v2.gif",
+          "bytes": 24661,
+          "sha256": "be70b9a126d17b103a2e65394da7b17c374577ee9f5f0fece2722f7d4555e70f"
+        },
+        {
+          "name": "gore-burst-v2.png",
+          "file": "vfx-regen/gore-burst/gore-burst-v2.png",
+          "bytes": 51981,
+          "sha256": "76b9f79ca1af55e543a249f09933ca41ecab06a7c1d98d9ee2d4bc98b31a0ae4"
+        },
+        {
+          "name": "gore-burst-v2.json",
+          "file": "vfx-regen/gore-burst/gore-burst-v2.json",
+          "bytes": 9065,
+          "sha256": "ada20ac87b41e85703c98d3fb917b4f0a68943cb50a39c854b527cf97ea1df99"
+        }
+      ],
+      "result": {
+        "name": "gore-burst-v2",
+        "canvas": {
+          "h": 176,
+          "w": 176
+        },
+        "frames": 24,
+        "fps": 20,
+        "anchor": {
+          "x": 88,
+          "y": 88,
+          "kind": "origin"
+        },
+        "message": "Made a top-down alien gore burst with dark red flesh, luminous lime ichor, bone splinters, and tumbling purple chitin. The ragged central splatter erupts into bouncing fragments and scattered droplets, then clears to transparency. Sliders adjust each debris type’s density.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=e994682b-2466-4505-92e4-f8812e237eb2",
+        "conversation": "Mda4QFp0RR0Ylm3sEsp5GA.5dbae08f693ba76289eaad4818a246b26c2eb40ae1d798f3cf636e170085951d"
+      }
+    },
+    "blood-spurt": {
+      "status": "completed",
+      "title": "Arterial blood spurt",
+      "artist": "pro",
+      "request": {
+        "description": "Top-down pixel art arterial blood spurt: a sharp pressurized splash of dark red and crimson blood jets upward and outward from a wound, arcs of droplets and fine mist, ragged splash crown, fading splatter. Transparent background, clean readable pixel art.",
+        "artist": "pro",
+        "name": "blood-spurt-v2"
+      },
+      "jobId": "1efc7a41-3ee8-43cb-abfb-5f961cf42dd8",
+      "quotedGenerations": 6,
+      "submittedAt": "2027-01-01T18:12:42.404Z",
+      "effectId": "86db6b87-aa91-4f82-9ee4-2955aea491b1",
+      "usage": {
+        "type": "generations",
+        "generations": 6
+      },
+      "files": [
+        {
+          "name": "blood-spurt-v2.gif",
+          "file": "vfx-regen/blood-spurt/blood-spurt-v2.gif",
+          "bytes": 8173,
+          "sha256": "a3e86e686c427633e6f321281cecef5585d81a0b96baeef731da9a165b877ca8"
+        },
+        {
+          "name": "blood-spurt-v2.png",
+          "file": "vfx-regen/blood-spurt/blood-spurt-v2.png",
+          "bytes": 14533,
+          "sha256": "a608bdbe71ea44411d1ef6788edd3a60bd97a33d24ceb752e3075f3323b32412"
+        },
+        {
+          "name": "blood-spurt-v2.json",
+          "file": "vfx-regen/blood-spurt/blood-spurt-v2.json",
+          "bytes": 7326,
+          "sha256": "a14d55af49d87b9fa83db1958a93af532b233c20a95166f23a8aaa656536fbec"
+        }
+      ],
+      "result": {
+        "name": "blood-spurt-v2",
+        "canvas": {
+          "h": 99,
+          "w": 93
+        },
+        "frames": 18,
+        "fps": 20,
+        "anchor": {
+          "x": 48,
+          "y": 58,
+          "kind": "origin"
+        },
+        "message": "Made a sharp crimson spurt with a ragged splash crown, arcing droplets, fine mist, and fading ground splatter on a transparent background. The 0.9-second burst includes sliders for jet pressure, droplets, mist, and blood colours.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=86db6b87-aa91-4f82-9ee4-2955aea491b1",
+        "conversation": "sephiBVo3YkbpwWwj3EHIw.519dceee31609c6eaeceb3625b5b4030698f661c5acec20000c43a4b220b9070"
+      }
+    }
+  },
+  "balance": {
+    "startingGenerations": 698.65406933704,
+    "lastSeenGenerations": 674.65406933704,
+    "spent": 24,
+    "checkedAt": "2027-01-01T18:13:26.060Z",
+    "note": "includes the first /vfx orbital-impact job (6) submitted before the batch script recorded its balance"
+  }
+}

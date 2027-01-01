@@ -12,6 +12,7 @@ import {
 } from '../src/config.js';
 import { generateWorld, LAYOUTS } from '../src/worldgen.js';
 import { MAP_DETAIL } from '../src/map-detail-assets.js';
+import { DIRECTIONAL_ASSETS } from '../src/directional-assets.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 
 function quietGame(seed = 12345) {
@@ -1032,6 +1033,47 @@ test('Cliff gates control elevation movement while enemies avoid cliffs and all 
     const target = g._nearestCliffGate(enemy.x, enemy.y);
     assert.ok(Math.hypot(target.x - gateX, target.y - (gate.y + gate.h / 2)) < 1, missionId + ' enemy paths via nearest gate');
   }
+});
+
+test('Reanimated directional atlases expose six gameplay states in the original 120-cell grids', () => {
+  for (const [id, pack] of Object.entries(DIRECTIONAL_ASSETS)) {
+    assert.equal(pack.layout, 'direction-major', id + ' layout');
+    assert.equal(pack.slotsPerDirection, 30, id + ' slots');
+    assert.deepEqual(Object.keys(pack.states), ['idle', 'move', 'attack', 'defend', 'hit', 'death']);
+    let cursor = 0;
+    for (const st of Object.keys(pack.states)) {
+      assert.equal(pack.states[st].slot, cursor, id + '/' + st + ' contiguous slot');
+      assert.equal(typeof pack.states[st].fps, 'number'); assert.ok(pack.states[st].fps > 0);
+      cursor += pack.states[st].frameCount;
+    }
+    assert.equal(cursor, 30, id + ' fills all 30 slots');
+    assert.equal(pack.columns * pack.rows, 120, id + ' atlas covers four directions');
+    assert.ok(pack.states.death.frameCount >= 4 && !pack.states.death.loop, id + ' death one-shot');
+  }
+});
+
+test('Hit reaction timers and non-gibbed death corpses feed the new animation states', () => {
+  const g = new Game({ seed: 2468 });
+  g.enemies = []; g.hazards = []; g.waveTimer = 99999;
+  g.damagePlayer(4, g.player.x + 20, g.player.y, 'test');
+  assert.ok(g.player.hitAnimTimer > 0, 'player hit animation starts');
+  const before = g.player.hp;
+  run(g, 0.25);
+  assert.equal(g.player.hitAnimTimer, 0, 'hit reaction timer expires');
+  assert.ok(g.player.hp <= before, 'hit reaction does not heal');
+  const e = g.spawnEnemy('skitter', 1000, 1000);
+  e.hp = e.maxHp = 100;
+  g._damageEnemy(e, 5, 'rifle');
+  assert.ok(e.alive && e.hitAnimTimer > 0, 'enemy hit animation starts');
+  g._shouldGib = () => false;
+  g._damageEnemy(e, 999, 'rifle');
+  assert.equal(e.alive, false);
+  assert.equal(g.corpses.length, 1, 'non-gibbed enemy leaves an animated corpse');
+  assert.equal(g.corpses[0].type, 'skitter');
+  g.step(1 / 60);
+  assert.ok(g.corpses[0].age > 0, 'corpse animation advances');
+  run(g, 0.7);
+  assert.equal(g.corpses.length, 0, 'corpse expires after death animation');
 });
 
 test('Mission-specific garrisons, patrol routes and reinforcement plans differ', () => {

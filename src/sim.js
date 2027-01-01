@@ -102,6 +102,7 @@ export class Game {
     this.grenades = [];
     this.strikes = [];
     this.decals = [];
+    this.corpses = [];
     this.spires = this.mission.objectives.map((s, i) => ({
       ...s, x: this.world.objectiveAnchors[i]?.x ?? s.x, y: this.world.objectiveAnchors[i]?.y ?? s.y,
       maxHp: s.hp, alive: true, hitFlash: 0, pulse: this.rand() * TAU,
@@ -120,6 +121,7 @@ export class Game {
       stims: PLAYER_DEF.startStims, grenades: PLAYER_DEF.startGrenades, alive: true,
       walkPhase: 0, moving: false,
       attackAnimTimer: 0, attackAnimStart: 0, defendAnimTimer: 0, defendAnimStart: 0,
+      hitAnimTimer: 0, hitAnimStart: 0,
     };
     this._applyLoadout();
     this.extraction = {
@@ -324,6 +326,7 @@ export class Game {
       chargeDir: { x: 1, y: 0 }, chargeHit: false,
       moving: false,
       attackAnimTimer: 0, attackAnimStart: 0, defendAnimTimer: 0, defendAnimStart: 0,
+      hitAnimTimer: 0, hitAnimStart: 0,
       targetable: !def.burrower,
       burrowState: def.burrower ? 'burrowed' : null,
       burrowTimer: def.burrower ? 2.4 + this.rand() * 1.4 : 0,
@@ -567,6 +570,7 @@ export class Game {
     p.muzzle = Math.max(0, p.muzzle - dt);
     p.attackAnimTimer = Math.max(0, p.attackAnimTimer - dt);
     p.defendAnimTimer = Math.max(0, p.defendAnimTimer - dt);
+    p.hitAnimTimer = Math.max(0, p.hitAnimTimer - dt);
     const aimAngle = Math.atan2(this.aim.y - p.y, this.aim.x - p.x);
     if (Number.isFinite(aimAngle)) p.angle = aimAngle;
     if (p.reloadTimer > 0) {
@@ -773,6 +777,10 @@ export class Game {
     if (!e.alive || e.targetable === false) return;
     e.hp -= amount;
     e.hitFlash = 0.12;
+    if (e.hp > 0) {
+      if (!(e.hitAnimTimer > 0)) e.hitAnimStart = this.time;
+      e.hitAnimTimer = 0.2;
+    }
     e.alerted = true;
     if (e.hp <= 0) this._killEnemy(e, source);
     else {
@@ -820,6 +828,10 @@ export class Game {
     this._addBloodDecal(e.x, e.y, 'blood', gibbed ? 1.45 : 0.9);
     if (gibbed) this._addBloodDecal(e.x + (this.rand() - 0.5) * 30, e.y + (this.rand() - 0.5) * 30, 'ichor', 1.05);
     if (gibbed) this.shake = Math.max(this.shake, e.type === 'brute' ? 11 : 6.5);
+    if (!gibbed) {
+      this.corpses.push({ type: e.type, x: e.x, y: e.y, angle: e.angle, age: 0, duration: 0.62, size: e.def.spriteSize });
+      if (this.corpses.length > 32) this.corpses.shift();
+    }
     if (this.rand() < e.def.dropChance * (this.perkDef.id === 'scavenger' ? 1.5 : 1)) this._dropSample(e.x, e.y);
     this._push('enemyKilled', { enemyType: e.type, x: e.x, y: e.y, source, gibbed });
   }
@@ -1037,6 +1049,10 @@ export class Game {
     p.hp -= amount;
     p.invuln = Math.max(p.invuln, 0.1);
     p.hitFlash = 0.18;
+    if (p.hp > 0) {
+      if (!(p.hitAnimTimer > 0)) p.hitAnimStart = this.time;
+      p.hitAnimTimer = 0.2;
+    }
     this.stats.damageTaken += amount;
     this.shake = Math.max(this.shake, 5.2);
     this.vfx.push({ kind: 'blood', x: p.x, y: p.y, age: 0, duration: 0.42, scale: 0.82, angle: this.rand() * TAU });
@@ -1232,6 +1248,7 @@ export class Game {
       e.chargeCooldown = Math.max(0, e.chargeCooldown - dt);
       e.attackAnimTimer = Math.max(0, e.attackAnimTimer - dt);
       e.defendAnimTimer = Math.max(0, e.defendAnimTimer - dt);
+      e.hitAnimTimer = Math.max(0, e.hitAnimTimer - dt);
       const d = dist(e.x, e.y, p.x, p.y);
       if (!e.alerted) {
         const awake = d < e.def.aggro;
@@ -1555,6 +1572,8 @@ export class Game {
     this._updateVfx(dt);
     this._updateSpawner(dt);
     this._updateExtraction(dt);
+    for (const c of this.corpses) c.age += dt;
+    if (this.corpses.length) this.corpses = this.corpses.filter((c) => c.age < c.duration);
     for (const s of this.spires) { s.hitFlash = Math.max(0, s.hitFlash - dt); s.pulse += dt; }
   }
 }

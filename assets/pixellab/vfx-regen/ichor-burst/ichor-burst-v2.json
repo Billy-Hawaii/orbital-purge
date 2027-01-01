@@ -1,0 +1,755 @@
+{
+ "frames": [
+  {
+   "filename": "ichor-burst-v2 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 1.png",
+   "frame": {
+    "x": 114,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 2.png",
+   "frame": {
+    "x": 228,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 3.png",
+   "frame": {
+    "x": 342,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 4.png",
+   "frame": {
+    "x": 456,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 5.png",
+   "frame": {
+    "x": 570,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 6.png",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 7.png",
+   "frame": {
+    "x": 114,
+    "y": 120,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 8.png",
+   "frame": {
+    "x": 228,
+    "y": 120,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 9.png",
+   "frame": {
+    "x": 342,
+    "y": 120,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 10.png",
+   "frame": {
+    "x": 456,
+    "y": 120,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 11.png",
+   "frame": {
+    "x": 570,
+    "y": 120,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 12.png",
+   "frame": {
+    "x": 0,
+    "y": 240,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 13.png",
+   "frame": {
+    "x": 114,
+    "y": 240,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 14.png",
+   "frame": {
+    "x": 228,
+    "y": 240,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 15.png",
+   "frame": {
+    "x": 342,
+    "y": 240,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 16.png",
+   "frame": {
+    "x": 456,
+    "y": 240,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 17.png",
+   "frame": {
+    "x": 570,
+    "y": 240,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 18.png",
+   "frame": {
+    "x": 0,
+    "y": 360,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 19.png",
+   "frame": {
+    "x": 114,
+    "y": 360,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 20.png",
+   "frame": {
+    "x": 228,
+    "y": 360,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 21.png",
+   "frame": {
+    "x": 342,
+    "y": 360,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 22.png",
+   "frame": {
+    "x": 456,
+    "y": 360,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 23.png",
+   "frame": {
+    "x": 570,
+    "y": 360,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 24.png",
+   "frame": {
+    "x": 0,
+    "y": 480,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 25.png",
+   "frame": {
+    "x": 114,
+    "y": 480,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 26.png",
+   "frame": {
+    "x": 228,
+    "y": 480,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  },
+  {
+   "filename": "ichor-burst-v2 27.png",
+   "frame": {
+    "x": 342,
+    "y": 480,
+    "w": 114,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 120
+   },
+   "pivot": {
+    "x": 0.4649122807017544,
+    "y": 0.5083333333333333
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "ichor-burst-v2.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 684,
+   "h": 600
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 53,
+   "y": 61
+  },
+  "frameTags": [
+   {
+    "name": "ichor-burst-v2",
+    "from": 0,
+    "to": 27,
+    "direction": "forward"
+   }
+  ]
+ }
+}

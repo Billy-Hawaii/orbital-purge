@@ -1,0 +1,1137 @@
+{
+  "name": "ORBITAL PURGE static art refresh (edit-image-pixen)",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/edit-image-pixen",
+  "startedAt": "2027-01-01T18:15:51.987Z",
+  "jobs": {
+    "armory-expansion/art/armor-bulwark.png": {
+      "rel": "armory-expansion/art/armor-bulwark.png",
+      "jobId": "b0433777-a2ff-4a0c-992b-6cd01f6f3a09",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:15:53.332Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE armor suit icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98650
+      },
+      "completedAt": "2027-01-01T18:16:08.506Z",
+      "usageGenerations": 1,
+      "bytes": 2640,
+      "sha256": "d8ce95928e6fcba3995877c5efd1d1ced081aee08d580e0738a37f53fa0cd182",
+      "result": "static-refresh/results/armory-expansion/art/armor-bulwark.png"
+    },
+    "armory-expansion/art/armor-cinder-veil.png": {
+      "rel": "armory-expansion/art/armor-cinder-veil.png",
+      "jobId": "11c8787c-2bd7-4742-b9f5-3757595e15e3",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:15:53.627Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE armor suit icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98651
+      },
+      "completedAt": "2027-01-01T18:16:04.931Z",
+      "usageGenerations": 1,
+      "bytes": 2159,
+      "sha256": "d0bfc678f85918358b5fbc14749058f7d32394daf63cad240c13e0993b9a75d9",
+      "result": "static-refresh/results/armory-expansion/art/armor-cinder-veil.png"
+    },
+    "armory-expansion/art/armor-quarry-warden.png": {
+      "rel": "armory-expansion/art/armor-quarry-warden.png",
+      "jobId": "5637cb82-73fe-4ba0-8e80-eb431fa9111c",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:15:53.963Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE armor suit icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98652
+      },
+      "completedAt": "2027-01-01T18:16:04.939Z",
+      "usageGenerations": 1,
+      "bytes": 2829,
+      "sha256": "b543d75c0430493c01bbc568b68a69dd974278355bb1bc732e486050ad0154a6",
+      "result": "static-refresh/results/armory-expansion/art/armor-quarry-warden.png"
+    },
+    "armory-expansion/art/armor-runner.png": {
+      "rel": "armory-expansion/art/armor-runner.png",
+      "jobId": "5a90d21a-9c85-416b-864c-71470fe64e21",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:15:54.268Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE armor suit icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98653
+      },
+      "completedAt": "2027-01-01T18:16:05.025Z",
+      "usageGenerations": 1,
+      "bytes": 1891,
+      "sha256": "5a8730161b5a40f51c9adeb3b18d8f116c1d8a33da58b23c516f374f14fbf4fa",
+      "result": "static-refresh/results/armory-expansion/art/armor-runner.png"
+    },
+    "armory-expansion/art/armor-vanguard.png": {
+      "rel": "armory-expansion/art/armor-vanguard.png",
+      "jobId": "a7b15353-1b13-4201-bb47-2ff177296d30",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:15:54.573Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE armor suit icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98654
+      },
+      "completedAt": "2027-01-01T18:16:09.193Z",
+      "usageGenerations": 1,
+      "bytes": 2494,
+      "sha256": "dbf9cd16d6710b66b256df7128049e8299bbcb07497a37d7ea9e44c06cdb9f83",
+      "result": "static-refresh/results/armory-expansion/art/armor-vanguard.png"
+    },
+    "armory-expansion/art/weapon-pyre.png": {
+      "rel": "armory-expansion/art/weapon-pyre.png",
+      "jobId": "47783b71-d070-4257-aa4c-a102a22d4fb3",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:15:54.868Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE weapon icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98655
+      },
+      "completedAt": "2027-01-01T18:16:09.176Z",
+      "usageGenerations": 1,
+      "bytes": 1191,
+      "sha256": "93d6b6095006c27c9105b070e474d2011b0f25ea9a744002acf8f0b747fb9489",
+      "result": "static-refresh/results/armory-expansion/art/weapon-pyre.png"
+    },
+    "armory-expansion/art/weapon-riptide.png": {
+      "rel": "armory-expansion/art/weapon-riptide.png",
+      "jobId": "f75532cf-ac31-4312-a30a-9ec8dbd1604c",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:15:55.200Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE weapon icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98656
+      },
+      "completedAt": "2027-01-01T18:16:04.892Z",
+      "usageGenerations": 1,
+      "bytes": 1886,
+      "sha256": "49ea71efdc57021eb2a203ff7657f2371f966af09f2238726992bb42c35d9960",
+      "result": "static-refresh/results/armory-expansion/art/weapon-riptide.png"
+    },
+    "armory-expansion/art/weapon-splitfang.png": {
+      "rel": "armory-expansion/art/weapon-splitfang.png",
+      "jobId": "3d55a74d-ff9c-4bbd-8cd3-7261c80812c5",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:15:55.492Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE weapon icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98657
+      },
+      "completedAt": "2027-01-01T18:16:09.149Z",
+      "usageGenerations": 1,
+      "bytes": 971,
+      "sha256": "fa05955a4c4dd8d3d2c7ff5f73e4cd4c616dc63cf990106ec11d3fb4da88edca",
+      "result": "static-refresh/results/armory-expansion/art/weapon-splitfang.png"
+    },
+    "armory-expansion/art/weapon-warden.png": {
+      "rel": "armory-expansion/art/weapon-warden.png",
+      "jobId": "b809a56e-d26b-4421-b7dc-c2f5fd53ee1b",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:09.482Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE weapon icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98658
+      },
+      "completedAt": "2027-01-01T18:16:20.393Z",
+      "usageGenerations": 1,
+      "bytes": 1518,
+      "sha256": "f846f54158fdf6af98d7b54c1d5dfc106c1788c3ecff2d8d201fd811cbf93165",
+      "result": "static-refresh/results/armory-expansion/art/weapon-warden.png"
+    },
+    "armory/art/weapon-longspur.png": {
+      "rel": "armory/art/weapon-longspur.png",
+      "jobId": "d26e3a7b-248f-482b-b021-a4acd95988ca",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:09.774Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE weapon icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98659
+      },
+      "completedAt": "2027-01-01T18:16:20.405Z",
+      "usageGenerations": 1,
+      "bytes": 1392,
+      "sha256": "f618905a58d74a73840f236ee1f219b50a3359b31eaafe0bdf75fbf4aa1a7852",
+      "result": "static-refresh/results/armory/art/weapon-longspur.png"
+    },
+    "art/boulder.png": {
+      "rel": "art/boulder.png",
+      "jobId": "b581fb4d-35ee-401f-b0a2-5061e12e3bd6",
+      "width": 96,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:10.066Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 96,
+        "height": 96,
+        "no_background": true,
+        "seed": 98660
+      },
+      "completedAt": "2027-01-01T18:16:20.416Z",
+      "usageGenerations": 1,
+      "bytes": 3227,
+      "sha256": "9088910815eb8b4432122a840b9b834544564104fd4605feb879aa591e89dcb5",
+      "result": "static-refresh/results/art/boulder.png"
+    },
+    "art/brute.png": {
+      "rel": "art/brute.png",
+      "jobId": "7838a3dd-5d9a-4966-8db6-c78d74371d71",
+      "width": 96,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:10.428Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 96,
+        "height": 96,
+        "no_background": true,
+        "seed": 98661
+      },
+      "completedAt": "2027-01-01T18:16:20.627Z",
+      "usageGenerations": 1,
+      "bytes": 3968,
+      "sha256": "bc09028017dc3cb91c90800fe03e0607a330cba432f2c42307cd105608de45a1",
+      "result": "static-refresh/results/art/brute.png"
+    },
+    "art/burrower.png": {
+      "rel": "art/burrower.png",
+      "jobId": "a190e48f-7c04-4ede-864b-20ecb2b56fd8",
+      "width": 80,
+      "height": 80,
+      "submittedAt": "2027-01-01T18:16:10.725Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 80,
+        "height": 80,
+        "no_background": true,
+        "seed": 98662
+      },
+      "completedAt": "2027-01-01T18:16:20.449Z",
+      "usageGenerations": 1,
+      "bytes": 2539,
+      "sha256": "28dde07d8fbfd58fad00e96e3429b3db1f3330bc96c45339690997f8f9e68fb1",
+      "result": "static-refresh/results/art/burrower.png"
+    },
+    "art/drop-pod.png": {
+      "rel": "art/drop-pod.png",
+      "jobId": "54e8e091-70cd-4bef-9812-f651d1960c88",
+      "width": 96,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:11.027Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 96,
+        "height": 96,
+        "no_background": true,
+        "seed": 98663
+      },
+      "completedAt": "2027-01-01T18:16:20.419Z",
+      "usageGenerations": 1,
+      "bytes": 3021,
+      "sha256": "f29aab6f9e7bef6e1ae40c9d04e9b81c4a585f45c6750ab0ae41a0e37dea220b",
+      "result": "static-refresh/results/art/drop-pod.png"
+    },
+    "art/dropship.png": {
+      "rel": "art/dropship.png",
+      "jobId": "6dd47563-5606-4c05-b277-3e7450ef24d3",
+      "width": 128,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:11.356Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 128,
+        "height": 96,
+        "no_background": true,
+        "seed": 98664
+      },
+      "completedAt": "2027-01-01T18:16:24.876Z",
+      "usageGenerations": 1,
+      "bytes": 3859,
+      "sha256": "9357174b0099b136f2bdfbff8f9b338e29dd006760fe0ef8f7bd24090c094317",
+      "result": "static-refresh/results/art/dropship.png"
+    },
+    "art/hive-spire.png": {
+      "rel": "art/hive-spire.png",
+      "jobId": "942a07d2-62dc-49a8-ab28-7e00ac6dacdd",
+      "width": 96,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:11.645Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 96,
+        "height": 96,
+        "no_background": true,
+        "seed": 98665
+      },
+      "completedAt": "2027-01-01T18:16:20.386Z",
+      "usageGenerations": 1,
+      "bytes": 4381,
+      "sha256": "d00151a812e84f3c5692e39d608159d0355c44d96ae26d68ab97e8eaf12bbca7",
+      "result": "static-refresh/results/art/hive-spire.png"
+    },
+    "art/player.png": {
+      "rel": "art/player.png",
+      "jobId": "231472a5-298f-41d7-b7f3-05488be544ac",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:25.209Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98666
+      },
+      "completedAt": "2027-01-01T18:16:40.340Z",
+      "usageGenerations": 1,
+      "bytes": 2545,
+      "sha256": "d2854330451807a7f5f339e7c9bcd92e34c371b4fde8d21a0421462ef27913d0",
+      "result": "static-refresh/results/art/player.png"
+    },
+    "art/sample.png": {
+      "rel": "art/sample.png",
+      "jobId": "74b88157-485f-413b-998a-b2dd847df78c",
+      "width": 48,
+      "height": 48,
+      "submittedAt": "2027-01-01T18:16:25.492Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 48,
+        "height": 48,
+        "no_background": true,
+        "seed": 98667
+      },
+      "completedAt": "2027-01-01T18:16:36.055Z",
+      "usageGenerations": 1,
+      "bytes": 1341,
+      "sha256": "0e232df64302ac36dfb80b61aaa486c7b229ebfe8b98d1aa342928016672570c",
+      "result": "static-refresh/results/art/sample.png"
+    },
+    "art/shrieker.png": {
+      "rel": "art/shrieker.png",
+      "jobId": "8566d5d4-a383-43be-a2c1-b75ac156dbeb",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:25.775Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98668
+      },
+      "completedAt": "2027-01-01T18:16:36.052Z",
+      "usageGenerations": 1,
+      "bytes": 2438,
+      "sha256": "1e22fb271dd808ddd415e5b3412da5e99751a5b4a428d1fd37091923cf8e0e53",
+      "result": "static-refresh/results/art/shrieker.png"
+    },
+    "art/skitter.png": {
+      "rel": "art/skitter.png",
+      "jobId": "0f1fc617-c03e-4d21-bed3-d9d20d139f09",
+      "width": 48,
+      "height": 48,
+      "submittedAt": "2027-01-01T18:16:26.059Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 48,
+        "height": 48,
+        "no_background": true,
+        "seed": 98669
+      },
+      "completedAt": "2027-01-01T18:16:36.077Z",
+      "usageGenerations": 1,
+      "bytes": 1407,
+      "sha256": "4fbf7d89d0eb1e576742667a007f20d14dbffb66c0b385909b2917315783e47b",
+      "result": "static-refresh/results/art/skitter.png"
+    },
+    "art/spitter.png": {
+      "rel": "art/spitter.png",
+      "jobId": "0e7c91ba-5899-413d-83e3-685bf0fa804b",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:26.395Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98670
+      },
+      "completedAt": "2027-01-01T18:16:40.369Z",
+      "usageGenerations": 1,
+      "bytes": 2537,
+      "sha256": "bd11479c0aa085828ab0988d56ae2fbc04403dca6f070e0d98f3229c86ac9210",
+      "result": "static-refresh/results/art/spitter.png"
+    },
+    "art/spore-pod.png": {
+      "rel": "art/spore-pod.png",
+      "jobId": "706a2894-ec08-4722-a7a0-f54ee3627fa8",
+      "width": 48,
+      "height": 48,
+      "submittedAt": "2027-01-01T18:16:26.724Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 48,
+        "height": 48,
+        "no_background": true,
+        "seed": 98671
+      },
+      "completedAt": "2027-01-01T18:16:36.088Z",
+      "usageGenerations": 1,
+      "bytes": 1218,
+      "sha256": "eb2812580ba0cf6dbdf6daad3836de0f584f83246f5acd0c584cc55ceeeb161c",
+      "result": "static-refresh/results/art/spore-pod.png"
+    },
+    "art/supply-pod.png": {
+      "rel": "art/supply-pod.png",
+      "jobId": "502560fa-9391-4a9e-ad7b-a75a99d0ac36",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:27.011Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE character or environment sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98672
+      },
+      "completedAt": "2027-01-01T18:16:40.345Z",
+      "usageGenerations": 1,
+      "bytes": 2225,
+      "sha256": "e1b8f7aa7dfc4482c41c4a4979515cf2bee0202f20acf3b06cea304056bc7e26",
+      "result": "static-refresh/results/art/supply-pod.png"
+    },
+    "campaign/art/crown-root-nest.png": {
+      "rel": "campaign/art/crown-root-nest.png",
+      "jobId": "2285cbf5-5003-4cd9-8d37-60ee2ae38d9f",
+      "width": 128,
+      "height": 128,
+      "submittedAt": "2027-01-01T18:16:27.313Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE alien Crown root-nest objective sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 128,
+        "height": 128,
+        "no_background": true,
+        "seed": 98673
+      },
+      "completedAt": "2027-01-01T18:16:40.514Z",
+      "usageGenerations": 1,
+      "bytes": 8226,
+      "sha256": "e8c972d8f3dd449dda0c3551f9ec3f7ae37fe161713ce20cb741c30525f1c94b",
+      "result": "static-refresh/results/campaign/art/crown-root-nest.png"
+    },
+    "campaign/icons/fallow-crown.png": {
+      "rel": "campaign/icons/fallow-crown.png",
+      "jobId": "7c5bb398-b0a4-4bab-baef-bde51f5092e0",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:40.807Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98674
+      },
+      "completedAt": "2027-01-01T18:16:51.627Z",
+      "usageGenerations": 1,
+      "bytes": 2282,
+      "sha256": "16ccb7e6d9b72d75c79c4a120d6ee5ad90eb2d2a366ff2120f061322fa27f284",
+      "result": "static-refresh/results/campaign/icons/fallow-crown.png"
+    },
+    "campaign/icons/foundry-choir.png": {
+      "rel": "campaign/icons/foundry-choir.png",
+      "jobId": "df8e4d8d-96fc-48b9-a8c5-0d436a9fa650",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:41.128Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98675
+      },
+      "completedAt": "2027-01-01T18:16:51.681Z",
+      "usageGenerations": 1,
+      "bytes": 1680,
+      "sha256": "c4492edb98f85b3a419af49e866025f43e54847148f76556ace7843ba3b7a6e5",
+      "result": "static-refresh/results/campaign/icons/foundry-choir.png"
+    },
+    "campaign/icons/quiet-seed.png": {
+      "rel": "campaign/icons/quiet-seed.png",
+      "jobId": "ff5c7dd2-af2b-41f3-ac16-4ac205e7af75",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:41.476Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98676
+      },
+      "completedAt": "2027-01-01T18:16:51.698Z",
+      "usageGenerations": 1,
+      "bytes": 2185,
+      "sha256": "242034bce679d432b42f3c31d6188ee3aab9de5146b9628d9e21aaff02dd3118",
+      "result": "static-refresh/results/campaign/icons/quiet-seed.png"
+    },
+    "campaign/icons/ripe-chimney.png": {
+      "rel": "campaign/icons/ripe-chimney.png",
+      "jobId": "5c4c25c2-6684-483e-8459-cfa39c2e87cc",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:41.759Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98677
+      },
+      "completedAt": "2027-01-01T18:16:51.653Z",
+      "usageGenerations": 1,
+      "bytes": 1863,
+      "sha256": "47bd75943fb1fa2c65108ec8d492b75ad9a6394125fba3d24d59d45cd22f71c0",
+      "result": "static-refresh/results/campaign/icons/ripe-chimney.png"
+    },
+    "carnage/art/blood-pool.png": {
+      "rel": "carnage/art/blood-pool.png",
+      "jobId": "53982168-9049-4099-a31a-87c7514fbd81",
+      "width": 96,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:42.049Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE weapon or gore sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 96,
+        "height": 96,
+        "no_background": true,
+        "seed": 98678
+      },
+      "completedAt": "2027-01-01T18:16:51.643Z",
+      "usageGenerations": 1,
+      "bytes": 3800,
+      "sha256": "ff91e40ab35ef5d644555ac1b33074b4cdfe37ec7c0803da49e342e617722ddb",
+      "result": "static-refresh/results/carnage/art/blood-pool.png"
+    },
+    "carnage/art/weapon-grinder.png": {
+      "rel": "carnage/art/weapon-grinder.png",
+      "jobId": "b2f54b04-9880-44f9-b4b8-45d8f71c5be6",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:42.330Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE weapon or gore sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98679
+      },
+      "completedAt": "2027-01-01T18:16:55.925Z",
+      "usageGenerations": 1,
+      "bytes": 1461,
+      "sha256": "0531ea9285ea34d2358f3478290f281786747f526426e2460ee42845974d0e7a",
+      "result": "static-refresh/results/carnage/art/weapon-grinder.png"
+    },
+    "carnage/art/weapon-ripper.png": {
+      "rel": "carnage/art/weapon-ripper.png",
+      "jobId": "9756c9be-d4b8-4bb9-927e-0142965b6aaf",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:42.615Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE weapon or gore sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98680
+      },
+      "completedAt": "2027-01-01T18:16:55.955Z",
+      "usageGenerations": 1,
+      "bytes": 1255,
+      "sha256": "0000d4389626e4acac8cb94f40d75dd932c78ff6b320126e2dea358d43304070",
+      "result": "static-refresh/results/carnage/art/weapon-ripper.png"
+    },
+    "combat/art/sentinel-icon.png": {
+      "rel": "combat/art/sentinel-icon.png",
+      "jobId": "a1ed6a5b-69e4-447e-9f53-fa5e72d9c515",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:42.896Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE Sentinel support sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98681
+      },
+      "completedAt": "2027-01-01T18:16:51.709Z",
+      "usageGenerations": 1,
+      "bytes": 1924,
+      "sha256": "c57e62aa864b08d3fa139634eb1a42e729755ebc60b940f507be6a7474eba9b4",
+      "result": "static-refresh/results/combat/art/sentinel-icon.png"
+    },
+    "combat/art/sentinel-turret.png": {
+      "rel": "combat/art/sentinel-turret.png",
+      "jobId": "888fe417-3c76-41ca-a838-48bc9911a74d",
+      "width": 96,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:56.525Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE Sentinel support sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 96,
+        "height": 96,
+        "no_background": true,
+        "seed": 98682
+      },
+      "completedAt": "2027-01-01T18:17:07.608Z",
+      "usageGenerations": 1,
+      "bytes": 3600,
+      "sha256": "8b440600b57f71f138948ab65b4fccc14ce9a9a3ae42f17d28bebbb7784b57f3",
+      "result": "static-refresh/results/combat/art/sentinel-turret.png"
+    },
+    "expansion/hazards/cryo-seam.png": {
+      "rel": "expansion/hazards/cryo-seam.png",
+      "jobId": "334055e3-2391-4f50-8458-2345f118d5fc",
+      "width": 96,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:56.937Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE environmental hazard sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 96,
+        "height": 96,
+        "no_background": true,
+        "seed": 98683
+      },
+      "completedAt": "2027-01-01T18:17:07.631Z",
+      "usageGenerations": 1,
+      "bytes": 7001,
+      "sha256": "4c8c7d6eb51877acb9eb64a49da4a1f1fdf55e1e02141cefb25afb33139b891e",
+      "result": "static-refresh/results/expansion/hazards/cryo-seam.png"
+    },
+    "expansion/hazards/spore-bank.png": {
+      "rel": "expansion/hazards/spore-bank.png",
+      "jobId": "daa8d462-a138-4e70-8a7b-d4b809fcd5b2",
+      "width": 96,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:57.249Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE environmental hazard sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 96,
+        "height": 96,
+        "no_background": true,
+        "seed": 98684
+      },
+      "completedAt": "2027-01-01T18:17:07.664Z",
+      "usageGenerations": 1,
+      "bytes": 2816,
+      "sha256": "03ef00623814d53ad60c6ece73a14cf23052afb393fa98cecbb4a32421b830d0",
+      "result": "static-refresh/results/expansion/hazards/spore-bank.png"
+    },
+    "expansion/hazards/thermal-vent.png": {
+      "rel": "expansion/hazards/thermal-vent.png",
+      "jobId": "be24d24a-6dc6-4f7b-ba12-d29761aa4d03",
+      "width": 96,
+      "height": 96,
+      "submittedAt": "2027-01-01T18:16:57.549Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE environmental hazard sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 96,
+        "height": 96,
+        "no_background": true,
+        "seed": 98685
+      },
+      "completedAt": "2027-01-01T18:17:07.629Z",
+      "usageGenerations": 1,
+      "bytes": 6255,
+      "sha256": "c58906db54bbd49a220db9e01e56579d617f77a54b82e78b57dbff3bb5ec19b7",
+      "result": "static-refresh/results/expansion/hazards/thermal-vent.png"
+    },
+    "expansion/icons/attachment-brake.png": {
+      "rel": "expansion/icons/attachment-brake.png",
+      "jobId": "88fcddbc-0612-45ab-8f2e-2c245874ea1b",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:57.846Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98686
+      },
+      "completedAt": "2027-01-01T18:17:11.846Z",
+      "usageGenerations": 1,
+      "bytes": 2322,
+      "sha256": "4a0b7dac091c3e4495b86a5fc38558513ea5b9081fb73aeeaf22746f5e68886d",
+      "result": "static-refresh/results/expansion/icons/attachment-brake.png"
+    },
+    "expansion/icons/attachment-match.png": {
+      "rel": "expansion/icons/attachment-match.png",
+      "jobId": "bf4d1853-96be-41a0-8948-33c33f2648c2",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:58.171Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98687
+      },
+      "completedAt": "2027-01-01T18:17:11.861Z",
+      "usageGenerations": 1,
+      "bytes": 1833,
+      "sha256": "7602d3d1afa4384a6bbd33903723257fcd25398fe54e888a701de68b88fcdf88",
+      "result": "static-refresh/results/expansion/icons/attachment-match.png"
+    },
+    "expansion/icons/attachment-optic.png": {
+      "rel": "expansion/icons/attachment-optic.png",
+      "jobId": "34072d08-cf0e-4e98-8758-f2ac29e72e43",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:58.508Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98688
+      },
+      "completedAt": "2027-01-01T18:17:07.573Z",
+      "usageGenerations": 1,
+      "bytes": 1953,
+      "sha256": "d56bb0571b9648a9855eae8786d99203aa53ee4c1f4c5b6fecf617a6bcd1b690",
+      "result": "static-refresh/results/expansion/icons/attachment-optic.png"
+    },
+    "expansion/icons/module-plating.png": {
+      "rel": "expansion/icons/module-plating.png",
+      "jobId": "2b68d60c-66b5-4933-afa8-6f580fac1347",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:16:58.848Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98689
+      },
+      "completedAt": "2027-01-01T18:17:11.903Z",
+      "usageGenerations": 1,
+      "bytes": 1736,
+      "sha256": "303fefec29ab71496c451ca6d74688886da94634d96de40120fce15787daee96",
+      "result": "static-refresh/results/expansion/icons/module-plating.png"
+    },
+    "expansion/icons/module-supply.png": {
+      "rel": "expansion/icons/module-supply.png",
+      "jobId": "57ff810a-c409-4d59-bf5a-ff623c527dbf",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:12.242Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98690
+      },
+      "completedAt": "2027-01-01T18:17:23.188Z",
+      "usageGenerations": 1,
+      "bytes": 1251,
+      "sha256": "8b1856733df301048dd6a04afa3ad2ffff5d3339f64e9a913e9d4b98be1060b7",
+      "result": "static-refresh/results/expansion/icons/module-supply.png"
+    },
+    "expansion/icons/module-targeting.png": {
+      "rel": "expansion/icons/module-targeting.png",
+      "jobId": "09fd75ae-5987-44d7-9b45-fd43017f4f78",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:12.554Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE equipment or mission icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98691
+      },
+      "completedAt": "2027-01-01T18:17:23.262Z",
+      "usageGenerations": 1,
+      "bytes": 2392,
+      "sha256": "914e63df996829f83bccd0aad8d99e04cd8cfbac239c6b345c14eda48264957b",
+      "result": "static-refresh/results/expansion/icons/module-targeting.png"
+    },
+    "expansion/pois/brood-clutch.png": {
+      "rel": "expansion/pois/brood-clutch.png",
+      "jobId": "93ff5164-b3b9-4e38-a410-7e264da6f4e4",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:12.918Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE interactive objective sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98692
+      },
+      "completedAt": "2027-01-01T18:17:23.201Z",
+      "usageGenerations": 1,
+      "bytes": 2133,
+      "sha256": "176b1cad655b584e70c91d57e4181bde03c0765219e26190b0525d256cd9328e",
+      "result": "static-refresh/results/expansion/pois/brood-clutch.png"
+    },
+    "expansion/pois/field-cache.png": {
+      "rel": "expansion/pois/field-cache.png",
+      "jobId": "4c5e903a-ad89-4679-88e6-5b508797dabc",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:13.264Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE interactive objective sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98693
+      },
+      "completedAt": "2027-01-01T18:17:23.234Z",
+      "usageGenerations": 1,
+      "bytes": 2472,
+      "sha256": "13a922df794c82289ee7e750c517ef91a8e7af78e878945df80c002e419e7ccc",
+      "result": "static-refresh/results/expansion/pois/field-cache.png"
+    },
+    "expansion/pois/survey-relay.png": {
+      "rel": "expansion/pois/survey-relay.png",
+      "jobId": "93a00336-8c37-415b-b761-bcf5036877cb",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:13.550Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE interactive objective sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98694
+      },
+      "completedAt": "2027-01-01T18:17:23.258Z",
+      "usageGenerations": 1,
+      "bytes": 1564,
+      "sha256": "7569c9f067aec10e132e8c0a935ab673279dabf60957fb0a09acb7c7427991f8",
+      "result": "static-refresh/results/expansion/pois/survey-relay.png"
+    },
+    "expansion/props/ash-reef.png": {
+      "rel": "expansion/props/ash-reef.png",
+      "jobId": "c7a9e269-f7b8-449c-9679-7a70dc0e8867",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:13.834Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE environment prop sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98695
+      },
+      "completedAt": "2027-01-01T18:17:27.433Z",
+      "usageGenerations": 1,
+      "bytes": 1923,
+      "sha256": "fd6abce86c7df6aa3ee1706727e09a33abc8e6581927951d0aa6ffe8643bb1f3",
+      "result": "static-refresh/results/expansion/props/ash-reef.png"
+    },
+    "expansion/props/canyon-cairn.png": {
+      "rel": "expansion/props/canyon-cairn.png",
+      "jobId": "85e546a8-0dbb-4e0f-b93f-a5c4cf6e71f0",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:14.134Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE environment prop sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98696
+      },
+      "completedAt": "2027-01-01T18:17:27.447Z",
+      "usageGenerations": 1,
+      "bytes": 2396,
+      "sha256": "e9076e62d1f5ea7a4d12ef2476f1b4b3e3e528552c7f249d8c175081ae577641",
+      "result": "static-refresh/results/expansion/props/canyon-cairn.png"
+    },
+    "expansion/props/highlands-stone.png": {
+      "rel": "expansion/props/highlands-stone.png",
+      "jobId": "519cd64a-9dc3-4f79-a4dd-b251d190e82f",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:14.458Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE environment prop sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98697
+      },
+      "completedAt": "2027-01-01T18:17:27.478Z",
+      "usageGenerations": 1,
+      "bytes": 1851,
+      "sha256": "89033d1ce2471b91ce15f028f922ddfef04a97a3b8487c726dbdea06ce68d860",
+      "result": "static-refresh/results/expansion/props/highlands-stone.png"
+    },
+    "expansion/props/jungle-fern.png": {
+      "rel": "expansion/props/jungle-fern.png",
+      "jobId": "8b315fb0-9aa9-443d-997c-32f142b22457",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:27.811Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE environment prop sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98698
+      },
+      "completedAt": "2027-01-01T18:17:38.722Z",
+      "usageGenerations": 1,
+      "bytes": 2601,
+      "sha256": "a0f37bddc376ed59c7a7c414899549d9576f35f5a8c1e5cef0dcd7ecaa38218e",
+      "result": "static-refresh/results/expansion/props/jungle-fern.png"
+    },
+    "expansion/props/tundra-spire.png": {
+      "rel": "expansion/props/tundra-spire.png",
+      "jobId": "badfdd11-3d7d-4fd9-b040-a1603a0bd3ef",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:28.099Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE environment prop sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98699
+      },
+      "completedAt": "2027-01-01T18:17:38.745Z",
+      "usageGenerations": 1,
+      "bytes": 2395,
+      "sha256": "31f5d056c20575291fa73134651c9d5aa7af6fcbc5f2f827364000a3bfbe3089",
+      "result": "static-refresh/results/expansion/props/tundra-spire.png"
+    },
+    "expansion/props/volcanic-crystal.png": {
+      "rel": "expansion/props/volcanic-crystal.png",
+      "jobId": "359f099a-7c74-4849-a1a6-e94adddfa9d3",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:28.434Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE environment prop sprite. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98700
+      },
+      "completedAt": "2027-01-01T18:17:38.754Z",
+      "usageGenerations": 1,
+      "bytes": 2079,
+      "sha256": "fcfa5b81ada243e70cb92a631153292f3080527b1c285175650396deb72ae90c",
+      "result": "static-refresh/results/expansion/props/volcanic-crystal.png"
+    },
+    "ui/ammo.png": {
+      "rel": "ui/ammo.png",
+      "jobId": "ec740548-74a1-438e-8cb4-ed4dbf446635",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:28.767Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE HUD icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98701
+      },
+      "completedAt": "2027-01-01T18:17:43.026Z",
+      "usageGenerations": 1,
+      "bytes": 1860,
+      "sha256": "de450e4875dadf6a66b5e753e2e8f4f53e435207fad63a97012c93fe8edf8ca8",
+      "result": "static-refresh/results/ui/ammo.png"
+    },
+    "ui/emblem.png": {
+      "rel": "ui/emblem.png",
+      "jobId": "741647f8-dc59-421c-9e42-b35cd675e108",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:29.114Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE HUD icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98702
+      },
+      "completedAt": "2027-01-01T18:17:43.037Z",
+      "usageGenerations": 1,
+      "bytes": 2825,
+      "sha256": "d27a928ca89c4162f6732e41722bc9620197b0252c3a5701df3d35cee7b4ab28",
+      "result": "static-refresh/results/ui/emblem.png"
+    },
+    "ui/extraction.png": {
+      "rel": "ui/extraction.png",
+      "jobId": "c9f0b783-e55d-41dc-9d97-b5898dbc0e93",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:29.442Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE HUD icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98703
+      },
+      "completedAt": "2027-01-01T18:17:38.800Z",
+      "usageGenerations": 1,
+      "bytes": 1602,
+      "sha256": "04318afcb11e1aa7119e4de57b19a9c098b6efca62b685121f2ac8289cf22bb5",
+      "result": "static-refresh/results/ui/extraction.png"
+    },
+    "ui/grenade.png": {
+      "rel": "ui/grenade.png",
+      "jobId": "83f1ab82-0aab-444b-b5a4-73bc20220463",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:29.725Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE HUD icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98704
+      },
+      "completedAt": "2027-01-01T18:17:43.016Z",
+      "usageGenerations": 1,
+      "bytes": 2000,
+      "sha256": "0c41edbfd804805f1f92d02d9d0483287c5fd46245ea8d48f6111a66c2816754",
+      "result": "static-refresh/results/ui/grenade.png"
+    },
+    "ui/orbital.png": {
+      "rel": "ui/orbital.png",
+      "jobId": "53f7e929-81dc-4adc-a13d-0ff98339553c",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:30.008Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE HUD icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98705
+      },
+      "completedAt": "2027-01-01T18:17:43.044Z",
+      "usageGenerations": 1,
+      "bytes": 1717,
+      "sha256": "33d382ce8062dce38c2d70974fd3e28a4b6b9e221024f285ba87fa37e613b0ae",
+      "result": "static-refresh/results/ui/orbital.png"
+    },
+    "ui/resupply.png": {
+      "rel": "ui/resupply.png",
+      "jobId": "705345e8-c77d-4868-b4fd-e33ce2bc6211",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:43.391Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE HUD icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98706
+      },
+      "completedAt": "2027-01-01T18:17:56.967Z",
+      "usageGenerations": 1,
+      "bytes": 1980,
+      "sha256": "a656e6c3242cdf8781e9b8bf5244e17826cf6198857e22664a572888a7160893",
+      "result": "static-refresh/results/ui/resupply.png"
+    },
+    "ui/sample.png": {
+      "rel": "ui/sample.png",
+      "jobId": "b9b7dc8e-890f-4db6-b0e7-5dfc872fe2a8",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:43.715Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE HUD icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98707
+      },
+      "completedAt": "2027-01-01T18:17:56.998Z",
+      "usageGenerations": 1,
+      "bytes": 2078,
+      "sha256": "b0a6a3b225ecc9fbe0a00fd84077fe35f4dd6ccdb08ef2f6fbc895c380dfa0c0",
+      "result": "static-refresh/results/ui/sample.png"
+    },
+    "ui/stim.png": {
+      "rel": "ui/stim.png",
+      "jobId": "4b5c469a-1b86-47b9-8ce3-7bb3c45ba9dc",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:17:43.996Z",
+      "request": {
+        "description": "Refresh this ORBITAL PURGE HUD icon. Keep the exact same subject, silhouette, pose, orientation, pixel scale and canvas size. Re-render it with crisp clean pixel clusters, a bolder dark outline, richer cluster shading, sharper ivory highlights and a restrained amber-orange and teal accent light. Do not add text, symbols, watermark or extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": true,
+        "seed": 98708
+      },
+      "completedAt": "2027-01-01T18:17:57.034Z",
+      "usageGenerations": 1,
+      "bytes": 1664,
+      "sha256": "b368cdaea817b2d92130a7a76a002b49e068777c9b5aaec4bf864cd5c8264fbf",
+      "result": "static-refresh/results/ui/stim.png"
+    }
+  },
+  "balance": {
+    "startingGenerations": 674.65406933704,
+    "startBefore": 673.65406933704,
+    "lastSeenGenerations": 614.65406933704,
+    "spent": 60,
+    "checkedAt": "2027-01-01T18:17:57.314Z",
+    "note": "includes the initial ui/stim edit-image-pixen pilot (1 generation)"
+  }
+}

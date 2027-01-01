@@ -1,0 +1,807 @@
+{
+ "frames": [
+  {
+   "filename": "orbital-impact-v2 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 1.png",
+   "frame": {
+    "x": 176,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 2.png",
+   "frame": {
+    "x": 352,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 3.png",
+   "frame": {
+    "x": 528,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 4.png",
+   "frame": {
+    "x": 704,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 5.png",
+   "frame": {
+    "x": 880,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 6.png",
+   "frame": {
+    "x": 0,
+    "y": 245,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 7.png",
+   "frame": {
+    "x": 176,
+    "y": 245,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 8.png",
+   "frame": {
+    "x": 352,
+    "y": 245,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 9.png",
+   "frame": {
+    "x": 528,
+    "y": 245,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 10.png",
+   "frame": {
+    "x": 704,
+    "y": 245,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 11.png",
+   "frame": {
+    "x": 880,
+    "y": 245,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 12.png",
+   "frame": {
+    "x": 0,
+    "y": 490,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 13.png",
+   "frame": {
+    "x": 176,
+    "y": 490,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 14.png",
+   "frame": {
+    "x": 352,
+    "y": 490,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 15.png",
+   "frame": {
+    "x": 528,
+    "y": 490,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 16.png",
+   "frame": {
+    "x": 704,
+    "y": 490,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 17.png",
+   "frame": {
+    "x": 880,
+    "y": 490,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 18.png",
+   "frame": {
+    "x": 0,
+    "y": 735,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 19.png",
+   "frame": {
+    "x": 176,
+    "y": 735,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 20.png",
+   "frame": {
+    "x": 352,
+    "y": 735,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 21.png",
+   "frame": {
+    "x": 528,
+    "y": 735,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 22.png",
+   "frame": {
+    "x": 704,
+    "y": 735,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 23.png",
+   "frame": {
+    "x": 880,
+    "y": 735,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 24.png",
+   "frame": {
+    "x": 0,
+    "y": 980,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 25.png",
+   "frame": {
+    "x": 176,
+    "y": 980,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 26.png",
+   "frame": {
+    "x": 352,
+    "y": 980,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 27.png",
+   "frame": {
+    "x": 528,
+    "y": 980,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 28.png",
+   "frame": {
+    "x": 704,
+    "y": 980,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  },
+  {
+   "filename": "orbital-impact-v2 29.png",
+   "frame": {
+    "x": 880,
+    "y": 980,
+    "w": 176,
+    "h": 245
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 245
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 245
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6204081632653061
+   },
+   "duration": 71
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "orbital-impact-v2.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1056,
+   "h": 1225
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 88,
+   "y": 152
+  },
+  "frameTags": [
+   {
+    "name": "orbital-impact-v2",
+    "from": 0,
+    "to": 29,
+    "direction": "forward"
+   }
+  ]
+ }
+}

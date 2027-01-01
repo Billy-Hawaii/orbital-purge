@@ -72,7 +72,7 @@ async function main() {
   assert.equal(await snap('__ORBITAL_PURGE__.assets.vfx.blood.frames.length'), 12);
   assert.equal(await snap('__ORBITAL_PURGE__.state.renderer.assets.bloodPool.naturalWidth'), 96);
   assert.ok(await snap('__ORBITAL_PURGE__.assets.vfx.orbital.image.naturalWidth') > 100);
-  const directional = await snap(`(() => { const d=__ORBITAL_PURGE__.assets.directional; return Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{cell:v.cell,columns:v.columns,rows:v.rows,dirs:v.dirs,states:v.states,width:v.atlas?.naturalWidth||0,height:v.atlas?.naturalHeight||0}]))})()`);
+  const directional = await snap(`(() => { const d=__ORBITAL_PURGE__.assets.directional; return Object.fromEntries(Object.entries(d).map(([k,v])=>[k,{cell:v.cell,columns:v.columns,rows:v.rows,dirs:v.dirs,states:v.states,layout:v.layout,slotsPerDirection:v.slotsPerDirection,width:v.atlas?.naturalWidth||0,height:v.atlas?.naturalHeight||0}]))})()`);
   assert.deepEqual(Object.keys(directional).sort(), ['brute', 'player', 'skitter', 'spitter']);
   for (const [id, pack] of Object.entries(directional)) {
     const expectedCell = { brute: 96, player: 64, skitter: 48, spitter: 64 }[id];
@@ -82,14 +82,17 @@ async function main() {
     assert.equal(pack.rows, 12, `${id} atlas rows = idle/walk + attack + defend blocks`);
     assert.equal(pack.width, expectedCell * 10, `${id} atlas width loaded`);
     assert.equal(pack.height, expectedCell * 12, `${id} atlas height loaded`);
-    assert.equal(pack.states.idle.walkFrameCount, 9, `${id} nine walk frames`);
-    assert.equal(pack.states.idle.rowStart, 0, `${id} idle block`);
-    assert.equal(pack.states.idle.columnStart, 1, `${id} idle still column 0 / walk starts column 1`);
-    assert.equal(pack.states.attack.rowStart, 4, `${id} attack block row`);
-    assert.equal(pack.states.attack.frameCount, 9, `${id} nine attack frames`);
-    assert.equal(pack.states.defend.rowStart, 8, `${id} defend block row`);
-    assert.equal(pack.states.defend.frameCount, 5, `${id} five defend frames`);
-    for (const state of ['idle', 'attack', 'defend']) assert.ok(pack.states[state].fps > 0, `${id}/${state} fps`);
+    assert.equal(pack.layout, 'direction-major', `${id} uses direction-major slots`);
+    assert.equal(pack.slotsPerDirection, 30, `${id} 30 slots per direction`);
+    const expected = { idle: [0,4], move: [4,6], attack: [10,8], defend: [18,4], hit: [22,4], death: [26,4] };
+    for (const [state, [slot,count]] of Object.entries(expected)) {
+      assert.equal(pack.states[state].slot, slot, `${id}/${state} slot`);
+      assert.equal(pack.states[state].frameCount, count, `${id}/${state} frames`);
+      assert.ok(pack.states[state].fps > 0, `${id}/${state} fps`);
+    }
+    assert.equal(pack.states.idle.loop, true, `${id} idle loop`);
+    assert.equal(pack.states.move.loop, true, `${id} move loop`);
+    assert.equal(pack.states.death.loop, false, `${id} death one-shot`);
   }
 
   console.log('I18N   title, board and live HUD switch across English, 繁體中文, 简体中文 and Deutsch');
@@ -527,7 +530,7 @@ async function main() {
       assert.match(await snap("document.getElementById('ending-copy').innerText"), /The Crown is ash[\s\S]*Spores carry memory[\s\S]*The Ledger has no column/);
       await client.clickSelector('#btn-ending-credits');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'credits'", { label: 'credits from ending' });
-      assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*345\.56682[\s\S]*Helldivers Wiki[\s\S]*MIT license[\s\S]*no third-party recordings/);
+      assert.match(await snap("document.getElementById('credits-screen').innerText"), /Credits & attribution[\s\S]*PIXELLAB[\s\S]*557\.56682[\s\S]*Helldivers Wiki[\s\S]*MIT license[\s\S]*no third-party recordings/);
       await client.clickSelector('#btn-close-credits');
       await client.waitFor("__ORBITAL_PURGE__.state.modal === 'ending'", { label: 'ending after credits' });
       await client.clickSelector('#btn-ending-continue');

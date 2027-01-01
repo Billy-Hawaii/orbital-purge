@@ -31,6 +31,29 @@ function mimeFor(file) {
   if (file.endsWith('.gif')) return 'image/gif';
   return 'application/octet-stream';
 }
+// Ember keeps existing asset URLs when an asset name matches. Regenerated
+// runtime files get a short content-hash suffix so a changed PNG/GIF is
+// uploaded and the URL map points at the new bytes; local filenames stay fixed.
+const REFRESH_PATHS = new Set([
+  'directions/player/combat-atlas.png', 'directions/skitter/combat-atlas.png', 'directions/spitter/combat-atlas.png', 'directions/brute/combat-atlas.png',
+  'vfx/ichor-burst/ichor-burst.png', 'vfx/ichor-burst/ichor-burst.gif', 'vfx/orbital-impact/orbital-impact.png', 'vfx/orbital-impact/orbital-impact.gif',
+  'carnage/vfx/gore-burst/alien-gore-burst.png', 'carnage/vfx/gore-burst/alien-gore-burst.gif',
+  'carnage/vfx/blood-spurt/arterial-blood-spurt.png', 'carnage/vfx/blood-spurt/arterial-blood-spurt.gif',
+]);
+function uploadName(rel) {
+  let name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+  if (REFRESH_PATHS.has(rel) || STATIC_REFRESHED.has(rel)) {
+    const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+    const hash = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+    name = name.replace(/\.(png|gif)$/i, `-${hash}.$1`);
+  }
+  return name;
+}
+let STATIC_REFRESHED = new Set();
+try {
+  const refresh = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', 'static-refresh', 'manifest.json'), 'utf8'));
+  STATIC_REFRESHED = new Set(Object.entries(refresh.jobs ?? {}).filter(([, job]) => job.completedAt).map(([rel]) => rel));
+} catch {}
 function extractTemplate(html) {
   const start = html.indexOf('<div id="app"');
   const end = html.indexOf('<noscript>', start);
@@ -86,7 +109,7 @@ async function main() {
         if (asset.kind === 'vfx') vfxMeta[rel.split('/')[1]] = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel), 'utf8'));
         continue;
       }
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -105,7 +128,7 @@ async function main() {
     for (const file of records) {
       const rel = file.file;
       if (!rel.endsWith('.png')) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -123,7 +146,7 @@ async function main() {
     for (const file of carnageMeta.files ?? []) {
       const rel = file.file;
       if (!/\.(png|gif)$/i.test(rel)) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -141,7 +164,7 @@ async function main() {
     for (const file of supportMeta.files ?? []) {
       const rel = file.file;
       if (!/\.(png|gif)$/i.test(rel)) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -159,7 +182,7 @@ async function main() {
     for (const file of enemiesMeta.files ?? []) {
       const rel = file.file;
       if (!/\.(png|gif)$/i.test(rel)) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -177,7 +200,7 @@ async function main() {
     for (const file of armoryMeta.files ?? []) {
       const rel = file.file;
       if (!/\.(png|gif)$/i.test(rel)) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -195,7 +218,7 @@ async function main() {
     for (const file of armoryExpansionMeta.files ?? []) {
       const rel = file.file;
       if (!/\.(png|gif)$/i.test(rel)) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -213,7 +236,7 @@ async function main() {
     for (const file of expansionMeta.files ?? []) {
       const rel = file.file;
       if (!/\.(png|gif)$/i.test(rel)) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -231,7 +254,7 @@ async function main() {
     for (const file of campaignMeta.files ?? []) {
       const rel = file.file;
       if (!/\.(png|gif)$/i.test(rel)) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -249,7 +272,7 @@ async function main() {
     for (const file of mapsMeta.files ?? []) {
       const rel = file.file;
       if (!/\.(png|gif)$/i.test(rel)) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
@@ -267,7 +290,7 @@ async function main() {
     for (const file of mapDetailMeta.files ?? []) {
       const rel = file.file;
       if (!/\.(png|gif)$/i.test(rel)) continue;
-      const name = 'orbitalpurge-' + rel.replaceAll('/', '-');
+      const name = uploadName(rel);
       let up = existing.get(name);
       if (!up) {
         const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));

@@ -326,6 +326,7 @@ async function loadDirectional() {
     packs[id] = {
       cell: meta.cell, columns: meta.columns, rows: meta.rows, dirs: [...meta.dirs],
       states: structuredClone(meta.states), atlas,
+      layout: meta.layout || 'row-major', slotsPerDirection: meta.slotsPerDirection || 0,
     };
   }
   return packs;

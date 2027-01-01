@@ -1,0 +1,148 @@
+{
+  "orbital-impact": {
+    "oldFrames": 13,
+    "newFrames": 30,
+    "keptFrames": 13,
+    "picked": [
+      0,
+      2,
+      5,
+      7,
+      10,
+      12,
+      14,
+      17,
+      19,
+      22,
+      24,
+      27,
+      29
+    ],
+    "oldCanvas": [
+      604,
+      656
+    ],
+    "cell": [
+      151,
+      164
+    ],
+    "newCanvas": [
+      1056,
+      1225
+    ],
+    "pivot": {
+      "x": 0.4966887417218543,
+      "y": 0.6204081632653061
+    },
+    "durations": [
+      71
+    ]
+  },
+  "ichor-burst": {
+    "oldFrames": 8,
+    "newFrames": 28,
+    "keptFrames": 8,
+    "picked": [
+      0,
+      4,
+      8,
+      12,
+      15,
+      19,
+      23,
+      27
+    ],
+    "oldCanvas": [
+      249,
+      363
+    ],
+    "cell": [
+      83,
+      121
+    ],
+    "newCanvas": [
+      684,
+      600
+    ],
+    "pivot": {
+      "x": 0.46491228070175444,
+      "y": 0.50599173553719
+    },
+    "durations": [
+      50
+    ]
+  },
+  "gore-burst": {
+    "oldFrames": 9,
+    "newFrames": 24,
+    "keptFrames": 9,
+    "picked": [
+      0,
+      3,
+      6,
+      9,
+      12,
+      14,
+      17,
+      20,
+      23
+    ],
+    "oldCanvas": [
+      681,
+      609
+    ],
+    "cell": [
+      227,
+      203
+    ],
+    "newCanvas": [
+      880,
+      880
+    ],
+    "pivot": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "durations": [
+      50
+    ]
+  },
+  "blood-spurt": {
+    "oldFrames": 12,
+    "newFrames": 18,
+    "keptFrames": 12,
+    "picked": [
+      0,
+      2,
+      3,
+      5,
+      6,
+      8,
+      9,
+      11,
+      12,
+      14,
+      15,
+      17
+    ],
+    "oldCanvas": [
+      512,
+      384
+    ],
+    "cell": [
+      128,
+      128
+    ],
+    "newCanvas": [
+      465,
+      396
+    ],
+    "pivot": {
+      "x": 0.5151209677419355,
+      "y": 0.5858585858585859
+    },
+    "durations": [
+      50
+    ]
+  }
+}

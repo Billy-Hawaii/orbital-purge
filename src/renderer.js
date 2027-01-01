@@ -294,35 +294,71 @@ export class Renderer {
     const dir = directionFromAngle(entity.angle);
     const dirIndex = pack.dirs.indexOf(dir);
     if (dirIndex < 0) return false;
-    const idle = pack.states.idle;
     const now = this.game.time;
-    let row = idle.rowStart + dirIndex;
-    let column = idle.stillColumn;
-    let state = 'idle';
-    if (entity.defendAnimTimer > 0 && pack.states.defend) state = 'defend';
-    else if (entity.attackAnimTimer > 0 && pack.states.attack) state = 'attack';
-    if (state === 'idle') {
-      const walking = charKey === 'player'
-        ? Boolean(entity.moving || entity.dashTimer > 0)
-        : Boolean(entity.moving);
-      const phase = charKey === 'player' ? 0 : (entity.wanderPhase || 0);
-      if (walking && idle.walkFrameCount > 0) {
-        const frame = ((Math.floor(now * idle.fps + phase) % idle.walkFrameCount) + idle.walkFrameCount) % idle.walkFrameCount;
-        column = idle.columnStart + frame;
-      }
+    const isPlayer = charKey === 'player';
+    const walking = isPlayer ? Boolean(entity.moving || entity.dashTimer > 0) : Boolean(entity.moving);
+    const phase = isPlayer ? 0 : (entity.wanderPhase || 0);
+    let row, column;
+    if (pack.slotsPerDirection > 0) {
+      // Reanimated atlases pack 30 cells per direction: idle(4), move(6),
+      // attack(8), defend(4), hit(4), death(4). Rows are only a storage grid.
+      let state = 'idle', start = 0;
+      if (entity.hitAnimTimer > 0 && pack.states.hit) { state = 'hit'; start = entity.hitAnimStart; }
+      else if (entity.defendAnimTimer > 0 && pack.states.defend) { state = 'defend'; start = entity.defendAnimStart; }
+      else if (entity.attackAnimTimer > 0 && pack.states.attack) { state = 'attack'; start = entity.attackAnimStart; }
+      else if (walking && pack.states.move) state = 'move';
+      const anim = pack.states[state] || pack.states.idle;
+      const fps = anim.fps || pack.fps || 10;
+      let frame;
+      if (anim.loop) frame = ((Math.floor(now * fps + phase) % anim.frameCount) + anim.frameCount) % anim.frameCount;
+      else { const age = Math.max(0, now - (start || 0)); frame = Math.min(anim.frameCount - 1, Math.max(0, Math.floor(age * fps))); }
+      const slot = dirIndex * pack.slotsPerDirection + anim.slot + frame;
+      row = Math.floor(slot / pack.columns);
+      column = slot % pack.columns;
     } else {
-      const action = pack.states[state];
-      const start = state === 'attack' ? entity.attackAnimStart : entity.defendAnimStart;
-      const age = Math.max(0, now - (start || 0));
-      const frame = ((Math.floor(age * action.fps) % action.frameCount) + action.frameCount) % action.frameCount;
-      row = action.rowStart + dirIndex;
-      column = action.columnStart + frame;
+      const idle = pack.states.idle;
+      row = idle.rowStart + dirIndex;
+      column = idle.stillColumn;
+      let state = 'idle';
+      if (entity.defendAnimTimer > 0 && pack.states.defend) state = 'defend';
+      else if (entity.attackAnimTimer > 0 && pack.states.attack) state = 'attack';
+      if (state === 'idle') {
+        if (walking && idle.walkFrameCount > 0) {
+          const frame = ((Math.floor(now * idle.fps + phase) % idle.walkFrameCount) + idle.walkFrameCount) % idle.walkFrameCount;
+          column = idle.columnStart + frame;
+        }
+      } else {
+        const action = pack.states[state];
+        const start = state === 'attack' ? entity.attackAnimStart : entity.defendAnimStart;
+        const age = Math.max(0, now - (start || 0));
+        const frame = ((Math.floor(age * action.fps) % action.frameCount) + action.frameCount) % action.frameCount;
+        row = action.rowStart + dirIndex;
+        column = action.columnStart + frame;
+      }
     }
     const cell = pack.cell;
     ctx.save();
     ctx.globalAlpha *= alpha;
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, x - size / 2, y - size / 2, size, size);
+    ctx.restore();
+    return true;
+  }
+
+  _drawCorpse(ctx, corpse) {
+    const pack = this.directional?.[corpse.type];
+    const anim = pack?.states?.death;
+    if (!pack?.atlas || !anim || !pack.slotsPerDirection) return false;
+    const dirIndex = pack.dirs.indexOf(directionFromAngle(corpse.angle));
+    if (dirIndex < 0) return false;
+    const frame = Math.min(anim.frameCount - 1, Math.max(0, Math.floor(corpse.age * (anim.fps || 9))));
+    const slot = dirIndex * pack.slotsPerDirection + anim.slot + frame;
+    const row = Math.floor(slot / pack.columns), column = slot % pack.columns, cell = pack.cell;
+    const size = corpse.size || cell;
+    ctx.save();
+    ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, corpse.age - (corpse.duration - 0.22)) / 0.22);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, corpse.x - size / 2, corpse.y - size / 2, size, size);
     ctx.restore();
     return true;
   }
@@ -486,6 +522,7 @@ export class Renderer {
     const items = [];
     for (const r of this.game.world.rocks) items.push({ y: r.y, kind: 'rock', o: r });
     for (const p of this.game.world.mapProps || []) items.push({ y: p.y, kind: 'prop', o: p });
+    for (const c of g.corpses || []) items.push({ y: c.y, kind: 'corpse', o: c });
     for (const s of g.spires) items.push({ y: s.y, kind: 'spire', o: s });
     items.push({ y: this.lz.y + 8, kind: 'dropPod', o: { x: this.lz.x, y: this.lz.y + 5 } });
     for (const pod of g.supplyPods) items.push({ y: pod.y, kind: 'supplyPod', o: pod });
@@ -498,6 +535,7 @@ export class Renderer {
     for (const item of items) {
       if (item.kind === 'rock') this._drawRock(ctx, item.o);
       else if (item.kind === 'prop') this._drawMapProp(ctx, item.o);
+      else if (item.kind === 'corpse') this._drawCorpse(ctx, item.o);
       else if (item.kind === 'spire') this._drawSpire(ctx, item.o);
       else if (item.kind === 'dropPod') this._sprite(ctx, a.dropPod, item.o.x, item.o.y, 82);
       else if (item.kind === 'supplyPod') this._drawSupplyPod(ctx, item.o);

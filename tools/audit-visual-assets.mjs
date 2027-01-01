@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+// Builds an exhaustive inventory of the current visual assets and maps each
+// runtime image to the code path that loads it. Read-only for assets.
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DIRECTIONAL_ASSETS } from '../src/directional-assets.js';
+import { CARNAGE_VFX, CARNAGE_ART } from '../src/carnage-assets.js';
+import { SUPPORT_ART } from '../src/support-assets.js';
+import { ENEMY_ART } from '../src/enemy-assets.js';
+import { EXPANSION_ART } from '../src/expansion-assets.js';
+import { CAMPAIGN_ART } from '../src/campaign-assets.js';
+import { MAP_ART } from '../src/map-assets.js';
+import { MAP_DETAIL_ART, MAP_DETAIL } from '../src/map-detail-assets.js';
+import { ARMORY_ART } from '../src/armory-assets.js';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const PIX = path.join(ROOT, 'assets', 'pixellab');
+const OUT_JSON = path.join(ROOT, 'docs', 'asset-audit.json');
+const OUT_MD = path.join(ROOT, 'docs', 'ASSET_AUDIT.md');
+const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+
+function pngInfo(buf) { return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }; }
+function gifInfo(buf) {
+  const width = buf.readUInt16LE(6), height = buf.readUInt16LE(8);
+  let pos = 13; const packed = buf[10];
+  if (packed & 0x80) pos += 3 * (1 << ((packed & 7) + 1));
+  let frames = 0;
+  const skipSub = () => { for (;;) { const n = buf[pos++]; if (!n) break; pos += n; } };
+  while (pos < buf.length) {
+    const b = buf[pos++];
+    if (b === 0x3b) break;
+    if (b === 0x21) { pos++; skipSub(); continue; }
+    if (b !== 0x2c) break;
+    frames++; pos += 8; const p = buf[pos++]; if (p & 0x80) pos += 3 * (1 << ((p & 7) + 1)); pos++; skipSub();
+  }
+  return { width, height, frames };
+}
+function walk(dir) {
+  const out = [];
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...walk(abs));
+    else if (/\.(png|gif)$/i.test(ent.name)) out.push(abs);
+  }
+  return out;
+}
+const relOf = (abs) => path.relative(PIX, abs).split(path.sep).join('/');
+const files = walk(PIX).sort();
+
+// All sprites merged into main.js's ART object, with the registry key that owns them.
+const artPathToKey = new Map();
+const addArt = (obj) => { for (const [key, rel] of Object.entries(obj || {})) if (typeof rel === 'string') artPathToKey.set(rel, key); };
+const baseArt = {
+  player: 'art/player.png', skitter: 'art/skitter.png', spitter: 'art/spitter.png', brute: 'art/brute.png',
+  spire: 'art/hive-spire.png', dropPod: 'art/drop-pod.png', dropship: 'art/dropship.png',
+  supplyPod: 'art/supply-pod.png', sample: 'art/sample.png', boulder: 'art/boulder.png', sporePod: 'art/spore-pod.png',
+};
+addArt(baseArt); addArt(SUPPORT_ART); addArt(ENEMY_ART); addArt({ bloodPool: CARNAGE_ART.bloodPool }); addArt(EXPANSION_ART); addArt(CAMPAIGN_ART); addArt(MAP_ART); addArt(MAP_DETAIL_ART);
+
+const vfxFrameCounts = new Map();
+for (const def of Object.values(CARNAGE_VFX)) if (def?.image) vfxFrameCounts.set(def.image, def.meta?.frames?.length || 1);
+for (const id of ['orbital-impact', 'ichor-burst']) {
+  const jf = path.join(PIX, 'vfx', id, id + '.json');
+  if (fs.existsSync(jf)) { const j = JSON.parse(fs.readFileSync(jf, 'utf8')); vfxFrameCounts.set(`vfx/${id}/${id}.png`, (j.frames || []).length); vfxFrameCounts.set(`vfx/${id}/${id}.gif`, (j.frames || []).length); }
+}
+const directConfigRefs = new Set();
+for (const f of ['src/config.js', 'src/main.js', 'index.html']) {
+  const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  for (const m of text.matchAll(/(?:['"`])((?:armory-expansion\/|armory\/|carnage\/|ui\/|art\/|combat\/|expansion\/|campaign\/)[A-Za-z0-9_\-\/.]+\.(?:png|gif))(?:['"`])/g)) directConfigRefs.add(m[1]);
+}
+
+const charByDir = new Map();
+for (const [id, meta] of Object.entries(DIRECTIONAL_ASSETS)) {
+  const cell = meta.cell;
+  const prefix = `directions/${id}/`;
+  charByDir.set(id, prefix);
+  for (const [state, st] of Object.entries(meta.states)) {
+    for (const dir of meta.dirs) {
+      let rel;
+      if (state === 'idle') rel = `${prefix}walk/${dir}.png`;
+      else rel = `${prefix}actions/${state}/${dir}.png`;
+      // populated below through file geometry
+    }
+  }
+}
+
+const rows = [];
+for (const abs of files) {
+  const rel = relOf(abs), buf = fs.readFileSync(abs), ext = path.extname(rel).slice(1).toLowerCase();
+  const info = ext === 'png' ? pngInfo(buf) : gifInfo(buf);
+  let [group, ...parts] = rel.split('/');
+  if (!parts.length) { parts = [group]; group = 'preview'; }
+  let frames = 1; let detail = 'single frame'; let loader = 'not loaded at runtime'; let key = artPathToKey.get(rel) || null;
+  if (group === 'directions') {
+    const charId = parts[0], m = DIRECTIONAL_ASSETS[charId];
+    if (!m || ext !== 'png') { loader = 'generation artefact'; frames = 0; detail = 'non-runtime artefact'; }
+    else if (rel.endsWith('/combat-atlas.png')) {
+      let used = 0; for (const st of Object.values(m.states)) used += (st.stillColumn !== undefined ? 1 : 0) + (st.walkFrameCount ?? st.frameCount ?? 0);
+      frames = used * m.dirs.length; detail = m.slotsPerDirection ? `reanimated ${m.layout} atlas ${m.columns}×${m.rows} cells of ${m.cell}px; ${used} slots per direction (idle/move/attack/defend/hit/death); ${m.dirs.length} directions` : `legacy combat atlas ${m.columns}×${m.rows} cells of ${m.cell}px; ${used} filled cells per direction incl. still; ${m.dirs.length} directions`; loader = 'loadDirectional() → Renderer._drawCharacter';
+    } else if (rel.endsWith('/atlas.png')) {
+      frames = m.columns * m.rows; detail = `legacy atlas ${m.columns}×${m.rows} cells of ${m.cell}px (superseded; not loaded)`; loader = 'legacy loader / generation artefact';
+    } else {
+      const dirFile = parts[parts.length - 1].replace('.png','');
+      const state = parts.includes('walk') ? 'idle' : parts.includes('actions') ? parts[1] : null;
+      if (state && m.states[state]) frames = state === 'idle' ? (m.states.idle.walkFrameCount || m.states.idle.frameCount) : m.states[state].frameCount;
+      else frames = 1;
+      detail = parts.includes('rotations') || parts.includes('stills') ? 'single-frame rotation/still source' : `${frames} horizontal frames of ${m.cell}px`;
+      loader = 'generation source strip (not loaded; active atlas is combat-atlas.png)' + (state ? ` (${state} ${dirFile})` : ' (still/rotation frame)');
+    }
+  } else if (group === 'vfx') {
+    frames = vfxFrameCounts.get(rel) || 1; detail = frames > 1 ? `${frames} frames (grid spritesheet via JSON or GIF preview)` : 'single metadata/preview frame';
+    loader = rel.endsWith('.png') || rel.endsWith('.gif') ? 'loadVfx(id) → Renderer VFX layers' : 'loadVfx(id) metadata fetch';
+  } else if (group === 'carnage' && rel.includes('/vfx/')) {
+    frames = vfxFrameCounts.get(rel) || 1; detail = frames > 1 ? `${frames} frames from embedded CARNAGE_VFX meta` : 'single source frame'; loader = 'loadCarnageVfx(CARNAGE_VFX) → Renderer blood/gore layers';
+  } else {
+    loader = key ? `loadArt() → ART.${key} → Renderer.assets.${key}` : directConfigRefs.has(rel) ? 'direct asset path in config/renderer (assetUrl/icon)' : 'source/intermediate (no runtime reference)';
+  }
+  if (group === 'reanimate') {
+    frames = 1; detail = parts.includes('frames') ? 'v3 generated frame source (composed into combat-atlas.png)' : 'generation manifest'; loader = 'source/intermediate (not loaded at runtime)';
+  }
+  // Atlas tile groups: give a compact semantic frame count.
+  if (group === 'map-detail') {
+    if (parts[0]?.startsWith('building-')) { frames = 1; detail = 'building kit tile piece (one of 58)'; }
+    else if (parts[0] === 'roads') { frames = 1; detail = '18-way road autotile piece'; }
+    else if (parts[0]?.startsWith('tileset-')) { frames = 1; detail = 'cliff tileset tile (one of 30)'; }
+    else if (parts[0] === 'props') { frames = 1; detail = 'environment map-object prop'; }
+    else { frames = 1; detail = 'one-direction landmark'; }
+  }
+  rows.push({ file: rel, group, width: info.width, height: info.height, frames, bytes: buf.length, sha256: sha(buf), registryKey: key, loader, detail });
+}
+
+const groups = {};
+for (const r of rows) {
+  const g = groups[r.group] ??= { files: 0, frames: 0, bytes: 0, runtimeFiles: 0, dimensions: {}, loaders: {} };
+  g.files++; g.frames += r.frames; g.bytes += r.bytes;
+  if (!/not loaded|artefact|source\/intermediate|generation source|legacy loader|generation manifest/.test(r.loader)) g.runtimeFiles++;
+  const d = `${r.width}×${r.height}`; g.dimensions[d] = (g.dimensions[d] || 0) + 1;
+  const l = r.loader.split(' → ')[0]; g.loaders[l] = (g.loaders[l] || 0) + 1;
+}
+const report = {
+  generatedAt: new Date().toISOString(), docs: 'https://api.pixellab.ai/v2/docs', openapi: 'https://api.pixellab.ai/v2/openapi.json', root: 'assets/pixellab',
+  totals: { files: rows.length, png: rows.filter((r) => r.file.endsWith('.png')).length, gif: rows.filter((r) => r.file.endsWith('.gif')).length, frames: rows.reduce((n, r) => n + r.frames, 0) },
+  groups, rows,
+};
+fs.mkdirSync(path.dirname(OUT_JSON), { recursive: true });
+fs.writeFileSync(OUT_JSON, JSON.stringify(report, null, 2) + '\n');
+
+const md = [];
+md.push('# ORBITAL PURGE — visual asset audit');
+md.push('');
+md.push(`Generated by \`tools/audit-visual-assets.mjs\`. Source of truth for every row: [\`docs/asset-audit.json\`](asset-audit.json). Documentation read before the audit: <https://api.pixellab.ai/v2/docs> (OpenAPI: <https://api.pixellab.ai/v2/openapi.json>).`);
+md.push('');
+md.push(`**Total: ${report.totals.files} visual files — ${report.totals.png} PNG + ${report.totals.gif} GIF; ${report.totals.frames} populated frames/cells** across ${Object.keys(groups).length} asset groups. Paths are relative to \`assets/pixellab/\`.`);
+md.push('');
+md.push('## Group summary');
+md.push('');
+md.push('| Group | Files | Runtime-loaded | Populated frames/cells | Dimensions (file count) | Load site |');
+md.push('| --- | ---: | ---: | ---: | --- | --- |');
+for (const [g, s] of Object.entries(groups)) {
+  md.push(`| ${g} | ${s.files} | ${s.runtimeFiles} | ${s.frames} | ${Object.entries(s.dimensions).sort((a,b)=>b[1]-a[1]).map(([d,n])=>`${d} ×${n}`).join('; ')} | ${Object.keys(s.loaders).join('; ')} |`);
+}
+md.push('');
+md.push('## Endpoint matching (regeneration map)');
+md.push('');
+md.push('| Asset group | Correct PixelLab v2 endpoint | Regeneration parameters / notes |');
+md.push('| --- | --- | --- |');
+const endpointMap = [
+  ['art/* static portraits/spires/pods/boulder/title-art', 'POST /generate-image-v2 (Pro) or POST /create-image-pixen (static) — poll background job', 'Same image_size as existing file; palette/style_image from current art; exact sizes: 64/48/96/80/128×96/512×288. title-art up to 512 max.'],
+  ['ui/* 64×64 HUD icons + combat/sentinel-icon.png', 'POST /create-image-pixen (static UI icon) or POST /generate-image-v2', '64×64, transparent, same filenames; palette: ivory #f4ead2, amber #ffb45f, teal #67c9c4, charcoal #17141f. UI panel endpoints (/create-ui-asset) are for panels, not these compact icons.'],
+  ['expansion/* tiles, props, hazards, POIs, attachment/module icons', 'POST /create-image-pixen (static) or /create-texture for tile swatches', 'Preserve 64×64 icons; 96×96 props/POI/hazard; consistent dark wasteland palette.'],
+  ['campaign/* key art, ending, root-nest, mission icons', 'POST /generate-image-v2 (512×288 key art) / POST /create-image-pixen (128, 64 icons)', 'Use existing key illustrations as reference_images/style_image; keep exact dimensions.'],
+  ['armory*/art weapon+armor icons', 'POST /create-image-pixen', '64×64 transparent, same material/attunement colours per weapon.'],
+  ['maps/* terrain/route/building pixen plates', 'POST /create-image-pixen or /create-texture (procedural top-down)', '128 tiles, 256×96 bridge, building dimensions from 96×96 to 384×272; already replaced by map-detail kits for main buildings.'],
+  ['map-detail/* cliff tilesets', 'POST /create-tileset mode=pro (async) → GET /tilesets/{id} → /background-jobs/{id}', '4 sets ×30 tiles 32×32; transition_size 1.0, extended true, lower/upper_walkable true, boundary_amplitude 0.15–0.25; keep pattern_4x4/corners in manifest.'],
+  ['map-detail/* building kits', 'POST /create-tiles-pro tile_feature=building (async)', '4 kits ×58 pieces; wall_tiles 2/3/1/2; building_layout grid; descriptions preserved.'],
+  ['map-detail/roads/*', 'POST /create-tiles-pro tile_feature=roads', '18 masks, 32×32 square_topdown, quality pro.'],
+  ['map-detail/props/* + landmarks/*', 'POST /map-objects (immediate download) / POST /create-1-direction-object', '8 props at existing sizes (64–128px); two 192×192 landmarks.'],
+  ['directions/{player,skitter,spitter,brute}/* (4 atlases, 104 PNGs)', 'EXECUTED: POST /animate-with-text-v3 (96 jobs, 128 generations) → GET /background-jobs/{id}; legacy strips remain source/reference', 'Replaced the four combat-atlas.png files at exact original dimensions 640×768 (64px), 480×576 (48px), 640×768 (64px), 960×1152 (96px). New direction-major 30-slot layout per direction: idle 4, move 6, attack 8, defend 4, hit 4, death 4 =120 cells = 10×12 grid. DIRECTIONAL_ASSETS now has layout/slotsPerDirection/state slots; renderer supports both layouts.'],
+  ['vfx/ichor-burst + orbital-impact PNG/GIF/JSON', 'EXECUTED: POST /vfx artist=pro (2 jobs, 12 generations) → repacked into original sheet size', 'New source art: orbital 176×245×30 frames, ichor 114×120×28 frames. In-place sheets remain 604×656 (13 sampled frames) and 249×363 (8 sampled frames); JSON frame rects/durations/pivots and GIF previews refreshed.'],
+  ['carnage/vfx/gore-burst + blood-spurt spritesheets', 'EXECUTED: POST /vfx artist=pro (2 jobs, 12 generations) → repacked into original sheet size', 'New source: gore 176×176×24, blood 93×99×18. In-place sheets remain 681×609 (9 frames) and 512×384 (12 frames); JS CARNAGE_VFX inline metadata, JSON, PNG and GIF previews refreshed.'],
+  ['reanimate/* (480 generated source frames + manifest)', 'Output of the executed /animate-with-text-v3 jobs', 'Source frames for the four atlases; not directly loaded at runtime. Keep for provenance/repacking.'],
+  ['vfx-regen/* (new raw VFX sheets, JSON, GIF)', 'Output of the executed /vfx pro jobs', 'Raw new effects kept for provenance; runtime uses the repacked original-path sheets.'],
+  ['static-refresh/* (59 refreshed PNGs + manifest)', 'Output of the executed POST /edit-image-pixen pass (59 jobs, 59 generations)', 'Same-size refreshed copies promoted over the original files; results kept for comparison.'],
+  ['enemies/shrieker + burrower (art/*.png static 96×96)', 'POST /animate-with-text-v3 on existing still → animate additional states; optionally /create-character-v3 + /characters/animations', 'Keep art/shrieker.png, art/burrower.png 96×96; add per-direction or single-direction atlas metadata in DIRECTIONAL_ASSETS if promoted to animation.'],
+  ['combat/sentinel-turret.png (96×96), art/dropship.png (128×96), drop-pod/supply-pod/hive-spire', 'POST /create-1-direction-object for interactive objects; POST /objects/{id}/animations or /animate-with-text-v3; static fallback /create-image-pixen', 'Keep source dimensions; if using object endpoints preserve object ids/jobs in manifest.'],
+];
+for (const [a,b,c] of endpointMap) md.push(`| ${a} | ${b} | ${c} |`);
+md.push('');
+md.push('## Runtime loading sites (current code)');
+md.push('');
+md.push('- `loadArt()` in `src/main.js` — batches `ART` entries four at a time through `loadImage`, stored in `Renderer.assets` (`src/main.js` ~339; ART object ~66).');
+md.push('- `loadDirectional()` in `src/main.js` ~322 reads `DIRECTIONAL_ASSETS[id].atlas`; `Renderer._drawCharacter` (`src/renderer.js` ~291) selects row/column by direction and state (idle/walk, attack, defend).');
+md.push('- `loadVfx()` in `src/main.js` ~305 reads `vfx/{id}/{id}.json` + `.png`; `loadCarnageVfx()` ~333 reads `CARNAGE_VFX` inline metadata; both feed renderer VFX layers.');
+md.push('- `hydrateAssetImages()` (`src/main.js` ~354) fills every `<img data-asset="…">` in `index.html`; weapon/armor icons are read from `WEAPON_DEFS[*].icon` in `src/config.js` and direct `assetUrl` references in `src/main.js`.');
+md.push('- `MAP_DETAIL` (`src/map-detail-assets.js`) is consumed directly by `Renderer._buildMap`, `_drawStructures`, `_drawMapProp`; cliff tiles are selected by corner/pattern signatures, building parts by `rules.parts`, roads by mask.');
+md.push('');
+md.push('## Exhaustive inventory');
+md.push('');
+md.push('Every visual file is listed below (the same rows are in `docs/asset-audit.json` with sha256, bytes, registryKey, loader). “Frames” means populated animation cells where known, otherwise 1.');
+md.push('');
+for (const [g, s] of Object.entries(groups)) {
+  md.push(`### ${g} — ${s.files} files / ${s.frames} frames`);
+  md.push('');
+  md.push('| File | W×H | Frames | Registry key / loader | Note |');
+  md.push('| --- | --- | ---: | --- | --- |');
+  for (const r of rows.filter((row) => row.group === g)) md.push(`| ${r.file} | ${r.width}×${r.height} | ${r.frames} | ${r.registryKey ? 'ART.' + r.registryKey : r.loader.replaceAll('|','/')} | ${r.detail.replaceAll('|','/')} |`);
+  md.push('');
+}
+fs.writeFileSync(OUT_MD, md.join('\n'));
+console.log(`Audited ${rows.length} visual files (${report.totals.png} PNG, ${report.totals.gif} GIF); ${report.totals.frames} frames/cells -> docs/ASSET_AUDIT.md, docs/asset-audit.json`);
+for (const [g,s] of Object.entries(groups)) console.log(g.padEnd(16),String(s.files).padStart(3),'files',String(s.runtimeFiles).padStart(3),'runtime',String(s.frames).padStart(4),'frames');
