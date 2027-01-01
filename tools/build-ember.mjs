@@ -348,6 +348,24 @@ async function main() {
       }
     }
   }
+  // Isometric 8-direction actor atlases.
+  const isoActorMetaFile = path.join(ROOT, 'assets', 'pixellab', 'iso', 'actors', 'manifest.json');
+  if (fs.existsSync(isoActorMetaFile)) {
+    const isoActorMeta = JSON.parse(fs.readFileSync(isoActorMetaFile, 'utf8'));
+    for (const actor of Object.values(isoActorMeta.actors ?? {})) {
+      const rel = actor.atlas;
+      if (!rel || !/\.(png|gif)$/i.test(rel)) continue;
+      const name = uploadName(rel);
+      let up = existing.get(name);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, name, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

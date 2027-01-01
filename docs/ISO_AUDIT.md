@@ -2,7 +2,7 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 5 — `?iso=1` uses generated isometric floor tiles, 13 isometric structures, 10 isometric terrain props/boulder/spore pod and an isometric minimap branch; actors, VFX, roads/cliffs etc remain pending. Default game remains top-down.**
+> **Status: round 6 — `?iso=1` now includes an eight-direction isometric player atlas (six states per direction) on top of iso floors/structures/props/minimap. Other actors, VFX, roads/cliffs remain pending. Default game remains top-down.**
 > Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
 > Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
@@ -105,6 +105,16 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 - **Validation:** 50 unit tests (new test verifies 10 completed iso props, prompts and in-place promotion); default top-down E2E/maps unchanged; `MAPS_E2E_QUERY=iso=1` maps E2E passes all four missions, refreshed `map-*-iso.png`. Budget: 324.65406933704 → **314.65406933704** (10 generations).
 
 **Still pending:** isometric roads/bridges/cliffs/high-ground transitions, isometric 8-direction character/enemy animation banks, isometric object/VFX/ambient clips, isometric building construction kits (if replacing the static iso building sprites), and final footprint/hitbox/occlusion alignment tests. The old top-down map is still overlaid at 34% as a transition feature layer in iso mode.
+
+## 4f. Round 6 — eight-direction isometric player animation
+
+- **Iso still:** `POST /edit-image-pixen` re-rendered the 64×64 player east still as a 2:1 isometric 3/4 view facing down-right (SE) with a diamond ground footprint (1 generation; `iso/actors/player/reference-iso.png`).
+- **Eight stills:** `POST /generate-8-rotations-v3` from that reference with `first_frame_direction: "south-east"` (1 generation). Raw frames 0–7 were mapped to screen-compass dirs `E:1, SE:0, S:7, SW:6, W:5, NW:4, N:3, NE:2`, verified on enlarged contact sheet; saved as `iso/actors/player/stills/<dir>.png`.
+- **Animated bank:** 48 `POST /animate-with-text-v3` jobs = **64 generations**, one per direction × state (idle4@6, move6@12, attack8@11, defend4@14, hit4@22, death4@9 =30 slots/dir). Output 64px frames live under `iso/actors/player/frames/<state>/<dir>/NN.png`; manifest [`assets/pixellab/iso/actors/manifest.json`](../assets/pixellab/iso/actors/manifest.json) has all 48 job ids/frame hashes and reference provenance. Total for the pass **66 generations**.
+- **Atlas/runtime:** `tools/compose-iso-actor-atlas.py` packs 8 dirs×30 =240 cells at 16 columns ×15 rows = **1024×960**; runtime [`src/iso-actor-assets.js`](../src/iso-actor-assets.js) exports `ISO_ACTORS.player` with dirs `E,SE,S,SW,W,NW,N,NE`, `layout:'isometric-direction-major'`, `slotsPerDirection:30`. `Renderer._drawCharacter` selects `ISO_ACTORS[charKey]` in `isoMode` and picks the bank with `isoFacing(cos(angle),sin(angle))`; `_drawCorpse` mirrors the selection. Top-down atlases and `DIRECTIONAL_ASSETS` remain untouched as fallback for non-iso mode and the other five actors. `main.js`/ART register `ISO_ACTOR_ART`; build-ember uploads from the iso actors manifest.
+- **Validation:** 51 unit tests (new iso player atlas metadata/dimension/job-count test); default top-down E2E/maps pass; `MAPS_E2E_QUERY=iso=1` map E2E passes all four missions and refreshed captures show the new iso player. Budget: 314.65406933704 → **248.65406933704** (66 generations).
+
+**Still pending:** iso 8-direction banks for skitter/spitter/brute/shrieker/burrower; iso object/ambient/VFX clips; iso roads/cliffs/high-ground transitions; optional true iso building kits; footprint/hitbox alignment tests against final visuals. Enemy units in iso mode currently still render with their top-down 4-way banks.
 
 ## 5. Planned migration phases
 

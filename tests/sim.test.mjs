@@ -15,6 +15,7 @@ import { MAP_DETAIL } from '../src/map-detail-assets.js';
 import { DIRECTIONAL_ASSETS } from '../src/directional-assets.js';
 import { OBJECT_ANIMATIONS } from '../src/object-animation-assets.js';
 import { ISO_FLOORS } from '../src/iso-floor-assets.js';
+import { ISO_ACTORS } from '../src/iso-actor-assets.js';
 import { worldToIso, isoToWorld, isoDepth, isoDiamond, isoFootprint, worldToGrid, gridToWorld, gridToIso, isoToGrid, isoFacing, isoFacingAngle } from '../src/isometric.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 
@@ -1270,6 +1271,21 @@ test('Isometric props: 10 generated 3/4-view terrain props and boulders promoted
     assert.equal(out.readUInt32BE(20), a.height, rel + ' height');
     assert.ok(out.equals(live), rel + ' promoted in place');
   }
+});
+
+test('Isometric player actor: eight screen-compass directions × six states in a 1024×960 atlas', () => {
+  const p = ISO_ACTORS.player;
+  assert.ok(p, 'player iso actor exists');
+  assert.deepEqual(p.dirs, ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']);
+  assert.equal(p.cell, 64); assert.equal(p.columns, 16); assert.equal(p.rows, 15);
+  assert.equal(p.slotsPerDirection, 30);
+  assert.deepEqual(Object.keys(p.states), ['idle', 'move', 'attack', 'defend', 'hit', 'death']);
+  let cursor = 0; for (const st of Object.values(p.states)) { assert.equal(st.slot, cursor); cursor += st.frameCount; }
+  assert.equal(cursor, 30);
+  const img = fs.readFileSync(new URL('../assets/pixellab/' + p.image, import.meta.url));
+  assert.equal(img.readUInt32BE(16), 1024); assert.equal(img.readUInt32BE(20), 960);
+  const manifest = JSON.parse(fs.readFileSync(new URL('../assets/pixellab/iso/actors/manifest.json', import.meta.url), 'utf8'));
+  assert.equal(Object.keys(manifest.jobs).length, 48, '48 animate-with-text-v3 jobs');
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {

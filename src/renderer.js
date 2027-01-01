@@ -11,8 +11,9 @@ import { directionFromAngle } from './directions.js';
 import { t as tr } from './i18n.js';
 import { MAP_DETAIL } from './map-detail-assets.js';
 import { OBJECT_ANIMATIONS } from './object-animation-assets.js';
-import { worldToIso, isoToWorld, isoDepth } from './isometric.js';
+import { worldToIso, isoToWorld, isoDepth, isoFacing } from './isometric.js';
 import { ISO_FLOORS } from './iso-floor-assets.js';
+import { ISO_ACTORS } from './iso-actor-assets.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -360,10 +361,12 @@ export class Renderer {
   // the generated still plus walk loop; attack and defend hold their own
   // generated frames. Action timers are owned by the deterministic sim.
   _drawCharacter(ctx, charKey, entity, x, y, size, alpha = 1) {
-    const pack = this.directional?.[charKey];
+    const isoPack = this.isoMode ? ISO_ACTORS?.[charKey] : null;
+    const pack = isoPack || this.directional?.[charKey];
     if (!pack?.atlas || !pack.states?.idle) return false;
-    const dir = directionFromAngle(entity.angle);
-    const dirIndex = pack.dirs.indexOf(dir);
+    const dirIndex = isoPack
+      ? pack.dirs.indexOf(isoFacing(Math.cos(entity.angle), Math.sin(entity.angle)))
+      : pack.dirs.indexOf(directionFromAngle(entity.angle));
     if (dirIndex < 0) return false;
     const now = this.game.time;
     const isPlayer = charKey === 'player';
@@ -426,10 +429,11 @@ export class Renderer {
   }
 
   _drawCorpse(ctx, corpse) {
-    const pack = this.directional?.[corpse.type];
+    const isoPack = this.isoMode ? ISO_ACTORS?.[corpse.type] : null;
+    const pack = isoPack || this.directional?.[corpse.type];
     const anim = pack?.states?.death;
     if (!pack?.atlas || !anim || !pack.slotsPerDirection) return false;
-    const dirIndex = pack.dirs.indexOf(directionFromAngle(corpse.angle));
+    const dirIndex = isoPack ? pack.dirs.indexOf(isoFacing(Math.cos(corpse.angle), Math.sin(corpse.angle))) : pack.dirs.indexOf(directionFromAngle(corpse.angle));
     if (dirIndex < 0) return false;
     const frame = Math.min(anim.frameCount - 1, Math.max(0, Math.floor(corpse.age * (anim.fps || 9))));
     const slot = dirIndex * pack.slotsPerDirection + anim.slot + frame;

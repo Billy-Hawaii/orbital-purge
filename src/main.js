@@ -13,6 +13,7 @@ import { MAP_ART } from './map-assets.js';
 import { MAP_DETAIL_ART } from './map-detail-assets.js';
 import { OBJECT_ANIMATION_ART } from './object-animation-assets.js';
 import { ISO_FLOOR_ART } from './iso-floor-assets.js';
+import { ISO_ACTOR_ART } from './iso-actor-assets.js';
 import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
 import {
   CAMPAIGN, CAMPAIGN_ENDING, LORE_ENTRIES, getCampaignMission,
@@ -78,6 +79,7 @@ const ART = {
   ...MAP_DETAIL_ART,
   ...OBJECT_ANIMATION_ART,
   ...ISO_FLOOR_ART,
+  ...ISO_ACTOR_ART,
 };
 
 const audio = new AudioEngine();
