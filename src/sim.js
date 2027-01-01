@@ -47,8 +47,9 @@ export class Game {
     this.perkDef = PERKS[perkId] ?? PERKS.standard;
     this.armorDef = ARMORS[armorId] ?? ARMORS.vanguard;
     this.requestedWeapon = WEAPON_DEFS[weaponId] ? weaponId : 'rifle';
-    const ownedWeaponIds = Array.isArray(weaponIds) ? [...new Set(weaponIds.filter((id) => WEAPON_DEFS[id]))] : ['rifle', 'ripper', 'grinder', 'longspur'];
-    this.weaponOrder = ownedWeaponIds.length ? ownedWeaponIds : ['rifle', 'ripper', 'grinder', 'longspur'];
+    const ownedWeaponIds = new Set(Array.isArray(weaponIds) ? weaponIds.filter((id) => WEAPON_DEFS[id]) : ['rifle', 'ripper', 'grinder', 'longspur']);
+    this.weaponOrder = WEAPON_ORDER.filter((id) => ownedWeaponIds.has(id));
+    if (!this.weaponOrder.length) this.weaponOrder = ['rifle', 'ripper', 'grinder', 'longspur'];
     if (!this.weaponOrder.includes(this.requestedWeapon)) this.weaponOrder.unshift(this.requestedWeapon);
     const pickedStrategems = Array.isArray(stratagemIds)
       ? [...new Set(stratagemIds.filter((id) => LOADOUT_STRATAGEMS.includes(id)))].slice(0, STRATAGEM_SLOT_LIMIT)

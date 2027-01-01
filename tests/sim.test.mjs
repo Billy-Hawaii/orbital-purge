@@ -722,7 +722,7 @@ test('armory expansion data: eight weapon order, four acquisition routes, Merit 
   assert.equal(WEAPON_ACQUISITION.warden.type, 'campaign');
   assert.equal(SERVICE_TRACK.find((tier) => tier.id === 'issue-riptide')?.type, 'weapon');
   assert.equal(SERVICE_TRACK.find((tier) => tier.id === 'issue-riptide')?.threshold, 16);
-  const owned = new Game({ seed: 41, weaponId: 'pyre', weaponIds: ['rifle', 'pyre'] });
+  const owned = new Game({ seed: 41, weaponId: 'pyre', weaponIds: ['pyre', 'rifle'] });
   assert.deepEqual(owned.weaponOrder, ['rifle', 'pyre']);
   assert.deepEqual(Object.keys(owned.player.arsenal).sort(), ['pyre', 'rifle']);
   assert.equal(owned.switchWeapon('ripper'), false, 'unowned standard guns are not in this drop');
