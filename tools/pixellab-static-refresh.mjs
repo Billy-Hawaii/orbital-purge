@@ -26,13 +26,14 @@ const SKIP_FILES = new Set(['art/title-art.png', 'campaign/art/fallow-crown-key.
 function targets() {
   return walk(PIX).map((a) => path.relative(PIX, a).split(path.sep).join('/')).filter((rel) => {
     if (!/^(art|ui|expansion|armory|armory-expansion|campaign|combat|carnage)\//.test(rel)) return false;
-    if (SKIP_FILES.has(rel) || rel.startsWith('expansion/tiles/')) return false;
+    if (SKIP_FILES.has(rel)) return false;
     if (rel.includes('/vfx/')) return false;
     return true;
   }).sort();
 }
 function descriptionFor(rel) {
   let kind = 'pixel-art game asset';
+  if (rel.startsWith('expansion/tiles/')) return 'Refresh this seamless ORBITAL PURGE pixel-art ground material swatch. Keep the exact same tiling material, seamless repeat, color family, pixel scale and 64x64 canvas. Clean up noise, add clearer repeating texture clusters and crisp highlights in the same dark wasteland palette. No text, no watermark, no extra objects.';
   if (rel.startsWith('ui/')) kind = 'HUD icon';
   else if (rel.includes('/icons/')) kind = 'equipment or mission icon';
   else if (rel.startsWith('armory-expansion/art/armor-')) kind = 'armor suit icon';
@@ -67,10 +68,11 @@ async function main() {
       let rec = manifest.jobs[rel];
       if (!rec?.jobId) {
         const abs = path.join(PIX, rel), buf = fs.readFileSync(abs), d = dims(buf);
-        const body = { image: { type: 'base64', base64: buf.toString('base64'), format: 'png' }, description: descriptionFor(rel), width: d.width, height: d.height, no_background: true, seed: 98650 + Object.keys(manifest.jobs).length };
+        const noBg = !rel.startsWith('expansion/tiles/');
+        const body = { image: { type: 'base64', base64: buf.toString('base64'), format: 'png' }, description: descriptionFor(rel), width: d.width, height: d.height, no_background: noBg, seed: 98650 + Object.keys(manifest.jobs).length };
         try {
           const r = await pixellab('POST', '/edit-image-pixen', { body });
-          rec = manifest.jobs[rel] = { rel, jobId: r.background_job_id, width: d.width, height: d.height, submittedAt: new Date().toISOString(), request: { description: body.description, width: d.width, height: d.height, no_background: true, seed: body.seed } };
+          rec = manifest.jobs[rel] = { rel, jobId: r.background_job_id, width: d.width, height: d.height, submittedAt: new Date().toISOString(), request: { description: body.description, width: d.width, height: d.height, no_background: noBg, seed: body.seed } };
           save(); console.log('submitted', rel, rec.jobId);
         } catch (e) {
           if (e.status === 429) { console.log('concurrency limit; retry after polling'); await new Promise((r) => setTimeout(r, 4000)); }

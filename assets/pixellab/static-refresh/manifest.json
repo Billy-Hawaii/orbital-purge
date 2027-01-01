@@ -1124,14 +1124,128 @@
       "bytes": 1664,
       "sha256": "b368cdaea817b2d92130a7a76a002b49e068777c9b5aaec4bf864cd5c8264fbf",
       "result": "static-refresh/results/ui/stim.png"
+    },
+    "expansion/tiles/ground-ash.png": {
+      "rel": "expansion/tiles/ground-ash.png",
+      "jobId": "29ae8815-8c48-4194-9f47-bda943979f2d",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:26:15.286Z",
+      "request": {
+        "description": "Refresh this seamless ORBITAL PURGE pixel-art ground material swatch. Keep the exact same tiling material, seamless repeat, color family, pixel scale and 64x64 canvas. Clean up noise, add clearer repeating texture clusters and crisp highlights in the same dark wasteland palette. No text, no watermark, no extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": false,
+        "seed": 98709
+      },
+      "completedAt": "2027-01-01T18:26:25.596Z",
+      "usageGenerations": 1,
+      "bytes": 4872,
+      "sha256": "6a0171c10078404e7bc1154e75d130b26c267566be04556b9dc06095112f0979",
+      "result": "static-refresh/results/expansion/tiles/ground-ash.png"
+    },
+    "expansion/tiles/ground-canyon.png": {
+      "rel": "expansion/tiles/ground-canyon.png",
+      "jobId": "03a725cf-b0cf-4ac9-8c6f-acc8fab8c893",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:26:15.587Z",
+      "request": {
+        "description": "Refresh this seamless ORBITAL PURGE pixel-art ground material swatch. Keep the exact same tiling material, seamless repeat, color family, pixel scale and 64x64 canvas. Clean up noise, add clearer repeating texture clusters and crisp highlights in the same dark wasteland palette. No text, no watermark, no extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": false,
+        "seed": 98710
+      },
+      "completedAt": "2027-01-01T18:26:26.277Z",
+      "usageGenerations": 1,
+      "bytes": 5011,
+      "sha256": "3a1151d16f84f540b9b2d5170bc81ef395574a0d01e37bf9fff0b03b12866eba",
+      "result": "static-refresh/results/expansion/tiles/ground-canyon.png"
+    },
+    "expansion/tiles/ground-highlands.png": {
+      "rel": "expansion/tiles/ground-highlands.png",
+      "jobId": "b2c3bc95-4c1e-48c2-8354-b101bd33ec8f",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:26:15.883Z",
+      "request": {
+        "description": "Refresh this seamless ORBITAL PURGE pixel-art ground material swatch. Keep the exact same tiling material, seamless repeat, color family, pixel scale and 64x64 canvas. Clean up noise, add clearer repeating texture clusters and crisp highlights in the same dark wasteland palette. No text, no watermark, no extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": false,
+        "seed": 98711
+      },
+      "completedAt": "2027-01-01T18:26:26.313Z",
+      "usageGenerations": 1,
+      "bytes": 4818,
+      "sha256": "2a97415dd3e7007fff49ecf4ab15f18644fa8a27751a3d20ce6b73d684ad7763",
+      "result": "static-refresh/results/expansion/tiles/ground-highlands.png"
+    },
+    "expansion/tiles/ground-jungle.png": {
+      "rel": "expansion/tiles/ground-jungle.png",
+      "jobId": "05b40855-de0a-4fb6-a58d-78913c97a235",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:26:16.224Z",
+      "request": {
+        "description": "Refresh this seamless ORBITAL PURGE pixel-art ground material swatch. Keep the exact same tiling material, seamless repeat, color family, pixel scale and 64x64 canvas. Clean up noise, add clearer repeating texture clusters and crisp highlights in the same dark wasteland palette. No text, no watermark, no extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": false,
+        "seed": 98712
+      },
+      "completedAt": "2027-01-01T18:26:30.561Z",
+      "usageGenerations": 1,
+      "bytes": 4367,
+      "sha256": "92ce2bb3e702e33bec8cdb28c716ed571f8f4c352ee9a676d1c6a305b8b3a508",
+      "result": "static-refresh/results/expansion/tiles/ground-jungle.png"
+    },
+    "expansion/tiles/ground-tundra.png": {
+      "rel": "expansion/tiles/ground-tundra.png",
+      "jobId": "818f7b29-477e-46a7-9472-e17619c86704",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:26:16.578Z",
+      "request": {
+        "description": "Refresh this seamless ORBITAL PURGE pixel-art ground material swatch. Keep the exact same tiling material, seamless repeat, color family, pixel scale and 64x64 canvas. Clean up noise, add clearer repeating texture clusters and crisp highlights in the same dark wasteland palette. No text, no watermark, no extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": false,
+        "seed": 98713
+      },
+      "completedAt": "2027-01-01T18:26:26.242Z",
+      "usageGenerations": 1,
+      "bytes": 4871,
+      "sha256": "eefb1552e37885f18e322b6812e239fa1f410d62d03e2a455565c7e19652cd10",
+      "result": "static-refresh/results/expansion/tiles/ground-tundra.png"
+    },
+    "expansion/tiles/ground-volcanic.png": {
+      "rel": "expansion/tiles/ground-volcanic.png",
+      "jobId": "5e659906-e10b-476a-9953-39b602bb26be",
+      "width": 64,
+      "height": 64,
+      "submittedAt": "2027-01-01T18:26:16.872Z",
+      "request": {
+        "description": "Refresh this seamless ORBITAL PURGE pixel-art ground material swatch. Keep the exact same tiling material, seamless repeat, color family, pixel scale and 64x64 canvas. Clean up noise, add clearer repeating texture clusters and crisp highlights in the same dark wasteland palette. No text, no watermark, no extra objects.",
+        "width": 64,
+        "height": 64,
+        "no_background": false,
+        "seed": 98714
+      },
+      "completedAt": "2027-01-01T18:26:26.309Z",
+      "usageGenerations": 1,
+      "bytes": 3864,
+      "sha256": "d457ecf82706d8f3b4d51ffdd149761810173a892e8b8b08a8670628d46c1a36",
+      "result": "static-refresh/results/expansion/tiles/ground-volcanic.png"
     }
   },
   "balance": {
     "startingGenerations": 674.65406933704,
-    "startBefore": 673.65406933704,
-    "lastSeenGenerations": 614.65406933704,
-    "spent": 60,
-    "checkedAt": "2027-01-01T18:17:57.314Z",
-    "note": "includes the initial ui/stim edit-image-pixen pilot (1 generation)"
+    "startBefore": 674.65406933704,
+    "lastSeenGenerations": 608.65406933704,
+    "spent": 66,
+    "checkedAt": "2027-01-01T18:26:30.838Z",
+    "note": "59 transparent sprites + six opaque ground swatches = 65 edit-image-pixen jobs, plus one ui/stim pilot = 66 generations"
   }
 }

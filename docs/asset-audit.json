@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T18:18:22.690Z",
+  "generatedAt": "2027-01-01T18:28:35.587Z",
   "docs": "https://api.pixellab.ai/v2/docs",
   "openapi": "https://api.pixellab.ai/v2/openapi.json",
   "root": "assets/pixellab",
   "totals": {
-    "files": 1128,
-    "png": 1120,
+    "files": 1137,
+    "png": 1129,
     "gif": 8,
-    "frames": 2185
+    "frames": 2194
   },
   "groups": {
     "armory-expansion": {
@@ -37,7 +37,7 @@
     "art": {
       "files": 14,
       "frames": 14,
-      "bytes": 110591,
+      "bytes": 146525,
       "runtimeFiles": 14,
       "dimensions": {
         "96×96": 4,
@@ -55,7 +55,7 @@
     "campaign": {
       "files": 7,
       "frames": 7,
-      "bytes": 97868,
+      "bytes": 126570,
       "runtimeFiles": 7,
       "dimensions": {
         "128×128": 1,
@@ -137,7 +137,7 @@
     "expansion": {
       "files": 24,
       "frames": 24,
-      "bytes": 78032,
+      "bytes": 74776,
       "runtimeFiles": 24,
       "dimensions": {
         "96×96": 3,
@@ -204,6 +204,18 @@
         "source/intermediate (no runtime reference)": 1
       }
     },
+    "pro-edit": {
+      "files": 3,
+      "frames": 3,
+      "bytes": 222153,
+      "runtimeFiles": 0,
+      "dimensions": {
+        "512×288": 3
+      },
+      "loaders": {
+        "source/intermediate (no runtime reference)": 3
+      }
+    },
     "reanimate": {
       "files": 480,
       "frames": 480,
@@ -219,12 +231,12 @@
       }
     },
     "static-refresh": {
-      "files": 59,
-      "frames": 59,
-      "bytes": 144652,
+      "files": 65,
+      "frames": 65,
+      "bytes": 172455,
       "runtimeFiles": 0,
       "dimensions": {
-        "64×64": 44,
+        "64×64": 50,
         "96×96": 9,
         "80×80": 1,
         "128×96": 1,
@@ -232,7 +244,7 @@
         "128×128": 1
       },
       "loaders": {
-        "source/intermediate (no runtime reference)": 59
+        "source/intermediate (no runtime reference)": 65
       }
     },
     "ui": {
@@ -565,8 +577,8 @@
       "width": 512,
       "height": 288,
       "frames": 1,
-      "bytes": 75885,
-      "sha256": "dfb7fdf3cd22133f173a28d27b261b6f260dea2c1888ccf00f3ab563ecbf44f6",
+      "bytes": 111819,
+      "sha256": "d08bdf02d4b9fe60511840c62f25fafc7b35b8ef69b740098a5a0c6a847630f7",
       "registryKey": null,
       "loader": "direct asset path in config/renderer (assetUrl/icon)",
       "detail": "single frame"
@@ -589,8 +601,8 @@
       "width": 512,
       "height": 288,
       "frames": 1,
-      "bytes": 37357,
-      "sha256": "d569198f84cbee3dcf02b9b023c01bd7ad416b09e532da3c394e99f4c2c5f6a0",
+      "bytes": 38313,
+      "sha256": "6eefcbea77088e9e5918a0f047c1b07749686fc66287d601a580ee43d53b80e6",
       "registryKey": "fallowCrownEndingArt",
       "loader": "loadArt() → ART.fallowCrownEndingArt → Renderer.assets.fallowCrownEndingArt",
       "detail": "single frame"
@@ -601,8 +613,8 @@
       "width": 512,
       "height": 288,
       "frames": 1,
-      "bytes": 44275,
-      "sha256": "d66fbcc015b786219275057c1d2cf88809ad4de7e54c66f7410afd944cd455a6",
+      "bytes": 72021,
+      "sha256": "167b21588a5eb56fa4e5572e1959596d9c16bcbceb2b6575360609dc3d7d8755",
       "registryKey": "fallowCrownKeyArt",
       "loader": "loadArt() → ART.fallowCrownKeyArt → Renderer.assets.fallowCrownKeyArt",
       "detail": "single frame"
@@ -2233,8 +2245,8 @@
       "width": 64,
       "height": 64,
       "frames": 1,
-      "bytes": 5211,
-      "sha256": "ef6f770d1186fb97a70aecdf5dec4684b7037bca926b803144d556178cd19a43",
+      "bytes": 4872,
+      "sha256": "6a0171c10078404e7bc1154e75d130b26c267566be04556b9dc06095112f0979",
       "registryKey": "groundAsh",
       "loader": "loadArt() → ART.groundAsh → Renderer.assets.groundAsh",
       "detail": "single frame"
@@ -2245,8 +2257,8 @@
       "width": 64,
       "height": 64,
       "frames": 1,
-      "bytes": 4773,
-      "sha256": "51685eb919dbf4dd32835820cd19eb19de0d55f443c2ff1cf642b9434e35fcc7",
+      "bytes": 5011,
+      "sha256": "3a1151d16f84f540b9b2d5170bc81ef395574a0d01e37bf9fff0b03b12866eba",
       "registryKey": "groundCanyon",
       "loader": "loadArt() → ART.groundCanyon → Renderer.assets.groundCanyon",
       "detail": "single frame"
@@ -2257,8 +2269,8 @@
       "width": 64,
       "height": 64,
       "frames": 1,
-      "bytes": 5508,
-      "sha256": "a3d4bdad0b62d08198fcd35bf0e1812784607bc3f83d93f191fe25e92894c935",
+      "bytes": 4818,
+      "sha256": "2a97415dd3e7007fff49ecf4ab15f18644fa8a27751a3d20ce6b73d684ad7763",
       "registryKey": "groundHighlands",
       "loader": "loadArt() → ART.groundHighlands → Renderer.assets.groundHighlands",
       "detail": "single frame"
@@ -2269,8 +2281,8 @@
       "width": 64,
       "height": 64,
       "frames": 1,
-      "bytes": 4929,
-      "sha256": "55966641c54705ae510b2af4cbe78e9d30e7d387f0c5506158aea00ce49de254",
+      "bytes": 4367,
+      "sha256": "92ce2bb3e702e33bec8cdb28c716ed571f8f4c352ee9a676d1c6a305b8b3a508",
       "registryKey": "groundJungle",
       "loader": "loadArt() → ART.groundJungle → Renderer.assets.groundJungle",
       "detail": "single frame"
@@ -2281,8 +2293,8 @@
       "width": 64,
       "height": 64,
       "frames": 1,
-      "bytes": 6105,
-      "sha256": "add3197f8b57c3d28c4970cf2e5fac7714ca775bd2282a78888dc82f7320da32",
+      "bytes": 4871,
+      "sha256": "eefb1552e37885f18e322b6812e239fa1f410d62d03e2a455565c7e19652cd10",
       "registryKey": "groundTundra",
       "loader": "loadArt() → ART.groundTundra → Renderer.assets.groundTundra",
       "detail": "single frame"
@@ -2293,8 +2305,8 @@
       "width": 64,
       "height": 64,
       "frames": 1,
-      "bytes": 4533,
-      "sha256": "c3d5a51f219c4a0878038b4f1661c2321bf550cbb512563e5dce2c699cac6115",
+      "bytes": 3864,
+      "sha256": "d457ecf82706d8f3b4d51ffdd149761810173a892e8b8b08a8670628d46c1a36",
       "registryKey": "groundVolcanic",
       "loader": "loadArt() → ART.groundVolcanic → Renderer.assets.groundVolcanic",
       "detail": "single frame"
@@ -7107,6 +7119,42 @@
       "frames": 1,
       "bytes": 74369,
       "sha256": "27ca7a0cedc79c5ad394676eba3253626269bfe450bc6a7d743832046949632a",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "pro-edit/results/art/title-art.png",
+      "group": "pro-edit",
+      "width": 512,
+      "height": 288,
+      "frames": 1,
+      "bytes": 111819,
+      "sha256": "d08bdf02d4b9fe60511840c62f25fafc7b35b8ef69b740098a5a0c6a847630f7",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "pro-edit/results/campaign/art/fallow-crown-ending.png",
+      "group": "pro-edit",
+      "width": 512,
+      "height": 288,
+      "frames": 1,
+      "bytes": 38313,
+      "sha256": "6eefcbea77088e9e5918a0f047c1b07749686fc66287d601a580ee43d53b80e6",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "pro-edit/results/campaign/art/fallow-crown-key.png",
+      "group": "pro-edit",
+      "width": 512,
+      "height": 288,
+      "frames": 1,
+      "bytes": 72021,
+      "sha256": "167b21588a5eb56fa4e5572e1959596d9c16bcbceb2b6575360609dc3d7d8755",
       "registryKey": null,
       "loader": "source/intermediate (no runtime reference)",
       "detail": "single frame"
@@ -13479,6 +13527,78 @@
       "frames": 1,
       "bytes": 2079,
       "sha256": "fcfa5b81ada243e70cb92a631153292f3080527b1c285175650396deb72ae90c",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "static-refresh/results/expansion/tiles/ground-ash.png",
+      "group": "static-refresh",
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "bytes": 4872,
+      "sha256": "6a0171c10078404e7bc1154e75d130b26c267566be04556b9dc06095112f0979",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "static-refresh/results/expansion/tiles/ground-canyon.png",
+      "group": "static-refresh",
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "bytes": 5011,
+      "sha256": "3a1151d16f84f540b9b2d5170bc81ef395574a0d01e37bf9fff0b03b12866eba",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "static-refresh/results/expansion/tiles/ground-highlands.png",
+      "group": "static-refresh",
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "bytes": 4818,
+      "sha256": "2a97415dd3e7007fff49ecf4ab15f18644fa8a27751a3d20ce6b73d684ad7763",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "static-refresh/results/expansion/tiles/ground-jungle.png",
+      "group": "static-refresh",
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "bytes": 4367,
+      "sha256": "92ce2bb3e702e33bec8cdb28c716ed571f8f4c352ee9a676d1c6a305b8b3a508",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "static-refresh/results/expansion/tiles/ground-tundra.png",
+      "group": "static-refresh",
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "bytes": 4871,
+      "sha256": "eefb1552e37885f18e322b6812e239fa1f410d62d03e2a455565c7e19652cd10",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "static-refresh/results/expansion/tiles/ground-volcanic.png",
+      "group": "static-refresh",
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "bytes": 3864,
+      "sha256": "d457ecf82706d8f3b4d51ffdd149761810173a892e8b8b08a8670628d46c1a36",
       "registryKey": null,
       "loader": "source/intermediate (no runtime reference)",
       "detail": "single frame"

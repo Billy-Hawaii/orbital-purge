@@ -1,0 +1,64 @@
+{
+  "name": "ORBITAL PURGE 512px illustration refresh (edit-images-v2 Pro)",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/edit-images-v2",
+  "startedAt": "2027-01-01T18:26:04.675Z",
+  "assets": {
+    "art/title-art.png": {
+      "status": "completed",
+      "jobId": "3e1f022d-75a6-4ae6-9295-00efce5dea04",
+      "usage": {
+        "type": "generations",
+        "generations": 25
+      },
+      "width": 512,
+      "height": 288,
+      "result": "pro-edit/results/art/title-art.png",
+      "bytes": 111819,
+      "sha256": "d08bdf02d4b9fe60511840c62f25fafc7b35b8ef69b740098a5a0c6a847630f7",
+      "seed": 98701,
+      "submittedAt": "2027-01-01T18:26:04.679Z"
+    },
+    "campaign/art/fallow-crown-key.png": {
+      "status": "completed",
+      "jobId": "8d9ef5cc-b329-4927-ad09-7ad031e4f636",
+      "width": 512,
+      "height": 288,
+      "seed": 98702,
+      "submittedAt": "2027-01-01T18:26:06.426Z",
+      "description": "Refresh and enrich this FALLOW CROWN campaign key illustration: a lone ivory-and-orange Vanguard trooper stands on black volcanic rock looking toward a colossal hill-sized Brood Crown rising from a Cinder Reach caldera, jagged purple-black chitin forming a broken crown, glowing lime-green spore bulbs, a central throat of molten orange thermal vents breathing a towering pale-green spore plume into a dark smoky sky; drifting ash, broken survey relay mast and hazard-orange cables in the foreground. Keep the same wide cinematic side-on composition, subjects, placements, camera angle and 512x288 dimensions. Clean up stray pixels, strengthen silhouettes and rim lights, enrich atmospheric depth with crisp embers, ash and smoke, and keep the dark charcoal/purple, ivory, amber-orange, lime and teal palette. Thick dark outlines, readable pixel clusters, no text, no logo, no watermark.",
+      "result": "pro-edit/results/campaign/art/fallow-crown-key.png",
+      "bytes": 72021,
+      "sha256": "167b21588a5eb56fa4e5572e1959596d9c16bcbceb2b6575360609dc3d7d8755",
+      "usage": {
+        "type": "generations",
+        "generations": 25
+      },
+      "completedAt": "2027-01-01T18:26:54.930Z"
+    },
+    "campaign/art/fallow-crown-ending.png": {
+      "status": "completed",
+      "jobId": "481ffa24-90fa-426d-a003-7debb29c3534",
+      "width": 512,
+      "height": 288,
+      "seed": 98703,
+      "submittedAt": "2027-01-01T18:26:55.228Z",
+      "description": "Refresh and enrich this FALLOW CROWN ending epilogue illustration: quiet dawn over a dark volcanic caldera where the colossal Brood Crown lies broken into smoking purple-black arches and scattered dull lime-green bulbs, one thin pale-green spore plume rises toward a distant cyan relay light on the horizon; a tiny ivory-and-orange Vanguard trooper walks away in the lower left toward a landing ring, a broken survey mast beside the path; ash on the wind, lonely melancholy, warm dawn palette. Keep the same wide cinematic side-on composition, subjects, placements, camera angle and 512x288 dimensions. Clean up stray pixels, strengthen silhouettes and rim lights, enrich atmospheric depth with crisp embers, ash and smoke, and keep the dark charcoal/purple, ivory, amber-orange, lime and teal palette. Thick dark outlines, readable pixel clusters, no text, no logo, no watermark.",
+      "result": "pro-edit/results/campaign/art/fallow-crown-ending.png",
+      "bytes": 38313,
+      "sha256": "6eefcbea77088e9e5918a0f047c1b07749686fc66287d601a580ee43d53b80e6",
+      "usage": {
+        "type": "generations",
+        "generations": 25
+      },
+      "completedAt": "2027-01-01T18:27:47.986Z"
+    }
+  },
+  "balance": {
+    "startingGenerations": 614.65406933704,
+    "lastSeenGenerations": 539.65406933704,
+    "spent": 75,
+    "checkedAt": "2027-01-01T18:27:48.224Z",
+    "note": "three 512x288 edit-images-v2 Pro jobs at 25 generations each; the six ground swatches (6 generations) were interleaved and are recorded in static-refresh instead"
+  }
+}

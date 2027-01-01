@@ -39,6 +39,7 @@ const REFRESH_PATHS = new Set([
   'vfx/ichor-burst/ichor-burst.png', 'vfx/ichor-burst/ichor-burst.gif', 'vfx/orbital-impact/orbital-impact.png', 'vfx/orbital-impact/orbital-impact.gif',
   'carnage/vfx/gore-burst/alien-gore-burst.png', 'carnage/vfx/gore-burst/alien-gore-burst.gif',
   'carnage/vfx/blood-spurt/arterial-blood-spurt.png', 'carnage/vfx/blood-spurt/arterial-blood-spurt.gif',
+  'art/title-art.png', 'campaign/art/fallow-crown-key.png', 'campaign/art/fallow-crown-ending.png',
 ]);
 function uploadName(rel) {
   let name = 'orbitalpurge-' + rel.replaceAll('/', '-');
