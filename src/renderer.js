@@ -765,17 +765,16 @@ export class Renderer {
       const sprite = this.assets[s.type === 'crown-core' && landmarkCore ? landmarkCore : spriteByType[s.type]];
       if (sprite) {
         if (this.isoMode) {
-          const z = this.zoom, p = this.worldToScreen(s.x + s.w / 2, s.y + s.h / 2);
+          const z = this.zoom, verticalWall = s.type === 'root-wall' && s.h > s.w * 1.15;
+          const p = this.worldToScreen(s.x + s.w / 2, verticalWall ? s.y + s.h / 2 : s.y + s.h);
           ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
           ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
-          ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(-s.w * z * 0.45, s.h * z * 0.08, s.w * z * 0.9, s.h * z * 0.3);
+          ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(0, verticalWall ? 0 : -2, s.w * z * 0.4, Math.max(4, s.h * z * 0.12), 0, 0, TAU); ctx.fill();
           ctx.imageSmoothingEnabled = false;
-          if (s.type === 'root-wall' && s.h > s.w * 1.15) {
+          if (verticalWall) {
             ctx.rotate(Math.PI / 2);
             ctx.drawImage(sprite, -s.h * z / 2, -s.w * z / 2, s.h * z, s.w * z);
-          } else {
-            ctx.drawImage(sprite, -s.w * z / 2, -s.h * z / 2, s.w * z, s.h * z);
-          }
+          } else ctx.drawImage(sprite, -s.w * z / 2, -s.h * z, s.w * z, s.h * z);
           ctx.restore();
           continue;
         }

@@ -2,7 +2,7 @@
 
 Audit date: 2026-01-02. Documentation read before changes: <https://api.pixellab.ai/v2/docs> and its embedded `/v2/openapi.json` source. This is the projection/spatial companion to [ASSET_AUDIT.md](ASSET_AUDIT.md) / [asset-audit.json](asset-audit.json).
 
-> **Status: round 3 — opt-in isometric renderer pilot behind `?iso=1` now uses generated 2:1 isometric-native floor tiles; other art, actors and geometry still need isometric regeneration. Default game remains top-down.**
+> **Status: round 4 — `?iso=1` now uses generated isometric-native floor tiles and 13 isometric 3/4-view structure sprites; actors, props, VFX, roads/cliffs and minimap are still pending. Default game remains top-down.**
 > Round 1 drew the audit and pure projection math. Round 2 wires the 2:1 projection into the renderer for a live pilot; no existing runtime image has been overwritten yet and the PixelLab balance is unchanged (444.65406933704 generations).
 > Known pilot gaps are listed at the end of section 4b: the pre-rendered top-down map textures are sheared through the iso affine, building kits are temporarily disabled in favour of upright fallback sprites, and actor direction banks remain top-down 4-way. Those need generated isometric tiles/buildings/8-direction actors in the next phases.
 
@@ -90,6 +90,13 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 - **Validation:** 48 unit tests (new iso floor metadata/dimensions test); default top-down E2E and map E2E pass unchanged; `MAPS_E2E_QUERY=iso=1` map E2E passes all four missions and refreshed `captures/map-*-iso.png`. Budget: 444.65406933704 → **344.65406933704** (100 generations: 80 used + 20 rejected probe).
 
 **Still not isometric-native:** cliff transitions/highGround terrain, roads, building kits/structures, props/decor, characters/enemies 8-direction banks, object/ambient clips, VFX, and the minimap. The old map's 34% feature overlay is only a bridge until those are regenerated/integrated.
+
+## 4d. Round 4 — isometric structure sprites
+
+- **Generated:** all **13 map structure sprites** via `POST /create-image-pixen` (`view: "low top-down"`, `outline: "single color outline"`, `detail: "highly detailed"`, `no_background: true`), each prompt explicitly requesting **2:1 isometric 3/4 angled view, camera pitched 30 degrees, soft key light from upper-left, ground footprint at bottom center**. Same filenames and exact original canvas dimensions were verified before promoting results over `maps/structure-*.png`: mineworks 256×160, pump 256×160, bunker 192×128, foundry-hall 256×192, boiler 256×128, annex 256×172, gatehouse 320×168, cargo 96×96, crown-core 192×216, root-bastion 192×128, root-wall 256×128, cistern 256×160, survey 224×128. Total **22 generations** (1–2 each); manifest/source: [`assets/pixellab/iso/structures/manifest.json`](../assets/pixellab/iso/structures/manifest.json), `iso/structures/results/*.png`, contact sheet [`captures/iso-structures.png`](../captures/iso-structures.png).
+- **Renderer:** iso mode continues to use the sprite path (building kits disabled in iso). Upright iso structure draw now anchors at the **projected front ground footprint** `worldToScreen(s.x+s.w/2, s.y+s.h)`, draws the sprite upward from that point, and uses an ellipse footprint shadow. Vertical `root-wall` segments still use the rotated sprite path around their footprint centre.
+- **Limits of this pass:** these are single static iso-view sprites. Per-structure multi-state animations and true isometric building-kit wall/floor/door/pillar pieces are still required. Raster dimensions were not enlarged (existing canvases already had enough headroom; the iso view uses more of the frame height).
+- **Validation:** 49 unit tests (new test asserts 13 completed iso prompts, original dimensions and in-place promotion), default top-down E2E/maps and iso map E2E all pass; captures refreshed. Budget 344.65406933704 → **324.65406933704** (22 generations).
 
 ## 5. Planned migration phases
 

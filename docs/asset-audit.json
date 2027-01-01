@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T19:07:16.869Z",
+  "generatedAt": "2027-01-01T19:15:57.287Z",
   "docs": "https://api.pixellab.ai/v2/docs",
   "openapi": "https://api.pixellab.ai/v2/openapi.json",
   "root": "assets/pixellab",
   "totals": {
-    "files": 1506,
-    "png": 1498,
+    "files": 1519,
+    "png": 1511,
     "gif": 8,
-    "frames": 2866
+    "frames": 2879
   },
   "groups": {
     "armory-expansion": {
@@ -150,15 +150,25 @@
       }
     },
     "iso": {
-      "files": 16,
-      "frames": 16,
-      "bytes": 6180,
+      "files": 29,
+      "frames": 29,
+      "bytes": 212881,
       "runtimeFiles": 16,
       "dimensions": {
-        "32×32": 16
+        "32×32": 16,
+        "256×172": 1,
+        "256×128": 2,
+        "192×128": 2,
+        "96×96": 1,
+        "256×160": 3,
+        "192×216": 1,
+        "256×192": 1,
+        "320×168": 1,
+        "224×128": 1
       },
       "loaders": {
-        "loadArt()": 16
+        "loadArt()": 16,
+        "source/intermediate (no runtime reference)": 13
       }
     },
     "map-detail": {
@@ -187,7 +197,7 @@
     "maps": {
       "files": 20,
       "frames": 20,
-      "bytes": 358135,
+      "bytes": 330837,
       "runtimeFiles": 20,
       "dimensions": {
         "256×96": 1,
@@ -2857,6 +2867,162 @@
       "sha256": "1b9164a57bbba602006bcd8f966f6c88e610591441651fb54932b7239ee5d132",
       "registryKey": "iso/floor/crown-rootworks/tile_3.png",
       "loader": "loadArt() → ART.iso/floor/crown-rootworks/tile_3.png → Renderer.assets.iso/floor/crown-rootworks/tile_3.png",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/annex.png",
+      "group": "iso",
+      "width": 256,
+      "height": 172,
+      "frames": 1,
+      "bytes": 24659,
+      "sha256": "8511923a0a4d2120434efa6a017a18315bf38060642ec02abe0d82b7fff2841f",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/boiler.png",
+      "group": "iso",
+      "width": 256,
+      "height": 128,
+      "frames": 1,
+      "bytes": 13882,
+      "sha256": "000760153d904ca1fca5aea93be73ca950f0b39a1e734be102027314958b8a19",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/bunker.png",
+      "group": "iso",
+      "width": 192,
+      "height": 128,
+      "frames": 1,
+      "bytes": 6818,
+      "sha256": "eeb2bec9ac5791610094a1fa468d56a5a813ae6dcd87f076c8bb0c5e7a7f9df2",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/cargo.png",
+      "group": "iso",
+      "width": 96,
+      "height": 96,
+      "frames": 1,
+      "bytes": 5237,
+      "sha256": "9a2cb69b89212c15194a874aa87b414cc1b392104fc115b92c157c16b5e77bc9",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/cistern.png",
+      "group": "iso",
+      "width": 256,
+      "height": 160,
+      "frames": 1,
+      "bytes": 11697,
+      "sha256": "7d3149d23d7111e7c0d7352fd4712e745de3a66708e2dfbe1fe14bbe6de17707",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/crown-core.png",
+      "group": "iso",
+      "width": 192,
+      "height": 216,
+      "frames": 1,
+      "bytes": 15628,
+      "sha256": "565c0fc0432f8390b99a835908c40ec3299497138741c11f843e1ac1d89bb644",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/foundry-hall.png",
+      "group": "iso",
+      "width": 256,
+      "height": 192,
+      "frames": 1,
+      "bytes": 34752,
+      "sha256": "9ff407e6e2793045ea0e2e3b7ce2435770aafc7ca7747cd278bb8cc324c097e8",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/gatehouse.png",
+      "group": "iso",
+      "width": 320,
+      "height": 168,
+      "frames": 1,
+      "bytes": 18214,
+      "sha256": "e2d323be497a911f8924951dbf4d326536f9c885da8b2dd697695e792ae4e837",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/mineworks.png",
+      "group": "iso",
+      "width": 256,
+      "height": 160,
+      "frames": 1,
+      "bytes": 17474,
+      "sha256": "de7405f7cf18136b27172838fc788663cd5e5ee166cdb281560f5a7c771a9c6c",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/pump.png",
+      "group": "iso",
+      "width": 256,
+      "height": 160,
+      "frames": 1,
+      "bytes": 18715,
+      "sha256": "40f8d9d2495a416e1eaaec44b3c418056cb5bbc3c4d6c8ec075b14eef6153744",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/root-bastion.png",
+      "group": "iso",
+      "width": 192,
+      "height": 128,
+      "frames": 1,
+      "bytes": 11917,
+      "sha256": "7109dc4b883938de65dd0e91fa94d1192d3712ebc370666865bd2ef30525ebbf",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/root-wall.png",
+      "group": "iso",
+      "width": 256,
+      "height": 128,
+      "frames": 1,
+      "bytes": 21181,
+      "sha256": "ecc19ba55caf216612858b5714f9940139761c8f7b88e436c4f3c76ec7f8a09f",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
+      "detail": "single frame"
+    },
+    {
+      "file": "iso/structures/results/survey.png",
+      "group": "iso",
+      "width": 224,
+      "height": 128,
+      "frames": 1,
+      "bytes": 6527,
+      "sha256": "0ba5e9da7d69cc2b08349b00e5e7f5fc9ac60de6c843cb522b5df5ac416bd648",
+      "registryKey": null,
+      "loader": "source/intermediate (no runtime reference)",
       "detail": "single frame"
     },
     {
@@ -7449,8 +7615,8 @@
       "width": 256,
       "height": 172,
       "frames": 1,
-      "bytes": 27315,
-      "sha256": "fcb46058f51f6f18c62a72a42377f5537c772aecf69d3824ef98d39a5a3a62f5",
+      "bytes": 24659,
+      "sha256": "8511923a0a4d2120434efa6a017a18315bf38060642ec02abe0d82b7fff2841f",
       "registryKey": "mapStructureAnnex",
       "loader": "loadArt() → ART.mapStructureAnnex → Renderer.assets.mapStructureAnnex",
       "detail": "single frame"
@@ -7461,8 +7627,8 @@
       "width": 256,
       "height": 128,
       "frames": 1,
-      "bytes": 18650,
-      "sha256": "4c6bcb4fb2c8364bc8e7c42af0ce2aa54fbb42c8c2807e5b01aad89839015402",
+      "bytes": 13882,
+      "sha256": "000760153d904ca1fca5aea93be73ca950f0b39a1e734be102027314958b8a19",
       "registryKey": "mapStructureBoiler",
       "loader": "loadArt() → ART.mapStructureBoiler → Renderer.assets.mapStructureBoiler",
       "detail": "single frame"
@@ -7473,8 +7639,8 @@
       "width": 192,
       "height": 128,
       "frames": 1,
-      "bytes": 12158,
-      "sha256": "2c5ab42a53e1ab5e789f275429f34af59a41b3d5ecd6ac0650cec1f97f92bf9e",
+      "bytes": 6818,
+      "sha256": "eeb2bec9ac5791610094a1fa468d56a5a813ae6dcd87f076c8bb0c5e7a7f9df2",
       "registryKey": "mapStructureBunker",
       "loader": "loadArt() → ART.mapStructureBunker → Renderer.assets.mapStructureBunker",
       "detail": "single frame"
@@ -7485,8 +7651,8 @@
       "width": 96,
       "height": 96,
       "frames": 1,
-      "bytes": 4895,
-      "sha256": "20ce6fcdf4d899b7f07da9a56e359f58f7d9c4757cca25ca57f0d2ab7f3b86dd",
+      "bytes": 5237,
+      "sha256": "9a2cb69b89212c15194a874aa87b414cc1b392104fc115b92c157c16b5e77bc9",
       "registryKey": "mapStructureCargoCover",
       "loader": "loadArt() → ART.mapStructureCargoCover → Renderer.assets.mapStructureCargoCover",
       "detail": "single frame"
@@ -7497,8 +7663,8 @@
       "width": 256,
       "height": 160,
       "frames": 1,
-      "bytes": 25411,
-      "sha256": "729b23349e14912d73640c2feeb1845c68c0b5327dc42e5d7f0854606231f72c",
+      "bytes": 11697,
+      "sha256": "7d3149d23d7111e7c0d7352fd4712e745de3a66708e2dfbe1fe14bbe6de17707",
       "registryKey": "mapStructureCistern",
       "loader": "loadArt() → ART.mapStructureCistern → Renderer.assets.mapStructureCistern",
       "detail": "single frame"
@@ -7509,8 +7675,8 @@
       "width": 192,
       "height": 216,
       "frames": 1,
-      "bytes": 20810,
-      "sha256": "47b6d28d4aa59e409a3eef6fea1fc9c0c2fb80aff99473a0d9b8bd804d89134f",
+      "bytes": 15628,
+      "sha256": "565c0fc0432f8390b99a835908c40ec3299497138741c11f843e1ac1d89bb644",
       "registryKey": "mapStructureCrownCore",
       "loader": "loadArt() → ART.mapStructureCrownCore → Renderer.assets.mapStructureCrownCore",
       "detail": "single frame"
@@ -7521,8 +7687,8 @@
       "width": 256,
       "height": 192,
       "frames": 1,
-      "bytes": 28391,
-      "sha256": "ffc8201dfdb918a1c8214a120925fb5fa83fb7f2a7f7fbcc1a00e474ea47d9b7",
+      "bytes": 34752,
+      "sha256": "9ff407e6e2793045ea0e2e3b7ce2435770aafc7ca7747cd278bb8cc324c097e8",
       "registryKey": "mapStructureFoundryHall",
       "loader": "loadArt() → ART.mapStructureFoundryHall → Renderer.assets.mapStructureFoundryHall",
       "detail": "single frame"
@@ -7533,8 +7699,8 @@
       "width": 320,
       "height": 168,
       "frames": 1,
-      "bytes": 24652,
-      "sha256": "0ff46250f73c7cc1605fa1cd3e66308f505cd5bca22312a13214b4b865c6b444",
+      "bytes": 18214,
+      "sha256": "e2d323be497a911f8924951dbf4d326536f9c885da8b2dd697695e792ae4e837",
       "registryKey": "mapStructureGatehouse",
       "loader": "loadArt() → ART.mapStructureGatehouse → Renderer.assets.mapStructureGatehouse",
       "detail": "single frame"
@@ -7545,8 +7711,8 @@
       "width": 256,
       "height": 160,
       "frames": 1,
-      "bytes": 17419,
-      "sha256": "e44704b1a785d3a0304d3bf6f6e96df5cecc1728419f0466434091cca6d4cc20",
+      "bytes": 17474,
+      "sha256": "de7405f7cf18136b27172838fc788663cd5e5ee166cdb281560f5a7c771a9c6c",
       "registryKey": "mapStructureMineworks",
       "loader": "loadArt() → ART.mapStructureMineworks → Renderer.assets.mapStructureMineworks",
       "detail": "single frame"
@@ -7557,8 +7723,8 @@
       "width": 256,
       "height": 160,
       "frames": 1,
-      "bytes": 16704,
-      "sha256": "d6c809973ca99eba010f9e73a3ec6b4c962203e16c14ae5e59f3f7a1cf213330",
+      "bytes": 18715,
+      "sha256": "40f8d9d2495a416e1eaaec44b3c418056cb5bbc3c4d6c8ec075b14eef6153744",
       "registryKey": "mapStructurePump",
       "loader": "loadArt() → ART.mapStructurePump → Renderer.assets.mapStructurePump",
       "detail": "single frame"
@@ -7569,8 +7735,8 @@
       "width": 192,
       "height": 128,
       "frames": 1,
-      "bytes": 12890,
-      "sha256": "c64576279aabe3f927df101de15b63f48ebad3cd3111ba6c5d3b019c1767f6eb",
+      "bytes": 11917,
+      "sha256": "7109dc4b883938de65dd0e91fa94d1192d3712ebc370666865bd2ef30525ebbf",
       "registryKey": "mapStructureRootBastion",
       "loader": "loadArt() → ART.mapStructureRootBastion → Renderer.assets.mapStructureRootBastion",
       "detail": "single frame"
@@ -7581,8 +7747,8 @@
       "width": 256,
       "height": 128,
       "frames": 1,
-      "bytes": 14852,
-      "sha256": "41c46e347275113e884723892c3fe9703cbeb3bb691dce63926bd3a0b039e146",
+      "bytes": 21181,
+      "sha256": "ecc19ba55caf216612858b5714f9940139761c8f7b88e436c4f3c76ec7f8a09f",
       "registryKey": "mapStructureRootWall",
       "loader": "loadArt() → ART.mapStructureRootWall → Renderer.assets.mapStructureRootWall",
       "detail": "single frame"
@@ -7593,8 +7759,8 @@
       "width": 224,
       "height": 128,
       "frames": 1,
-      "bytes": 9852,
-      "sha256": "a9bbed5c7cccb09538b4720a040a261f931df6e12ec832e0239d61c54bbeb564",
+      "bytes": 6527,
+      "sha256": "0ba5e9da7d69cc2b08349b00e5e7f5fc9ac60de6c843cb522b5df5ac416bd648",
       "registryKey": "mapStructureSurvey",
       "loader": "loadArt() → ART.mapStructureSurvey → Renderer.assets.mapStructureSurvey",
       "detail": "single frame"

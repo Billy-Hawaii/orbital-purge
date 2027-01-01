@@ -1244,6 +1244,20 @@ test('Isometric ground sets: four themes, four flat 32×32 tiles each, 2:1 diamo
   }
 });
 
+test('Isometric structure sprites: 13 completed 2:1 3/4-view assets at their original map dimensions', () => {
+  const m = JSON.parse(fs.readFileSync(new URL('../assets/pixellab/iso/structures/manifest.json', import.meta.url), 'utf8'));
+  assert.equal(Object.keys(m.assets).length, 13);
+  for (const [id, a] of Object.entries(m.assets)) {
+    assert.equal(a.status, 'completed', id + ' generated');
+    assert.match(a.prompt, /2:1 isometric 3\/4 angled view/, id + ' iso prompt');
+    const out = fs.readFileSync(new URL('../assets/pixellab/' + a.result, import.meta.url));
+    const live = fs.readFileSync(new URL('../assets/pixellab/' + a.originalFile, import.meta.url));
+    assert.equal(out.readUInt32BE(16), a.width, id + ' width');
+    assert.equal(out.readUInt32BE(20), a.height, id + ' height');
+    assert.ok(out.equals(live), id + ' promoted in place');
+  }
+});
+
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {
   assert.equal(CAMPAIGN.title, 'FALLOW CROWN');
   assert.equal(CAMPAIGN.missions.length, 4);

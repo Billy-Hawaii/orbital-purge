@@ -40,6 +40,10 @@ const REFRESH_PATHS = new Set([
   'carnage/vfx/gore-burst/alien-gore-burst.png', 'carnage/vfx/gore-burst/alien-gore-burst.gif',
   'carnage/vfx/blood-spurt/arterial-blood-spurt.png', 'carnage/vfx/blood-spurt/arterial-blood-spurt.gif',
   'art/title-art.png', 'campaign/art/fallow-crown-key.png', 'campaign/art/fallow-crown-ending.png',
+  'maps/structure-mineworks.png', 'maps/structure-pump.png', 'maps/structure-bunker.png', 'maps/structure-foundry-hall.png',
+  'maps/structure-boiler.png', 'maps/structure-annex.png', 'maps/structure-gatehouse.png', 'maps/structure-cargo.png',
+  'maps/structure-crown-core.png', 'maps/structure-root-bastion.png', 'maps/structure-root-wall.png',
+  'maps/structure-cistern.png', 'maps/structure-survey.png',
 ]);
 function uploadName(rel) {
   let name = 'orbitalpurge-' + rel.replaceAll('/', '-');
