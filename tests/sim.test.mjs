@@ -1285,7 +1285,24 @@ test('Isometric player actor: eight screen-compass directions × six states in a
   const img = fs.readFileSync(new URL('../assets/pixellab/' + p.image, import.meta.url));
   assert.equal(img.readUInt32BE(16), 1024); assert.equal(img.readUInt32BE(20), 960);
   const manifest = JSON.parse(fs.readFileSync(new URL('../assets/pixellab/iso/actors/manifest.json', import.meta.url), 'utf8'));
-  assert.equal(Object.keys(manifest.jobs).length, 48, '48 animate-with-text-v3 jobs');
+  assert.equal(Object.keys(manifest.jobs).length, 148, '48 player + 100 enemy animate-with-text-v3 jobs');
+});
+
+test('Isometric enemies: five actors × four primary iso directions × five states (26 slots) atlases', () => {
+  const expected = { skitter: [48,768,336], spitter: [64,1024,448], brute: [96,1536,672], shrieker: [64,1024,448], burrower: [80,1280,560] };
+  for (const [name, [cell, w, h]] of Object.entries(expected)) {
+    const p = ISO_ACTORS[name]; assert.ok(p, name + ' iso actor exists');
+    assert.deepEqual(p.dirs, ['SE','SW','NW','NE']); assert.equal(p.slotsPerDirection, 26);
+    assert.deepEqual(Object.keys(p.states), ['idle','move','attack','hit','death']);
+    assert.equal(p.cell, cell); assert.equal(p.columns, 16); assert.equal(p.rows, 7);
+    let cursor = 0; for (const st of Object.values(p.states)) { assert.equal(st.slot, cursor); cursor += st.frameCount; }
+    assert.equal(cursor, 26);
+    const img = fs.readFileSync(new URL('../assets/pixellab/' + p.image, import.meta.url));
+    assert.equal(img.readUInt32BE(16), w); assert.equal(img.readUInt32BE(20), h);
+  }
+  const manifest = JSON.parse(fs.readFileSync(new URL('../assets/pixellab/iso/actors/manifest.json', import.meta.url), 'utf8'));
+  assert.equal(Object.keys(manifest.jobs).length, 148);
+  assert.equal(Object.keys(manifest.references).length, 5); assert.equal(Object.keys(manifest.rotations).length, 5);
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {

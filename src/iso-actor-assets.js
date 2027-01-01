@@ -55,8 +55,243 @@ export const ISO_ACTORS = {
         "loop": false
       }
     }
+  },
+  "skitter": {
+    "image": "iso/actors/skitter/iso-atlas.png",
+    "cell": 48,
+    "columns": 16,
+    "rows": 7,
+    "dirs": [
+      "SE",
+      "SW",
+      "NW",
+      "NE"
+    ],
+    "layout": "isometric-direction-major",
+    "slotsPerDirection": 26,
+    "states": {
+      "idle": {
+        "slot": 0,
+        "frameCount": 4,
+        "fps": 6,
+        "loop": true
+      },
+      "move": {
+        "slot": 4,
+        "frameCount": 6,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "slot": 10,
+        "frameCount": 8,
+        "fps": 11,
+        "loop": false
+      },
+      "hit": {
+        "slot": 18,
+        "frameCount": 4,
+        "fps": 22,
+        "loop": false
+      },
+      "death": {
+        "slot": 22,
+        "frameCount": 4,
+        "fps": 9,
+        "loop": false
+      }
+    }
+  },
+  "spitter": {
+    "image": "iso/actors/spitter/iso-atlas.png",
+    "cell": 64,
+    "columns": 16,
+    "rows": 7,
+    "dirs": [
+      "SE",
+      "SW",
+      "NW",
+      "NE"
+    ],
+    "layout": "isometric-direction-major",
+    "slotsPerDirection": 26,
+    "states": {
+      "idle": {
+        "slot": 0,
+        "frameCount": 4,
+        "fps": 6,
+        "loop": true
+      },
+      "move": {
+        "slot": 4,
+        "frameCount": 6,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "slot": 10,
+        "frameCount": 8,
+        "fps": 11,
+        "loop": false
+      },
+      "hit": {
+        "slot": 18,
+        "frameCount": 4,
+        "fps": 22,
+        "loop": false
+      },
+      "death": {
+        "slot": 22,
+        "frameCount": 4,
+        "fps": 9,
+        "loop": false
+      }
+    }
+  },
+  "brute": {
+    "image": "iso/actors/brute/iso-atlas.png",
+    "cell": 96,
+    "columns": 16,
+    "rows": 7,
+    "dirs": [
+      "SE",
+      "SW",
+      "NW",
+      "NE"
+    ],
+    "layout": "isometric-direction-major",
+    "slotsPerDirection": 26,
+    "states": {
+      "idle": {
+        "slot": 0,
+        "frameCount": 4,
+        "fps": 6,
+        "loop": true
+      },
+      "move": {
+        "slot": 4,
+        "frameCount": 6,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "slot": 10,
+        "frameCount": 8,
+        "fps": 11,
+        "loop": false
+      },
+      "hit": {
+        "slot": 18,
+        "frameCount": 4,
+        "fps": 22,
+        "loop": false
+      },
+      "death": {
+        "slot": 22,
+        "frameCount": 4,
+        "fps": 9,
+        "loop": false
+      }
+    }
+  },
+  "shrieker": {
+    "image": "iso/actors/shrieker/iso-atlas.png",
+    "cell": 64,
+    "columns": 16,
+    "rows": 7,
+    "dirs": [
+      "SE",
+      "SW",
+      "NW",
+      "NE"
+    ],
+    "layout": "isometric-direction-major",
+    "slotsPerDirection": 26,
+    "states": {
+      "idle": {
+        "slot": 0,
+        "frameCount": 4,
+        "fps": 6,
+        "loop": true
+      },
+      "move": {
+        "slot": 4,
+        "frameCount": 6,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "slot": 10,
+        "frameCount": 8,
+        "fps": 11,
+        "loop": false
+      },
+      "hit": {
+        "slot": 18,
+        "frameCount": 4,
+        "fps": 22,
+        "loop": false
+      },
+      "death": {
+        "slot": 22,
+        "frameCount": 4,
+        "fps": 9,
+        "loop": false
+      }
+    }
+  },
+  "burrower": {
+    "image": "iso/actors/burrower/iso-atlas.png",
+    "cell": 80,
+    "columns": 16,
+    "rows": 7,
+    "dirs": [
+      "SE",
+      "SW",
+      "NW",
+      "NE"
+    ],
+    "layout": "isometric-direction-major",
+    "slotsPerDirection": 26,
+    "states": {
+      "idle": {
+        "slot": 0,
+        "frameCount": 4,
+        "fps": 6,
+        "loop": true
+      },
+      "move": {
+        "slot": 4,
+        "frameCount": 6,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "slot": 10,
+        "frameCount": 8,
+        "fps": 11,
+        "loop": false
+      },
+      "hit": {
+        "slot": 18,
+        "frameCount": 4,
+        "fps": 22,
+        "loop": false
+      },
+      "death": {
+        "slot": 22,
+        "frameCount": 4,
+        "fps": 9,
+        "loop": false
+      }
+    }
   }
 };
 export const ISO_ACTOR_ART = {
-  "iso/actors/player/iso-atlas.png": "iso/actors/player/iso-atlas.png"
+  "iso/actors/player/iso-atlas.png": "iso/actors/player/iso-atlas.png",
+  "iso/actors/skitter/iso-atlas.png": "iso/actors/skitter/iso-atlas.png",
+  "iso/actors/spitter/iso-atlas.png": "iso/actors/spitter/iso-atlas.png",
+  "iso/actors/brute/iso-atlas.png": "iso/actors/brute/iso-atlas.png",
+  "iso/actors/shrieker/iso-atlas.png": "iso/actors/shrieker/iso-atlas.png",
+  "iso/actors/burrower/iso-atlas.png": "iso/actors/burrower/iso-atlas.png"
 };

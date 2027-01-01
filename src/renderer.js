@@ -15,6 +15,20 @@ import { worldToIso, isoToWorld, isoDepth, isoFacing } from './isometric.js';
 import { ISO_FLOORS } from './iso-floor-assets.js';
 import { ISO_ACTORS } from './iso-actor-assets.js';
 
+const ISO_SCREEN_DIR_ANGLE = { E: 0, SE: Math.PI / 4, S: Math.PI / 2, SW: Math.PI * 3 / 4, W: Math.PI, NW: -Math.PI * 3 / 4, N: -Math.PI / 2, NE: -Math.PI / 4 };
+function isoActorDirIndex(pack, worldAngle) {
+  // Project the world-space facing through the 2:1 ground plane, then pick the nearest stored bank.
+  const p = worldToIso(Math.cos(worldAngle), Math.sin(worldAngle));
+  const a = Math.atan2(p.y, p.x);
+  let best = 0, bestDiff = Infinity;
+  for (let i = 0; i < pack.dirs.length; i++) {
+    const target = ISO_SCREEN_DIR_ANGLE[pack.dirs[i]] ?? 0;
+    const diff = Math.abs(Math.atan2(Math.sin(a - target), Math.cos(a - target)));
+    if (diff < bestDiff) { bestDiff = diff; best = i; }
+  }
+  return best;
+}
+
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ZOOM = 0.82;
@@ -364,9 +378,7 @@ export class Renderer {
     const isoPack = this.isoMode ? ISO_ACTORS?.[charKey] : null;
     const pack = isoPack || this.directional?.[charKey];
     if (!pack?.atlas || !pack.states?.idle) return false;
-    const dirIndex = isoPack
-      ? pack.dirs.indexOf(isoFacing(Math.cos(entity.angle), Math.sin(entity.angle)))
-      : pack.dirs.indexOf(directionFromAngle(entity.angle));
+    const dirIndex = isoPack ? isoActorDirIndex(pack, entity.angle) : pack.dirs.indexOf(directionFromAngle(entity.angle));
     if (dirIndex < 0) return false;
     const now = this.game.time;
     const isPlayer = charKey === 'player';
@@ -433,7 +445,7 @@ export class Renderer {
     const pack = isoPack || this.directional?.[corpse.type];
     const anim = pack?.states?.death;
     if (!pack?.atlas || !anim || !pack.slotsPerDirection) return false;
-    const dirIndex = isoPack ? pack.dirs.indexOf(isoFacing(Math.cos(corpse.angle), Math.sin(corpse.angle))) : pack.dirs.indexOf(directionFromAngle(corpse.angle));
+    const dirIndex = isoPack ? isoActorDirIndex(pack, corpse.angle) : pack.dirs.indexOf(directionFromAngle(corpse.angle));
     if (dirIndex < 0) return false;
     const frame = Math.min(anim.frameCount - 1, Math.max(0, Math.floor(corpse.age * (anim.fps || 9))));
     const slot = dirIndex * pack.slotsPerDirection + anim.slot + frame;

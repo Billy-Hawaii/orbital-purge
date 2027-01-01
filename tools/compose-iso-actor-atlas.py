@@ -11,17 +11,21 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 PIX = ROOT / "assets" / "pixellab"
-STATES = [("idle", 4), ("move", 6), ("attack", 8), ("defend", 4), ("hit", 4), ("death", 4)]
-DIRS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
+DEFAULT_STATES = "idle:4,move:6,attack:8,defend:4,hit:4,death:4"
+DEFAULT_DIRS = "E,SE,S,SW,W,NW,N,NE"
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--actor", required=True)
     ap.add_argument("--columns", type=int, default=16)
+    ap.add_argument("--dirs", default=DEFAULT_DIRS)
+    ap.add_argument("--states", default=DEFAULT_STATES)
     args = ap.parse_args()
     actor = args.actor
-    still = Image.open(PIX / f"iso/actors/{actor}/stills/SE.png").convert("RGBA")
+    STATES = [(part.split(":")[0], int(part.split(":")[1])) for part in args.states.split(",")]
+    DIRS = args.dirs.split(",")
+    still = Image.open(PIX / f"iso/actors/{actor}/stills/{DIRS[0]}.png").convert("RGBA")
     cell = still.width
     if still.height != cell:
         raise SystemExit(f"{actor}: inconsistent still dimensions")
@@ -49,7 +53,7 @@ def main():
     print(json.dumps({"actor": actor, "file": f"iso/actors/{actor}/iso-atlas.png", "width": atlas.width, "height": atlas.height,
                       "cell": cell, "columns": cols, "rows": rows, "dirs": DIRS, "layout": "isometric-direction-major",
                       "slotsPerDirection": block,
-                      "states": {} }))
+                      "states": dict(STATES) }))
 
 
 if __name__ == "__main__":
