@@ -1133,7 +1133,7 @@ function handleGameOver(result, reason) {
     refs.endSubtitle.textContent = 'Vanguard-01 fell before the dropship could reach Sector 7G. The Brood remains.';
   }
   const s = g.stats;
-  refs.endMeta.textContent = `${world.name} // ${campaignMission ? campaignMission.title : g.mission.name} // ${g.difficulty.name}${conditions.length ? ` // ${conditions.join(' · ')}` : ' // NO CONDITIONS'} // POIs ${s.poisFound}`;
+  refs.endMeta.textContent = `${world.name} // ${g.world.mapName} // ${campaignMission ? campaignMission.title : g.mission.name} // ${g.difficulty.name}${conditions.length ? ` // ${conditions.join(' · ')}` : ' // NO CONDITIONS'} // POIs ${s.poisFound}`;
   refs.statTime.textContent = formatTime(g.time);
   refs.statSpires.textContent = `${s.spiresDestroyed} / ${g.spires.length}`;
   refs.statKills.textContent = String(s.kills);
@@ -1302,11 +1302,11 @@ function startMatch({ silent = false, sandbox = false } = {}) {
   updateHud();
   const conditionNames = game.modifierIds.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
   if (campaignMission) {
-    announce('VANGUARD OPS', campaignMission.title, `${campaignMission.briefing}${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
+    announce('VANGUARD OPS', campaignMission.title, `${campaignMission.briefing} // ${game.world.mapName}.${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
   } else {
-    announce('VANGUARD OPS', game.mission.name, `${game.mission.brief}${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
+    announce('VANGUARD OPS', game.mission.name, `${game.mission.brief} // ${game.world.mapName}.${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
   }
-  pushAlert(`Vanguard-01 deployed — ${WORLDS[game.worldId].name} // ${game.biomeDef.name} // ${campaignMission ? campaignMission.title : game.mission.name}. Weapons free.`, 'info');
+  pushAlert(`Vanguard-01 deployed — ${WORLDS[game.worldId].name} // ${game.world.mapName} // ${campaignMission ? campaignMission.title : game.mission.name}. Weapons free.`, 'info');
   if (!silent) refs.canvas.focus({ preventScroll: true });
 }
 

@@ -12,7 +12,7 @@ import { t as tr } from './i18n.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const ZOOM = 1;
+const ZOOM = 0.82;
 
 export class Renderer {
   constructor(canvas, minimap, game, assets) {
@@ -59,6 +59,8 @@ export class Renderer {
     const rect = this.canvas.getBoundingClientRect();
     this.width = Math.max(1, rect.width);
     this.height = Math.max(1, rect.height);
+    // Keep a useful tactical view on the larger 3600 × 2400 battlefields.
+    this.zoom = clamp(Math.min(this.width / 1760, this.height / 1100), 0.72, 0.86);
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     const pw = Math.round(this.width * this.dpr), ph = Math.round(this.height * this.dpr);
     if (this.canvas.width !== pw) this.canvas.width = pw;
@@ -93,75 +95,75 @@ export class Renderer {
     c.width = W; c.height = H;
     const x = c.getContext('2d');
     const rnd = mulberry32(0x51c7e);
+    const world = this.game.world;
+    const layout = world.layoutId;
     const base = x.createLinearGradient(0, 0, W * 0.2, H);
-    base.addColorStop(0, '#151226');
-    base.addColorStop(0.4, '#1b1830');
-    base.addColorStop(0.72, '#161b29');
+    base.addColorStop(0, layout === 'caldera-cistern' ? '#1a141b' : '#151226');
+    base.addColorStop(0.4, layout === 'bellworks' ? '#231d1b' : '#1b1830');
+    base.addColorStop(0.72, layout === 'crown-rootworks' ? '#211a1c' : '#161b29');
     base.addColorStop(1, '#101923');
     x.fillStyle = base;
     x.fillRect(0, 0, W, H);
-
     const patches = ['rgba(70,49,85,0.16)', 'rgba(45,69,76,0.16)', 'rgba(77,58,52,0.12)', 'rgba(24,54,45,0.15)', 'rgba(5,10,18,0.2)'];
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < 460; i++) {
       x.beginPath();
-      x.ellipse(rnd() * W, rnd() * H, 40 + rnd() * 220, 20 + rnd() * 130, rnd() * TAU, 0, TAU);
+      x.ellipse(rnd() * W, rnd() * H, 40 + rnd() * 250, 20 + rnd() * 150, rnd() * TAU, 0, TAU);
       x.fillStyle = patches[Math.floor(rnd() * patches.length)];
       x.fill();
     }
-    // Low-resolution grit blocks reinforce the hand-pixelled scale.
-    for (let i = 0; i < 7200; i++) {
+    for (let i = 0; i < 12500; i++) {
       const px = rnd() * W, py = rnd() * H;
       x.fillStyle = rnd() > 0.52 ? 'rgba(217,168,137,0.055)' : 'rgba(3,7,14,0.18)';
       x.fillRect(px, py, 1 + rnd() * 2, 1 + rnd() * 2);
     }
-
-    // Cracked service trails radiating from the drop zone to the three spires.
-    const trails = [
-      [[1200, 1420], [1110, 1180], [1220, 990], [1090, 750], [1210, 590], [1180, 445]],
-      [[1150, 1380], [930, 1280], [760, 1100], [700, 935], [560, 850]],
-      [[1280, 1360], [1490, 1270], [1640, 1110], [1660, 940], [1840, 850]],
-    ];
-    for (const pts of trails) {
+    // The Bleeding Seam has an explicit winding service trail; other themes
+    // derive their routes from the road/channel/bridge terrain below.
+    if (Array.isArray(world.path) && world.path.length > 1) {
       const stroke = (w, color, dash = []) => {
-        x.save();
-        x.lineCap = 'round'; x.lineJoin = 'round';
+        x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
         x.strokeStyle = color; x.lineWidth = w; x.setLineDash(dash);
-        x.beginPath();
-        x.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length - 1; i++) {
-          const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-          x.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
-        }
-        x.lineTo(pts.at(-1)[0], pts.at(-1)[1]);
-        x.stroke();
-        x.restore();
+        x.beginPath(); x.moveTo(world.path[0][0], world.path[0][1]);
+        for (let i = 1; i < world.path.length; i++) x.lineTo(world.path[i][0], world.path[i][1]);
+        x.stroke(); x.restore();
       };
-      stroke(46, 'rgba(92,61,68,0.23)');
-      stroke(30, 'rgba(133,86,72,0.15)');
-      stroke(1.5, 'rgba(255,170,99,0.16)', [7, 15]);
+      stroke(58, 'rgba(75,52,60,0.34)');
+      stroke(34, 'rgba(138,97,77,0.16)');
+      stroke(2, 'rgba(255,177,107,0.24)', [10, 16]);
     }
-
-    // Winding toxic rills and old scorch marks.
-    const rills = [
-      [[110, 1280], [350, 1150], [490, 980], [640, 1010], [790, 850], [900, 660]],
-      [[1480, 1220], [1600, 1100], [1750, 1130], [1920, 980], [2100, 930], [2300, 760]],
-      [[760, 250], [980, 180], [1220, 235], [1450, 140], [1740, 220]],
-      [[260, 760], [420, 690], [520, 550], [760, 470], [880, 380]],
-      [[1620, 1520], [1810, 1470], [1980, 1560], [2200, 1450]],
-    ];
-    for (const pts of rills) {
-      x.save();
-      x.lineCap = 'round'; x.lineJoin = 'round';
-      x.strokeStyle = 'rgba(2,7,12,0.55)'; x.lineWidth = 13;
-      x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]); x.stroke();
-      x.strokeStyle = 'rgba(66,165,131,0.36)'; x.lineWidth = 5; x.shadowColor = '#54f2be'; x.shadowBlur = 13;
-      x.stroke();
-      x.strokeStyle = 'rgba(190,255,93,0.32)'; x.lineWidth = 1.3; x.shadowBlur = 6;
-      x.stroke();
-      x.restore();
+    const terrain = world.terrain || [];
+    const order = { highGround: 0, road: 1, channel: 2, bridge: 3 };
+    for (const z of terrain.slice().sort((a, b) => (order[a.kind] ?? 0) - (order[b.kind] ?? 0))) {
+      if (z.kind === 'highGround') {
+        x.fillStyle = 'rgba(255,221,170,0.055)'; x.fillRect(z.x, z.y, z.w, z.h);
+        x.strokeStyle = 'rgba(255,181,100,0.28)'; x.lineWidth = 3; x.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
+        for (let xx = z.x + 18; xx < z.x + z.w; xx += 38) { x.fillStyle = 'rgba(255,190,120,0.055)'; x.fillRect(xx, z.y + 5, 2, z.h - 10); }
+      } else if (z.kind === 'road') {
+        x.fillStyle = 'rgba(230,195,140,0.075)'; x.fillRect(z.x, z.y, z.w, z.h);
+        x.strokeStyle = 'rgba(255,190,120,0.22)'; x.lineWidth = 2; x.setLineDash([9, 14]); x.strokeRect(z.x + 5, z.y + 5, z.w - 10, z.h - 10); x.setLineDash([]);
+      } else if (z.kind === 'channel') {
+        const hot = world.biomeId === 'volcanic';
+        x.fillStyle = hot ? 'rgba(20,14,17,0.9)' : 'rgba(8,20,28,0.82)';
+        x.fillRect(z.x, z.y, z.w, z.h);
+        x.strokeStyle = hot ? 'rgba(255,107,57,0.56)' : 'rgba(103,205,220,0.44)';
+        x.lineWidth = 8; x.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
+        x.strokeStyle = hot ? 'rgba(255,190,90,0.22)' : 'rgba(185,255,240,0.22)';
+        x.lineWidth = 2;
+        for (let yy = z.y + 28; yy < z.y + z.h; yy += 48) {
+          x.beginPath();
+          for (let xx = z.x + 12; xx <= z.x + z.w - 12; xx += 18) x.lineTo(xx, yy + Math.sin(xx * 0.06 + yy * 0.04) * 8);
+          x.stroke();
+        }
+      } else if (z.kind === 'bridge') {
+        x.fillStyle = 'rgba(164,131,91,0.9)'; x.fillRect(z.x, z.y, z.w, z.h);
+        x.strokeStyle = 'rgba(255,220,160,0.56)'; x.lineWidth = 4; x.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
+        x.strokeStyle = 'rgba(52,35,28,0.42)'; x.lineWidth = 2;
+        const horizontal = z.w >= z.h;
+        if (horizontal) for (let xx = z.x + 24; xx < z.x + z.w; xx += 28) { x.beginPath(); x.moveTo(xx, z.y + 8); x.lineTo(xx, z.y + z.h - 8); x.stroke(); }
+        else for (let yy = z.y + 24; yy < z.y + z.h; yy += 28) { x.beginPath(); x.moveTo(z.x + 8, yy); x.lineTo(z.x + z.w - 8, yy); x.stroke(); }
+      }
     }
-    // Glowing spawn-pools near the spires.
-    for (const s of this.game.world.objectiveAnchors) {
+    // Glowing spawn pools near objectives.
+    for (const s of world.objectiveAnchors) {
       const g = x.createRadialGradient(s.x + 28, s.y + 64, 4, s.x + 28, s.y + 64, 90);
       g.addColorStop(0, 'rgba(122,255,78,0.21)');
       g.addColorStop(0.55, 'rgba(62,150,113,0.13)');
@@ -173,21 +175,12 @@ export class Renderer {
       x.fillStyle = 'rgba(188,255,83,0.28)'; x.fillRect(s.x + 40, s.y + 64, 3, 6);
       x.fillRect(s.x + 66, s.y + 58, 2, 4);
     }
-
     // Sector boundary wall.
-    x.strokeStyle = 'rgba(255,171,97,0.26)';
-    x.lineWidth = 3;
-    x.strokeRect(24, 24, W - 48, H - 48);
-    x.setLineDash([16, 20]);
-    x.strokeStyle = 'rgba(255,171,97,0.12)';
-    x.lineWidth = 1.5;
-    x.strokeRect(38, 38, W - 76, H - 76);
-    x.setLineDash([]);
-    const rim = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.36, W / 2, H / 2, W * 0.72);
-    rim.addColorStop(0, 'rgba(0,0,0,0)');
-    rim.addColorStop(1, 'rgba(1,4,10,0.66)');
-    x.fillStyle = rim;
-    x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(255,171,97,0.26)'; x.lineWidth = 3; x.strokeRect(24, 24, W - 48, H - 48);
+    x.setLineDash([16, 20]); x.strokeStyle = 'rgba(255,171,97,0.12)'; x.lineWidth = 1.5; x.strokeRect(38, 38, W - 76, H - 76); x.setLineDash([]);
+    const rim = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, W * 0.68);
+    rim.addColorStop(0, 'rgba(0,0,0,0)'); rim.addColorStop(1, 'rgba(1,4,10,0.56)');
+    x.fillStyle = rim; x.fillRect(0, 0, W, H);
     return c;
   }
 
@@ -412,6 +405,7 @@ export class Renderer {
 
     this._drawBurrowerWarnings(ctx);
     this._drawHazards(ctx);
+    this._drawStructures(ctx);
     const items = [];
     for (const r of this.game.world.rocks) items.push({ y: r.y, kind: 'rock', o: r });
     for (const s of g.spires) items.push({ y: s.y, kind: 'spire', o: s });
@@ -441,6 +435,66 @@ export class Renderer {
     const img = this.assets.boulder;
     if (!this._sprite(ctx, img, r.x, r.y, r.size || r.r * 1.8)) {
       ctx.fillStyle = '#3a3448'; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.fill();
+    }
+  }
+
+  _drawStructures(ctx) {
+    const structures = this.game.world.structures || [];
+    if (!structures.length) return;
+    const styleFor = (type) => {
+      if (type === 'foundry-hall' || type === 'boiler-house' || type === 'annex' || type === 'gatehouse') return { body: '#312a2d', edge: '#c5885a', light: 'rgba(255,159,85,0.78)', pattern: 'foundry' };
+      if (type === 'cargo-cover') return { body: '#40372d', edge: '#d2a262', light: 'rgba(255,201,115,0.72)', pattern: 'cargo' };
+      if (type === 'crown-core' || type === 'root-wall' || type === 'root-bastion') return { body: '#271d2f', edge: '#9c5e7a', light: 'rgba(188,255,113,0.7)', pattern: 'root' };
+      if (type === 'cistern') return { body: '#1a2e35', edge: '#6bbdca', light: 'rgba(120,230,255,0.68)', pattern: 'cistern' };
+      if (type === 'mineworks') return { body: '#292832', edge: '#b38a62', light: 'rgba(255,179,90,0.78)', pattern: 'mine' };
+      if (type === 'survey-post' || type === 'pump-house') return { body: '#1e3035', edge: '#6fb4bb', light: 'rgba(108,233,255,0.66)', pattern: 'pump' };
+      return { body: '#232d28', edge: '#89a56d', light: 'rgba(184,255,89,0.65)', pattern: 'bunker' };
+    };
+    for (const s of structures) {
+      const st = styleFor(s.type);
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.fillRect(s.x + 7, s.y + 10, s.w, s.h);
+      ctx.fillStyle = st.body; ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.strokeStyle = st.edge; ctx.lineWidth = 3; ctx.strokeRect(s.x + 1.5, s.y + 1.5, s.w - 3, s.h - 3);
+      ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.fillRect(s.x + 6, s.y + 6, s.w - 12, Math.min(9, s.h - 12));
+      if (st.pattern === 'foundry') {
+        const cols = Math.max(1, Math.floor((s.w - 26) / 32)), rows = Math.max(1, Math.floor((s.h - 28) / 30));
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          ctx.fillStyle = (r + c) % 4 === 0 ? st.light : 'rgba(255,167,95,0.22)';
+          ctx.fillRect(s.x + 16 + c * 32, s.y + 20 + r * 30, 16, 8);
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(s.x + 6, s.y + s.h - 12, s.w - 12, 6);
+      } else if (st.pattern === 'cargo') {
+        ctx.strokeStyle = 'rgba(255,202,126,0.34)'; ctx.lineWidth = 2;
+        const step = 18;
+        ctx.save(); ctx.beginPath(); ctx.rect(s.x + 5, s.y + 5, s.w - 10, s.h - 10); ctx.clip();
+        for (let z = s.x - s.h; z < s.x + s.w; z += step) { ctx.beginPath(); ctx.moveTo(z, s.y); ctx.lineTo(z + s.h, s.y + s.h); ctx.stroke(); }
+        ctx.restore();
+      } else if (st.pattern === 'root') {
+        ctx.strokeStyle = 'rgba(185,108,144,0.34)'; ctx.lineWidth = 2;
+        for (let xx = s.x + 16; xx < s.x + s.w - 8; xx += 30) { ctx.beginPath(); ctx.moveTo(xx, s.y + 4); ctx.lineTo(xx + ((xx / 30) % 2 ? 12 : -12), s.y + s.h - 4); ctx.stroke(); }
+        ctx.fillStyle = st.light; ctx.globalAlpha = 0.5 + 0.2 * Math.sin(this.game.time * 2 + s.x);
+        for (let xx = s.x + 18; xx < s.x + s.w - 8; xx += 46) ctx.fillRect(xx, s.y + s.h / 2 - 2, 5, 5);
+        ctx.globalAlpha = 1;
+      } else if (st.pattern === 'cistern') {
+        ctx.strokeStyle = 'rgba(120,224,241,0.42)'; ctx.lineWidth = 2;
+        for (let yy = s.y + 15; yy < s.y + s.h - 6; yy += 16) { ctx.beginPath(); for (let xx = s.x + 8; xx <= s.x + s.w - 8; xx += 14) ctx.lineTo(xx, yy + Math.sin(xx * 0.1 + yy) * 3); ctx.stroke(); }
+      } else if (st.pattern === 'mine') {
+        ctx.fillStyle = st.light; ctx.globalAlpha = 0.48;
+        for (let xx = s.x + 10; xx < s.x + s.w - 10; xx += 28) ctx.fillRect(xx, s.y + s.h - 15, 16, 5);
+        ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,190,110,0.25)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(s.x + 10, s.y + 18); ctx.lineTo(s.x + s.w - 10, s.y + 18); ctx.stroke();
+      } else if (st.pattern === 'pump') {
+        ctx.strokeStyle = 'rgba(113,220,239,0.52)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(s.x + 10, s.y + s.h / 2); ctx.lineTo(s.x + s.w - 10, s.y + s.h / 2); ctx.stroke();
+        ctx.fillStyle = st.light;
+        for (let xx = s.x + 20; xx < s.x + s.w - 8; xx += 36) { ctx.beginPath(); ctx.arc(xx, s.y + s.h / 2, 3, 0, TAU); ctx.fill(); }
+      } else {
+        ctx.fillStyle = st.light; ctx.globalAlpha = 0.65;
+        for (let xx = s.x + 12; xx < s.x + s.w - 8; xx += 26) ctx.fillRect(xx, s.y + 18, 10, 4);
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
     }
   }
 
@@ -1197,13 +1251,16 @@ export class Renderer {
   // ── Minimap ───────────────────────────────────────────────────────────────
   _renderMinimap() {
     const g = this.game, m = this.mctx;
-    const W = 240, H = 170;
+    const W = 240, H = 160;
     m.setTransform(this.minimap.width / W, 0, 0, this.minimap.height / H, 0, 0);
     m.clearRect(0, 0, W, H);
     m.fillStyle = '#0a0e17'; m.fillRect(0, 0, W, H);
     m.globalAlpha = 0.86; m.drawImage(this.map, 0, 0, W, H); m.globalAlpha = 1;
     m.fillStyle = 'rgba(4,7,13,0.32)'; m.fillRect(0, 0, W, H);
     const sx = W / this.worldW, sy = H / this.worldH;
+    // Solid buildings and walls as dark block footprints.
+    m.fillStyle = 'rgba(218,180,133,0.42)';
+    for (const s of g.world.structures || []) m.fillRect(s.x * sx, s.y * sy, Math.max(1.5, s.w * sx), Math.max(1.5, s.h * sy));
     // Extraction point.
     m.strokeStyle = g.extraction.available ? '#b8ff59' : 'rgba(150,174,183,0.6)';
     m.lineWidth = 1.4;
@@ -1234,7 +1291,7 @@ export class Renderer {
     if (!g.hasModifier('sporeFog') && !g.biomeDef.minimapHidden) {
       for (const e of g.enemies) {
         if (!e.alive) continue;
-        if (Math.hypot(e.x - g.player.x, e.y - g.player.y) > 760) continue;
+        if (Math.hypot(e.x - g.player.x, e.y - g.player.y) > 1040) continue;
         m.fillStyle = e.type === 'brute' ? '#ffca70' : '#ff6d59';
         m.beginPath(); m.arc(e.x * sx, e.y * sy, e.type === 'brute' ? 2.2 : 1.35, 0, TAU); m.fill();
       }

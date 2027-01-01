@@ -245,11 +245,11 @@ async function main() {
   await client.waitFor("!document.getElementById('extract-banner').classList.contains('hidden')", { label: 'extraction banner visible' });
   await code('up', 'up', 'down', 'down');
   await client.waitFor('__ORBITAL_PURGE__.state.game.extraction.called === true', { label: 'extraction called' });
-  await snap('(() => { const g=__ORBITAL_PURGE__.state.game; g.player.x=880; g.player.y=1465; })()');
+  await snap('(() => { const g=__ORBITAL_PURGE__.state.game; g.player.x=g.lz.x-320; g.player.y=g.lz.y; })()');
   await snap('__ORBITAL_PURGE__.advanceSimulation(22.15)');
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.extraction.dropshipArrived'), true);
   assert.equal(await snap('__ORBITAL_PURGE__.state.game.status'), 'playing', 'must reach the pad to board');
-  await snap('(() => { const g=__ORBITAL_PURGE__.state.game; g.player.x=1200; g.player.y=1465; })()');
+  await snap('(() => { const g=__ORBITAL_PURGE__.state.game; g.player.x=g.lz.x; g.player.y=g.lz.y; })()');
   await client.waitFor("__ORBITAL_PURGE__.state.game.status === 'ended' && __ORBITAL_PURGE__.state.game.result === 'victory'", { label: 'extraction victory' });
   await client.waitFor("!document.getElementById('end-screen').classList.contains('hidden')", { timeout: 5000, label: 'after-action report' });
   await sleep(700);

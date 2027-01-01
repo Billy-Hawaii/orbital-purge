@@ -6,7 +6,7 @@ export const GAME_TITLE = 'ORBITAL PURGE';
 export const MISSION_NAME = 'HIVE PROTOCOL';
 export const SECTOR_NAME = 'SECTOR 7G';
 
-export const WORLD = { width: 2400, height: 1700, margin: 34 };
+export const WORLD = { width: 3600, height: 2400, margin: 56 };
 
 export const PLAYER_DEF = {
   maxHp: 100,
@@ -139,7 +139,7 @@ export const SPIRES = [
   { id: 'spire-gamma', name: 'Brood Spire Gamma', short: 'GAMMA', x: 1840, y: 840, hp: 420, radius: 42 },
 ];
 
-export const LZ = { x: 1200, y: 1465, radius: 96 };
+export const LZ = { x: 1800, y: 2140, radius: 108 };
 export const DROP_POD = { x: LZ.x, y: LZ.y - 10, spriteSize: 80 };
 
 // Solid natural obstacles. Enemies and the player slide around these.

@@ -1,11 +1,23 @@
-// ORBITAL PURGE — seeded modular world generator.
-// A mission gets a deterministic biome + structural layout + rock/decor grammar.
-// The simulation owns the returned world object; rendering and collision read it
-// instead of the legacy fixed canyon constants.
+// ORBITAL PURGE — seeded mission-map generator.
+// The campaign's four missions each own a distinct battlefield grammar:
+// canyon chokepoints, a foundry block plan, a braided caldera channel network
+// and a concentric root fortress. Maps are deterministic for a seed but no
+// longer reuse one set of five hard-coded layout templates.
 import { WORLD, WORLDS, WORLD_ORDER, HAZARD_DEFS, WORLD_HAZARDS } from './config.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+export const LAYOUTS = ['bleeding-seam', 'bellworks', 'caldera-cistern', 'crown-rootworks'];
+export const MISSION_LAYOUTS = {
+  purge: 'bleeding-seam', uplink: 'bellworks', recovery: 'caldera-cistern', hatch: 'crown-rootworks',
+};
+export const MAP_META = {
+  'bleeding-seam': { name: 'BLEEDING SEAM', subtitle: 'MINING CANYON CHOKEPOINTS' },
+  bellworks: { name: 'BELLWORKS', subtitle: 'FOUNDRY BLOCK PLAN' },
+  'caldera-cistern': { name: 'CALDERA CISTERN', subtitle: 'BRAIDED CHANNEL ROUTES' },
+  'crown-rootworks': { name: 'CROWN ROOTWORKS', subtitle: 'CONCENTRIC ROOT FORTRESS' },
+};
 
 function hashString(text) {
   let h = 2166136261;
@@ -23,30 +35,8 @@ function mulberry32(seed) {
   };
 }
 
-export const LAYOUTS = ['basin', 'corridor', 'terraces', 'outpost', 'arena'];
-
 export function layoutFor(worldId, missionId, seed) {
-  const world = WORLDS[worldId] || WORLDS[WORLD_ORDER[0]];
-  const pool = world.layouts || ['basin'];
-  return pool[hashString(`${worldId}|${missionId}|${seed}`) % pool.length];
-}
-
-function ringAnchors(count, cx, cy, rx, ry) {
-  return Array.from({ length: count }, (_, i) => {
-    const a = -Math.PI / 2 + (i * TAU) / count;
-    return { x: clamp(cx + Math.cos(a) * rx, 200, WORLD.width - 200), y: clamp(cy + Math.sin(a) * ry, 220, WORLD.height - 380) };
-  });
-}
-
-function corridorPath() {
-  return [[1200, 1260], [1030, 1000], [1240, 760], [1070, 500], [1170, 270]];
-}
-
-function pointAlongPath(points, t) {
-  const seg = clamp(t, 0, 0.999999) * (points.length - 1);
-  const i = Math.floor(seg), f = seg - i;
-  const a = points[i], b = points[Math.min(points.length - 1, i + 1)];
-  return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f };
+  return MISSION_LAYOUTS[missionId] || 'bleeding-seam';
 }
 
 function distPointToSegment(px, py, ax, ay, bx, by) {
@@ -57,180 +47,395 @@ function distPointToSegment(px, py, ax, ay, bx, by) {
 }
 
 function distanceToPath(points, x, y) {
+  if (!points) return Infinity;
   let best = Infinity;
   for (let i = 0; i < points.length - 1; i++) best = Math.min(best, distPointToSegment(x, y, ...points[i], ...points[i + 1]));
   return best;
 }
 
-function canPlaceRock(rock, rocks, anchors, lz, path, layout) {
-  if (rock.x < 110 || rock.y < 110 || rock.x > WORLD.width - 110 || rock.y > WORLD.height - 110) return false;
-  for (const a of anchors) if (Math.hypot(rock.x - a.x, rock.y - a.y) < rock.r + 122) return false;
-  if (Math.hypot(rock.x - lz.x, rock.y - lz.y) < rock.r + lz.radius + 50) return false;
-  if (path && distanceToPath(path, rock.x, rock.y) < rock.r + 92) return false;
-  for (const r of rocks) if (Math.hypot(rock.x - r.x, rock.y - r.y) < rock.r + r.r + 24) return false;
-  return true;
+function pointInRect(x, y, s, pad = 0) {
+  return x >= s.x - pad && y >= s.y - pad && x <= s.x + s.w + pad && y <= s.y + s.h + pad;
 }
 
-function addRock(rocks, x, y, r, rng, anchors, lz, path) {
-  const rock = { id: `r${rocks.length}`, x: Math.round(x), y: Math.round(y), r: Math.round(r), size: Math.round(r * 1.75 + rng() * 10) };
-  if (canPlaceRock(rock, rocks, anchors, lz, path)) { rocks.push(rock); return true; }
-  return false;
+function circleHitsRect(x, y, r, s, pad = 0) {
+  const nx = clamp(x, s.x - pad, s.x + s.w + pad);
+  const ny = clamp(y, s.y - pad, s.y + s.h + pad);
+  return Math.hypot(x - nx, y - ny) < r;
 }
 
-/**
- * Build a deterministic world definition for one drop.
- * @returns {{seed:number,worldId:string,biomeId:string,layoutId:string,width:number,height:number,margin:number,lz:{x:number,y:number,radius:number},rocks:Array,decor:Array,objectiveAnchors:Array}}
- */
+function rectsOverlap(a, b, gap = 0) {
+  return a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y;
+}
+
+function pointAlongPath(points, t) {
+  const seg = clamp(t, 0, 0.999999) * (points.length - 1);
+  const i = Math.floor(seg), f = seg - i;
+  const a = points[i], b = points[Math.min(points.length - 1, i + 1)];
+  return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f };
+}
+
+function makeStructureFactory(structures, anchors, lz, path) {
+  return (x, y, w, h, type, { gap = 2, clearance = 88, pathClear = 0 } = {}) => {
+    const s = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), type };
+    if (s.x < 90 || s.y < 90 || s.x + s.w > WORLD.width - 90 || s.y + s.h > WORLD.height - 130) return null;
+    if (circleHitsRect(lz.x, lz.y, lz.radius + 64, s)) return null;
+    if (anchors.some((a) => circleHitsRect(a.x, a.y, clearance, s))) return null;
+    if (structures.some((p) => rectsOverlap(s, p, gap))) return null;
+    if (pathClear > 0 && path && distanceToPath(path, s.x + s.w / 2, s.y + s.h / 2) < Math.hypot(s.w / 2, s.h / 2) + pathClear) return null;
+    s.id = `s-${type}-${structures.length + 1}`;
+    structures.push(s);
+    return s;
+  };
+}
+
+function makeRockFactory(rocks, anchors, lz, structures, zones, path) {
+  return (x, y, r, rng, { clearance = 100, sizeBias = 0 } = {}) => {
+    if (x < 88 + r || y < 88 + r || x > WORLD.width - 88 - r || y > WORLD.height - 160 - r) return false;
+    if (Math.hypot(x - lz.x, y - lz.y) < r + lz.radius + 100) return false;
+    for (const a of anchors) if (Math.hypot(x - a.x, y - a.y) < r + clearance) return false;
+    for (const s of structures) if (circleHitsRect(x, y, r + 22, s)) return false;
+    for (const z of zones) if (z.kind === 'bridge' && pointInRect(x, y, z, r + 22)) return false;
+    if (path && distanceToPath(path, x, y) < r + 72) return false;
+    for (const p of rocks) if (Math.hypot(x - p.x, y - p.y) < r + p.r + 26) return false;
+    const rock = { id: `r${rocks.length}`, x: Math.round(x), y: Math.round(y), r: Math.round(r), size: Math.round(r * 1.75 + rng() * 10 + sizeBias) };
+    rocks.push(rock);
+    return true;
+  };
+}
+
+function reserveAnchors(anchors, count) {
+  const out = anchors.slice(0, count);
+  while (out.length < count) {
+    const i = out.length;
+    out.push({ x: 1800 + Math.cos(i * 1.7) * 760, y: 960 + Math.sin(i * 1.7) * 460 });
+  }
+  return out;
+}
+
+function buildBleedingSeam(rng, structures, terrain, placeStructure) {
+  const lz = { x: 1800, y: 2140, radius: 108 };
+  // The route is a deliberate zig-zag through three narrow mineral seams.
+  const route = [[1800, 2140], [1580, 1930], [1310, 1730], [1040, 1430], [1420, 1360], [1860, 1280], [2260, 1220], [2500, 1120], [2280, 880], [1990, 720], [1760, 500]];
+  terrain.push({ kind: 'highGround', x: 910, y: 1320, w: 230, h: 210, speedMult: 1.04 });
+  terrain.push({ kind: 'highGround', x: 1640, y: 400, w: 240, h: 210, speedMult: 1.04 });
+  terrain.push({ kind: 'road', x: 990, y: 1400, w: 120, h: 420, speedMult: 1.06 });
+  // Mining works, pump houses and bunkers sit off the seam, leaving the route open.
+  placeStructure(1010, 1910, 270, 150, 'mineworks', { clearance: 100 });
+  placeStructure(2350, 1770, 250, 150, 'mineworks', { clearance: 100 });
+  placeStructure(550, 1290, 230, 190, 'pump-house', { clearance: 100 });
+  placeStructure(2800, 900, 230, 190, 'pump-house', { clearance: 100 });
+  placeStructure(1330, 310, 220, 150, 'bunker', { clearance: 100 });
+  placeStructure(2040, 1590, 140, 100, 'mineworks', { clearance: 100 });
+  return {
+    lz, path: route,
+    anchors: [{ x: 1040, y: 1430 }, { x: 2500, y: 1120 }, { x: 1760, y: 500 }],
+    patrolCenters: [{ x: 1560, y: 1870 }, { x: 1830, y: 1320 }, { x: 2240, y: 880 }],
+    patrolHints: [route],
+  };
+}
+
+function buildBellworks(rng, structures, terrain, placeStructure) {
+  const lz = { x: 1800, y: 2140, radius: 108 };
+  terrain.push({ kind: 'road', x: 1380, y: 780, w: 840, h: 600, speedMult: 1.05 });
+  terrain.push({ kind: 'road', x: 850, y: 860, w: 420, h: 350, speedMult: 1.04 });
+  terrain.push({ kind: 'road', x: 2350, y: 860, w: 500, h: 350, speedMult: 1.04 });
+  // A real block plan: big foundry halls, boiler house, annexes and cargo covers.
+  placeStructure(380, 500, 480, 340, 'foundry-hall', { clearance: 120 });
+  placeStructure(2740, 500, 480, 340, 'foundry-hall', { clearance: 120 });
+  placeStructure(1500, 300, 600, 260, 'boiler-house', { clearance: 130 });
+  placeStructure(280, 1240, 420, 280, 'annex', { clearance: 115 });
+  placeStructure(2900, 1220, 420, 280, 'annex', { clearance: 115 });
+  placeStructure(1150, 1510, 300, 160, 'gatehouse', { clearance: 95 });
+  placeStructure(2150, 1510, 300, 160, 'gatehouse', { clearance: 95 });
+  for (const [x, y] of [[1550, 870], [1980, 870], [1510, 1170], [1990, 1170], [880, 1260], [2580, 1270]]) {
+    placeStructure(x, y, 92, 92, 'cargo-cover', { clearance: 85, gap: 0 });
+  }
+  return {
+    lz, path: null,
+    anchors: [{ x: 1800, y: 1020 }, { x: 1010, y: 1040 }, { x: 2590, y: 1040 }],
+    patrolCenters: [{ x: 1720, y: 1360 }, { x: 2460, y: 1420 }],
+    patrolHints: [],
+  };
+}
+
+function buildCalderaCistern(rng, structures, terrain, placeStructure) {
+  const lz = { x: 1800, y: 2140, radius: 108 };
+  // Two broad braided channels split the caldera into west, central and east banks.
+  terrain.push({ kind: 'channel', x: 1450, y: 230, w: 250, h: 1690, speedMult: 0.6 });
+  terrain.push({ kind: 'channel', x: 2370, y: 230, w: 260, h: 1700, speedMult: 0.6 });
+  for (const y of [1020, 1680]) terrain.push({ kind: 'bridge', x: 1430, y, w: 290, h: 110, speedMult: 1 });
+  for (const y of [830, 1500]) terrain.push({ kind: 'bridge', x: 2350, y, w: 300, h: 110, speedMult: 1 });
+  terrain.push({ kind: 'highGround', x: 1940, y: 360, w: 360, h: 300, speedMult: 1.04 });
+  // Sparse cover: pump houses and survey posts, not a dense fortress.
+  placeStructure(900, 1240, 230, 150, 'pump-house', { clearance: 105 });
+  placeStructure(1890, 1270, 210, 150, 'pump-house', { clearance: 105 });
+  placeStructure(2820, 900, 230, 160, 'pump-house', { clearance: 105 });
+  placeStructure(1900, 300, 240, 100, 'cistern', { clearance: 110 });
+  placeStructure(470, 880, 210, 120, 'survey-post', { clearance: 105 });
+  return {
+    lz, path: null,
+    anchors: [{ x: 760, y: 1550 }, { x: 1160, y: 800 }, { x: 2070, y: 620 }, { x: 3000, y: 1480 }],
+    patrolCenters: [{ x: 1830, y: 1560 }, { x: 2180, y: 1120 }],
+    patrolHints: [],
+  };
+}
+
+function buildCrownRootworks(rng, structures, terrain, placeStructure) {
+  const lz = { x: 1800, y: 2140, radius: 108 };
+  terrain.push({ kind: 'highGround', x: 620, y: 280, w: 2360, h: 1540, speedMult: 1.04 });
+  terrain.push({ kind: 'channel', x: 520, y: 1850, w: 1260, h: 150, speedMult: 0.62 });
+  terrain.push({ kind: 'channel', x: 2120, y: 1850, w: 1260, h: 150, speedMult: 0.62 });
+  terrain.push({ kind: 'bridge', x: 1680, y: 1825, w: 240, h: 200, speedMult: 1 });
+  // Outer gate wall with a central breach.
+  placeStructure(620, 1750, 800, 74, 'root-wall', { clearance: 94, gap: 0 });
+  placeStructure(2140, 1750, 800, 74, 'root-wall', { clearance: 94, gap: 0 });
+  // Four root-nest bunkers: three walls each, always open toward the drop zone.
+  const bunkers = [
+    { x: 1800, y: 560, parts: [[1560, 350, 70, 270, 'root-wall'], [1970, 350, 70, 270, 'root-wall'], [1630, 350, 340, 70, 'root-wall']] },
+    { x: 1050, y: 1080, parts: [[790, 900, 70, 380, 'root-wall'], [860, 900, 320, 70, 'root-wall'], [860, 1210, 320, 70, 'root-wall']] },
+    { x: 2550, y: 1080, parts: [[2740, 900, 70, 380, 'root-wall'], [2410, 900, 330, 70, 'root-wall'], [2410, 1210, 330, 70, 'root-wall']] },
+    { x: 1800, y: 1550, parts: [[1570, 1370, 70, 250, 'root-wall'], [1980, 1370, 70, 250, 'root-wall'], [1640, 1370, 340, 70, 'root-wall']] },
+  ];
+  for (const b of bunkers) for (const [x, y, w, h, type] of b.parts) placeStructure(x, y, w, h, type, { clearance: 82, gap: 0 });
+  placeStructure(1650, 820, 300, 330, 'crown-core', { clearance: 115 });
+  placeStructure(680, 1480, 180, 120, 'root-bastion', { clearance: 100 });
+  placeStructure(2740, 1480, 180, 120, 'root-bastion', { clearance: 100 });
+  return {
+    lz, path: null,
+    anchors: [{ x: 1800, y: 560 }, { x: 1050, y: 1080 }, { x: 2550, y: 1080 }, { x: 1800, y: 1550 }],
+    patrolCenters: [{ x: 1680, y: 1280 }, { x: 2180, y: 1420 }, { x: 1380, y: 1640 }],
+    patrolHints: [],
+  };
+}
+
+const THEME_BUILDERS = {
+  'bleeding-seam': buildBleedingSeam, bellworks: buildBellworks,
+  'caldera-cistern': buildCalderaCistern, 'crown-rootworks': buildCrownRootworks,
+};
+
+const WAVE_PLANS = {
+  'bleeding-seam': { style: 'canyon-swarm', intervalBase: 5.6, intervalStep: 0.62, minInterval: 2.1, countBase: 2, countMax: 9, flanker: 'shrieker', flankerChance: 0.2, flankerFrom: 1, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 2, heavyChance: 0.32, burrowerChance: 0.05, spawnMin: 610, spawnSpan: 240 },
+  bellworks: { style: 'foundry-choir', intervalBase: 6.4, intervalStep: 0.72, minInterval: 2.4, countBase: 2, countMax: 8, flanker: 'shrieker', flankerChance: 0.24, flankerFrom: 1, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 1, heavyChance: 0.4, burrowerChance: 0.12, spawnMin: 650, spawnSpan: 220 },
+  'caldera-cistern': { style: 'open-skirmish', intervalBase: 5.9, intervalStep: 0.68, minInterval: 2.3, countBase: 2, countMax: 8, flanker: 'shrieker', flankerChance: 0.42, flankerFrom: 0, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 2, heavyChance: 0.3, burrowerChance: 0.22, spawnMin: 630, spawnSpan: 270 },
+  'crown-rootworks': { style: 'root-siege', intervalBase: 5.3, intervalStep: 0.65, minInterval: 2.0, countBase: 3, countMax: 10, flanker: 'shrieker', flankerChance: 0.34, flankerFrom: 1, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 1, heavyChance: 0.36, burrowerChance: 0.18, spawnMin: 650, spawnSpan: 250 },
+};
+
+function openNear(rng, x, y, structures, rocks, anchors, lz, radius = 18, spread = 80, tries = 70) {
+  for (let i = 0; i < tries; i++) {
+    const a = rng() * TAU, r = spread * (0.35 + rng() * 0.65);
+    const px = clamp(x + Math.cos(a) * r, WORLD.margin + radius, WORLD.width - WORLD.margin - radius);
+    const py = clamp(y + Math.sin(a) * r, WORLD.margin + radius, WORLD.height - WORLD.margin - radius);
+    if (Math.hypot(px - lz.x, py - lz.y) < lz.radius + radius + 80) continue;
+    if (anchors.some((a2) => Math.hypot(px - a2.x, py - a2.y) < radius + 72)) continue;
+    if (rocks.some((r2) => Math.hypot(px - r2.x, py - r2.y) < r2.r + radius + 12)) continue;
+    if (structures.some((s) => circleHitsRect(px, py, radius + 12, s))) continue;
+    return { x: Math.round(px), y: Math.round(py) };
+  }
+  return { x: Math.round(x), y: Math.round(y) };
+}
+
+function makePatrol(rng, center, structures, rocks, anchors, lz, count = 3, spread = 240) {
+  const route = [];
+  for (let i = 0; i < count; i++) {
+    const a = -Math.PI / 2 + (i * TAU) / count + 0.25;
+    const p = openNear(rng, center.x + Math.cos(a) * spread, center.y + Math.sin(a) * spread, structures, rocks, anchors, lz, 18, 140);
+    route.push(p);
+  }
+  return route;
+}
+
+function buildEnemyPlan(layout, anchors, structures, rocks, rng, lz, patrolCenters) {
+  const plan = { garrisons: [], patrols: [], wave: { ...WAVE_PLANS[layout] } };
+  const addGarrison = (type, anchor, distance, angleBase = 0, index = 0) => {
+    const a = angleBase + index * 2.17;
+    const p = openNear(rng, anchor.x + Math.cos(a) * distance, anchor.y + Math.sin(a) * distance, structures, rocks, anchors, lz, 18, 85);
+    plan.garrisons.push({ type, x: p.x, y: p.y });
+  };
+  if (layout === 'bleeding-seam') {
+    // 3 spires × (2 skitter + 1 spitter) + 3 patrol skitters = 12 initial.
+    for (let i = 0; i < anchors.length; i++) {
+      addGarrison('skitter', anchors[i], 132, 0.4, i * 2);
+      addGarrison('skitter', anchors[i], 150, 0.4, i * 2 + 1);
+      addGarrison('spitter', anchors[i], 230, 1.15, i);
+    }
+    for (let i = 0; i < 3 && i < patrolCenters.length; i++) plan.patrols.push({ type: 'skitter', route: makePatrol(rng, patrolCenters[i], structures, rocks, anchors, lz, 3, 180) });
+  } else if (layout === 'bellworks') {
+    // Foundry halls: 3 relays × (2 skitter + 1 spitter), two brute guards, two patrols.
+    for (let i = 0; i < anchors.length; i++) {
+      addGarrison('skitter', anchors[i], 145, 0.7, i * 2);
+      addGarrison('skitter', anchors[i], 165, 0.7, i * 2 + 1);
+      addGarrison('spitter', anchors[i], 238, 1.8, i);
+    }
+    addGarrison('brute', anchors[0], 255, 2.5, 0);
+    addGarrison('brute', anchors[2], 250, 0.4, 1);
+    for (let i = 0; i < 2 && i < patrolCenters.length; i++) plan.patrols.push({ type: 'skitter', route: makePatrol(rng, patrolCenters[i], structures, rocks, anchors, lz, 3, 170) });
+  } else if (layout === 'caldera-cistern') {
+    // Open-bank skirmishers: 4 skitters, 2 spitters, 2 shrieker patrols, 2 burrowers, 2 skitter patrols.
+    for (let i = 0; i < anchors.length; i++) addGarrison('skitter', anchors[i], 142, 0.2, i);
+    addGarrison('spitter', anchors[0], 255, 1.4, 0);
+    addGarrison('spitter', anchors[3], 255, 4.4, 0);
+    addGarrison('burrower', anchors[1], 195, 0.5, 0);
+    addGarrison('burrower', anchors[2], 195, 3.2, 1);
+    for (let i = 0; i < 2 && i < patrolCenters.length; i++) {
+      plan.patrols.push({ type: 'shrieker', route: makePatrol(rng, patrolCenters[i], structures, rocks, anchors, lz, 4, 260) });
+      plan.patrols.push({ type: 'skitter', route: makePatrol(rng, patrolCenters[i], structures, rocks, anchors, lz, 3, 150) });
+    }
+  } else {
+    // Rootworks garrison: 4 nests × (1 skitter + 1 spitter), 2 brute gatekeepers, 2 shrieker patrols, 1 burrower.
+    for (let i = 0; i < anchors.length; i++) {
+      addGarrison('skitter', anchors[i], 142, 0.4, i);
+      addGarrison('spitter', anchors[i], 236, 1.1, i);
+    }
+    addGarrison('brute', anchors[0], 250, 4.2, 0);
+    addGarrison('brute', anchors[3], 250, 0.5, 1);
+    addGarrison('burrower', anchors[1], 220, 2.4, 0);
+    for (let i = 0; i < 2 && i < patrolCenters.length; i++) plan.patrols.push({ type: 'shrieker', route: makePatrol(rng, patrolCenters[i], structures, rocks, anchors, lz, 4, 260) });
+  }
+  return plan;
+}
+
 export function generateWorld({
   seed = 0x071b17, worldId = 'kestrel', missionId = 'purge', objectiveCount = 3, layoutId = null, difficultyId = 'standard',
 } = {}) {
   const world = WORLDS[worldId] || WORLDS[WORLD_ORDER[0]];
   const id = world.id;
-  const layout = LAYOUTS.includes(layoutId) ? layoutId : layoutFor(id, missionId, seed);
+  const layout = LAYOUTS.includes(layoutId) ? layoutId : (MISSION_LAYOUTS[missionId] || 'bleeding-seam');
   const rng = mulberry32((seed ^ hashString(`${id}|${missionId}|${layout}`) ^ 0x9e3779b9) >>> 0);
-  const lz = { x: 1200, y: 1465, radius: 96 };
-  const anchors = [];
+  const structures = [];
+  const terrain = [];
   const rocks = [];
-  let path = null;
-
-  if (layout === 'basin') {
-    anchors.push(...ringAnchors(objectiveCount, 1200, 815, 440, 300));
-    for (let i = 0; i < 15; i++) addRock(rocks, 180 + rng() * 2040, 150 + rng() * 1150, 34 + rng() * 13, rng, anchors, lz, null);
-  } else if (layout === 'corridor') {
-    path = corridorPath();
-    for (let i = 0; i < objectiveCount; i++) anchors.push(pointAlongPath(path, (i + 0.35) / (objectiveCount + 0.2)));
-    // Two walls follow the canyon spine; rocks outside the spine add visual depth.
+  const meta = MAP_META[layout] || MAP_META['bleeding-seam'];
+  const build = THEME_BUILDERS[layout] || buildBleedingSeam;
+  // The LZ is needed before placing structures; themes also return their own copy.
+  const lz = { x: 1800, y: 2140, radius: 108 };
+  const placeStructure = makeStructureFactory(structures, [], lz, null);
+  // The theme anchors are needed by structure placement, so collect them in two passes.
+  const scratchAnchors = [];
+  // Themes declare anchors at the end; temporarily allow placement then validate anchors afterwards.
+  // We use a small adapter below to keep the per-theme coordinate tables readable.
+  const themeStructures = [];
+  const themePlace = (x, y, w, h, type, opts = {}) => {
+    const s = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), type };
+    if (s.x < 90 || s.y < 90 || s.x + s.w > WORLD.width - 90 || s.y + s.h > WORLD.height - 130) return null;
+    if (circleHitsRect(lz.x, lz.y, lz.radius + 64, s)) return null;
+    if (themeStructures.some((p) => rectsOverlap(s, p, opts.gap ?? 2))) return null;
+    s.id = `s-${type}-${themeStructures.length + 1}`;
+    themeStructures.push(s);
+    return s;
+  };
+  const theme = build(rng, themeStructures, terrain, themePlace);
+  const anchors = reserveAnchors(theme.anchors, objectiveCount);
+  // Validate structures against the final anchor list; drop only ones that crowd an objective.
+  for (const s of themeStructures) {
+    if (anchors.some((a) => circleHitsRect(a.x, a.y, 86, s))) continue;
+    if (circleHitsRect(lz.x, lz.y, lz.radius + 64, s)) continue;
+    structures.push({ ...s, id: `structure-${structures.length + 1}` });
+  }
+  const path = theme.path || null;
+  const rockAt = makeRockFactory(rocks, anchors, lz, structures, terrain, path);
+  if (path) {
     for (let i = 0; i < path.length - 1; i++) {
       const [ax, ay] = path[i], [bx, by] = path[i + 1];
       const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1;
       const nx = -dy / len, ny = dx / len;
+      const steps = Math.max(1, Math.round(len / 115));
       for (const side of [-1, 1]) {
-        const steps = Math.max(1, Math.round(len / 95));
         for (let k = 0; k <= steps; k++) {
-          const f = k / steps, off = 170 + rng() * 50;
-          addRock(rocks, ax + dx * f + nx * side * off, ay + dy * f + ny * side * off, 39 + rng() * 11, rng, anchors, lz, path);
+          const f = k / steps, off = 190 + rng() * 58 + Math.sin(i * 1.7 + k * 0.8) * 22;
+          rockAt(ax + dx * f + nx * side * off, ay + dy * f + ny * side * off, 40 + rng() * 15, rng, { clearance: 105 });
         }
       }
     }
-    for (let i = 0; i < 10; i++) {
-      const a = rng() * TAU, radial = 520 + rng() * 480;
-      const x = clamp(1200 + Math.cos(a) * radial, 160, WORLD.width - 160), y = clamp(820 + Math.sin(a) * radial, 160, WORLD.height - 360);
-      addRock(rocks, x, y, 36 + rng() * 12, rng, anchors, lz, path);
-    }
-  } else if (layout === 'terraces') {
-    const candidates = [{ x: 720, y: 430 }, { x: 1660, y: 520 }, { x: 760, y: 900 }, { x: 1640, y: 990 }];
-    anchors.push(...candidates.slice(0, objectiveCount));
-    // Two broken terrace walls with a single winding gate per line.
-    for (const wall of [{ y: 640, gap: 880 + rng() * 440 }, { y: 1130, gap: 720 + rng() * 640 }]) {
-      for (let x = 140; x <= WORLD.width - 140; x += 90) {
-        if (Math.abs(x - wall.gap) < 135) continue;
-        addRock(rocks, x + (rng() - 0.5) * 24, wall.y + (rng() - 0.5) * 18, 42 + rng() * 10, rng, anchors, lz, null);
-      }
-    }
-    for (let i = 0; i < 10; i++) addRock(rocks, 160 + rng() * 2080, 160 + rng() * 300, 34 + rng() * 11, rng, anchors, lz, null);
-  } else if (layout === 'outpost') {
-    const center = { x: 1200, y: 780 };
-    const outer = objectiveCount >= 4
-      ? [{ x: 550, y: 510 }, { x: 1850, y: 510 }, { x: 1200, y: 1220 }]
-      : [{ x: 560, y: 540 }, { x: 1840, y: 540 }];
-    anchors.push(center, ...outer.slice(0, objectiveCount - 1));
-    // Fortified rock ring around the central objective with a south gate.
-    const ringR = 310;
-    for (let a = 0; a < TAU; a += 0.13) {
-      if (Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < 0.42) continue;
-      addRock(rocks, center.x + Math.cos(a) * ringR, center.y + Math.sin(a) * ringR, 37 + rng() * 10, rng, anchors, lz, null);
-    }
-    for (let i = 0; i < 12; i++) {
-      const a = rng() * TAU, radial = 450 + rng() * 520;
-      addRock(rocks, clamp(1200 + Math.cos(a) * radial, 160, WORLD.width - 160), clamp(800 + Math.sin(a) * radial * 0.72, 150, WORLD.height - 360), 34 + rng() * 12, rng, anchors, lz, null);
-    }
-  } else {
-    // Compact defensive arena: a few cover blocks around a central objective ring.
-    anchors.push(...ringAnchors(objectiveCount, 1200, 820, 235, 220));
-    const covers = [[980, 620], [1430, 620], [920, 1020], [1480, 1020], [1200, 470], [1200, 1170]];
-    for (const [x, y] of covers) addRock(rocks, x + (rng() - 0.5) * 30, y + (rng() - 0.5) * 26, 37 + rng() * 13, rng, anchors, lz, null);
-    for (let i = 0; i < 15; i++) {
-      const a = (i / 15) * TAU + rng() * 0.25, radial = 600 + rng() * 220;
-      addRock(rocks, clamp(1200 + Math.cos(a) * radial, 130, WORLD.width - 130), clamp(820 + Math.sin(a) * radial * 0.73, 130, WORLD.height - 330), 38 + rng() * 15, rng, anchors, lz, null);
-    }
+  }
+  // Scatter additional natural cover and rock fields outside routes and built structures.
+  const targetRocks = { 'bleeding-seam': 56, bellworks: 30, 'caldera-cistern': 34, 'crown-rootworks': 38 }[layout] || 32;
+  for (let i = 0; i < 240 && rocks.length < targetRocks; i++) {
+    const x = 120 + rng() * (WORLD.width - 240);
+    const y = 120 + rng() * (WORLD.height - 360);
+    const r = 32 + rng() * 18;
+    if (pointInRect(x, y, lz, lz.radius + 180)) continue;
+    if (terrain.some((z) => (z.kind === 'bridge' || z.kind === 'channel') && pointInRect(x, y, z, r + 24))) continue;
+    rockAt(x, y, r, rng, { clearance: 108 });
   }
 
-  // Biome-flavoured landmarks (still the PixelLab spore-pod bitmap for now; later passes
-  // replace these with dedicated PixelLab props for each biome/layout).
+  // Biome-flavoured floor decoration, kept off structures/objectives/routes.
   const decor = [];
-  for (let i = 0; i < 24; i++) {
-    const x = 160 + rng() * (WORLD.width - 320), y = 150 + rng() * (WORLD.height - 320);
-    if (Math.hypot(x - lz.x, y - lz.y) < lz.radius + 80) continue;
-    if (anchors.some((a) => Math.hypot(x - a.x, y - a.y) < 105)) continue;
-    if (rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + 42)) continue;
-    if (path && distanceToPath(path, x, y) < 55) continue;
+  for (let attempt = 0; attempt < 80 && decor.length < 34; attempt++) {
+    const x = 150 + rng() * (WORLD.width - 300), y = 150 + rng() * (WORLD.height - 340);
+    if (pointInRect(x, y, lz, lz.radius + 100)) continue;
+    if (anchors.some((a) => Math.hypot(x - a.x, y - a.y) < 110)) continue;
+    if (rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + 48)) continue;
+    if (structures.some((s) => circleHitsRect(x, y, 32, s))) continue;
+    if (terrain.some((z) => (z.kind === 'channel' || z.kind === 'bridge') && pointInRect(x, y, z))) continue;
+    if (path && distanceToPath(path, x, y) < 70) continue;
     decor.push({ x: Math.round(x), y: Math.round(y), size: 34 + Math.round(rng() * 9) });
   }
 
-  // Three optional POIs per map: survey relay (hold), field cache (walk over)
-  // and brood clutch (destructible). They stay off objective anchors and LZ.
-  const pois = [];
+  const terrainAt = (x, y) => {
+    let bridge = false, mult = 1, kind = null;
+    for (const z of terrain) {
+      if (!pointInRect(x, y, z)) continue;
+      kind = z.kind;
+      if (z.kind === 'bridge') bridge = true;
+      else mult *= z.speedMult ?? 1;
+    }
+    return { kind, speedMult: bridge ? 1 : mult };
+  };
+  const isOpen = (x, y, radius) => {
+    if (x < WORLD.margin + radius || y < WORLD.margin + radius || x > WORLD.width - WORLD.margin - radius || y > WORLD.height - WORLD.margin - radius) return false;
+    if (Math.hypot(x - lz.x, y - lz.y) < lz.radius + radius + 30) return false;
+    if (rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + radius + 10)) return false;
+    if (structures.some((s) => circleHitsRect(x, y, radius + 10, s))) return false;
+    if (anchors.some((a) => Math.hypot(x - a.x, y - a.y) < radius + 78)) return false;
+    const t = terrainAt(x, y);
+    return t.kind !== 'channel';
+  };
   const poiSpot = () => {
-    for (let attempt = 0; attempt < 240; attempt++) {
-      let x, y;
-      if (path) {
-        const base = pointAlongPath(path, 0.06 + rng() * 0.88);
-        x = base.x + (rng() - 0.5) * 110; y = base.y + (rng() - 0.5) * 110;
-      } else {
-        x = 200 + rng() * (WORLD.width - 400); y = 180 + rng() * (WORLD.height - 580);
-      }
-      if (x < 140 || x > WORLD.width - 140 || y < 140 || y > WORLD.height - 340) continue;
-      if (Math.hypot(x - lz.x, y - lz.y) < lz.radius + 95) continue;
-      if (anchors.some((a) => Math.hypot(x - a.x, y - a.y) < 125)) continue;
-      if (rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + 62)) continue;
+    for (let attempt = 0; attempt < 500; attempt++) {
+      const x = 170 + rng() * (WORLD.width - 340), y = 170 + rng() * (WORLD.height - 420);
+      if (!isOpen(x, y, 28)) continue;
       if (decor.some((d) => Math.hypot(x - d.x, y - d.y) < 58)) continue;
-      if (pois.some((p) => Math.hypot(x - p.x, y - p.y) < 170)) continue;
+      if (pois.some((p) => Math.hypot(x - p.x, y - p.y) < 180)) continue;
       return { x: Math.round(x), y: Math.round(y) };
     }
-    return { x: 560, y: 1120 };
+    return { x: 520, y: 1900 };
   };
+  const pois = [];
   const clutchHp = { recruit: 70, standard: 90, veteran: 110, legend: 130 }[difficultyId] || 90;
-  const poiDefs = [
+  for (const def of [
     { kind: 'survey', name: 'Survey Relay', radius: 46, holdTime: 2.2 },
     { kind: 'cache', name: 'Field Cache', radius: 26 },
     { kind: 'clutch', name: 'Brood Clutch', radius: 28, hp: clutchHp },
-  ];
-  for (const def of poiDefs) {
+  ]) {
     const spot = poiSpot();
     pois.push({ id: `poi-${pois.length + 1}`, ...def, ...spot, done: false, hitFlash: 0 });
   }
 
-  // Seeded environmental hazards. Planet/biome-specific kinds come from
-  // WORLD_HAZARDS; each gets a phase so zones don't cycle in lockstep.
   const hazards = [];
   for (const kind of (WORLD_HAZARDS[id] || [])) {
     const def = HAZARD_DEFS[kind];
     if (!def) continue;
-    for (let attempt = 0; attempt < 260; attempt++) {
-      let x, y;
-      if (path) {
-        const base = pointAlongPath(path, 0.08 + rng() * 0.84);
-        x = base.x + (rng() - 0.5) * 100; y = base.y + (rng() - 0.5) * 100;
-      } else {
-        x = 230 + rng() * (WORLD.width - 460); y = 200 + rng() * (WORLD.height - 620);
-      }
-      if (x < 160 || x > WORLD.width - 160 || y < 160 || y > WORLD.height - 360) continue;
-      if (Math.hypot(x - lz.x, y - lz.y) < lz.radius + def.radius + 70) continue;
-      if (anchors.some((a) => Math.hypot(x - a.x, y - a.y) < def.radius + 130)) continue;
-      if (rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + def.radius + 18)) continue;
-      if (pois.some((p) => Math.hypot(x - p.x, y - p.y) < p.radius + def.radius + 55)) continue;
-      if (hazards.some((h) => Math.hypot(x - h.x, y - h.y) < h.radius + def.radius + 70)) continue;
-      hazards.push({
-        id: `hazard-${hazards.length + 1}`, kind, name: def.name, radius: def.radius,
-        x: Math.round(x), y: Math.round(y), phase: Math.round(rng() * (def.period || 60) * 100) / 100,
-      });
+    for (let attempt = 0; attempt < 420; attempt++) {
+      const x = 190 + rng() * (WORLD.width - 380), y = 180 + rng() * (WORLD.height - 450);
+      if (Math.hypot(x - lz.x, y - lz.y) < lz.radius + def.radius + 90) continue;
+      if (anchors.some((a) => Math.hypot(x - a.x, y - a.y) < def.radius + 140)) continue;
+      if (rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + def.radius + 22)) continue;
+      if (structures.some((s) => circleHitsRect(x, y, def.radius + 16, s))) continue;
+      if (pois.some((p) => Math.hypot(x - p.x, y - p.y) < p.radius + def.radius + 65)) continue;
+      if (hazards.some((h) => Math.hypot(x - h.x, y - h.y) < h.radius + def.radius + 80)) continue;
+      const t = terrainAt(x, y);
+      if (t.kind === 'channel' || t.kind === 'bridge') continue;
+      hazards.push({ id: `hazard-${hazards.length + 1}`, kind, name: def.name, radius: def.radius, x: Math.round(x), y: Math.round(y), phase: Math.round(rng() * (def.period || 60) * 100) / 100 });
       break;
     }
   }
 
+  const enemyPlan = buildEnemyPlan(layout, anchors, structures, rocks, rng, lz, theme.patrolCenters || []);
   return {
     seed, worldId: id, biomeId: world.biome || 'canyon', layoutId: layout,
+    mapName: meta.name, mapSubtitle: meta.subtitle,
     width: WORLD.width, height: WORLD.height, margin: WORLD.margin,
-    lz, rocks, decor, objectiveAnchors: anchors, pois, hazards,
+    lz, rocks, structures, terrain, decor, objectiveAnchors: anchors, pois, hazards, enemyPlan, wavePlan: enemyPlan.wave,
+    path,
   };
 }

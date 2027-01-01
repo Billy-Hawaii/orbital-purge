@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Game } from '../src/sim.js';
 import { CARDINAL_DIRECTIONS, directionFromAngle, directionFromVector } from '../src/directions.js';
 import {
-  PLAYER_DEF, ENEMY_DEFS, LZ, EXTRACTION_TIME, RESUPPLY_DELAY,
+  PLAYER_DEF, ENEMY_DEFS, LZ, WORLD, EXTRACTION_TIME, RESUPPLY_DELAY,
   STRATAGEMS, ROCKS, ORBITAL_DELAY, ORBITAL_UNIT_DAMAGE,
   ACTION_TIMERS, WEAPON_DEFS, WEAPON_ORDER, WEAPON_ACQUISITION, SERVICE_TRACK, MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, ARMOR_ORDER, RANKS, rankForXp,
   WORLDS, WORLD_ORDER,
@@ -875,6 +875,121 @@ test('Sector biomes apply their field rules: Ash slows reload, Cobalt slows dash
   assert.equal(canyon.player.dashCooldownMult, 1);
   tundra.dash(1, 0);
   assert.ok(tundra.player.dashCooldown > PLAYER_DEF.dashCooldown, 'tundra dash cooldown is longer');
+});
+
+test('Expanded mission maps: 3600×2400, distinct terrain/structure grammar and reachable objectives', () => {
+  assert.deepEqual([WORLD.width, WORLD.height, WORLD.margin], [3600, 2400, 56]);
+  assert.deepEqual([LZ.x, LZ.y], [1800, 2140]);
+  const specs = [
+    { missionId: 'purge', worldId: 'kestrel', layoutId: 'bleeding-seam', mapName: 'BLEEDING SEAM', count: 3, structures: ['mineworks', 'pump-house', 'bunker'], terrain: ['highGround', 'road'], enemies: 12 },
+    { missionId: 'uplink', worldId: 'anvil', layoutId: 'bellworks', mapName: 'BELLWORKS', count: 3, structures: ['foundry-hall', 'boiler-house', 'annex', 'gatehouse', 'cargo-cover'], terrain: ['road'], enemies: 13 },
+    { missionId: 'recovery', worldId: 'cinder', layoutId: 'caldera-cistern', mapName: 'CALDERA CISTERN', count: 4, structures: ['pump-house', 'cistern', 'survey-post'], terrain: ['channel', 'bridge', 'highGround'], enemies: 12 },
+    { missionId: 'hatch', worldId: 'cinder', layoutId: 'crown-rootworks', mapName: 'CROWN ROOTWORKS', count: 4, structures: ['root-wall', 'crown-core', 'root-bastion'], terrain: ['highGround', 'channel', 'bridge'], enemies: 13 },
+  ];
+  const signatures = new Set();
+  for (const spec of specs) {
+    const w = generateWorld({ seed: 12345, worldId: spec.worldId, missionId: spec.missionId, objectiveCount: spec.count, difficultyId: 'standard' });
+    assert.equal(w.width, 3600); assert.equal(w.height, 2400);
+    assert.equal(w.layoutId, spec.layoutId); assert.equal(w.mapName, spec.mapName);
+    assert.equal(w.objectiveAnchors.length, spec.count);
+    assert.ok(w.rocks.length >= 28, `${spec.missionId} has ample cover rocks`);
+    const types = new Set(w.structures.map((s) => s.type));
+    for (const type of spec.structures) assert.ok(types.has(type), `${spec.missionId} includes ${type}`);
+    const terrainTypes = new Set(w.terrain.map((z) => z.kind));
+    for (const kind of spec.terrain) assert.ok(terrainTypes.has(kind), `${spec.missionId} includes ${kind} terrain`);
+    for (const a of w.objectiveAnchors) {
+      assert.ok(a.x > 100 && a.x < w.width - 100 && a.y > 100 && a.y < w.height - 100);
+      for (const s of w.structures) {
+        const nx = Math.max(s.x, Math.min(a.x, s.x + s.w)), ny = Math.max(s.y, Math.min(a.y, s.y + s.h));
+        assert.ok(Math.hypot(a.x - nx, a.y - ny) >= 60, `${spec.missionId} anchor clear of ${s.type}`);
+      }
+      for (const r of w.rocks) assert.ok(Math.hypot(a.x - r.x, a.y - r.y) >= r.r + 70, `${spec.missionId} anchor clear of rock`);
+    }
+    for (const s of w.structures) {
+      assert.ok(Math.hypot(s.x + s.w / 2 - w.lz.x, s.y + s.h / 2 - w.lz.y) > 150, 'structures stay out of the landing zone');
+    }
+    assert.ok(w.enemyPlan.wave.style && w.wavePlan.style === w.enemyPlan.wave.style);
+    assert.ok(w.enemyPlan.patrols.length >= 2);
+    assert.ok(w.enemyPlan.patrols.every((p) => p.route.length >= 3));
+    // Reachability check on a 45px grid with player-radius clearance: every
+    // primary objective must be reachable from the landing zone around rocks and buildings.
+    const cell = 45, cols = Math.ceil(w.width / cell), rows = Math.ceil(w.height / cell);
+    const blockedAt = (x, y) => {
+      if (x < 18 || y < 18 || x > w.width - 18 || y > w.height - 18) return true;
+      if (w.rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + 18)) return true;
+      return w.structures.some((s) => {
+        const nx = Math.max(s.x, Math.min(x, s.x + s.w)), ny = Math.max(s.y, Math.min(y, s.y + s.h));
+        return Math.hypot(x - nx, y - ny) < 18;
+      });
+    };
+    const start = [Math.round(w.lz.x / cell), Math.round(w.lz.y / cell)];
+    const queue = [start], seen = new Set([start.join(',')]), reached = [];
+    while (queue.length) {
+      const [cx, cy] = queue.shift(); reached.push([cx * cell + cell / 2, cy * cell + cell / 2]);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy, key = `${nx},${ny}`;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen.has(key)) continue;
+        if (blockedAt(nx * cell + cell / 2, ny * cell + cell / 2)) continue;
+        seen.add(key); queue.push([nx, ny]);
+      }
+    }
+    for (const a of w.objectiveAnchors) assert.ok(reached.some(([x, y]) => Math.hypot(x - a.x, y - a.y) < 150), `${spec.missionId} objective reachable from LZ`);
+    signatures.add(JSON.stringify({ layout: w.layoutId, terrain: w.terrain.map((z) => [z.kind, z.x, z.y, z.w, z.h]), structures: w.structures.map((s) => [s.type, s.x, s.y, s.w, s.h]), rocks: w.rocks.map((r) => [r.x, r.y, r.r]) }));
+    const again = generateWorld({ seed: 12345, worldId: spec.worldId, missionId: spec.missionId, objectiveCount: spec.count, difficultyId: 'standard' });
+    assert.deepEqual(w, again, `${spec.missionId} map is deterministic`);
+    const changedSeed = generateWorld({ seed: 12346, worldId: spec.worldId, missionId: spec.missionId, objectiveCount: spec.count, difficultyId: 'standard' });
+    assert.notDeepEqual(w.rocks, changedSeed.rocks, `${spec.missionId} seed changes natural cover`);
+  }
+  assert.equal(signatures.size, 4, 'all four campaign missions use distinct structural envelopes');
+});
+
+test('Mission terrain affects movement and structures block both walking and bullets', () => {
+  const g = new Game({ seed: 123, worldId: 'cinder', missionId: 'recovery' });
+  g.enemies = []; g.waveTimer = 99999; g.hazards = [];
+  g.player.x = 1320; g.player.y = 600; g.setMove(0, 1);
+  const landStart = g.player.y; run(g, 0.5); const landDy = g.player.y - landStart;
+  g.player.x = 1575; g.player.y = 600; g.setMove(0, 1);
+  const channelStart = g.player.y; run(g, 0.5); const channelDy = g.player.y - channelStart;
+  assert.ok(landDy > 40, 'open ground movement measured');
+  assert.ok(channelDy < landDy * 0.75, 'channel slows movement versus open ground');
+  const bridge = g.terrain.find((z) => z.kind === 'bridge');
+  g.player.x = bridge.x + bridge.w / 2; g.player.y = bridge.y + bridge.h / 2; g.setMove(0, 1);
+  const bridgeStart = g.player.y; run(g, 0.2); const bridgeDy = g.player.y - bridgeStart;
+  assert.ok(bridgeDy > channelDy * 0.5, 'bridge restores normal speed over the channel');
+  const solid = g.structures[0];
+  assert.equal(g._blocked(solid.x + solid.w / 2, solid.y + solid.h / 2, 14), true, 'solid structures block movement');
+  const b = { x: solid.x - 40, y: solid.y + solid.h / 2, px: solid.x - 40, py: solid.y + solid.h / 2, vx: 900, vy: 0, life: 1, damage: 10, radius: 3, source: 'rifle', gore: 1, knockback: 0 };
+  g.projectiles = [b];
+  for (let i = 0; i < 20; i++) g._updateProjectiles(1 / 60);
+  assert.equal(g.projectiles.length, 0, 'a bullet is stopped by a structure');
+});
+
+test('Mission-specific garrisons, patrol routes and reinforcement plans differ', () => {
+  const plans = [];
+  for (const [missionId, worldId, expected] of [
+    ['purge', 'kestrel', { enemies: 12, patrols: 3 }],
+    ['uplink', 'anvil', { enemies: 13, patrols: 2 }],
+    ['recovery', 'cinder', { enemies: 12, patrols: 4 }],
+    ['hatch', 'cinder', { enemies: 13, patrols: 2 }],
+  ]) {
+    const g = new Game({ seed: 12345, worldId, missionId });
+    g.waveTimer = 99999;
+    assert.equal(g.enemies.length, expected.enemies, `${missionId} initial garrison count`);
+    assert.equal(g.enemies.filter((e) => e.patrol).length, expected.patrols, `${missionId} patrol count`);
+    assert.ok(g.enemies.some((e) => e.type === 'spitter'));
+    assert.ok(g.world.enemyPlan.patrols.every((p) => p.route.length >= 3 && p.route.every((pt) => pt.x > 0 && pt.x < 3600 && pt.y > 0 && pt.y < 2400)));
+    const burrowerCount = g.enemies.filter((e) => e.type === 'burrower').length;
+    const patroller = g.enemies.find((e) => e.patrol);
+    const before = { x: patroller.x, y: patroller.y };
+    g.enemies = [patroller];
+    run(g, 0.8);
+    assert.ok(Math.hypot(patroller.x - before.x, patroller.y - before.y) > 4, `${missionId} patrol moves on its route`);
+    plans.push(g.world.wavePlan.style);
+    if (missionId === 'recovery') {
+      assert.ok(burrowerCount >= 1, 'recovery has burrower ambushers');
+    }
+  }
+  assert.equal(new Set(plans).size, 4, 'each mission has its own reinforcement rhythm');
 });
 
 test('Seeded worldgen varies rock layouts and keeps objective anchors, landing zone and rocks clear of each other', () => {

@@ -67,6 +67,8 @@ export class Game {
     this.biomeDef = BIOMES[this.world.biomeId] ?? BIOMES.canyon;
     this.lz = this.world.lz;
     this.rocks = this.world.rocks;
+    this.structures = this.world.structures || [];
+    this.terrain = this.world.terrain || [];
     this.decor = this.world.decor;
     this.worldWidth = this.world.width;
     this.worldHeight = this.world.height;
@@ -199,6 +201,20 @@ export class Game {
   }
 
   _spawnInitialPatrols() {
+    const plan = this.world.enemyPlan;
+    if (plan) {
+      for (const g of plan.garrisons || []) {
+        const p = this._openPointNear(g.x, g.y, ENEMY_DEFS[g.type]?.radius || 16, 70);
+        this.spawnEnemy(g.type, p.x, p.y, { alerted: Boolean(g.alerted), homeX: p.x, homeY: p.y });
+      }
+      for (const patrol of plan.patrols || []) {
+        if (!patrol.route?.length) continue;
+        const start = this._openPointNear(patrol.route[0].x, patrol.route[0].y, ENEMY_DEFS[patrol.type]?.radius || 16, 60);
+        this.spawnEnemy(patrol.type, start.x, start.y, { alerted: false, homeX: start.x, homeY: start.y, patrol: patrol.route });
+      }
+      return;
+    }
+    // Compatibility fallback for callers constructing a world without an enemy plan.
     for (let i = 0; i < this.spires.length; i++) {
       const s = this.spires[i];
       for (let j = 0; j < 3; j++) {
@@ -224,8 +240,22 @@ export class Game {
   _blocked(x, y, radius) {
     if (x < this.worldMargin + radius || y < this.worldMargin + radius || x > this.worldWidth - this.worldMargin - radius || y > this.worldHeight - this.worldMargin - radius) return true;
     for (const r of this.rocks) if (dist(x, y, r.x, r.y) < radius + r.r) return true;
+    for (const s of this.structures) {
+      const nx = clamp(x, s.x, s.x + s.w), ny = clamp(y, s.y, s.y + s.h);
+      if (Math.hypot(x - nx, y - ny) < radius) return true;
+    }
     for (const s of this.spires) if (s.alive && !this._isSoftObjective(s) && dist(x, y, s.x, s.y) < radius + s.radius) return true;
     return false;
+  }
+
+  _terrainSpeedMultAt(x, y) {
+    let mult = 1, onBridge = false;
+    for (const z of this.terrain) {
+      if (x < z.x || y < z.y || x > z.x + z.w || y > z.y + z.h) continue;
+      if (z.kind === 'bridge') onBridge = true;
+      else mult *= z.speedMult ?? 1;
+    }
+    return onBridge ? 1 : mult;
   }
 
   _openPointNear(x, y, radius = 16, spread = 90) {
@@ -252,7 +282,7 @@ export class Game {
     return false;
   }
 
-  spawnEnemy(type, x, y, { alerted = false, homeX = x, homeY = y } = {}) {
+  spawnEnemy(type, x, y, { alerted = false, homeX = x, homeY = y, patrol = null } = {}) {
     if (this.enemies.length >= ENEMY_CAP) return null;
     const def = ENEMY_DEFS[type];
     if (!def) throw new Error(`Unknown enemy type: ${type}`);
@@ -261,6 +291,8 @@ export class Game {
       id: `e${this.nextId++}`, kind: 'enemy', type, def,
       x, y, homeX, homeY, radius: def.radius, hp, maxHp: hp,
       alive: true, angle: this.rand() * TAU, alerted, hitFlash: 0,
+      patrol: Array.isArray(patrol) && patrol.length > 1 ? patrol.map((p) => ({ x: p.x, y: p.y })) : null,
+      patrolIndex: 0,
       attackTimer: 0.35 + this.rand() * def.attackCooldown,
       wanderPhase: this.rand() * TAU,
       chargeState: null, chargeTimer: 0, chargeCooldown: 0.8 + this.rand() * 1.8,
@@ -533,7 +565,7 @@ export class Game {
       const ix = this.moveInput.x, iy = this.moveInput.y;
       p.moving = Math.abs(ix) + Math.abs(iy) > 0.01;
       if (p.moving) {
-        const speed = PLAYER_DEF.speed * (p.speedMult || 1);
+        const speed = PLAYER_DEF.speed * (p.speedMult || 1) * this._terrainSpeedMultAt(p.x, p.y);
         this._tryMove(p, ix * speed * dt, iy * speed * dt, p.radius);
         p.walkPhase += dt * 12;
       }
@@ -614,6 +646,16 @@ export class Game {
           this._sparks(b.x, b.y, '#ffd27a', 5, 150);
           if (b.splashDamage) this._weaponSplash(b);
           hit = true; break;
+        }
+      }
+      if (!hit) {
+        for (const s of this.structures) {
+          const nx = clamp(b.x, s.x, s.x + s.w), ny = clamp(b.y, s.y, s.y + s.h);
+          if (Math.hypot(b.x - nx, b.y - ny) < b.radius) {
+            this._sparks(b.x, b.y, '#ffd27a', 5, 150);
+            if (b.splashDamage) this._weaponSplash(b);
+            hit = true; break;
+          }
         }
       }
       if (hit) continue;
@@ -988,6 +1030,10 @@ export class Game {
       if (a.life <= 0 || a.x < 0 || a.y < 0 || a.x > this.worldWidth || a.y > this.worldHeight) continue;
       let blocked = false;
       for (const r of this.rocks) if (dist(a.x, a.y, r.x, r.y) < r.r + a.radius) { blocked = true; break; }
+      if (!blocked) for (const s of this.structures) {
+        const nx = clamp(a.x, s.x, s.x + s.w), ny = clamp(a.y, s.y, s.y + s.h);
+        if (Math.hypot(a.x - nx, a.y - ny) < a.radius) { blocked = true; break; }
+      }
       if (!blocked) for (const s of this.spires) if (s.alive && !this._isSoftObjective(s) && dist(a.x, a.y, s.x, s.y) < s.radius + a.radius) { blocked = true; break; }
       if (blocked) { this._sparks(a.x, a.y, '#b8ff59', 5, 130); continue; }
       if (dist(a.x, a.y, p.x, p.y) < p.radius + a.radius) {
@@ -1006,6 +1052,7 @@ export class Game {
     const d = Math.hypot(dx, dy);
     if (d < 0.001) return;
     e.moving = true;
+    speed *= this._terrainSpeedMultAt(e.x, e.y);
     let angle = Math.atan2(dy, dx) + strafe;
     // Steer around a solid rock/spire that sits ahead of us.
     let avoid = 0;
@@ -1018,6 +1065,19 @@ export class Game {
         if (Math.abs(diff) < 1.0) {
           const urgency = (1 - od / reach) * (1 - Math.abs(diff));
           avoid -= Math.sign(diff || 1) * urgency * 1.45;
+        }
+      }
+    }
+    for (const s of this.structures) {
+      const nx = clamp(e.x, s.x, s.x + s.w), ny = clamp(e.y, s.y, s.y + s.h);
+      let ox = nx - e.x, oy = ny - e.y;
+      let od = Math.hypot(ox, oy);
+      if (od < e.radius + 76) {
+        if (od < 1) { ox = s.x + s.w / 2 - e.x; oy = s.y + s.h / 2 - e.y; od = Math.hypot(ox, oy) || 1; }
+        const diff = wrapAngle(Math.atan2(oy, ox) - angle);
+        if (Math.abs(diff) < 1.0) {
+          const urgency = (1 - od / (e.radius + 76)) * (1 - Math.abs(diff));
+          avoid -= Math.sign(diff || 1) * urgency * 1.75;
         }
       }
     }
@@ -1143,6 +1203,15 @@ export class Game {
           e.alerted = true;
           this._push('enemyAlerted', { count: 1, enemyType: e.type });
         } else {
+          if (e.patrol && e.patrol.length > 1) {
+            const goal = e.patrol[e.patrolIndex % e.patrol.length];
+            if (dist(e.x, e.y, goal.x, goal.y) < 32) {
+              e.patrolIndex = ((e.patrolIndex || 0) + 1) % e.patrol.length;
+            }
+            const next = e.patrol[e.patrolIndex % e.patrol.length];
+            this._enemyMoveToward(e, next.x, next.y, e.def.speed * 0.42, dt);
+            continue;
+          }
           // Lazy idle patrol around its birth point.
           const wig = Math.sin(this.time * 0.45 + e.wanderPhase) * 0.75;
           const ang = e.wanderPhase + wig;
@@ -1355,42 +1424,46 @@ export class Game {
     const destroyed = this.stats.spiresDestroyed;
     const extractionBoost = this.extraction.called ? 2 : 0;
     const waveScale = this.difficulty.waveMult * (this.hasModifier('frenzy') ? 0.75 : 1);
+    const plan = this.world.wavePlan || {};
     if (this.enemies.length >= ENEMY_CAP) {
-      this.waveTimer = Math.max(1.2, WAVE_BASE_INTERVAL - destroyed * 0.8) * waveScale;
+      this.waveTimer = Math.max(plan.minInterval ?? 1.2, (plan.intervalBase ?? WAVE_BASE_INTERVAL) - destroyed * (plan.intervalStep ?? 0.8)) * waveScale;
       return;
     }
     const p = this.player;
     let cx = p.x, cy = p.y;
+    const spawnMin = plan.spawnMin ?? 540, spawnSpan = plan.spawnSpan ?? 170;
     for (let i = 0; i < 28; i++) {
       const a = this.rand() * TAU;
-      const r = 540 + this.rand() * 170;
+      const r = spawnMin + this.rand() * spawnSpan;
       const x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
       if (x < this.worldMargin + 90 || y < this.worldMargin + 90 || x > this.worldWidth - this.worldMargin - 90 || y > this.worldHeight - this.worldMargin - 90) continue;
       if (this._blocked(x, y, 34)) continue;
       cx = x; cy = y; break;
     }
-    const count = Math.min(9, 2 + destroyed + extractionBoost + this.difficulty.countBonus + (this.hasModifier('frenzy') ? 1 : 0));
+    const count = Math.min(plan.countMax ?? 9, (plan.countBase ?? 2) + destroyed + extractionBoost + this.difficulty.countBonus + (this.hasModifier('frenzy') ? 1 : 0));
     let added = 0;
     for (let i = 0; i < count; i++) {
       const a = this.rand() * TAU, r = this.rand() * 36;
       const x = clamp(cx + Math.cos(a) * r, this.worldMargin + 16, this.worldWidth - this.worldMargin - 16);
       const y = clamp(cy + Math.sin(a) * r, this.worldMargin + 16, this.worldHeight - this.worldMargin - 16);
-      const type = destroyed >= 1 && this.rand() < 0.2 ? 'shrieker' : 'skitter';
+      const type = plan.flanker && destroyed >= (plan.flankerFrom ?? 1) && this.rand() < (plan.flankerChance ?? 0.2) ? plan.flanker : 'skitter';
       if (this.spawnEnemy(type, x, y, { alerted: true })) added++;
     }
     if (this.enemies.length < ENEMY_CAP && (destroyed >= 1 || this.time > 30 || extractionBoost)) {
       const a = this.rand() * TAU, r = 58;
-      let type = (destroyed >= 2 || this.extraction.called) && this.rand() < 0.55 ? 'brute' : 'spitter';
-      if (destroyed >= 2 && this.rand() < 0.22) type = 'burrower';
+      let type = (destroyed >= 2 || this.extraction.called) ? (plan.lateSupport ?? 'brute') : (plan.earlySupport ?? 'spitter');
+      if (this.rand() < (plan.burrowerChance ?? 0.22)) type = 'burrower';
       const sp = this._openPointNear(cx + Math.cos(a) * r, cy + Math.sin(a) * r, ENEMY_DEFS[type].radius + 2, 65);
       if (this.spawnEnemy(type, sp.x, sp.y, { alerted: true })) added++;
     }
-    if (this.enemies.length < ENEMY_CAP && (destroyed >= 1 || this.time > 50) && this.rand() < 0.55) {
+    const heavyFrom = plan.heavyFrom ?? 2;
+    if (this.enemies.length < ENEMY_CAP && destroyed >= heavyFrom && this.rand() < (plan.heavyChance ?? 0.55)) {
       const a = this.rand() * TAU, r = 78;
       const sp = this._openPointNear(cx + Math.cos(a) * r, cy + Math.sin(a) * r, ENEMY_DEFS.brute.radius + 2, 65);
-      if (this.spawnEnemy('brute', sp.x, sp.y, { alerted: true })) added++;
+      const heavy = plan.lateSupport ?? 'brute';
+      if (this.spawnEnemy(heavy, sp.x, sp.y, { alerted: true })) added++;
     }
-    this.waveTimer = Math.max(1.8, WAVE_BASE_INTERVAL - destroyed * 0.8 - (this.extraction.called ? 1.4 : 0)) * (0.82 + this.rand() * 0.36) * waveScale;
+    this.waveTimer = Math.max(plan.minInterval ?? 1.8, (plan.intervalBase ?? WAVE_BASE_INTERVAL) - destroyed * (plan.intervalStep ?? 0.8) - (this.extraction.called ? 1.4 : 0)) * (0.82 + this.rand() * 0.36) * waveScale;
     if (added) this._push('waveSpawned', { count: added, x: cx, y: cy });
   }
 
