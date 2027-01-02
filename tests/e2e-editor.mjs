@@ -34,10 +34,18 @@ async function main() {
   await client.navigate(`http://127.0.0.1:${PORT}/editor.html`);
   await client.waitFor('document.querySelectorAll(".file").length >= 2 && state.files.length >= 2', { label: 'editor loaded', timeout: 15000 });
   const ui = await client.evaluate('({files:state.files.map(f=>f.id), title:document.querySelector("h1").textContent, version:document.querySelector("#version").textContent})');
-  assert.deepEqual(ui.files, ['waves', 'weapons', 'level:example-drill']);
+  assert.deepEqual(ui.files, ['waves', 'weapons', 'level:example-drill', 'level:signal-siege']);
   assert.match(ui.title, /CONTENT WORKBENCH/);
   await sleep(250);
   await client.screenshot(path.join(ROOT, 'captures', 'content-workbench.png'));
+  await client.evaluate("[...document.querySelectorAll('.file')].find(b=>b.innerText.includes('example-drill')).click(); true");
+  await client.waitFor("state.current === 'level:example-drill' && document.getElementById('preview-wrap').classList.contains('visible')", { label: 'level map preview visible' });
+  await sleep(180);
+  const previewInfo = await client.evaluate("(() => { const c=document.getElementById('map-preview'), d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let lit=0; for (let i=0;i<d.length;i+=4) if (d[i]+d[i+1]+d[i+2] > 60) lit++; return {meta:document.getElementById('preview-meta').innerText,lit,w:c.width,h:c.height}; })()");
+  assert.equal(previewInfo.w, 720); assert.equal(previewInfo.h, 480);
+  assert.match(previewInfo.meta, /Arena Drill \(draft\)/); assert.match(previewInfo.meta, /2 terrain zone\(s\)/); assert.match(previewInfo.meta, /2 hold zone\(s\)|0 hold zone\(s\)|1 hold zone\(s\)/);
+  assert.ok(previewInfo.lit > 5000, 'map preview canvas actually painted terrain/zones/objects');
+  await client.screenshot(path.join(ROOT, 'captures', 'content-workbench-map.png'));
 
   // Bad content must be rejected without bumping version.
   const bad = JSON.parse(original); bad.layouts['bleeding-seam'].countMax = 0;

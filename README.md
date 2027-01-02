@@ -10,7 +10,7 @@ An original-IP, **2:1 isometric twin-stick extraction shooter** built for the br
 **PixelLab API v2 study report:** [`docs/PIXELLAB_API_V2_STUDY.md`](docs/PIXELLAB_API_V2_STUDY.md) — endpoint map, pricing/limits, quality and cost-efficiency playbook
 **Full upgrade audit & phased plan:** [`docs/UPGRADE_AUDIT_PLAN.md`](docs/UPGRADE_AUDIT_PLAN.md) — renderer/entity/data bottlenecks, new content list, PixelLab API budget gates
 **Upgrade progress log:** [`docs/UPGRADE_PROGRESS.md`](docs/UPGRADE_PROGRESS.md) — completed slices, measured density gains, remaining phases
-**Content Workbench (local):** `npm run editor` → `/editor.html` — JSON waves are live source of truth; schema validation, atomic save and localhost hot reload. See [`data/waves.json`](data/waves.json) and [`docs/UPGRADE_PROGRESS.md`](docs/UPGRADE_PROGRESS.md) Round 4.
+**Content Workbench (local):** `npm run editor` → `/editor.html` — JSON waves are live source of truth; schema validation, atomic save and localhost hot reload. Level drafts also get an auto-fit visual **LEVEL MAP PREVIEW** (terrain colors, hold zones, dynamic object markers, objective counts; updates as valid JSON is edited). See [`data/waves.json`](data/waves.json), [`captures/content-workbench-map.png`](captures/content-workbench-map.png) and [`docs/UPGRADE_PROGRESS.md`](docs/UPGRADE_PROGRESS.md) Round 13.
 
 ![ORBITAL PURGE title screen](captures/title.png)
 

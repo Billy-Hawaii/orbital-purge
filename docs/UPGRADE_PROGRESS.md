@@ -1,5 +1,32 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 13（2027-01-02）— Content Workbench 視覺化 Level Map Preview
+
+本輪沒有呼叫 PixelLab API、沒有消耗 generation；改進關卡資料編輯流程的視覺回饋，不動 runtime Game 規則。
+
+### 已完成
+
+- `editor.html` 新增 **LEVEL MAP PREVIEW** 面板（只選 level draft 時顯示；waves/weapons JSON 不顯示）：
+  - Canvas 720×480 的世界俯視 preview。
+  - 顯示 terrain zones（依 kind：highGround 紫、channel 深青、road/bridge 棕等，附 kind label）。
+  - 顯示 `zones` hold objective 圓形範圍、虛線、label（如 RELAY OVERWATCH）。
+  - 顯示 dynamic object 位置、id、state 顏色（destroyed灰棕、正常橙）。
+  - 顯示 LZ 定位點（1800,2140）。
+  - Preview 自動 fit 到 authored terrain/zones/objects + LZ bounds（非整個世界），加 grid/legend，小 draft 也能清楚看到。
+- Preview 會跟著 `selectFile()`、有效 JSON 輸入、Format 操作即時重畫；JSON invalid 時保持上一次 preview/不崩潰。
+- Workbench meta 顯示 title 與 terrain/zones/objects/objectives 數量；sidebar 說明更新：drafts 現可在 Tester Sandbox 直接 launch 預覽。
+- 測試：`tests/e2e-editor.mjs` 擴充：
+  - 期望 files 包含 waves、weapons、兩個 level drafts（example-drill、signal-siege）
+  - 點 example-drill → preview-wrap visible → canvas 720×480 有實際像素（lit>5000）→ meta title/zone/object 正確
+  - 新截圖：[captures/content-workbench-map.png](../captures/content-workbench-map.png)
+  - 原有 invalid save rejection、waves save/hot reload/restore 流程繼續 PASS。
+- 無新 runtime bugs；`test:editor` PASS、之前 `npm test`70 pass 等 suite 不變。
+
+### 尚未完成
+
+- Editor 仍是 JSON text editor + 視覺 preview；尚未有拖放移動 terrain/object/zone 的 canvas editor controls。
+- PixelLab art 生成（新敵人、專用 dynamic object animations/states、更多 normal maps）仍因 API 餘額0.154不足而待命。
+
 ## Round 12（2027-01-02）— 第二波資料驅動武器：C-6 RIMECASTER 冰凍減速、M-0 ANCHOR 重力牽引
 
 本輪沒有呼叫 PixelLab API、沒有消耗 generation；把 Round1 規劃階段的另外兩把武器（Rimecaster C-6、Anchor M-0）實作為資料驅動內容，完成 12 把武器 roster。
