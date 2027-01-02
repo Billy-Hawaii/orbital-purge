@@ -143,6 +143,11 @@ export class Renderer {
     };
   }
 
+  _inViewport(wx, wy, margin = 180) {
+    const p = this.worldToScreen(wx, wy);
+    return p.x >= -margin && p.x <= this.width + margin && p.y >= -margin && p.y <= this.height + margin;
+  }
+
   _rebuildProjectionCaches() {
     if (this.isoMode) {
       // Isometric mode never needs the old top-down 3600×2400 map. Precompose
@@ -802,7 +807,9 @@ export class Renderer {
     const g = this.game, a = this.assets;
     // Low ground cover first — biome-specific PixelLab props replace the old generic pod.
     const propKey = { canyon: 'propCanyon', ash: 'propAsh', volcanic: 'propVolcanic', highlands: 'propHighlands', tundra: 'propTundra', jungle: 'propJungle' }[g.biomeDef.id];
-    for (const d of this.game.world.decor) this._sprite(ctx, this.assets[propKey] || a.sporePod, d.x, d.y, d.size * 1.52, 0.9);
+    for (const d of this.game.world.decor) {
+      if (this._inViewport(d.x, d.y, 190)) this._sprite(ctx, this.assets[propKey] || a.sporePod, d.x, d.y, d.size * 1.52, 0.9);
+    }
 
     // Charge telegraph under everything else so the brute itself stays readable.
     for (const e of g.enemies) {
@@ -829,17 +836,22 @@ export class Renderer {
     this._drawHazards(ctx);
     if (!this.isoMode) this._drawStructures(ctx);
     const items = [];
+    let culled = 0;
+    const add = (x, y, kind, o, margin = 180) => {
+      if (!this._inViewport(x, y, margin)) { culled++; return; }
+      items.push({ y, kind, o });
+    };
     if (this.isoMode) for (const s of this.game.world.structures || []) items.push({ y: isoDepth(s.x + s.w / 2, s.y + s.h), kind: 'structure', o: s, isoStructure: true });
-    for (const r of this.game.world.rocks) items.push({ y: r.y, kind: 'rock', o: r });
-    for (const p of this.game.world.mapProps || []) items.push({ y: p.y, kind: 'prop', o: p });
-    for (const c of g.corpses || []) items.push({ y: c.y, kind: 'corpse', o: c });
-    for (const s of g.spires) items.push({ y: s.y, kind: 'spire', o: s });
+    for (const r of this.game.world.rocks) add(r.x, r.y, 'rock', r, 120);
+    for (const p of this.game.world.mapProps || []) add(p.x, p.y, 'prop', p, 170);
+    for (const c of g.corpses || []) add(c.x, c.y, 'corpse', c, 170);
+    for (const s of g.spires) add(s.x, s.y, 'spire', s, 260);
     items.push({ y: this.lz.y + 8, kind: 'dropPod', o: { x: this.lz.x, y: this.lz.y + 5 } });
-    for (const pod of g.supplyPods) items.push({ y: pod.y, kind: 'supplyPod', o: pod });
-    for (const t of g.turrets) items.push({ y: t.y, kind: 'turret', o: t });
-    for (const p of g.pickups) items.push({ y: p.y, kind: 'pickup', o: p });
-    for (const poi of g.pois) if (!poi.done) items.push({ y: poi.y, kind: 'poi', o: poi });
-    for (const e of g.enemies) if (e.alive) items.push({ y: e.y, kind: 'enemy', o: e });
+    for (const pod of g.supplyPods) add(pod.x, pod.y, 'supplyPod', pod, 170);
+    for (const t of g.turrets) add(t.x, t.y, 'turret', t, 170);
+    for (const p of g.pickups) add(p.x, p.y, 'pickup', p, 170);
+    for (const poi of g.pois) if (!poi.done) add(poi.x, poi.y, 'poi', poi, 240);
+    for (const e of g.enemies) if (e.alive) add(e.x, e.y, 'enemy', e, 200);
     items.push({ y: g.player.y, kind: 'player', o: g.player });
     const depthOf = (it) => it.isoStructure ? it.y : this.isoMode ? isoDepth(it.o.x, it.o.y) : it.y;
     items.sort((x, y) => depthOf(x) - depthOf(y));
@@ -857,6 +869,7 @@ export class Renderer {
       else if (item.kind === 'enemy') this._drawEnemy(ctx, item.o);
       else this._drawPlayer(ctx, item.o);
     }
+    this.lastWorldStats = { drawn: items.length, culled };
   }
 
   _drawRock(ctx, r) {

@@ -1390,6 +1390,24 @@ test('Density upgrade: raised enemy cap, larger wave envelopes, spatial projecti
   assert.equal(g._sparkPool.length, poolBefore + 39, 'new spark reuses a pooled object');
 });
 
+test('Static rock broad phase matches brute force and projectile buffers alternate without allocation', () => {
+  const g = new Game({ seed: 12345 });
+  let s = 7654321;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = 0; i < 300; i++) {
+    const x = rnd() * g.worldWidth, y = rnd() * g.worldHeight, radius = 4 + rnd() * 60;
+    const brute = g.rocks.some((r) => Math.hypot(x - r.x, y - r.y) < radius + r.r);
+    const indexed = g._rockGrid.query(x, y, radius + g._rockMaxRadius, []).some((r) => Math.hypot(x - r.x, y - r.y) < radius + r.r);
+    assert.equal(indexed, brute, 'rock collision result is identical to linear scan');
+  }
+  const first = g.projectiles, spare = g._projectileNext;
+  g._updateProjectiles(1 / 60);
+  assert.equal(g.projectiles, spare, 'projectile update writes into the spare buffer');
+  assert.equal(g._projectileNext, first, 'previous buffer becomes the next spare');
+  g._updateProjectiles(1 / 60);
+  assert.equal(g.projectiles, first, 'buffers alternate every tick');
+});
+
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {
   assert.equal(CAMPAIGN.title, 'FALLOW CROWN');
   assert.equal(CAMPAIGN.missions.length, 4);

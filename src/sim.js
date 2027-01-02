@@ -90,6 +90,10 @@ export class Game {
     this._enemyQuery = [];
     this._enemySepScratch = [];
     this._enemyMaxRadius = 0;
+    this._rockScratch = [];
+    this._rockAvoidScratch = [];
+    this._rockProjectileScratch = [];
+    this._projectileNext = [];
     this.shake = 0;
     this.moveInput = { x: 0, y: 0 };
     this.aim = { x: this.lz.x + 200, y: this.lz.y - 100 };
@@ -140,6 +144,7 @@ export class Game {
       grenadesThrown: 0, orbitalsCalled: 0, score: 0,
       gibs: 0, poisFound: 0,
     };
+    this._rebuildRockGrid();
     this._spawnInitialPatrols();
     this._rebuildEnemyGrid();
   }
@@ -250,7 +255,7 @@ export class Game {
 
   _blocked(x, y, radius) {
     if (x < this.worldMargin + radius || y < this.worldMargin + radius || x > this.worldWidth - this.worldMargin - radius || y > this.worldHeight - this.worldMargin - radius) return true;
-    for (const r of this.rocks) if (dist(x, y, r.x, r.y) < radius + r.r) return true;
+    for (const r of this._rockGrid.query(x, y, radius + this._rockMaxRadius, this._rockScratch)) if (dist(x, y, r.x, r.y) < radius + r.r) return true;
     for (const s of this.structures) {
       const nx = clamp(x, s.x, s.x + s.w), ny = clamp(y, s.y, s.y + s.h);
       if (Math.hypot(x - nx, y - ny) < radius) return true;
@@ -638,6 +643,15 @@ export class Game {
     this._enemyMaxRadius = maxRadius;
   }
 
+  _rebuildRockGrid() {
+    this._rockGrid = new SpatialHash(128);
+    this._rockMaxRadius = 0;
+    for (const r of this.rocks) {
+      this._rockGrid.insert(r.x, r.y, r);
+      if (r.r > this._rockMaxRadius) this._rockMaxRadius = r.r;
+    }
+  }
+
   _updateTurrets(dt) {
     if (!this.turrets.length) return;
     const keep = [];
@@ -686,8 +700,10 @@ export class Game {
   }
 
   _updateProjectiles(dt) {
-    const keep = [];
-    for (const b of this.projectiles) {
+    const current = this.projectiles;
+    const keep = this._projectileNext;
+    keep.length = 0;
+    for (const b of current) {
       b.px = b.x; b.py = b.y;
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.life <= 0 || b.x < 0 || b.y < 0 || b.x > this.worldWidth || b.y > this.worldHeight) continue;
@@ -698,7 +714,7 @@ export class Game {
         hit = true;
       }
       if (hit) continue;
-      for (const rock of this.rocks) {
+      for (const rock of this._rockGrid.query(b.x, b.y, b.radius + this._rockMaxRadius, this._rockProjectileScratch)) {
         if (dist(b.x, b.y, rock.x, rock.y) < rock.r + b.radius) {
           this._sparks(b.x, b.y, '#ffd27a', 5, 150);
           if (b.splashDamage) this._weaponSplash(b);
@@ -766,6 +782,7 @@ export class Game {
       keep.push(b);
     }
     this.projectiles = keep;
+    this._projectileNext = current;
   }
 
   _igniteEnemy(e, dps, duration) {
@@ -1131,7 +1148,7 @@ export class Game {
     let angle = Math.atan2(dy, dx) + strafe;
     // Steer around a solid rock/spire that sits ahead of us.
     let avoid = 0;
-    for (const r of this.rocks) {
+    for (const r of this._rockGrid.query(e.x, e.y, e.radius + this._rockMaxRadius + 76, this._rockAvoidScratch)) {
       const ox = r.x - e.x, oy = r.y - e.y;
       const od = Math.hypot(ox, oy);
       const reach = e.radius + r.r + 76;

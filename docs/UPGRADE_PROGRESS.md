@@ -1,5 +1,50 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 3（2027-01-02）— Phase 2 第二階段：靜態 broad-phase、projectile 重用、viewport culling
+
+本輪仍未呼叫 PixelLab API、未消耗 generation；聚焦 simulation 與 renderer 的 high-density scalability。
+
+### 已完成
+
+1. **Rock 靜態 spatial hash**
+   - `Game._rebuildRockGrid()` 在 constructor 建一次 `SpatialHash(128)`，記錄 `_rockMaxRadius`。
+   - `_blocked`、`_enemyMoveToward` 的 rock avoidance、`_updateProjectiles` 的 rock collision 由掃 all rocks 改為 grid query。
+   - 每個查詢先將查詢半徑擴張 `maxRockRadius`，保持碰撞判定與線性掃描完全一致；新增 300 次 random point/radius brute-force parity unit test。
+2. **Projectile double buffering**
+   - `_updateProjectiles` 改用兩個 reusable arrays（`this.projectiles` / `this._projectileNext`）交替寫入與交換，不再每 tick 建 `keep=[]`。
+   - 新增 buffer alternating unit test；死亡/命中/穿甲/濺射行為保持不變。
+3. **Renderer viewport culling**
+   - `Renderer._inViewport(wx,wy,margin)` 使用 `worldToScreen` 螢幕座標與 viewport 邊界比較。
+   - Decor、rocks、mapProps、corpses、spires、supply pods、turrets、pickups、POIs、alive enemies 先做 culling 才加入 isoDepth sort；player/lz 永遠保留，iso structures 仍全部保留（僅少量 landmark，避免大型結構邊界誤切）。
+   - `renderer.lastWorldStats = { drawn, culled }` 供 benchmark/E2E 檢視。
+4. **回歸測試**
+   - Unit：**57 pass / 0 fail**（+ rock grid parity、projectile double buffer）。
+   - Local Chrome suites 全部 PASS：`test:maps`（iso 四關卡）、`test:e2e`（legacy smoke）、`test:armory-gameplay`、`test:tester`。
+   - Balance probe 5 seeds 與 Round2 完全相同：**3 victories / 2 defeats**；擊殺、victory 時間與 HP 結果一致（碰撞 parity 保持）。
+
+### 更新後實測
+
+- Node `bench:density`（seed12345，default mission，600 ticks/sample）：
+
+| active enemies | Round2 後 | Round3 後 |
+| ---: | ---: | ---: |
+| 12 | 0.069–0.076 ms/step | **0.059 ms/step** |
+| 40 | 0.165–0.173 ms/step | **0.143 ms/step** |
+| 68 | 0.291–0.304 ms/step | **0.252 ms/step** |
+| 96 | 0.433 ms/step | **0.350 ms/step** |
+
+- Local headless Chrome 96 active enemies（1440×900、default iso Fallow Crown、high、DPR1）：
+  - `avgRenderMs = 13.51 ms`（Round2 13.63）、約 **59.8 fps**（Round2 59.1）
+  - frame culling：`drawn=144, culled=48`（同一畫面含 decor/rocks/props/enemies 等世界 items）
+  - 截圖更新為 [captures/upgrade-density-96.png](../captures/upgrade-density-96.png)
+  - **已發佈 Ember rev61；live bare-URL `e2e-maps` 4/4 PASS。**
+
+### 尚未完成
+
+- 仍待辦：static structures/terrain/spire broad-phase（目前 structures 僅少量，已保留全部繪製）；遠距 enemy LOD；部分批次繪製或 WebGL2 sprite batching；projectile 物件本身池化（double buffer 已消除 array churn，但 object 仍 new）。
+- Phase1 資料驅動 editor/json/schema/hot reload 尚未開始；Phase3 normals/VFX/dynamic objects、Phase4 new weapons/enemies/missions 尚未開始。
+- PixelLab 餘額未變：5.65406933704 generations。
+
 ## Round 2（2027-01-02）— Phase 2 第一階段：高密度戰鬥核心
 
 本輪**未呼叫任何 PixelLab 生成 API、未消耗 generation**；只修改 runtime sim、資料/測試與文件。主計畫見 [UPGRADE_AUDIT_PLAN.md](UPGRADE_AUDIT_PLAN.md)。
