@@ -434,6 +434,22 @@ async function main() {
       }
     }
   }
+  // Round5/6 OpenGL normal maps (albedo stays on the Canvas2D base pass).
+  const upgradeNormalsDir = path.join(ROOT, 'assets', 'pixellab', 'upgrade', 'normals');
+  if (fs.existsSync(upgradeNormalsDir)) {
+    for (const name of fs.readdirSync(upgradeNormalsDir).filter((f) => /^(floor|player-idle).*\.png$/i.test(f)).sort()) {
+      const rel = `upgrade/normals/${name}`;
+      const nameOnEmber = uploadName(rel);
+      let up = existing.get(nameOnEmber);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, nameOnEmber, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

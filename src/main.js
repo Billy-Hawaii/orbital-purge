@@ -18,6 +18,7 @@ import { ISO_ACTORS, ISO_ACTOR_ART } from './iso-actor-assets.js';
 import { ISO_OBJECT_ANIMATION_ART } from './iso-object-animation-assets.js';
 import { ISO_VFX } from './iso-vfx-assets.js';
 import { UPGRADE_VFX } from './upgrade-vfx-assets.js';
+import { UPGRADE_NORMALS } from './upgrade-normal-assets.js';
 import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
 import {
   CAMPAIGN, CAMPAIGN_ENDING, LORE_ENTRIES, getCampaignMission,
@@ -381,6 +382,16 @@ async function loadUpgradeVfx() {
   }
   return packs;
 }
+async function loadUpgradeNormals() {
+  const floor = {};
+  for (const [theme, spec] of Object.entries(UPGRADE_NORMALS.floor)) {
+    const image = await loadImage(spec.image);
+    if (image) floor[theme] = { ...spec, image };
+  }
+  const idleSpec = UPGRADE_NORMALS.playerIdle;
+  const idleImage = await loadImage(idleSpec.image);
+  return { convention: UPGRADE_NORMALS.convention, floor, playerIdle: idleImage ? { ...idleSpec, image: idleImage } : null };
+}
 async function loadArt() {
   const sprites = {};
   const entries = Object.entries(ART);
@@ -400,7 +411,8 @@ async function loadArt() {
   const directional = await loadDirectional();
   const isoActors = await loadIsoActors();
   const upgradeVfx = await loadUpgradeVfx();
-  return { sprites, vfx: { orbital, ichor, gore, blood, orbitalIso, ichorIso, goreIso, bloodIso, upgradeVfx }, directional, isoActors };
+  const normals = await loadUpgradeNormals();
+  return { sprites, vfx: { orbital, ichor, gore, blood, orbitalIso, ichorIso, goreIso, bloodIso, upgradeVfx }, directional, isoActors, normals };
 }
 function hydrateAssetImages() {
   document.querySelectorAll('[data-asset]').forEach((img) => {

@@ -1,5 +1,43 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 6（2027-01-02）— Phase 3A：normal-map 受光接上 runtime
+
+本輪不呼叫生成 API、不消耗 generation；把 Round5 已產生的 OpenGL normal maps 實際接進 Canvas2D renderer，並保留無 normal map 的 fallback。
+
+### 已完成
+
+- 新增 `src/upgrade-normal-assets.js`：定義四張 iso floor normal strip（32px×4 frames）及 player idle strip（64px×32 frames，8 dirs×4 idle frames）。
+- `main.js` 新增 `loadUpgradeNormals()`：載入4張 floor normal、`player-idle.png` 到 `renderer.normalAssets`；缺圖或載入失敗時 floor/player overlay 自動停用，不影響原本繪製。
+- **Iso floor 受光 overlay**
+  - `_buildIsoFloor()` 仍逐 tile 繪 albedo；有 normal strip 時額外產生 128×32 lit strip。
+  - `_floorNormalLightStrip(spec)` 讀 OpenGL normal RGB（R 右、G 上、B 向 viewer），以固定左上 ambient key light 計算 `N·L`，輸出暖色光 overlay，以 `globalCompositeOperation='lighter'`、alpha0.24 疊在相應 tile（frame index 與 tile_0..tile_3 對齊）。
+  - 先做0.42再下調至0.24，避免高密度下地板過亮；保留原本 isoMap 深度與 terrain overlay。
+- **Player idle 動態 normal 受光**
+  - `_ensurePlayerNormalOverlays()` 第一次需要時，把32 frames×8個光照方向（8-way quantized）預算成64×64 overlay canvases（共256張）；使用 OpenGL normal `N·L` 與暖色255,226,164。
+  - `_drawCharacter` 只在 `isPlayer && state==='idle'` 時，於同一個 iso transform/dest rect 上，以 additive lighter overlay 畫在 albedo 上。
+  - `_playerLightDirection(entity)` 合併環境左上光、玩家 muzzle/attack 方向光、場景 active VFX（ember-burst/grenade/spire/orbital/spark/slash/pickup/resupply）的位置/age fade，正規化後量化到最近8方向，動態改變玩家受光方向與強度。
+  - 目前只覆蓋 player idle；move/attack/defend 與敵人/物件的 normal maps 尚未生成（預算限制），所以那些狀態沒有 normal overlay，不是用錯 frame 硬套。
+- `tools/build-ember.mjs` 已上傳 `upgrade/normals/*.png`（**5 new files、asset URLs553→558**）；Ember rev64。
+- 視覺證據：[captures/upgrade-normal-lighting.png](../captures/upgrade-normal-lighting.png)。
+
+### 驗證
+
+- Local Chrome 載入確認：
+  - `normalAssets.floor` 四張 128×32 全部 naturalWidth>0；`playerIdle` 為2048×64。
+  - 開局後 `_floorNormalLit.size>=1`、`_playerNormalOverlays.length=32`；`_playerLightDirection(player)` 回傳有效 index/strength；無 console exceptions。
+  - Fallow Crown、13 enemies 基線下平均 render **10.62ms**（未加 normal 前約10.98ms，量測誤差範圍內，未見過度退化）；boot 約1.5s（含 normal maps 載入/預算）。
+- `tests/e2e-maps.mjs` 預設 iso 四張圖新增 normal assertions：四張 floor normal 載入、floor lit cache 建立、32 player overlay frames 建立、light direction/strength 有效；四張圖全部 PASS。
+- Unit：61 pass / 0 fail（前次同一 suite，未改動 sim）。
+- **Ember rev64 已發佈；live bare-URL `e2e-maps` 4/4 PASS（含 normal 斷言）。**
+- Windows portable 重建。
+- **PixelLab 餘額未變：0.1540693370400277 generations；本輪無 API 花費。**
+
+### 尚未完成 / 下一輪
+
+- 只有 player idle 與四主題 iso floor 使用 normal maps；player move/attack/defend/hit/death、敵人、物件、structures、UI 尚無 normal。
+- Terrain overlay（road/highground/bridge/channel）仍是無 normal 的 Canvas vector slabs；floor normal lighting 只在底層 tile 起作用。沒有 WebGL2 per-pixel point-light 或真正光源貼圖合成。
+- 動態物件（PixelLab objects + states）、新敵人/新武器/新任務、level draft runtime、remote enemy LOD 尚待完成；任何新生成都需先加值，因剩餘額度不足一次 lite VFX（1 gen）的完整單價。
+
 ## Round 5（2027-01-02）— Phase 3 起步：五套 lite game_pack VFX + 第一批 OpenGL 法線貼圖
 
 本輪開始實際使用 PixelLab API 補齊高細節動態美術，所有提交均為 async jobs，已用 `GET /background-jobs/{job_id}` 輪詢到 `completed` 並下載。**共花 5.5 generations；本輪後餘額 `0.1540693370400277`、USD credits 10。**

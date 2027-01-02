@@ -85,6 +85,13 @@ async function main() {
       await sleep(350);
       const actorDraw = await snap('window.__actorDraw || {}');
       assert.ok((actorDraw.player||0) > 0, 'iso player atlas actually drawn (not silently skipped)');
+      const normalLight = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; const light=r._playerLightDirection(r.game.player); return {floors:Object.keys(r.normalAssets.floor||{}).length,floorW:r.normalAssets.floor?.[r.game.world.layoutId]?.image?.naturalWidth||0,playerW:r.normalAssets.playerIdle?.image?.naturalWidth||0,litCache:r._floorNormalLit.size,playerOverlays:r._playerNormalOverlays?.length||0,lightIdx:light?.idx,lightStrength:light?.strength}; })()");
+      assert.equal(normalLight.floors, 4, 'four OpenGL iso floor normal strips loaded');
+      assert.equal(normalLight.floorW, 128); assert.equal(normalLight.playerW, 2048);
+      assert.ok(normalLight.litCache >= 1, 'normal-map floor lighting overlay was built');
+      assert.equal(normalLight.playerOverlays, 32, '32 player-idle normal-light overlay frames built (8 dirs x 4 frames)');
+      assert.ok(Number.isInteger(normalLight.lightIdx) && normalLight.lightIdx >= 0 && normalLight.lightIdx < 8, 'dynamic light direction quantized to 8-way normal response');
+      assert.ok(normalLight.lightStrength > 0.3, 'ambient/dynamic light strength active');
       const statePolicy = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer, pack=r.isoActors.player; const base={hitAnimTimer:0,defendAnimTimer:0}; return {movingShooting:r._resolveActorState(pack,'player',{...base,moving:true,attackAnimTimer:0.6,attackAnimStart:r.game.time},true).state, standingShooting:r._resolveActorState(pack,'player',{...base,moving:false,attackAnimTimer:0.6,attackAnimStart:r.game.time},false).state, moving:r._resolveActorState(pack,'player',{...base,moving:true,attackAnimTimer:0},true).state}; })()");
       assert.equal(statePolicy.movingShooting, 'move', 'walking + firing keeps walk animation instead of standing attack pose');
       assert.equal(statePolicy.standingShooting, 'attack', 'stationary firing still plays attack animation');

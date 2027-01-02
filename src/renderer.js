@@ -43,6 +43,9 @@ export class Renderer {
     this.assets = assets.sprites;
     this.vfxAssets = assets.vfx || {};
     this.isoActors = assets.isoActors || {};
+    this.normalAssets = assets.normals || { floor: {}, playerIdle: null };
+    this._floorNormalLit = new Map();
+    this._playerNormalOverlays = null;
     this.directional = assets.directional || null;
     this.width = 1;
     this.height = 1;
@@ -174,6 +177,8 @@ export class Renderer {
     const floorSet = ISO_FLOORS?.[this.game.world.layoutId];
     const imgs = floorSet?.files?.map((f) => this.assets[f]).filter(Boolean) || [];
     if (!imgs.length) return null;
+    const normalSpec = this.normalAssets.floor?.[this.game.world.layoutId];
+    const litStrip = normalSpec ? this._floorNormalLightStrip(normalSpec) : null;
     const b = this._isoBounds, W = b.maxX - b.minX, H = b.maxY - b.minY;
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -185,11 +190,126 @@ export class Renderer {
       for (let col = 0; col * tile < this.worldW; col++) {
         const p = worldToIso((col + 0.5) * tile, (row + 0.5) * tile);
         const h = (((col * 73856093) ^ (row * 19349663) ^ salt) >>> 0);
-        const img = imgs[h % imgs.length];
+        const tileIndex = h % imgs.length;
+        const img = imgs[tileIndex];
         x.drawImage(img, p.x - b.minX - 32, p.y - b.minY - 32, 64, 64);
+        if (litStrip && normalSpec) {
+          x.save();
+          x.globalCompositeOperation = 'lighter';
+          x.globalAlpha = 0.24;
+          x.drawImage(litStrip, tileIndex * normalSpec.frame, 0, normalSpec.frame, normalSpec.frame, p.x - b.minX - 32, p.y - b.minY - 32, 64, 64);
+          x.restore();
+        }
       }
     }
     return c;
+  }
+
+  _floorNormalLightStrip(spec) {
+    const cached = this._floorNormalLit.get(spec.image);
+    if (cached) return cached;
+    try {
+      const w = spec.image.naturalWidth, h = spec.image.naturalHeight;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(spec.image, 0, 0);
+      const image = x.getImageData(0, 0, w, h);
+      const d = image.data;
+      // OpenGL normal convention: red = right, green = up, blue = toward viewer.
+      // A fixed upper-left ambient key light proves the relief on iso ground tiles.
+      let lx = -0.48, ly = 0.62, lz = 0.62;
+      const ll = Math.hypot(lx, ly, lz); lx /= ll; ly /= ll; lz /= ll;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (!a) continue;
+        const nx = d[i] / 127.5 - 1, ny = d[i + 1] / 127.5 - 1, nz = d[i + 2] / 127.5 - 1;
+        const diff = Math.max(0, Math.min(1, nx * lx + ny * ly + nz * lz));
+        d[i] = 255; d[i + 1] = 197; d[i + 2] = 126; d[i + 3] = Math.round(a * Math.pow(diff, 1.15));
+      }
+      x.putImageData(image, 0, 0);
+      this._floorNormalLit.set(spec.image, c);
+      return c;
+    } catch {
+      this._floorNormalLit.set(spec.image, null);
+      return null;
+    }
+  }
+
+  _ensurePlayerNormalOverlays() {
+    if (this._playerNormalOverlays !== null) return this._playerNormalOverlays;
+    const spec = this.normalAssets.playerIdle;
+    if (!spec?.image?.naturalWidth) { this._playerNormalOverlays = false; return false; }
+    try {
+      const w = spec.image.naturalWidth, h = spec.image.naturalHeight, frame = spec.frame;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(spec.image, 0, 0);
+      const src = x.getImageData(0, 0, w, h).data;
+      const overlays = [];
+      for (let f = 0; f < spec.frames; f++) {
+        const dirs = [];
+        for (let k = 0; k < 8; k++) {
+          const angle = k * Math.PI / 4;
+          let lx = Math.cos(angle), ly = Math.sin(angle), lz = 0.62;
+          const ll = Math.hypot(lx, ly, lz); lx /= ll; ly /= ll; lz /= ll;
+          const cv = document.createElement('canvas'); cv.width = frame; cv.height = frame;
+          const cx = cv.getContext('2d'); const img = cx.createImageData(frame, frame); const out = img.data;
+          for (let yy = 0; yy < frame; yy++) {
+            for (let xx = 0; xx < frame; xx++) {
+              const si = ((yy * w + f * frame + xx) * 4), di = (yy * frame + xx) * 4;
+              const a = src[si + 3];
+              if (!a) continue;
+              const nx = src[si] / 127.5 - 1, ny = src[si + 1] / 127.5 - 1, nz = src[si + 2] / 127.5 - 1;
+              const diff = Math.max(0, Math.min(1, nx * lx + ny * ly + nz * lz));
+              out[di] = 255; out[di + 1] = 226; out[di + 2] = 164; out[di + 3] = Math.round(a * Math.pow(diff, 1.35));
+            }
+          }
+          cx.putImageData(img, 0, 0); dirs.push(cv);
+        }
+        overlays.push(dirs);
+      }
+      this._playerNormalOverlays = overlays;
+      return overlays;
+    } catch { this._playerNormalOverlays = false; return false; }
+  }
+
+  _playerLightDirection(entity) {
+    // Vector points from the surface toward the light in normal-map space (y up).
+    let vx = -0.48, vy = 0.55;
+    const add = (dx, dyUp, weight) => { const d = Math.hypot(dx, dyUp) || 1; vx += dx / d * weight; vy += dyUp / d * weight; };
+    if (entity.muzzle > 0 || entity.attackAnimTimer > 0) add(Math.cos(entity.angle), -Math.sin(entity.angle), entity.muzzle > 0 ? 2.0 : 0.7);
+    for (const v of this.game.vfx) {
+      let weight = 0;
+      if (v.kind === 'ember-burst' || v.kind === 'grenadeExplosion' || v.kind === 'spireExplosion' || v.kind === 'orbital') weight = 2.6;
+      else if (v.kind === 'upgradeSpark' || v.kind === 'upgradeSlash') weight = 1.2;
+      else if (v.kind === 'samplePickup') weight = 0.6;
+      else if (v.kind === 'resupplyFlash') weight = 1.0;
+      if (!weight) continue;
+      const dx = v.x - entity.x, dyUp = -(v.y - entity.y), d = Math.hypot(dx, dyUp);
+      if (d > 560) continue;
+      const fade = Math.min(1, Math.max(0, 1 - v.age / v.duration));
+      add(dx, dyUp, weight * fade / (1 + d / 180));
+    }
+    const len = Math.hypot(vx, vy);
+    if (len < 0.001) return null;
+    let idx = Math.round(Math.atan2(vy, vx) / (Math.PI / 4)); idx = ((idx % 8) + 8) % 8;
+    return { idx, strength: clamp(len / 1.55, 0.35, 1.35) };
+  }
+
+  _drawPlayerNormalLight(ctx, dirIndex, frame, entity, dx, dy, dw, dh) {
+    const overlays = this._ensurePlayerNormalOverlays();
+    if (!overlays) return;
+    const spec = this.normalAssets.playerIdle;
+    const normalFrame = dirIndex * spec.framesPerDirection + Math.max(0, Math.min(spec.framesPerDirection - 1, frame));
+    const dirs = overlays[normalFrame]; if (!dirs) return;
+    const light = this._playerLightDirection(entity); if (!light) return;
+    const overlay = dirs[light.idx]; if (!overlay) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.55 * light.strength;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(overlay, dx, dy, dw, dh);
+    ctx.restore();
   }
 
   _buildIsoTerrain() {
@@ -527,6 +647,7 @@ export class Renderer {
     const walking = isPlayer ? Boolean(entity.moving || entity.dashTimer > 0) : Boolean(entity.moving);
     const phase = isPlayer ? 0 : (entity.wanderPhase || 0);
     let row, column;
+    let characterState = '', characterFrame = -1;
     if (pack.slotsPerDirection > 0) {
       // Reanimated atlases pack 30 cells per direction: idle(4), move(6),
       // attack(8), defend(4), hit(4), death(4). Rows are only a storage grid.
@@ -537,6 +658,7 @@ export class Renderer {
       let frame;
       if (anim.loop) frame = ((Math.floor(now * fps + phase) % anim.frameCount) + anim.frameCount) % anim.frameCount;
       else { const age = Math.max(0, now - (start || 0)); frame = Math.min(anim.frameCount - 1, Math.max(0, Math.floor(age * fps))); }
+      characterState = state; characterFrame = frame;
       const slot = dirIndex * pack.slotsPerDirection + anim.slot + frame;
       row = Math.floor(slot / pack.columns);
       column = slot % pack.columns;
@@ -568,7 +690,9 @@ export class Renderer {
       ctx.save(); ctx.globalAlpha *= alpha; ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(atlas, column * cell, row * cell, cell, cell, -size * z / 2, -ay * size * z, size * z, size * z);
+      const dx = -size * z / 2, dy = -ay * size * z, dw = size * z, dh = size * z;
+      ctx.drawImage(atlas, column * cell, row * cell, cell, cell, dx, dy, dw, dh);
+      if (isPlayer && characterState === 'idle' && characterFrame >= 0) this._drawPlayerNormalLight(ctx, dirIndex, characterFrame, entity, dx, dy, dw, dh);
       ctx.restore();
       return true;
     }
