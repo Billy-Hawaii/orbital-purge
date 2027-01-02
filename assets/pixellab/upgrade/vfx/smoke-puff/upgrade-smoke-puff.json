@@ -1,0 +1,443 @@
+{
+ "frames": [
+  {
+   "filename": "upgrade-smoke-puff 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 1.png",
+   "frame": {
+    "x": 60,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 2.png",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 3.png",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 4.png",
+   "frame": {
+    "x": 0,
+    "y": 111,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 5.png",
+   "frame": {
+    "x": 60,
+    "y": 111,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 6.png",
+   "frame": {
+    "x": 120,
+    "y": 111,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 7.png",
+   "frame": {
+    "x": 180,
+    "y": 111,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 8.png",
+   "frame": {
+    "x": 0,
+    "y": 222,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 9.png",
+   "frame": {
+    "x": 60,
+    "y": 222,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 10.png",
+   "frame": {
+    "x": 120,
+    "y": 222,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 11.png",
+   "frame": {
+    "x": 180,
+    "y": 222,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 12.png",
+   "frame": {
+    "x": 0,
+    "y": 333,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 13.png",
+   "frame": {
+    "x": 60,
+    "y": 333,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 14.png",
+   "frame": {
+    "x": 120,
+    "y": 333,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  },
+  {
+   "filename": "upgrade-smoke-puff 15.png",
+   "frame": {
+    "x": 180,
+    "y": 333,
+    "w": 60,
+    "h": 111
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 60,
+    "h": 111
+   },
+   "sourceSize": {
+    "w": 60,
+    "h": 111
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.6936936936936937
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "upgrade-smoke-puff.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 240,
+   "h": 444
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 30,
+   "y": 77
+  },
+  "frameTags": [
+   {
+    "name": "upgrade-smoke-puff",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ]
+ }
+}

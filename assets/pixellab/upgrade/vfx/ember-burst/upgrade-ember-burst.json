@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "upgrade-ember-burst 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 1.png",
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 2.png",
+   "frame": {
+    "x": 176,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 3.png",
+   "frame": {
+    "x": 264,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 4.png",
+   "frame": {
+    "x": 0,
+    "y": 78,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 5.png",
+   "frame": {
+    "x": 88,
+    "y": 78,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 6.png",
+   "frame": {
+    "x": 176,
+    "y": 78,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 7.png",
+   "frame": {
+    "x": 264,
+    "y": 78,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 8.png",
+   "frame": {
+    "x": 0,
+    "y": 156,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 9.png",
+   "frame": {
+    "x": 88,
+    "y": 156,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 10.png",
+   "frame": {
+    "x": 176,
+    "y": 156,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  },
+  {
+   "filename": "upgrade-ember-burst 11.png",
+   "frame": {
+    "x": 264,
+    "y": 156,
+    "w": 88,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 78
+   },
+   "pivot": {
+    "x": 0.5113636363636364,
+    "y": 0.5
+   },
+   "duration": 71
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "upgrade-ember-burst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 352,
+   "h": 234
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 45,
+   "y": 39
+  },
+  "frameTags": [
+   {
+    "name": "upgrade-ember-burst",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

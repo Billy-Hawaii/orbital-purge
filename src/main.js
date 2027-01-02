@@ -17,6 +17,7 @@ import { ISO_FLOOR_ART } from './iso-floor-assets.js';
 import { ISO_ACTORS, ISO_ACTOR_ART } from './iso-actor-assets.js';
 import { ISO_OBJECT_ANIMATION_ART } from './iso-object-animation-assets.js';
 import { ISO_VFX } from './iso-vfx-assets.js';
+import { UPGRADE_VFX } from './upgrade-vfx-assets.js';
 import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
 import {
   CAMPAIGN, CAMPAIGN_ENDING, LORE_ENTRIES, getCampaignMission,
@@ -372,6 +373,14 @@ async function loadCarnageVfx(def) {
   if (!image) return null;
   return { image, frames: def.meta.frames, meta: def.meta.meta || {} };
 }
+async function loadUpgradeVfx() {
+  const packs = {};
+  for (const [id, spec] of Object.entries(UPGRADE_VFX)) {
+    const image = await loadImage(spec.image);
+    if (image) packs[id] = { ...spec, image };
+  }
+  return packs;
+}
 async function loadArt() {
   const sprites = {};
   const entries = Object.entries(ART);
@@ -390,7 +399,8 @@ async function loadArt() {
   const bloodIso = await loadIsoVfx('blood-spurt');
   const directional = await loadDirectional();
   const isoActors = await loadIsoActors();
-  return { sprites, vfx: { orbital, ichor, gore, blood, orbitalIso, ichorIso, goreIso, bloodIso }, directional, isoActors };
+  const upgradeVfx = await loadUpgradeVfx();
+  return { sprites, vfx: { orbital, ichor, gore, blood, orbitalIso, ichorIso, goreIso, bloodIso, upgradeVfx }, directional, isoActors };
 }
 function hydrateAssetImages() {
   document.querySelectorAll('[data-asset]').forEach((img) => {

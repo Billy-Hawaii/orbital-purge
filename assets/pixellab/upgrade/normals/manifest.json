@@ -1,0 +1,256 @@
+{
+  "name": "ORBITAL PURGE upgrade normal maps (PixelLab /normal-map, OpenGL, lite)",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/normal-map",
+  "convention": "opengl",
+  "assets": {
+    "floor-bleeding-seam": {
+      "status": "completed",
+      "usage": {
+        "type": "generations",
+        "generations": 0.1
+      },
+      "kind": "iso",
+      "mode": "lite",
+      "frames": 4,
+      "convention": "opengl",
+      "request": {
+        "frames": 4,
+        "convention": "opengl",
+        "mode": "lite",
+        "kind": "iso"
+      },
+      "source": "assets/pixellab/upgrade/normals/sources/floor-bleeding-seam.png",
+      "jobId": "51bcd552-cdbf-41b0-b9c9-cff384fa8161",
+      "quotedGenerations": null,
+      "submittedAt": "2027-01-02T08:30:19.350Z",
+      "output": "assets/pixellab/upgrade/normals/floor-bleeding-seam.png",
+      "bytes": 3411,
+      "look": {
+        "strength": 1,
+        "part_shapes": 1,
+        "surface_detail": 1,
+        "detail_softness": 0.6,
+        "outline_rounding": 0.25
+      },
+      "resultKeys": [
+        "look",
+        "mode",
+        "plan",
+        "type",
+        "image",
+        "action",
+        "frames",
+        "progress",
+        "convention",
+        "billing_usage",
+        "generation_id",
+        "billing_charged",
+        "generation_mode",
+        "generation_started_at"
+      ],
+      "width": null,
+      "height": null
+    },
+    "floor-bellworks": {
+      "status": "completed",
+      "usage": {
+        "type": "generations",
+        "generations": 0.1
+      },
+      "kind": "iso",
+      "mode": "lite",
+      "frames": 4,
+      "convention": "opengl",
+      "request": {
+        "frames": 4,
+        "convention": "opengl",
+        "mode": "lite",
+        "kind": "iso"
+      },
+      "source": "assets/pixellab/upgrade/normals/sources/floor-bellworks.png",
+      "jobId": "c73f184a-0fe2-49c9-a698-c13d21ecb283",
+      "quotedGenerations": null,
+      "submittedAt": "2027-01-02T08:30:25.274Z",
+      "output": "assets/pixellab/upgrade/normals/floor-bellworks.png",
+      "bytes": 3366,
+      "look": {
+        "strength": 1,
+        "part_shapes": 1,
+        "surface_detail": 1,
+        "detail_softness": 0.6,
+        "outline_rounding": 0.25
+      },
+      "resultKeys": [
+        "look",
+        "mode",
+        "plan",
+        "type",
+        "image",
+        "action",
+        "frames",
+        "progress",
+        "convention",
+        "billing_usage",
+        "generation_id",
+        "billing_charged",
+        "generation_mode",
+        "generation_started_at"
+      ],
+      "width": null,
+      "height": null
+    },
+    "floor-caldera-cistern": {
+      "status": "completed",
+      "usage": {
+        "type": "generations",
+        "generations": 0.1
+      },
+      "kind": "iso",
+      "mode": "lite",
+      "frames": 4,
+      "convention": "opengl",
+      "request": {
+        "frames": 4,
+        "convention": "opengl",
+        "mode": "lite",
+        "kind": "iso"
+      },
+      "source": "assets/pixellab/upgrade/normals/sources/floor-caldera-cistern.png",
+      "jobId": "44182e32-4fa2-4db6-b4b3-b23869bf1868",
+      "quotedGenerations": null,
+      "submittedAt": "2027-01-02T08:30:31.169Z",
+      "output": "assets/pixellab/upgrade/normals/floor-caldera-cistern.png",
+      "bytes": 3538,
+      "look": {
+        "strength": 1,
+        "part_shapes": 1,
+        "surface_detail": 1,
+        "detail_softness": 0.6,
+        "outline_rounding": 0.25
+      },
+      "resultKeys": [
+        "look",
+        "mode",
+        "plan",
+        "type",
+        "image",
+        "action",
+        "frames",
+        "progress",
+        "convention",
+        "billing_usage",
+        "generation_id",
+        "billing_charged",
+        "generation_mode",
+        "generation_started_at"
+      ],
+      "width": null,
+      "height": null
+    },
+    "floor-crown-rootworks": {
+      "status": "completed",
+      "usage": {
+        "type": "generations",
+        "generations": 0.1
+      },
+      "kind": "iso",
+      "mode": "lite",
+      "frames": 4,
+      "convention": "opengl",
+      "request": {
+        "frames": 4,
+        "convention": "opengl",
+        "mode": "lite",
+        "kind": "iso"
+      },
+      "source": "assets/pixellab/upgrade/normals/sources/floor-crown-rootworks.png",
+      "jobId": "747632aa-c38f-42d2-9952-7dd835f9d988",
+      "quotedGenerations": null,
+      "submittedAt": "2027-01-02T08:30:36.972Z",
+      "output": "assets/pixellab/upgrade/normals/floor-crown-rootworks.png",
+      "bytes": 3557,
+      "look": {
+        "strength": 1,
+        "part_shapes": 1,
+        "surface_detail": 1,
+        "detail_softness": 0.6,
+        "outline_rounding": 0.25
+      },
+      "resultKeys": [
+        "look",
+        "mode",
+        "plan",
+        "type",
+        "image",
+        "action",
+        "frames",
+        "progress",
+        "convention",
+        "billing_usage",
+        "generation_id",
+        "billing_charged",
+        "generation_mode",
+        "generation_started_at"
+      ],
+      "width": null,
+      "height": null
+    },
+    "player-idle": {
+      "status": "completed",
+      "usage": {
+        "type": "generations",
+        "generations": 0.1
+      },
+      "kind": "character",
+      "mode": "lite",
+      "frames": 32,
+      "convention": "opengl",
+      "request": {
+        "frames": 32,
+        "convention": "opengl",
+        "mode": "lite",
+        "kind": "character"
+      },
+      "source": "assets/pixellab/upgrade/normals/sources/player-idle.png",
+      "jobId": "e5494c4f-a012-40cb-b588-bae633c019cd",
+      "quotedGenerations": null,
+      "submittedAt": "2027-01-02T08:30:43.020Z",
+      "output": "assets/pixellab/upgrade/normals/player-idle.png",
+      "bytes": 79397,
+      "look": {
+        "strength": 1,
+        "part_shapes": 0.3,
+        "surface_detail": 1,
+        "detail_softness": 0.6,
+        "outline_rounding": 1
+      },
+      "resultKeys": [
+        "look",
+        "mode",
+        "plan",
+        "type",
+        "image",
+        "action",
+        "frames",
+        "progress",
+        "convention",
+        "billing_usage",
+        "generation_id",
+        "billing_charged",
+        "generation_mode",
+        "generation_started_at"
+      ],
+      "width": null,
+      "height": null
+    }
+  },
+  "balance": {
+    "startingGenerations": 0.6540693370400277,
+    "startingCreditsUsd": 10,
+    "lastSeenGenerations": 0.15406933704002768,
+    "lastSeenCreditsUsd": 10,
+    "spent": 0.5,
+    "checkedAt": "2027-01-02T08:30:49.240Z"
+  }
+}

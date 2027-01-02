@@ -1,5 +1,60 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 5（2027-01-02）— Phase 3 起步：五套 lite game_pack VFX + 第一批 OpenGL 法線貼圖
+
+本輪開始實際使用 PixelLab API 補齊高細節動態美術，所有提交均為 async jobs，已用 `GET /background-jobs/{job_id}` 輪詢到 `completed` 並下載。**共花 5.5 generations；本輪後餘額 `0.1540693370400277`、USD credits 10。**
+
+### 5.1 五種 `/vfx` lite + `game_pack:true`（5 generations）
+
+`tools/pixellab-upgrade-vfx.mjs` 逐一提交、poll、下載、保存 manifest：
+
+| effect id | 效果 | artist | quote / usage | canvas | whole clip frames |
+| --- | --- | --- | ---: | ---: | ---: |
+| `arc-slash` | 青白等離子弧刃 slash | lite | 1 / 1 | 74×66 | 7 @16fps |
+| `shrapnel-spark` | 象牙白/橙黃破片火花 | lite | 1 / 1 | 45×45 | 7 @12fps |
+| `smoke-puff` | 橄欖灰毒煙 puff | lite | 1 / 1 | 60×111 | 16 @10fps |
+| `pickup-chime` | 青/金拾取光點與上升環 | lite | 1 / 1 | 64×64 | 12 @14fps |
+| `ember-burst` | 橙紅火球爆炸 | lite | 1 / 1 | 88×78 | 11 @14fps |
+
+- Provenance：[assets/pixellab/upgrade/vfx-manifest.json](../assets/pixellab/upgrade/vfx-manifest.json)（包含 jobId、quotedGenerations、usage、result、files、sha256、balance）。
+- 每個 game_pack ZIP 已由 `tools/extract-upgrade-vfx.py` 安全解壓到 `assets/pixellab/upgrade/vfx/<id>/layers/`：包含 `whole.png`、`behind.png` / `front.png`（smoke 只有 behind）、part sheets、`manifest.json`、README；原 ZIP/GIF/JSON 也保留。
+- `tools/promote-upgrade-vfx.mjs` 產生 [src/upgrade-vfx-assets.js](../src/upgrade-vfx-assets.js)；`main.js` 載入所有實際 sheet，`renderer._drawUpgradeVfx` 依 manifest 的 frame/fps/anchor/offset 繪製。
+- **實際 gameplay 接線**：
+  - `R-5 SPLITFANG (ripper)` 開火 → `upgradeSlash`（arc-slash，朝玩家 angle）
+  - 子彈命中敵人 → `upgradeSpark`（shrapnel-spark；限制 vfx 數量避免爆量）
+  - brute/spitter 死亡 → `upgradeSmoke`（smoke-puff）
+  - `samplePickup` → 優先 pickup-chime，缺資產才用原 ring fallback
+  - `grenadeExplosion`、`spireExplosion` → 優先 ember-burst，缺資產才用原 `_drawBurst` fallback
+- `tools/build-ember.mjs` 已上傳所有 layer PNG（**23 new files、asset URLs 530→553**）；Ember rev63 live 檢查五套 sheet `naturalWidth` 全部 >0。
+- 遊戲內視覺證據：[captures/upgrade-vfx-ingame.png](../captures/upgrade-vfx-ingame.png)（同畫面展示 spark、slash、smoke、pickup、ember-burst；local headless 無 console error）。
+
+### 5.2 `POST /normal-map` OpenGL lite（0.5 generations）
+
+`tools/prepare-upgrade-normal-source.py` 以原生大小合併 strips（不 rescale），`tools/pixellab-upgrade-normals.mjs` 以 `convention:"opengl"`, `mode:"lite"` 提交並 poll：
+
+| id | kind | frames | strip 尺寸 | 輸出 |
+| --- | --- | ---: | ---: | --- |
+| `floor-bleeding-seam` | iso | 4 | 128×32 | `normals/floor-bleeding-seam.png` |
+| `floor-bellworks` | iso | 4 | 128×32 | `normals/floor-bellworks.png` |
+| `floor-caldera-cistern` | iso | 4 | 128×32 | `normals/floor-caldera-cistern.png` |
+| `floor-crown-rootworks` | iso | 4 | 128×32 | `normals/floor-crown-rootworks.png` |
+| `player-idle` | character | 32（8 dirs×4 idle frames） | 2048×64 | `normals/player-idle.png` |
+
+- 每個 job usage =0.1 generations，共0.5；look 參數/flags 記於 manifest。
+- Provenance：[assets/pixellab/upgrade/normals/manifest.json](../assets/pixellab/upgrade/normals/manifest.json)（jobId、source、request、usage、output、look）。
+- 輸出尺寸/alpha/RGB 已以 Pillow 檢查與來源一致；均為 OpenGL 約定（R 右、G 上、B 面向 viewer）。
+- **尚未完成：** normal maps 雖已生成並落盤，但 renderer 的 normal-map dynamic lighting shader/pass 尚未接上；下一輪需建 lighting pass 後才會在遊戲內看到法線受光。
+
+### 5.3 更新後的累計、驗證與限制
+
+- 本輪花費：5 + 0.5 = **5.5 generations**；累計 **1174.06682 generations / 26 recorded passes**；剩餘 **0.1540693370400277**。
+- `index.html`、`src/i18n-catalog.js`（en/zh-Hant/zh-Hans/de）、`README.md`、`docs/CREDITS.md`、`tests/e2e.mjs` 的 credits 數字已同步更新。
+- Unit：**61 pass / 0 fail**（新增 upgrade VFX metadata/layers/hook 測試）。
+- Local browser：`test:maps`、`test:e2e`、`test:armory-gameplay`、`test:tester` PASS。
+- **Ember rev63 已發佈，live `e2e-maps` 4/4 PASS，且 live 五套 upgradeVfx image 全部載入成功。**
+- Windows portable 已重建。
+- 資金閘門：餘額只剩0.154，**不足以再做任何正常單價生成**（lite VFX 一次1、normal-map lite 0.1 僅能再1次）。後續新武器專屬 VFX、新 8-dir 敵人及 persistent objects 需使用者加值/明確核准後才能執行。
+
 ## Round 4（2027-01-02）— Phase 1 第一階段：JSON content、schema validator、本地編輯器與 hot reload
 
 本輪未呼叫 PixelLab API、未消耗 generation。重點是把資料驅動工作流從規劃變成可操作的工具鏈。

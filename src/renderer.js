@@ -1513,6 +1513,20 @@ export class Renderer {
     const g = this.game;
     for (const v of g.vfx) {
       const age = v.age, ratio = clamp(age / v.duration, 0, 1);
+      if (v.kind === 'upgradeSpark') {
+        this._drawUpgradeVfx(ctx, 'shrapnel-spark', v.x, v.y, age, v.scale || 1);
+        continue;
+      } else if (v.kind === 'upgradeSmoke') {
+        this._drawUpgradeVfx(ctx, 'smoke-puff', v.x, v.y, age, v.scale || 1);
+        continue;
+      } else if (v.kind === 'upgradeSlash') {
+        this._drawUpgradeVfx(ctx, 'arc-slash', v.x, v.y, age, v.scale || 1.5, v.angle || 0);
+        continue;
+      } else if (v.kind === 'samplePickup') {
+        if (this._drawUpgradeVfx(ctx, 'pickup-chime', v.x, v.y, age, v.scale || 1)) continue;
+      } else if (v.kind === 'grenadeExplosion' || v.kind === 'spireExplosion') {
+        if (this._drawUpgradeVfx(ctx, 'ember-burst', v.x, v.y, age, v.scale || 1.15)) continue;
+      }
       if (v.kind === 'ichor') {
         const sheet = this.isoMode ? (this.vfxAssets.ichorIso || this.vfxAssets.ichor) : this.vfxAssets.ichor;
         const frame = this._vfxFrame(sheet, age, v.duration);
@@ -1576,6 +1590,35 @@ export class Renderer {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(sheet.image, fx, fy, fw, fh, x - anchorX * scale, y - anchorY * scale, dw, dh);
     ctx.restore();
+  }
+
+  _drawUpgradeVfx(ctx, id, x, y, age, scale = 1, angle = 0) {
+    const sheet = this.vfxAssets.upgradeVfx?.[id];
+    if (!sheet?.image) return false;
+    const rel = Math.max(0, Math.min(sheet.frames - 1, Math.floor(age * sheet.fps)));
+    const index = sheet.firstSheetFrame + rel;
+    const col = index % sheet.columns, row = Math.floor(index / sheet.columns);
+    const fw = sheet.frame.w, fh = sheet.frame.h;
+    if (!fw || !fh) return false;
+    const left = sheet.anchor.x + sheet.offset.x, top = sheet.anchor.y + sheet.offset.y;
+    if (this.isoMode) {
+      const p = this.worldToScreen(x, y), z = this.zoom * scale;
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+      ctx.scale(z, z);
+      if (angle) ctx.rotate(angle);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sheet.image, col * fw, row * fh, fw, fh, left, top, fw, fh);
+      ctx.restore();
+      return true;
+    }
+    ctx.save();
+    ctx.translate(x, y); if (scale !== 1) ctx.scale(scale, scale);
+    if (angle) ctx.rotate(angle);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sheet.image, col * fw, row * fh, fw, fh, left, top, fw, fh);
+    ctx.restore();
+    return true;
   }
 
   _drawBurst(ctx, x, y, radius, ratio, bright, color) {

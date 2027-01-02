@@ -21,6 +21,7 @@ import { ISO_VFX } from '../src/iso-vfx-assets.js';
 import { worldToIso, isoToWorld, isoDepth, isoDiamond, isoFootprint, worldToGrid, gridToWorld, gridToIso, isoToGrid, isoFacing, isoFacingAngle } from '../src/isometric.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
 import { SpatialHash } from '../src/spatial-hash.js';
+import { UPGRADE_VFX } from '../src/upgrade-vfx-assets.js';
 
 function quietGame(seed = 12345) {
   const g = new Game({ seed });
@@ -1406,6 +1407,27 @@ test('Static rock broad phase matches brute force and projectile buffers alterna
   assert.equal(g._projectileNext, first, 'previous buffer becomes the next spare');
   g._updateProjectiles(1 / 60);
   assert.equal(g.projectiles, first, 'buffers alternate every tick');
+});
+
+test('Upgrade game-pack VFX assets are complete and wired into combat events', () => {
+  const ids = Object.keys(UPGRADE_VFX).sort();
+  assert.deepEqual(ids, ['arc-slash', 'ember-burst', 'pickup-chime', 'shrapnel-spark', 'smoke-puff']);
+  for (const id of ids) {
+    const v = UPGRADE_VFX[id];
+    assert.ok(v.frames >= 7 && v.frames <= 16, `${id} has expected frame count`);
+    assert.ok(v.fps >= 10 && v.fps <= 16, `${id} has expected fps`);
+    assert.ok(v.columns > 0 && v.rows > 0);
+    assert.ok(v.layers.behind, `${id} keeps its game_pack behind layer`);
+    if (id !== 'smoke-puff') assert.ok(v.layers.front, `${id} keeps its game_pack front layer`);
+    assert.ok(Array.isArray(v.parts), `${id} keeps game_pack part metadata (some simple effects have only behind/front)`);
+    assert.ok(fs.existsSync(new URL('../assets/pixellab/' + v.image, import.meta.url)), `${id} whole sheet exists`);
+    assert.ok(fs.existsSync(new URL('../assets/pixellab/' + v.layers.behind, import.meta.url)), `${id} behind layer exists`);
+    if (v.layers.front) assert.ok(fs.existsSync(new URL('../assets/pixellab/' + v.layers.front, import.meta.url)), `${id} front layer exists`);
+  }
+  const g = quietGame(909);
+  g.switchWeapon('ripper');
+  g._firePlayer();
+  assert.ok(g.vfx.some((v) => v.kind === 'upgradeSlash'), 'Ripper fire spawns arc-slash event');
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {

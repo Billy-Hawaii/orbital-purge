@@ -1,0 +1,261 @@
+{
+ "frames": [
+  {
+   "filename": "upgrade-shrapnel-spark 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 45
+   },
+   "pivot": {
+    "x": 0.4888888888888889,
+    "y": 0.4
+   },
+   "duration": 83
+  },
+  {
+   "filename": "upgrade-shrapnel-spark 1.png",
+   "frame": {
+    "x": 45,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 45
+   },
+   "pivot": {
+    "x": 0.4888888888888889,
+    "y": 0.4
+   },
+   "duration": 83
+  },
+  {
+   "filename": "upgrade-shrapnel-spark 2.png",
+   "frame": {
+    "x": 90,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 45
+   },
+   "pivot": {
+    "x": 0.4888888888888889,
+    "y": 0.4
+   },
+   "duration": 83
+  },
+  {
+   "filename": "upgrade-shrapnel-spark 3.png",
+   "frame": {
+    "x": 0,
+    "y": 45,
+    "w": 45,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 45
+   },
+   "pivot": {
+    "x": 0.4888888888888889,
+    "y": 0.4
+   },
+   "duration": 83
+  },
+  {
+   "filename": "upgrade-shrapnel-spark 4.png",
+   "frame": {
+    "x": 45,
+    "y": 45,
+    "w": 45,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 45
+   },
+   "pivot": {
+    "x": 0.4888888888888889,
+    "y": 0.4
+   },
+   "duration": 83
+  },
+  {
+   "filename": "upgrade-shrapnel-spark 5.png",
+   "frame": {
+    "x": 90,
+    "y": 45,
+    "w": 45,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 45
+   },
+   "pivot": {
+    "x": 0.4888888888888889,
+    "y": 0.4
+   },
+   "duration": 83
+  },
+  {
+   "filename": "upgrade-shrapnel-spark 6.png",
+   "frame": {
+    "x": 0,
+    "y": 90,
+    "w": 45,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 45
+   },
+   "pivot": {
+    "x": 0.4888888888888889,
+    "y": 0.4
+   },
+   "duration": 83
+  },
+  {
+   "filename": "upgrade-shrapnel-spark 7.png",
+   "frame": {
+    "x": 45,
+    "y": 90,
+    "w": 45,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 45
+   },
+   "pivot": {
+    "x": 0.4888888888888889,
+    "y": 0.4
+   },
+   "duration": 83
+  },
+  {
+   "filename": "upgrade-shrapnel-spark 8.png",
+   "frame": {
+    "x": 90,
+    "y": 90,
+    "w": 45,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 45
+   },
+   "pivot": {
+    "x": 0.4888888888888889,
+    "y": 0.4
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "upgrade-shrapnel-spark.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 135,
+   "h": 135
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 22,
+   "y": 18
+  },
+  "frameTags": [
+   {
+    "name": "upgrade-shrapnel-spark",
+    "from": 0,
+    "to": 8,
+    "direction": "forward"
+   }
+  ]
+ }
+}

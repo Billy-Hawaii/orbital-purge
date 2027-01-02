@@ -412,6 +412,28 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Round5 upgrade VFX game packs (layer PNGs extracted next to each effect).
+  const upgradeVfxMetaFile = path.join(ROOT, 'assets', 'pixellab', 'upgrade', 'vfx-manifest.json');
+  if (fs.existsSync(upgradeVfxMetaFile)) {
+    const upgradeVfxMeta = JSON.parse(fs.readFileSync(upgradeVfxMetaFile, 'utf8'));
+    for (const [id, rec] of Object.entries(upgradeVfxMeta.assets ?? {})) {
+      if (rec.status !== 'completed') continue;
+      const layerDir = path.join(ROOT, 'assets', 'pixellab', 'upgrade', 'vfx', id, 'layers');
+      if (!fs.existsSync(layerDir)) continue;
+      for (const name of fs.readdirSync(layerDir).filter((f) => /\.(png|gif)$/i.test(f)).sort()) {
+        const rel = `upgrade/vfx/${id}/layers/${name}`;
+        const nameOnEmber = uploadName(rel);
+        let up = existing.get(nameOnEmber);
+        if (!up) {
+          const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+          up = await api.uploadAsset(project.id, bytes, nameOnEmber, mimeFor(rel));
+          uploadedCount++;
+        }
+        urls[rel] = absoluteUrl(up.url);
+        assetIds.push(up.id);
+      }
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

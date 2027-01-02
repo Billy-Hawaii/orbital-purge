@@ -570,6 +570,7 @@ export class Game {
     this._triggerAttack(p, 'player');
     this.stats.shotsFired += pellets;
     this.shake = Math.max(this.shake, def.shake * (p.shakeMult || 1));
+    if (p.weapon === 'ripper') this.vfx.push({ kind: 'upgradeSlash', x: mx, y: my, age: 0, duration: 0.46, angle: p.angle, scale: 1.45 });
     this._alertNear(p.x, p.y, 560);
     this._push('shot', { x: mx, y: my, angle: p.angle, weapon: p.weapon, pellets });
   }
@@ -771,6 +772,7 @@ export class Game {
         }
         this._sparks(b.x, b.y, target.type === 'brute' ? '#ffbd70' : '#b8ff59', target.type === 'brute' ? 8 : 5, 170);
         this._sparks(b.x, b.y, '#ff4938', target.type === 'brute' ? 5 : 4, 190);
+        if (!b.fromTurret && this.vfx.length < 120) this.vfx.push({ kind: 'upgradeSpark', x: b.x, y: b.y, age: 0, duration: 0.75, scale: 0.85 });
         if (b.splashDamage) this._weaponSplash(b, target);
         if (b.pierce > 0) {
           b.pierce--;
@@ -862,6 +864,7 @@ export class Game {
     const scale = e.type === 'brute' ? 1.65 : e.type === 'spitter' ? 1.1 : 0.8;
     this.vfx.push({ kind: 'ichor', x: e.x, y: e.y, age: 0, duration: 0.62, scale });
     this.vfx.push({ kind: 'blood', x: e.x, y: e.y, age: 0, duration: 0.46, scale: gibbed ? 1.15 : 0.8, angle: this.rand() * TAU });
+    if (e.type === 'brute' || e.type === 'spitter') this.vfx.push({ kind: 'upgradeSmoke', x: e.x + (this.rand() - 0.5) * 12, y: e.y - 6, age: 0, duration: 1.6, scale: e.type === 'brute' ? 1.2 : 0.9 });
     if (gibbed) this.vfx.push({ kind: 'gore', x: e.x, y: e.y, age: 0, duration: 0.82, scale: e.type === 'brute' ? 1.55 : e.type === 'spitter' ? 1.15 : 1.0, angle: this.rand() * TAU });
     this._sparks(e.x, e.y, '#b8ff59', gibbed ? 15 : 9, 230);
     this._sparks(e.x, e.y, '#ff4938', gibbed ? 22 : 9, gibbed ? 320 : 240);

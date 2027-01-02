@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "upgrade-arc-slash 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 66
+   },
+   "pivot": {
+    "x": 0.05405405405405406,
+    "y": 0.4090909090909091
+   },
+   "duration": 63
+  },
+  {
+   "filename": "upgrade-arc-slash 1.png",
+   "frame": {
+    "x": 74,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 66
+   },
+   "pivot": {
+    "x": 0.05405405405405406,
+    "y": 0.4090909090909091
+   },
+   "duration": 63
+  },
+  {
+   "filename": "upgrade-arc-slash 2.png",
+   "frame": {
+    "x": 148,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 66
+   },
+   "pivot": {
+    "x": 0.05405405405405406,
+    "y": 0.4090909090909091
+   },
+   "duration": 63
+  },
+  {
+   "filename": "upgrade-arc-slash 3.png",
+   "frame": {
+    "x": 0,
+    "y": 66,
+    "w": 74,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 66
+   },
+   "pivot": {
+    "x": 0.05405405405405406,
+    "y": 0.4090909090909091
+   },
+   "duration": 63
+  },
+  {
+   "filename": "upgrade-arc-slash 4.png",
+   "frame": {
+    "x": 74,
+    "y": 66,
+    "w": 74,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 66
+   },
+   "pivot": {
+    "x": 0.05405405405405406,
+    "y": 0.4090909090909091
+   },
+   "duration": 63
+  },
+  {
+   "filename": "upgrade-arc-slash 5.png",
+   "frame": {
+    "x": 148,
+    "y": 66,
+    "w": 74,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 66
+   },
+   "pivot": {
+    "x": 0.05405405405405406,
+    "y": 0.4090909090909091
+   },
+   "duration": 63
+  },
+  {
+   "filename": "upgrade-arc-slash 6.png",
+   "frame": {
+    "x": 0,
+    "y": 132,
+    "w": 74,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 66
+   },
+   "pivot": {
+    "x": 0.05405405405405406,
+    "y": 0.4090909090909091
+   },
+   "duration": 63
+  },
+  {
+   "filename": "upgrade-arc-slash 7.png",
+   "frame": {
+    "x": 74,
+    "y": 132,
+    "w": 74,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 66
+   },
+   "pivot": {
+    "x": 0.05405405405405406,
+    "y": 0.4090909090909091
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "upgrade-arc-slash.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 222,
+   "h": 198
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 4,
+   "y": 27
+  },
+  "frameTags": [
+   {
+    "name": "upgrade-arc-slash",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

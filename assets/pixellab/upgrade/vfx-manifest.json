@@ -1,0 +1,331 @@
+{
+  "name": "ORBITAL PURGE upgrade VFX (PixelLab /vfx artist lite, game_pack:true)",
+  "docs": "https://api.pixellab.ai/v2/docs",
+  "endpoint": "/vfx",
+  "startedAt": "2027-01-02T08:24:51.298Z",
+  "assets": {
+    "arc-slash": {
+      "status": "completed",
+      "title": "Arc slash",
+      "artist": "lite",
+      "gamePack": true,
+      "request": {
+        "name": "upgrade-arc-slash",
+        "artist": "lite",
+        "game_pack": true,
+        "description": "Top-down 3/4 view pixel-art close-combat slash effect: a razor-sharp crescent arc of pale cyan-white plasma with a hot orange-gold leading rim, sweeping left to right across a target point, trailing thin sparks and a short transparent afterglow. Strong clean silhouette, crisp pixels, transparent background. Tuned for the ORBITAL PURGE palette."
+      },
+      "jobId": "04f997b0-2a6c-443f-8ebc-11899b75f9d9",
+      "effectId": "929b84fb-1902-4cdc-9a8b-a89fea9088ac",
+      "quotedGenerations": 1,
+      "submittedAt": "2027-01-02T08:24:53.182Z",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "files": [
+        {
+          "name": "upgrade-arc-slash.gif",
+          "file": "assets/pixellab/upgrade/vfx/arc-slash/upgrade-arc-slash.gif",
+          "bytes": 2144,
+          "sha256": "6eeb90a312f1371605d1f6a8dcb2da840c35e7697eebbdf0da082a361a6b0e81"
+        },
+        {
+          "name": "upgrade-arc-slash.png",
+          "file": "assets/pixellab/upgrade/vfx/arc-slash/upgrade-arc-slash.png",
+          "bytes": 3294,
+          "sha256": "8374298f3d3e9dee1d700ea51db8b968733f9e2f71eb6dcb27c3806d3fb31892"
+        },
+        {
+          "name": "upgrade-arc-slash.json",
+          "file": "assets/pixellab/upgrade/vfx/arc-slash/upgrade-arc-slash.json",
+          "bytes": 3483,
+          "sha256": "f6dd34d598bceba222cfd8a7f80a44dddb40dc8cf8d8b2f113f7109c3fff7dbf"
+        },
+        {
+          "name": "upgrade-arc-slash-game.zip",
+          "file": "assets/pixellab/upgrade/vfx/arc-slash/upgrade-arc-slash-game.zip",
+          "bytes": 10444,
+          "sha256": "2b5a7fbb6e2c511fd5687c79744e3d1b1a6c72a1385ceb50ac8c5e15ae819255"
+        }
+      ],
+      "result": {
+        "name": "upgrade-arc-slash",
+        "canvas": {
+          "h": 66,
+          "w": 74
+        },
+        "frames": 8,
+        "fps": 16,
+        "anchor": {
+          "x": 4,
+          "y": 27,
+          "kind": "origin"
+        },
+        "message": "I made a one-shot slash: a crescent of pale cyan-white plasma with a hot orange-gold inner rim, swinging across the target, with a few orange-gold sparks flying off the sweep. I couldn't find an \"ORBITAL PURGE\" palette in my library, so I used cyan-white and orange-gold ramps instead; send me the hex codes and I'll swap them in. The sliders to try are Swing length, Thickness and Flatten on the slash, and the spark count.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=929b84fb-1902-4cdc-9a8b-a89fea9088ac",
+        "conversation": "A_L9sYFj-5ukKHWbs6osBw.d411e906d59ac62074d866acb2aae6b4651a6f638d020c48ca13331ab0420026"
+      }
+    },
+    "shrapnel-spark": {
+      "status": "completed",
+      "title": "Shrapnel sparks",
+      "artist": "lite",
+      "gamePack": true,
+      "request": {
+        "name": "upgrade-shrapnel-spark",
+        "artist": "lite",
+        "game_pack": true,
+        "description": "Top-down 3/4 view pixel-art impact sparks: a compact burst of tiny hot ivory and yellow-orange sparks and a few flaming ember shards shooting radially outward from a hit point with short fading trails, brief bright flash at the center, transparent background. Crisp readable pixel art for a top-down shooter."
+      },
+      "jobId": "88c1ebb3-d1c9-4cb2-9a28-3fd9a67ddaa2",
+      "effectId": "79c9ab83-5914-4304-a466-b78aec80f5d0",
+      "quotedGenerations": 1,
+      "submittedAt": "2027-01-02T08:25:21.409Z",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "files": [
+        {
+          "name": "upgrade-shrapnel-spark.gif",
+          "file": "assets/pixellab/upgrade/vfx/shrapnel-spark/upgrade-shrapnel-spark.gif",
+          "bytes": 1312,
+          "sha256": "a116ff1d21da440a9eb3977f1632632ce2650bf5cfcca54193bcfd627e2ee275"
+        },
+        {
+          "name": "upgrade-shrapnel-spark.png",
+          "file": "assets/pixellab/upgrade/vfx/shrapnel-spark/upgrade-shrapnel-spark.png",
+          "bytes": 1786,
+          "sha256": "4cdc6c4fab2a91a0c7867db05a2660d80a2a7014d09b7f201df44072c3771f25"
+        },
+        {
+          "name": "upgrade-shrapnel-spark.json",
+          "file": "assets/pixellab/upgrade/vfx/shrapnel-spark/upgrade-shrapnel-spark.json",
+          "bytes": 3781,
+          "sha256": "f5f76040f98940cf71b22cf33c192df65ba8ad9a141f217987b8dbc0587de13f"
+        },
+        {
+          "name": "upgrade-shrapnel-spark-game.zip",
+          "file": "assets/pixellab/upgrade/vfx/shrapnel-spark/upgrade-shrapnel-spark-game.zip",
+          "bytes": 7873,
+          "sha256": "9a94cb1dd2f39b6b085b680b77d2cc9e6550d8d203ffea09d110ee515b958cf3"
+        }
+      ],
+      "result": {
+        "name": "upgrade-shrapnel-spark",
+        "canvas": {
+          "h": 45,
+          "w": 45
+        },
+        "frames": 9,
+        "fps": 12,
+        "anchor": {
+          "x": 22,
+          "y": 18,
+          "kind": "origin"
+        },
+        "message": "A compact top-down impact burst on a transparent background: a bright white-yellow flash at the centre, then about 22 short ivory and yellow-orange spark streaks and a few glowing ember shards flying radially outward and cooling as they fade over about 0.75 s. Try the flash and spark colour or amount sliders for hotter or denser sparks. The sparks die out by about frame 7 of 9, so the last two frames are mostly empty; trim them in your game if you want a tighter clip.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=79c9ab83-5914-4304-a466-b78aec80f5d0",
+        "conversation": "rWWJlFKmRnoEZVJqTl3t6Q.fc796876c19cb2d9155e6c3a79f1c2a053afca573a745a2abe2761d206db0de4"
+      }
+    },
+    "smoke-puff": {
+      "status": "completed",
+      "title": "Toxic smoke puff",
+      "artist": "lite",
+      "gamePack": true,
+      "request": {
+        "name": "upgrade-smoke-puff",
+        "artist": "lite",
+        "game_pack": true,
+        "description": "Top-down 3/4 view pixel-art drifting smoke puff: a small rising cluster of thick charcoal-grey and muted olive-green toxic smoke billows with a faint sickly lime underlight, curling outward, translucent soft ragged edges and a few floating specks; transparent background, no fire, clean pixel art."
+      },
+      "jobId": "fec037fc-28db-4ebb-a3d7-b3af1d6a78d5",
+      "effectId": "134576d0-e348-430b-82c4-ebb3d92405e5",
+      "quotedGenerations": 1,
+      "submittedAt": "2027-01-02T08:26:00.097Z",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "files": [
+        {
+          "name": "upgrade-smoke-puff.gif",
+          "file": "assets/pixellab/upgrade/vfx/smoke-puff/upgrade-smoke-puff.gif",
+          "bytes": 6214,
+          "sha256": "55df6df1bd8c647afc1390a76d1b66830a388960228693583a60046d8d268298"
+        },
+        {
+          "name": "upgrade-smoke-puff.png",
+          "file": "assets/pixellab/upgrade/vfx/smoke-puff/upgrade-smoke-puff.png",
+          "bytes": 6681,
+          "sha256": "219f65042d50f0ce94f98bbf30f708012b2744df6cb78cc8bb392e597dffff51"
+        },
+        {
+          "name": "upgrade-smoke-puff.json",
+          "file": "assets/pixellab/upgrade/vfx/smoke-puff/upgrade-smoke-puff.json",
+          "bytes": 6451,
+          "sha256": "2a6c4594de543496096e959fe8ec82524cb79c18d9c55d863e1f635d654667b0"
+        },
+        {
+          "name": "upgrade-smoke-puff-game.zip",
+          "file": "assets/pixellab/upgrade/vfx/smoke-puff/upgrade-smoke-puff-game.zip",
+          "bytes": 19619,
+          "sha256": "769010605e8a405c76f964e68e2aa0879a1606aca731c815e547cbcf772844e5"
+        }
+      ],
+      "result": {
+        "name": "upgrade-smoke-puff",
+        "canvas": {
+          "h": 111,
+          "w": 60
+        },
+        "frames": 16,
+        "fps": 10,
+        "anchor": {
+          "x": 30,
+          "y": 77,
+          "kind": "origin"
+        },
+        "message": "A small charcoal-grey smoke puff with olive-green underlight billows up, breaking into soft ragged edges and thinning away over about 1.6 seconds, with a few pale lime specks floating off it and lingering to the end. The puff is one-shot, so it fades out by the last frame rather than looping. Use the puff's colour control for the smoke tones and its size slider for the cloud. I did not apply a top-down tilt, so it is drawn straight-on; the camera control can change that.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=134576d0-e348-430b-82c4-ebb3d92405e5",
+        "conversation": "SKDqFyCH-wT-bwzSqDwDAg.3029b2f80921d9c958ff071f7e1e7f95bd09629d232255d820af06faf7b7186a"
+      }
+    },
+    "pickup-chime": {
+      "status": "completed",
+      "title": "Pickup chime",
+      "artist": "lite",
+      "gamePack": true,
+      "request": {
+        "name": "upgrade-pickup-chime",
+        "artist": "lite",
+        "game_pack": true,
+        "description": "Top-down 3/4 view pixel-art pickup effect: a friendly upward burst of cyan and warm gold motes, three tiny orbiting diamond-shaped sparkles and a thin expanding ring rising from a collected item, clean luminous pixel art, transparent background, short duration, readable at 64px."
+      },
+      "jobId": "d9dc97ef-e093-47f8-a900-56828b0be7f5",
+      "effectId": "bac4552a-da8d-41c5-98b4-941ad2dc30dc",
+      "quotedGenerations": 1,
+      "submittedAt": "2027-01-02T08:26:44.104Z",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "files": [
+        {
+          "name": "upgrade-pickup-chime.gif",
+          "file": "assets/pixellab/upgrade/vfx/pickup-chime/upgrade-pickup-chime.gif",
+          "bytes": 1847,
+          "sha256": "80d738a43fd0f17da9503f76d713a53ac5d99cbeff94342691a99a3d98455a74"
+        },
+        {
+          "name": "upgrade-pickup-chime.png",
+          "file": "assets/pixellab/upgrade/vfx/pickup-chime/upgrade-pickup-chime.png",
+          "bytes": 1966,
+          "sha256": "aed2dabc13e9d6d08eaa5f9527585557914ee05c67385d8ed667d819550f142e"
+        },
+        {
+          "name": "upgrade-pickup-chime.json",
+          "file": "assets/pixellab/upgrade/vfx/pickup-chime/upgrade-pickup-chime.json",
+          "bytes": 4770,
+          "sha256": "ab7c56655afb33ae8190eb91de4e3278aab791e7918dd46727d2e098fe1c2751"
+        },
+        {
+          "name": "upgrade-pickup-chime-game.zip",
+          "file": "assets/pixellab/upgrade/vfx/pickup-chime/upgrade-pickup-chime-game.zip",
+          "bytes": 4655,
+          "sha256": "f6ebb0364494c3bae532943bf491e60384803049d7e6d837f2b5fea32d2c82cd"
+        }
+      ],
+      "result": {
+        "name": "upgrade-pickup-chime",
+        "canvas": {
+          "h": 64,
+          "w": 64
+        },
+        "frames": 12,
+        "fps": 14,
+        "anchor": {
+          "x": 32,
+          "y": 42,
+          "kind": "origin"
+        },
+        "message": "A 64x64 pickup burst, about 0.9 seconds, one-shot on a transparent background: cyan and gold motes rise up from the item, three diamond sparkles orbit it, and a thin cyan ring expands along the ground at a 3/4 angle. Try the mote count and the ring's width or speed to taste; the sparkles are small at 64px, so they read best at 2x.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=bac4552a-da8d-41c5-98b4-941ad2dc30dc",
+        "conversation": "mIVaV5i4sz7NNYgOvGNHSg.805a223e6e2ffcad11818f17986a43426b020b412f8821d788ddcc7bfa329efe"
+      }
+    },
+    "ember-burst": {
+      "status": "completed",
+      "title": "Ember burst explosion",
+      "artist": "lite",
+      "gamePack": true,
+      "request": {
+        "name": "upgrade-ember-burst",
+        "artist": "lite",
+        "game_pack": true,
+        "description": "Top-down 3/4 view pixel-art compact explosion: a bright white-yellow core blasting into an orange and red fireball with a thin smoke ring, jagged flying embers and dark charcoal smoke fragments, strong circular silhouette, bright center fading to dark orange edges, transparent background, crisp chunky pixels for a top-down shooter."
+      },
+      "jobId": "d2d88eeb-d631-4e53-82bf-c04d1b4d3062",
+      "effectId": "d263acba-2fe5-47cc-b4e2-609b1d5482db",
+      "quotedGenerations": 1,
+      "submittedAt": "2027-01-02T08:27:17.670Z",
+      "usage": {
+        "type": "generations",
+        "generations": 1
+      },
+      "files": [
+        {
+          "name": "upgrade-ember-burst.gif",
+          "file": "assets/pixellab/upgrade/vfx/ember-burst/upgrade-ember-burst.gif",
+          "bytes": 8469,
+          "sha256": "d6f713b68cf93f730d96582c1cc33aac8067ff8d83ff46f9a2634154167d45e8"
+        },
+        {
+          "name": "upgrade-ember-burst.png",
+          "file": "assets/pixellab/upgrade/vfx/ember-burst/upgrade-ember-burst.png",
+          "bytes": 16171,
+          "sha256": "145801724b79d7aedf8eae0b16a0df6a156675ba674c4577f6fbafce0c26b21f"
+        },
+        {
+          "name": "upgrade-ember-burst.json",
+          "file": "assets/pixellab/upgrade/vfx/ember-burst/upgrade-ember-burst.json",
+          "bytes": 4888,
+          "sha256": "ed1570537a29b60cebc0e8a6cb84d03fb3d594d27e446e1b484a538b1eb1e101"
+        },
+        {
+          "name": "upgrade-ember-burst-game.zip",
+          "file": "assets/pixellab/upgrade/vfx/ember-burst/upgrade-ember-burst-game.zip",
+          "bytes": 50647,
+          "sha256": "667e8d40a9f6c79beaa0fd77dbb9a5b1a133d47153d1d7871cf3d7c59c074fcc"
+        }
+      ],
+      "result": {
+        "name": "upgrade-ember-burst",
+        "canvas": {
+          "h": 78,
+          "w": 88
+        },
+        "frames": 12,
+        "fps": 14,
+        "anchor": {
+          "x": 45,
+          "y": 39,
+          "kind": "origin"
+        },
+        "message": "A compact 12-frame top-down explosion: a white-hot core flashes, blasts out into an orange and red fireball with a thin ring of smoke, then burns down into grey smoke with a few sparks flying off. It's a one-shot on a transparent background, with the canvas fitted so nothing is cut off. Try the spark burst's amount and size sliders for more or fewer embers. The smoke came out as a light grey rather than dark charcoal, so the smoke colour slider is the one to push darker if you want that look.",
+        "editUrl": "https://pixellab.ai/create-vfx?effect=d263acba-2fe5-47cc-b4e2-609b1d5482db",
+        "conversation": "bktW_vfoymZ4AxIqdkbBvA.83744511bb6e6fd5ab64bba7520d0d0c5a8255917dac746726462d6e0a52b860"
+      }
+    }
+  },
+  "balance": {
+    "startingGenerations": 5.654069337040028,
+    "startingCreditsUsd": 10,
+    "lastSeenGenerations": 0.6540693370400277,
+    "lastSeenCreditsUsd": 10,
+    "spent": 5,
+    "checkedAt": "2027-01-02T08:27:40.568Z"
+  }
+}
