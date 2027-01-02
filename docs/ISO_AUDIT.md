@@ -206,6 +206,23 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 
 **Validation:** 54 unit tests pass after updating measured-anchor ranges; default iso map E2E all four missions passes with refreshed captures showing no baked green/tan pads around characters, props, structures or objects; build-ember now content-hashes changed iso actor/object/vfx atlas paths so Ember re-uploads cleaned versions.
 
+## 4o. Enemy grounding + performance pass
+
+**Report:** after baked pads were removed, enemies looked ungrounded / their background shadow had disappeared, and the game felt a little laggy.
+
+**Runtime contact shadows (not baked backgrounds):** `Renderer._shadow` now has an iso-mode branch that draws two soft screen-space ellipses at `worldToScreen(x,y)` (wide faint halo + tighter darker centre) scaled by zoom. `_drawPlayer`, `_drawEnemy`, rocks/props/objects call `_shadow` before their sprite, so every actor now gets a clean runtime contact shadow on the 2:1 plane while the PNGs remain truly transparent. Enemy sprite anchors were already updated to the cleaned foot-bottom row; shadows sit under the visible feet/claws.
+
+**Performance work:**
+- Iso mode no longer builds the legacy top-down 3600×2400 `renderer.map` canvas (E2E asserts `renderer.map === null`). It builds one **precomposed** 6000×3000 `isoMap` (floor + terrain overlay) instead of two canvases; original `isoFloor`/terrain builder remain the construction steps.
+- The frame loop blits only the visible source sub-rectangle of `isoMap` under the camera/zoom transform; this is the single map draw per frame.
+- Minimap base is pre-scaled once into a 240×120 `isoMini` canvas; `_renderMinimap` blits that instead of resampling 6000×3000 every frame.
+- `imageSmoothingEnabled=false` is set before the map blit (essential: smoothing made the scaled blit ~2× slower in the headless benchmark).
+- Iso backing-store DPR cap is **1.5** (top-down keeps 2) to avoid needless Retina/4K fill cost for pixel art.
+
+**Measured locally (Chrome headless, 1440×900, Fallow Crown, 13 enemies):** render call average went from **24.5 ms** (before optimization, baseline captured in this session) to **10.98 ms** after the final pass; after the first map merge it was 17.4 ms / ~49 fps, and the final headless requestAnimationFrame sample was **60.9 fps**. Metrics are machine-dependent; the relative improvement is the point.
+
+**Validation:** 54 unit tests, default iso four-mission E2E (updated for merged isoMap/6000 width/no legacy map), legacy top-down smoke and default-iso real-mouse armory all pass after the final changes.
+
 ## 5. Planned migration phases
 
 1. **Foundation — done this round:** audit, projection helpers, ground-circle footprint math, facing/grid helpers and tests.

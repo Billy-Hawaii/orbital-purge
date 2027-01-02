@@ -59,9 +59,7 @@ export class Renderer {
     this._screenShake = { x: 0, y: 0 };
     this.camera = this.isoMode ? worldToIso(game.player.x, game.player.y - 40) : { x: game.player.x, y: game.player.y - 40 };
     this.mouse = { sx: 0, sy: 0, inside: false };
-    this.map = this._buildMap();
-    this.isoFloor = this.isoMode ? this._buildIsoFloor() : null;
-    this.isoOverlay = this.isoMode ? this._buildIsoTerrain() : null;
+    this._rebuildProjectionCaches();
     this.resize();
     this._clampCamera();
   }
@@ -71,9 +69,7 @@ export class Renderer {
     this.worldW = game.world.width;
     this.worldH = game.world.height;
     this.lz = game.world.lz;
-    this.map = this._buildMap();
-    this.isoFloor = this.isoMode ? this._buildIsoFloor() : null;
-    this.isoOverlay = this.isoMode ? this._buildIsoTerrain() : null;
+    this._rebuildProjectionCaches();
     this.camera = this.isoMode ? worldToIso(game.player.x, game.player.y - 40) : { x: game.player.x, y: game.player.y - 40 };
     this.mouse.inside = false;
     this._clampCamera();
@@ -93,7 +89,9 @@ export class Renderer {
     this.zoom = this.isoMode
       ? clamp(Math.min(this.width / 2400, this.height / 1600), 0.42, 0.68)
       : clamp(Math.min(this.width / 1760, this.height / 1100), 0.72, 0.86);
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    // Pixel-art ui stays sharp at 1.5× while 2× Retina backing stores are needlessly
+    // expensive for the large isometric map. Top-down keeps its original 2× cap.
+    this.dpr = Math.min(this.isoMode ? 1.5 : 2, window.devicePixelRatio || 1);
     const pw = Math.round(this.width * this.dpr), ph = Math.round(this.height * this.dpr);
     if (this.canvas.width !== pw) this.canvas.width = pw;
     if (this.canvas.height !== ph) this.canvas.height = ph;
@@ -133,6 +131,28 @@ export class Renderer {
       x: (wx - this.camera.x) * this.zoom + this.width / 2,
       y: (wy - this.camera.y) * this.zoom + this.height / 2,
     };
+  }
+
+  _rebuildProjectionCaches() {
+    if (this.isoMode) {
+      // Isometric mode never needs the old top-down 3600×2400 map. Precompose
+      // the generated floor and terrain overlay into ONE projected-space canvas
+      // so the frame loop only blits a single large bitmap.
+      this.map = null;
+      this.isoFloor = this._buildIsoFloor();
+      const overlay = this.isoFloor ? this._buildIsoTerrain() : null;
+      if (this.isoFloor && overlay) this.isoFloor.getContext('2d').drawImage(overlay, 0, 0);
+      this.isoMap = this.isoFloor;
+      this.isoOverlay = null;
+      if (this.isoMap) {
+        const mini = document.createElement('canvas'); mini.width = 240; mini.height = 120;
+        const mc = mini.getContext('2d'); mc.imageSmoothingEnabled = false; mc.drawImage(this.isoMap, 0, 0, 240, 120);
+        this.isoMini = mini;
+      } else this.isoMini = null;
+    } else {
+      this.isoFloor = null; this.isoMap = null; this.isoOverlay = null;
+      this.map = this._buildMap();
+    }
   }
 
   _buildIsoFloor() {
@@ -402,6 +422,19 @@ export class Renderer {
   }
 
   _shadow(ctx, x, y, rx, ry = rx * 0.42) {
+    if (this.isoMode) {
+      // Runtime contact shadow in screen space (baked pads were removed from the
+      // sprites). Two soft ellipses keep actors/props grounded on the 2:1 plane.
+      const p = this.worldToScreen(x, y), z = this.zoom;
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+      ctx.fillStyle = 'rgba(0,0,0,0.20)';
+      ctx.beginPath(); ctx.ellipse(0, 0, Math.max(3, rx * 1.55 * z), Math.max(2, ry * 1.35 * z), 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.26)';
+      ctx.beginPath(); ctx.ellipse(0, 0, Math.max(2, rx * 1.12 * z), Math.max(1.5, ry * 1.02 * z), 0, 0, TAU); ctx.fill();
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.34)';
     ctx.beginPath();
@@ -636,18 +669,20 @@ export class Renderer {
     ctx.translate(w / 2 + sx, h / 2 + sy);
     ctx.scale(this.zoom, this.zoom);
     ctx.translate(-this.camera.x, -this.camera.y);
-    if (this.isoMode && this.isoFloor) {
-      ctx.drawImage(this.isoFloor, this._isoBounds.minX, this._isoBounds.minY);
-      if (this.isoOverlay) ctx.drawImage(this.isoOverlay, this._isoBounds.minX, this._isoBounds.minY);
+    ctx.imageSmoothingEnabled = false;
+    if (this.isoMode && this.isoMap) {
+      // Blit only the visible sub-rectangle of the 6000×3000 projected map instead
+      // of asking the browser to sample the whole canvas every frame.
+      const b = this._isoBounds, vw = this.width / this.zoom, vh = this.height / this.zoom;
+      const vx = Math.max(0, Math.floor(this.camera.x - vw / 2 - 2 - b.minX));
+      const vy = Math.max(0, Math.floor(this.camera.y - vh / 2 - 2 - b.minY));
+      const ve = Math.min(this.isoMap.width, Math.ceil(this.camera.x + vw / 2 + 2 - b.minX));
+      const vf = Math.min(this.isoMap.height, Math.ceil(this.camera.y + vh / 2 + 2 - b.minY));
+      if (ve > vx && vf > vy) ctx.drawImage(this.isoMap, vx, vy, ve - vx, vf - vy, b.minX + vx, b.minY + vy, ve - vx, vf - vy);
     }
     if (this.isoMode) ctx.transform(1, 0.5, -1, 0.5, 0, 0);
     this._screenShake = { x: sx, y: sy };
-    ctx.imageSmoothingEnabled = false;
-    if (this.isoMode && this.isoOverlay) {
-      // Iso mode uses the generated isometric terrain overlay above (projected space).
-    } else if (this.isoMode && this.isoFloor) {
-      ctx.save(); ctx.globalAlpha = 0.34; ctx.drawImage(this.map, 0, 0); ctx.restore();
-    } else ctx.drawImage(this.map, 0, 0);
+    if (!this.isoMode) ctx.drawImage(this.map, 0, 0);
     this._drawBiomeGround(ctx);
     this._drawBiomeTint(ctx);
     this._drawGround(ctx);
@@ -1789,10 +1824,9 @@ export class Renderer {
     m.clearRect(0, 0, W, H);
     m.fillStyle = '#0a0e17'; m.fillRect(0, 0, W, H);
     m.globalAlpha = 0.86;
-    if (iso && this.isoFloor) {
-      m.drawImage(this.isoFloor, 0, 0, this.isoFloor.width, this.isoFloor.height, 0, mapY, W, mapH);
-      if (this.isoOverlay) m.drawImage(this.isoOverlay, 0, 0, this.isoOverlay.width, this.isoOverlay.height, 0, mapY, W, mapH);
-    } else m.drawImage(this.map, 0, 0, W, H);
+    if (iso && this.isoMini) m.drawImage(this.isoMini, 0, mapY, W, mapH);
+    else if (iso && this.isoMap) m.drawImage(this.isoMap, 0, 0, this.isoMap.width, this.isoMap.height, 0, mapY, W, mapH);
+    else m.drawImage(this.map, 0, 0, W, H);
     m.globalAlpha = 1;
     m.fillStyle = 'rgba(4,7,13,0.32)'; m.fillRect(0, mapY, W, mapH);
     const sx = W / this.worldW, sy = H / this.worldH;

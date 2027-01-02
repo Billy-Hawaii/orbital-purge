@@ -51,13 +51,13 @@ async function main() {
   for (const m of missions) {
     await snap(`(() => { const S=__ORBITAL_PURGE__.state; S.deployment.campaignMissionId=${JSON.stringify(m.id)}; S.deployment.weaponId='rifle'; S.deployment.armorId='vanguard'; __ORBITAL_PURGE__.startMatch({silent:true}); })()`);
     await client.waitFor(`__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.campaignRun?.id === ${JSON.stringify(m.id)} && __ORBITAL_PURGE__.state.game.time > 0.2`, { label: m.id + ' started' });
-    const info = await snap("(() => { const S=__ORBITAL_PURGE__.state, g=S.game, w=g.world; return {width:w.width,height:w.height,layout:w.layoutId,mapName:w.mapName,zoom:S.renderer.zoom,mapCanvasWidth:S.renderer.map.width,structures:w.structures.length,terrain:[...new Set(w.terrain.map(z=>z.kind))],structureTypes:[...new Set(w.structures.map(s=>s.type))],enemies:g.enemies.length,patrols:g.enemies.filter(e=>e.patrol).length,anchors:w.objectiveAnchors.length,wavePlan:w.wavePlan.style,lz:{x:w.lz.x,y:w.lz.y}}; })()");
+    const info = await snap("(() => { const S=__ORBITAL_PURGE__.state, g=S.game, w=g.world; return {width:w.width,height:w.height,layout:w.layoutId,mapName:w.mapName,zoom:S.renderer.zoom,mapCanvasWidth:(S.renderer.isoMap||S.renderer.map).width,structures:w.structures.length,terrain:[...new Set(w.terrain.map(z=>z.kind))],structureTypes:[...new Set(w.structures.map(s=>s.type))],enemies:g.enemies.length,patrols:g.enemies.filter(e=>e.patrol).length,anchors:w.objectiveAnchors.length,wavePlan:w.wavePlan.style,lz:{x:w.lz.x,y:w.lz.y}}; })()");
     console.log(m.id, JSON.stringify(info));
     assert.equal(info.width, 3600); assert.equal(info.height, 2400);
     assert.equal(info.layout, m.layout); assert.equal(info.mapName, m.map);
     if (isoTest) assert.ok(info.zoom >= 0.42 && info.zoom <= 0.68, 'adaptive isometric camera zoom');
     else assert.ok(info.zoom >= 0.72 && info.zoom <= 0.86, 'adaptive large-map camera zoom');
-    assert.equal(info.mapCanvasWidth, 3600);
+    if (isoTest) { assert.equal(info.mapCanvasWidth, 6000); assert.equal(await snap("__ORBITAL_PURGE__.state.renderer.map"), null, 'iso mode skips old topdown map build'); } else assert.equal(info.mapCanvasWidth, 3600);
     assert.equal(info.anchors, m.id === 'quiet-seed' || m.id === 'foundry-choir' ? 3 : 4);
     assert.deepEqual([...info.terrain].sort(), [...m.terrain].sort());
     for (const type of m.structure) assert.ok(info.structureTypes.includes(type), m.id + ' has ' + type);
@@ -77,9 +77,9 @@ async function main() {
       assert.ok((actorDraw.player||0) > 0, 'iso player atlas actually drawn (not silently skipped)');
       const vfx = await snap("(() => { const v=__ORBITAL_PURGE__.state.renderer.vfxAssets; return {orbital:v.orbitalIso?.frames?.length||0,ichor:v.ichorIso?.frames?.length||0,gore:v.goreIso?.frames?.length||0,blood:v.bloodIso?.frames?.length||0}; })()");
       assert.deepEqual(vfx, {orbital:29,ichor:24,gore:32,blood:24}, 'four isometric VFX sheets loaded with expected frames');
-      const terrain = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; return {floor:!!r.isoFloor,overlay:!!r.isoOverlay,ow:r.isoOverlay?.width,oh:r.isoOverlay?.height,zones:__ORBITAL_PURGE__.state.game.world.terrain.length}; })()");
+      const terrain = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; return {floor:!!r.isoFloor,map:!!r.isoMap,ow:r.isoMap?.width,oh:r.isoMap?.height,zones:__ORBITAL_PURGE__.state.game.world.terrain.length}; })()");
       assert.equal(terrain.floor, true, 'isometric floor canvas built');
-      assert.equal(terrain.overlay, true, 'isometric projected terrain overlay built');
+      assert.equal(terrain.map, true, 'precomposed isometric map built');
       assert.equal(terrain.ow, 6000); assert.equal(terrain.oh, 3000); assert.ok(terrain.zones > 0);
     }
     // Capture a representative objective viewport for visual review/documentation.
