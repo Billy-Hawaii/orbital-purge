@@ -47,6 +47,9 @@ export class Renderer {
     this.width = 1;
     this.height = 1;
     this.dpr = 1;
+    this.quality = 'high';
+    this.particleStride = 1;
+    this.screenShakeEnabled = true;
     this.zoom = ZOOM;
     this.worldW = game.world.width;
     this.worldH = game.world.height;
@@ -90,12 +93,19 @@ export class Renderer {
       ? clamp(Math.min(this.width / 2400, this.height / 1600), 0.42, 0.68)
       : clamp(Math.min(this.width / 1760, this.height / 1100), 0.72, 0.86);
     // Pixel-art ui stays sharp at 1.5× while 2× Retina backing stores are needlessly
-    // expensive for the large isometric map. Top-down keeps its original 2× cap.
-    this.dpr = Math.min(this.isoMode ? 1.5 : 2, window.devicePixelRatio || 1);
+    // expensive for the large isometric map. Quality presets trade fill-rate for speed.
+    const cap = this.quality === 'performance' ? 1 : this.quality === 'balanced' ? 1.25 : (this.isoMode ? 1.5 : 2);
+    this.dpr = Math.min(cap, window.devicePixelRatio || 1);
     const pw = Math.round(this.width * this.dpr), ph = Math.round(this.height * this.dpr);
     if (this.canvas.width !== pw) this.canvas.width = pw;
     if (this.canvas.height !== ph) this.canvas.height = ph;
     this._clampCamera();
+  }
+
+  setQuality(quality) {
+    this.quality = ['high', 'balanced', 'performance'].includes(quality) ? quality : 'high';
+    this.particleStride = this.quality === 'performance' ? 3 : this.quality === 'balanced' ? 2 : 1;
+    this.resize();
   }
 
   _clampCamera() {
@@ -428,8 +438,10 @@ export class Renderer {
       const p = this.worldToScreen(x, y), z = this.zoom;
       ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
-      ctx.fillStyle = 'rgba(0,0,0,0.20)';
-      ctx.beginPath(); ctx.ellipse(0, 0, Math.max(3, rx * 1.55 * z), Math.max(2, ry * 1.35 * z), 0, 0, TAU); ctx.fill();
+      if (this.quality !== 'performance') {
+        ctx.fillStyle = 'rgba(0,0,0,0.20)';
+        ctx.beginPath(); ctx.ellipse(0, 0, Math.max(3, rx * 1.55 * z), Math.max(2, ry * 1.35 * z), 0, 0, TAU); ctx.fill();
+      }
       ctx.fillStyle = 'rgba(0,0,0,0.26)';
       ctx.beginPath(); ctx.ellipse(0, 0, Math.max(2, rx * 1.12 * z), Math.max(1.5, ry * 1.02 * z), 0, 0, TAU); ctx.fill();
       ctx.restore();
@@ -664,7 +676,8 @@ export class Renderer {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.fillStyle = '#080b12';
     ctx.fillRect(0, 0, w, h);
-    const sx = Math.sin(g.time * 83.1) * g.shake, sy = Math.cos(g.time * 67.7) * g.shake * 0.7;
+    const shake = this.screenShakeEnabled ? g.shake : 0;
+    const sx = Math.sin(g.time * 83.1) * shake, sy = Math.cos(g.time * 67.7) * shake * 0.7;
     ctx.save();
     ctx.translate(w / 2 + sx, h / 2 + sy);
     ctx.scale(this.zoom, this.zoom);
@@ -1450,7 +1463,9 @@ export class Renderer {
     const g = this.game;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
+    let sparkIndex = 0;
     for (const s of g.sparks) {
+      if (sparkIndex++ % this.particleStride !== 0) continue;
       ctx.globalAlpha = clamp(s.life / s.maxLife, 0, 1);
       ctx.fillStyle = s.color;
       ctx.fillRect(s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);

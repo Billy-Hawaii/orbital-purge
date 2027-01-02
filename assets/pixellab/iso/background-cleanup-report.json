@@ -2219,12 +2219,39 @@
         "affectedFrames": 6,
         "maskedPixelsInReference": 377
       }
+    },
+    "objects-final": {
+      "spire": {
+        "removed": 48,
+        "affectedFrames": 8,
+        "maskedPixelsInReference": 6
+      },
+      "hazardGeyser": {
+        "removed": 7056,
+        "affectedFrames": 6,
+        "maskedPixelsInReference": 1176
+      },
+      "hazardSpores": {
+        "removed": 3110,
+        "affectedFrames": 6,
+        "maskedPixelsInReference": 521
+      },
+      "sentinel": {
+        "removed": 10288,
+        "affectedFrames": 12,
+        "maskedPixelsInReference": 858
+      },
+      "poiSurvey": {
+        "removed": 4570,
+        "affectedFrames": 6,
+        "maskedPixelsInReference": 785
+      }
     }
   },
   "totals": {
-    "changedFiles": 777,
-    "removedPixels": 523848,
-    "mode": "actors+objects local key; props+structures via edit-image-pixen",
-    "apiCleanups": 23
+    "changedFiles": 815,
+    "removedPixels": 548920,
+    "mode": "actors+objects local key; props+structures+objects-final via edit-image-pixen",
+    "apiCleanups": 28
   }
 }

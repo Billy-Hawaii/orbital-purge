@@ -12,7 +12,7 @@ campaign bible in [`CAMPAIGN_STORYLINES.md`](CAMPAIGN_STORYLINES.md).
 All runtime pixel sprites, animations, VFX frames, icons, biome swatches,
 props and hazard art were generated with **PixelLab** and integrated from
 recorded manifests. Prompt, seed, dimensions, hashes and budget records live
-under [`assets/pixellab/`](../assets/pixellab/). Twenty-four recorded art passes total **1163.56682 generations**; remaining balance at the last recorded pass is **10.65406933704**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/). The mission-map art pass adds four terrain tiles, road/lava/bridge route tiles and thirteen top-down building sprites (35 generations including one transparent-size regeneration batch), documented in [`assets/pixellab/maps/`](../assets/pixellab/maps/).
+under [`assets/pixellab/`](../assets/pixellab/). Twenty-five recorded art passes total **1168.56682 generations**; remaining balance at the last recorded pass is **5.65406933704**. The FALLOW CROWN campaign art pass adds two 512×288 illustrations, a 128×128 Crown root-nest target sprite and four 64×64 mission icons (9 generations), documented in [`assets/pixellab/campaign/`](../assets/pixellab/campaign/). The Armory expansion pass adds four 64×64 weapon icons and five 64×64 armor icons (9 generations), documented in [`assets/pixellab/armory-expansion/`](../assets/pixellab/armory-expansion/). The mission-map art pass adds four terrain tiles, road/lava/bridge route tiles and thirteen top-down building sprites (35 generations including one transparent-size regeneration batch), documented in [`assets/pixellab/maps/`](../assets/pixellab/maps/).
 
 ## Research and attribution
 
@@ -69,3 +69,5 @@ The isometric object/ambient pass adds 11 edit-image-pixen iso references (11) a
 The isometric combat VFX pass uses /vfx artist=pro for orbital-impact (8 generations), ichor-burst (8), gore-burst (8) and blood-spurt (6): 30 generations and 109 frames.
 
 The isometric backgroundless cleanup pass adds 23 edit-image-pixen edits (10 props, 8 object references, 5 structures); actor/object animation frames were padded-free via local colour-key masks with no API spend. Total: 23 generations.
+
+Final object-background regeneration: five further edit-image-pixen edits (spire, hazardGeyser, hazardSpores, sentinel, poiSurvey) removed remaining ground plates; masks propagated to 38 animation frames. 5 generations.

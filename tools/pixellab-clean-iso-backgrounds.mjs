@@ -34,6 +34,13 @@ const SPECS = {
     spire: { subject: 'the purple-black organic hive spire with lime bulbs and its own root tendrils, not the purple square floor tile, cyan corner crystals or gold trim around the tile' },
     supplyPod: { subject: 'the orange-and-cream Vanguard supply pod container with open lid and green contents, not the pale grey stone tile beneath it' },
   },
+  'objects-final': {
+    spire: { subject: 'the purple-black organic hive spire with its own curled root tendrils and pale glowing bulbs, NOT the brown/green/gold floor tile fragments, cyan corner crystals or surrounding platform beneath it' },
+    hazardGeyser: { subject: 'ONLY the circular volcanic thermal-vent brazier: round dark stone ring with glowing orange lava cracks and embers, with transparent background around the circular rim; NOT the square grey stone slab or floating foundation under the round ring' },
+    hazardSpores: { subject: 'ONLY the round dark fungal hazard mound with three pale cream spore caps, green glowing spores and tiny orange particles; NOT the bright green triangular grass patch, grey stone bits or any ground tile beneath the round mound' },
+    sentinel: { subject: 'ONLY the Sentinel automatic turret itself: dark gunmetal twin cannon barrels, cyan sensor, orange armored ring and its own tripod feet; NOT the broad grey hexagonal foundation plate or floor slab under the feet' },
+    poiSurvey: { subject: 'ONLY the survey relay tower itself: three dark tripod legs supporting the round orange beacon platform and antenna; NOT the brown square ground platform, cyan glowing base strips or floor trim around the legs' },
+  },
   structures: {
     'iso/structures/results/boiler.png': { subject: 'the Bellworks boiler house with rounded tanks, chimneys, orange glowing vents and attached pipes, not the dark flat asphalt apron beneath it' },
     'iso/structures/results/bunker.png': { subject: 'the grey concrete-and-steel bunker with vent, roof dome, wooden door and armored trim, not the green lawn, dirt and grassy platform around it' },
@@ -63,7 +70,8 @@ async function main() {
   for (const [kind, specs] of Object.entries(SPECS)) {
     if (only && !only.has(kind)) continue;
     for (const [specKey, spec] of Object.entries(specs)) {
-      const rel = kind === 'objects' ? `iso/objects/${specKey}/reference-iso.png` : specKey;
+      const objectKinds = kind === 'objects' || kind === 'objects-final';
+      const rel = kind === 'objects' ? `iso/objects/${specKey}/reference-iso.png` : kind === 'objects-final' ? `iso/objects/${specKey}/frames/idle/00.png` : specKey;
       const key = `${kind}:${specKey}`; let rec = manifest.jobs[key];
       if (rec?.status === 'completed' && fs.existsSync(path.join(PIX, rec.result))) continue;
       const srcAbs = path.join(PIX, rel), buf = fs.readFileSync(srcAbs), width = buf.readUInt32BE(16), height = buf.readUInt32BE(20);
@@ -72,7 +80,7 @@ async function main() {
       const r = await pixellab('POST', '/edit-image-pixen', { body: { image: { type: 'base64', base64: buf.toString('base64'), format: 'png' }, description, width, height, seed: 99400 + Object.keys(manifest.jobs).length, no_background: true } });
       const j = await waitForJob(r.background_job_id, { timeoutMs: 360000, intervalMs: 5000 });
       const im = decodeBase64Image(j.last_response.image); if (im.readUInt32BE(16) !== width || im.readUInt32BE(20) !== height) throw new Error('dimension change ' + rel);
-      const result = `iso/background-cleanup/${kind}/${kind === 'objects' ? specKey : path.basename(rel)}.png`; fs.mkdirSync(path.dirname(path.join(PIX, result)), { recursive: true }); fs.writeFileSync(path.join(PIX, result), im);
+      const result = `iso/background-cleanup/${kind}/${objectKinds ? specKey : path.basename(rel)}.png`; fs.mkdirSync(path.dirname(path.join(PIX, result)), { recursive: true }); fs.writeFileSync(path.join(PIX, result), im);
       manifest.jobs[key] = { status: 'completed', kind, rel, result, jobId: r.background_job_id, usageGenerations: j.usage?.generations ?? 0, description, bytes: im.length, sha256Before: sha(buf), sha256After: sha(im), completedAt: new Date().toISOString() }; save(); console.log('  ok', result, 'usage', JSON.stringify(j.usage));
     }
   }

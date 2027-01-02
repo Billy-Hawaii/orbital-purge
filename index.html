@@ -100,15 +100,29 @@
           <span><i></i> EXTRACTION PRESSURE</span>
         </div>
         <div class="title-controls-hint"><kbd>WASD</kbd> move <b>·</b> <kbd>MOUSE</kbd> aim / fire <b>·</b> <kbd>ARROWS</kbd> stratagem codes <b>·</b> <kbd>SPACE</kbd> dash</div>
-        <label class="language-setting title-language">
-          <span>LANGUAGE</span>
-          <select class="language-select" data-no-i18n>
-            <option value="en">English</option>
-            <option value="zh-Hant">繁體中文</option>
-            <option value="zh-Hans">简体中文</option>
-            <option value="de">Deutsch</option>
-          </select>
-        </label>
+        <div class="title-settings-row">
+          <label class="language-setting title-language">
+            <span>LANGUAGE</span>
+            <select class="language-select" data-no-i18n>
+              <option value="en">English</option>
+              <option value="zh-Hant">繁體中文</option>
+              <option value="zh-Hans">简体中文</option>
+              <option value="de">Deutsch</option>
+            </select>
+          </label>
+          <label class="language-setting title-quality">
+            <span>GRAPHICS</span>
+            <select class="quality-select" data-no-i18n>
+              <option value="high">HIGH</option>
+              <option value="balanced">BALANCED</option>
+              <option value="performance">PERFORMANCE</option>
+            </select>
+          </label>
+          <label class="language-setting title-shake">
+            <span>SCREEN SHAKE</span>
+            <input class="shake-toggle" type="checkbox" checked>
+          </label>
+        </div>
       </div>
       <div class="title-art-frame">
         <img id="title-art" data-asset="art/title-art.png" alt="An ivory-and-orange Vanguard trooper faces a lime-green alien swarm as an orbital beam strikes an ancient canyon.">
@@ -332,15 +346,29 @@
           <button id="btn-restart-pause" class="btn btn-ghost" type="button">Restart Drop</button>
           <button id="btn-title-pause" class="btn btn-quiet" type="button">Abort to Menu</button>
         </div>
-        <label class="language-setting pause-language">
-          <span>LANGUAGE</span>
-          <select class="language-select" data-no-i18n>
-            <option value="en">English</option>
-            <option value="zh-Hant">繁體中文</option>
-            <option value="zh-Hans">简体中文</option>
-            <option value="de">Deutsch</option>
-          </select>
-        </label>
+        <div class="pause-settings">
+          <label class="language-setting pause-language">
+            <span>LANGUAGE</span>
+            <select class="language-select" data-no-i18n>
+              <option value="en">English</option>
+              <option value="zh-Hant">繁體中文</option>
+              <option value="zh-Hans">简体中文</option>
+              <option value="de">Deutsch</option>
+            </select>
+          </label>
+          <label class="language-setting pause-quality">
+            <span>GRAPHICS</span>
+            <select class="quality-select" data-no-i18n>
+              <option value="high">HIGH</option>
+              <option value="balanced">BALANCED</option>
+              <option value="performance">PERFORMANCE</option>
+            </select>
+          </label>
+          <label class="language-setting pause-shake">
+            <span>SCREEN SHAKE</span>
+            <input class="shake-toggle" type="checkbox" checked>
+          </label>
+        </div>
       </div>
     </section>
 
@@ -395,7 +423,7 @@
           </section>
           <section class="credits-card">
             <span class="manual-num">02</span><h3>ART — PIXELLAB</h3>
-            <p>All runtime pixel sprites, animations, VFX frames, icons, biome swatches, props and hazard art were generated with PixelLab and integrated from recorded manifests. Prompt, seed, dimensions, hashes and budget records live under assets/pixellab/. Twenty-four recorded art passes total 1163.56682 generations.</p>
+            <p>All runtime pixel sprites, animations, VFX frames, icons, biome swatches, props and hazard art were generated with PixelLab and integrated from recorded manifests. Prompt, seed, dimensions, hashes and budget records live under assets/pixellab/. Twenty-five recorded art passes total 1168.56682 generations.</p>
           </section>
           <section class="credits-card">
             <span class="manual-num">03</span><h3>RESEARCH &amp; ATTRIBUTION</h3>

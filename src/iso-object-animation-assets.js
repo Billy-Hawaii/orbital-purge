@@ -98,7 +98,7 @@ export const ISO_OBJECT_ANIMATIONS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.9583
+      "y": 0.875
     }
   },
   "poiSurvey": {
@@ -117,7 +117,7 @@ export const ISO_OBJECT_ANIMATIONS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.9688
+      "y": 0.8906
     }
   },
   "poiCache": {
@@ -174,7 +174,7 @@ export const ISO_OBJECT_ANIMATIONS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.9167
+      "y": 0.7604
     }
   },
   "hazardCryo": {
@@ -212,7 +212,7 @@ export const ISO_OBJECT_ANIMATIONS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.7708
+      "y": 0.6875
     }
   }
 };

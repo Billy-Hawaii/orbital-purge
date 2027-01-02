@@ -331,6 +331,11 @@ kbd {
 .language-setting select { min-width: 118px; padding: 6px 9px; border: 1px solid rgba(160, 190, 200, 0.26); background: rgba(8, 13, 22, 0.88); color: #fff1da; font-family: var(--mono); font-size: 9px; letter-spacing: 0.03em; cursor: pointer; }
 .language-setting select:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .pause-language { align-self: center; margin-top: 15px; }
+.title-settings-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+.title-settings-row .language-setting { margin-top: 0; align-self: center; }
+.pause-settings { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; margin-top: 15px; }
+.pause-settings .language-setting { margin-top: 0; align-self: center; }
+.language-setting input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--orange); cursor: pointer; }
 
 .modal-screen { z-index: 130; align-items: center; justify-content: center; padding: 22px; background: rgba(3, 6, 12, 0.76); backdrop-filter: blur(8px); animation: fadeIn 0.17s ease-out both; }
 .dialog { width: min(560px, 94vw); padding: 32px 35px 30px; border: 1px solid var(--line-strong); border-top: 2px solid var(--orange); background: linear-gradient(155deg, #101827, #080e18 70%); box-shadow: 0 32px 90px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.05); }

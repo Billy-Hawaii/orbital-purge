@@ -89,7 +89,7 @@ const audio = new AudioEngine();
 const params = new URLSearchParams(window.location.search);
 const PROFILE_KEY = 'orbital-purge-profile-v2';
 const defaultDeployment = () => ({ missionId: 'purge', difficultyId: 'standard', modifiers: [], weaponId: 'rifle', perkId: 'standard', armorId: 'vanguard', worldId: 'kestrel', stratagemIds: ['orbital', 'resupply'], attachmentId: 'none', campaignMissionId: null });
-const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, weaponId: 'rifle', unlockedWeapons: ['rifle', 'ripper', 'grinder', 'longspur'], armorId: 'vanguard', unlockedArmor: ['vanguard'], attachmentId: 'none', unlockedAttachments: ['none'], modules: [], sampleBank: 0, merit: 0, ledgerClaimed: [], profileTitle: '', testerMode: false, exchange: { cycle: null, bought: [] }, ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) }, directive: null, battleLog: [], campaign: { completed: [] } });
+const defaultProfile = () => ({ xp: 0, runs: 0, wins: 0, requisition: 0, weaponId: 'rifle', unlockedWeapons: ['rifle', 'ripper', 'grinder', 'longspur'], armorId: 'vanguard', unlockedArmor: ['vanguard'], attachmentId: 'none', unlockedAttachments: ['none'], modules: [], sampleBank: 0, merit: 0, ledgerClaimed: [], profileTitle: '', testerMode: false, exchange: { cycle: null, bought: [] }, ledger: { selected: 'kestrel', liberation: Object.fromEntries(WORLD_ORDER.map((id) => [id, 0])) }, directive: null, battleLog: [], campaign: { completed: [] }, settings: { quality: 'high', screenShake: true } });
 const state = {
   game: null, renderer: null, started: false, paused: false, modal: null, manualReturn: 'title',
   keys: new Set(), firingHeld: false, mouse: { sx: 0, sy: 0, inside: false },
@@ -239,6 +239,11 @@ function loadProfile() {
       if (isCampaignComplete(profile.campaign.completed) && !profile.unlockedWeapons.includes('warden')) profile.unlockedWeapons.push('warden');
       if (!WEAPON_DEFS[profile.weaponId] || !profile.unlockedWeapons.includes(profile.weaponId)) profile.weaponId = 'rifle';
       profile.testerMode = Boolean(profile.testerMode);
+      const rawSettings = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+      profile.settings = {
+        quality: ['high', 'balanced', 'performance'].includes(rawSettings.quality) ? rawSettings.quality : 'high',
+        screenShake: rawSettings.screenShake !== false,
+      };
       profile.directive = raw.directive && typeof raw.directive === 'object'
         ? { cycle: String(raw.directive.cycle || ''), progress: Math.max(0, Number(raw.directive.progress) || 0), claimed: Boolean(raw.directive.claimed) }
         : null;
@@ -1616,6 +1621,32 @@ function wireUi() {
   document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.blur(); });
 }
 
+function applyDisplaySettings() {
+  const settings = state.profile.settings || { quality: 'high', screenShake: true };
+  if (state.renderer) {
+    state.renderer.setQuality(settings.quality);
+    state.renderer.screenShakeEnabled = settings.screenShake !== false;
+  }
+  document.querySelectorAll('.quality-select').forEach((select) => { select.value = settings.quality; });
+  document.querySelectorAll('.shake-toggle').forEach((input) => { input.checked = settings.screenShake !== false; });
+}
+
+function wireDisplaySettings() {
+  document.querySelectorAll('.quality-select').forEach((select) => {
+    select.addEventListener('change', () => {
+      state.profile.settings = { ...(state.profile.settings || {}), quality: select.value };
+      saveProfile(); applyDisplaySettings(); audio.click();
+    });
+  });
+  document.querySelectorAll('.shake-toggle').forEach((input) => {
+    input.addEventListener('change', () => {
+      state.profile.settings = { ...(state.profile.settings || {}), screenShake: Boolean(input.checked) };
+      saveProfile(); applyDisplaySettings(); audio.click();
+    });
+  });
+  applyDisplaySettings();
+}
+
 function syncLanguageSelects() {
   const language = getLanguage();
   document.querySelectorAll('.language-select').forEach((select) => { select.value = language; });
@@ -1701,6 +1732,7 @@ async function boot() {
   const initialGame = new Game({ seed });
   state.game = initialGame;
   state.renderer = new Renderer(refs.canvas, refs.minimap, initialGame, assets);
+  wireDisplaySettings();
   state.renderer.setMouse(0, 0, false);
   window.addEventListener('pointermove', onWindowPointerMove);
   updateHud();

@@ -72,7 +72,7 @@ def clean_actor(arr, actor):
     return arr
 
 
-def apply_object_mask(old_ref: Path, clean_ref: Path, frames_root: Path):
+def apply_object_mask(old_ref: Path, clean_ref: Path, frames_root: Path, reference_out: Path | None = None):
     old = np.array(Image.open(old_ref).convert("RGBA"))
     clean = np.array(Image.open(clean_ref).convert("RGBA"))
     if old.shape != clean.shape:
@@ -93,7 +93,7 @@ def apply_object_mask(old_ref: Path, clean_ref: Path, frames_root: Path):
             affected += 1
             removed += before - after
     # Keep the cleaned reference in place as the canonical source still.
-    Image.open(clean_ref).save(old_ref, optimize=True)
+    Image.open(clean_ref).save(reference_out or old_ref, optimize=True)
     return affected, removed, int(mask.sum())
 
 
@@ -136,6 +136,15 @@ def main():
             changed += affected
             removed_pixels += removed
             report["families"]["objects"][cid] = {"removed": removed, "affectedFrames": affected, "maskedPixelsInReference": masked}
+    if args.only in ("all", "objects-final"):
+        for cid in ["spire", "hazardGeyser", "hazardSpores", "sentinel", "poiSurvey"]:
+            frames_root = ISO / "objects" / cid / "frames"
+            old_still = frames_root / "idle" / "00.png"
+            clean_ref = ISO / "background-cleanup" / "objects-final" / f"{cid}.png"
+            affected, removed, masked = apply_object_mask(old_still, clean_ref, frames_root, ISO / "objects" / cid / "reference-iso.png")
+            changed += affected
+            removed_pixels += removed
+            report["families"].setdefault("objects-final", {})[cid] = {"removed": removed, "affectedFrames": affected, "maskedPixelsInReference": masked}
     report["totals"] = report.get("totals", {})
     report["totals"].update({"changedFiles": changed, "removedPixels": removed_pixels, "mode": args.only})
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

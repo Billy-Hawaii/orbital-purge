@@ -754,8 +754,8 @@
         "x": 0.5,
         "y": 0.9583
       },
-      "bytes": 22888,
-      "sha256": "e4dd9555e5be66a9495520a0f70aa1efcf911f671dac35f9b33b8e70469a6829"
+      "bytes": 22892,
+      "sha256": "f0f4063981d6b4f21204cea1c1ded037f41df700e419e4ac882c13306d2d51bf"
     },
     "dropship": {
       "image": "iso/objects/dropship/clip-atlas.png",
@@ -850,10 +850,10 @@
       },
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.9583
+        "y": 0.875
       },
-      "bytes": 20954,
-      "sha256": "c51d1b4eb9490bd88ce22d842f57a73d7c879b17af428eecc4f32b5950ef027e"
+      "bytes": 20930,
+      "sha256": "9c23d1994d6986f7631b2f59c2ad3da2566dcfe3b2ca23ccfeebf83153cefc7c"
     },
     "poiSurvey": {
       "image": "iso/objects/poiSurvey/clip-atlas.png",
@@ -873,10 +873,10 @@
       },
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.9688
+        "y": 0.8906
       },
-      "bytes": 4258,
-      "sha256": "54e89b9da8c7ba21786041ba7a9c26a323fb52311af55c3e8168c9f36baeda73"
+      "bytes": 4463,
+      "sha256": "48d147219e3af60d917e555dc584321fd0344894604a9fb74b57752384a3c107"
     },
     "poiCache": {
       "image": "iso/objects/poiCache/clip-atlas.png",
@@ -942,10 +942,10 @@
       },
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.9167
+        "y": 0.7604
       },
-      "bytes": 23266,
-      "sha256": "f0ffe156cb726406e660f711f566079b1aed54ddd8eb253c7177ee95103dfd5d"
+      "bytes": 23257,
+      "sha256": "39c9c1fbea0442416094d7101a4f02c4ceab4c0d30be50c96bd6ce1e4b463436"
     },
     "hazardCryo": {
       "image": "iso/objects/hazardCryo/clip-atlas.png",
@@ -988,10 +988,10 @@
       },
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.7708
+        "y": 0.6875
       },
-      "bytes": 20800,
-      "sha256": "7527e0827e9c988680469e8473dfa8013f09f3f19d0d4fb5c9644b1e963c9c7d"
+      "bytes": 20807,
+      "sha256": "e772b9bced31b48f78c53c72f796c30732e06b61743a190180a9d165a0981b8c"
     }
   },
   "balance": {

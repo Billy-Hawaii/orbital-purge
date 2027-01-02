@@ -299,13 +299,78 @@
       "sha256Before": "0ba5e9da7d69cc2b08349b00e5e7f5fc9ac60de6c843cb522b5df5ac416bd648",
       "sha256After": "8481172279e986a1ff4d678432b750957b1aa6460391f61230a0ac8917294996",
       "completedAt": "2027-01-02T03:18:50.278Z"
+    },
+    "objects-final:spire": {
+      "status": "completed",
+      "kind": "objects-final",
+      "rel": "iso/objects/spire/frames/idle/00.png",
+      "result": "iso/background-cleanup/objects-final/spire.png",
+      "jobId": "0a38c873-8427-43b9-b158-5e0515e5a070",
+      "usageGenerations": 1,
+      "description": "Remove the entire ground tile, grass strip, moss platform, dirt, surrounding stones, pedestal, diorama base and every other background pixel around this pixel-art sprite. Return ONLY the subject described below, isolated and floating on a 100% transparent background. Do not draw any floor, grass, tile, base, border, halo, shadow or extra object. Preserve the exact original pixel-art design, colors, 3/4 isometric view, proportions and crisp outline; no text. The subject to keep is the purple-black organic hive spire with its own curled root tendrils and pale glowing bulbs, NOT the brown/green/gold floor tile fragments, cyan corner crystals or surrounding platform beneath it.",
+      "bytes": 4039,
+      "sha256Before": "c6828e47ed250691dea9607c54163026de09310eea5548022f93c6d106b75610",
+      "sha256After": "71ec86d5bd54db6939b148844da9e2f57376e3df0c742617a074d34a3aaa21d3",
+      "completedAt": "2027-01-02T03:51:27.429Z"
+    },
+    "objects-final:hazardGeyser": {
+      "status": "completed",
+      "kind": "objects-final",
+      "rel": "iso/objects/hazardGeyser/frames/idle/00.png",
+      "result": "iso/background-cleanup/objects-final/hazardGeyser.png",
+      "jobId": "f320d30c-4b56-4116-a3d9-873a1f3f84f4",
+      "usageGenerations": 1,
+      "description": "Remove the entire ground tile, grass strip, moss platform, dirt, surrounding stones, pedestal, diorama base and every other background pixel around this pixel-art sprite. Return ONLY the subject described below, isolated and floating on a 100% transparent background. Do not draw any floor, grass, tile, base, border, halo, shadow or extra object. Preserve the exact original pixel-art design, colors, 3/4 isometric view, proportions and crisp outline; no text. The subject to keep is ONLY the circular volcanic thermal-vent brazier: round dark stone ring with glowing orange lava cracks and embers, with transparent background around the circular rim; NOT the square grey stone slab or floating foundation under the round ring.",
+      "bytes": 5169,
+      "sha256Before": "56f67d81b55253a6cf0dcbea73672a27a45aa688f45d6abbd0589d53a3670681",
+      "sha256After": "c0269848b1750bf6394afab37a68e027541fc6e5cd7c2e06b75173a3da4a85c2",
+      "completedAt": "2027-01-02T03:51:38.554Z"
+    },
+    "objects-final:hazardSpores": {
+      "status": "completed",
+      "kind": "objects-final",
+      "rel": "iso/objects/hazardSpores/frames/idle/00.png",
+      "result": "iso/background-cleanup/objects-final/hazardSpores.png",
+      "jobId": "8d2c5dc6-74ba-4a05-a4dd-504d01b5b57d",
+      "usageGenerations": 1,
+      "description": "Remove the entire ground tile, grass strip, moss platform, dirt, surrounding stones, pedestal, diorama base and every other background pixel around this pixel-art sprite. Return ONLY the subject described below, isolated and floating on a 100% transparent background. Do not draw any floor, grass, tile, base, border, halo, shadow or extra object. Preserve the exact original pixel-art design, colors, 3/4 isometric view, proportions and crisp outline; no text. The subject to keep is ONLY the round dark fungal hazard mound with three pale cream spore caps, green glowing spores and tiny orange particles; NOT the bright green triangular grass patch, grey stone bits or any ground tile beneath the round mound.",
+      "bytes": 3906,
+      "sha256Before": "5d6dee4ca1d4671451e82f93ad240db54dec3d8a67e7b5f72fa15eee1e5379b0",
+      "sha256After": "254ea9700e6f9d15b9e0e7ab5feb832edc1a103c5c213118acf6c11ec4ed454b",
+      "completedAt": "2027-01-02T03:51:49.830Z"
+    },
+    "objects-final:sentinel": {
+      "status": "completed",
+      "kind": "objects-final",
+      "rel": "iso/objects/sentinel/frames/idle/00.png",
+      "result": "iso/background-cleanup/objects-final/sentinel.png",
+      "jobId": "2cb2e238-f5d5-4dfb-959a-5cc65f422ab0",
+      "usageGenerations": 1,
+      "description": "Remove the entire ground tile, grass strip, moss platform, dirt, surrounding stones, pedestal, diorama base and every other background pixel around this pixel-art sprite. Return ONLY the subject described below, isolated and floating on a 100% transparent background. Do not draw any floor, grass, tile, base, border, halo, shadow or extra object. Preserve the exact original pixel-art design, colors, 3/4 isometric view, proportions and crisp outline; no text. The subject to keep is ONLY the Sentinel automatic turret itself: dark gunmetal twin cannon barrels, cyan sensor, orange armored ring and its own tripod feet; NOT the broad grey hexagonal foundation plate or floor slab under the feet.",
+      "bytes": 4379,
+      "sha256Before": "ed4dcb5becd3fab5a0e2805744987f5fea91d3d09be66fef93a65dfae8612b03",
+      "sha256After": "959b749dd052af73723e33822452419bdc2a671bfe09181cc619e09125ba96f8",
+      "completedAt": "2027-01-02T03:52:00.911Z"
+    },
+    "objects-final:poiSurvey": {
+      "status": "completed",
+      "kind": "objects-final",
+      "rel": "iso/objects/poiSurvey/frames/idle/00.png",
+      "result": "iso/background-cleanup/objects-final/poiSurvey.png",
+      "jobId": "90484501-d698-4008-bba7-718c75ae4e21",
+      "usageGenerations": 1,
+      "description": "Remove the entire ground tile, grass strip, moss platform, dirt, surrounding stones, pedestal, diorama base and every other background pixel around this pixel-art sprite. Return ONLY the subject described below, isolated and floating on a 100% transparent background. Do not draw any floor, grass, tile, base, border, halo, shadow or extra object. Preserve the exact original pixel-art design, colors, 3/4 isometric view, proportions and crisp outline; no text. The subject to keep is ONLY the survey relay tower itself: three dark tripod legs supporting the round orange beacon platform and antenna; NOT the brown square ground platform, cyan glowing base strips or floor trim around the legs.",
+      "bytes": 892,
+      "sha256Before": "055f4c090145a5c9b442df002185c44c067ae68da1438f10be0b62f175c48528",
+      "sha256After": "badf0c63eb5ffd193ec7dcada4b7c4d79cead4d916457447dd1bf4bb517a6464",
+      "completedAt": "2027-01-02T03:52:11.924Z"
     }
   },
   "balance": {
     "startingGenerations": 33.65406933704,
-    "lastSeenGenerations": 10.654069337040028,
-    "spent": 23,
-    "checkedAt": "2027-01-02T03:18:50.516Z",
-    "note": "23 edit-image-pixen cleanup edits: 10 props (includes hydrated bone-totem probe), 8 objects, 5 structures. Actor frames were cleaned locally with zero API spend."
+    "lastSeenGenerations": 5.654069337040028,
+    "spent": 28,
+    "checkedAt": "2027-01-02T03:52:12.161Z",
+    "note": "28 edit-image-pixen cleanup edits: 10 props (incl hydrated bone probe), 8 initial objects, 5 structures, 5 final object regens. Actor masks zero API. Balance start 33.65406933704 -> 5.65406933704."
   }
 }

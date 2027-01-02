@@ -223,6 +223,16 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 
 **Validation:** 54 unit tests, default iso four-mission E2E (updated for merged isoMap/6000 width/no legacy map), legacy top-down smoke and default-iso real-mouse armory all pass after the final changes.
 
+## 4p. Final object background regeneration (user report: some objects still had ground)
+
+Re-audit found five object sprites still contained ground slabs after the first cleanup: **spire** (residual gold/green platform fragments), **hazardGeyser** (grey square foundation under round vent), **hazardSpores** (green triangular grass patch), **sentinel** (grey hexagonal ground plate), **poiSurvey** (brown platform/cyan ground rim). These were regenerated with five more `POST /edit-image-pixen` edits using the current first frames as input and explicit prompts to keep only the described subject on transparent background. Clean results are in `iso/background-cleanup/objects-final/`; AI-derived masks were applied to all frames of the five objects (38 files, 25,072 pixels removed), references overwritten, object anchors recomputed (hazardGeyser .7604, hazardSpores .6875, poiSurvey .8906, sentinel .875, spire .9583) and all eleven atlases recomposed. Captures/iso-objects.png refreshed.
+
+Pass spent **5 generations**; cumulative **1168.56682**; remaining **5.65406933704**. Cleanup report totals: 815 files / 548,920 locally masked pad pixels plus 28 edit-image-pixen edits. All actor frames were re-scanned for wide opaque bottom bands; flagged spitter/brute/shrieker frames were visually checked on checkerboard and were clean legs/wings/body, not background.
+
+## 4q. Graphics settings (title + pause)
+
+Added persisted display settings in the title and pause screens: **GRAPHICS** select (`high` / `balanced` / `performance`) and a **SCREEN SHAKE** checkbox. Values live in `profile.settings`, are validated by `loadProfile`, saved through `saveProfile`, and applied by `applyDisplaySettings` via `Renderer.setQuality` and `screenShakeEnabled`. Presets: high DPR cap 1.5 (top-down 2), two-layer shadows, all sparks; balanced DPR cap 1.25, two-layer shadows, every 2nd spark; performance DPR cap 1, single contact-shadow layer, every 3rd spark. Screen-shake still uses the same timed simulation and simply zeroes the camera shake offset. Labels localized for en/zh-Hant/zh-Hans/de. Iso map E2E asserts both selects/checkboxes exist, switching performance disables shake and sets particleStride 3, profile persistence object updates, both UI copies sync, and high is restored for captures. 
+
 ## 5. Planned migration phases
 
 1. **Foundation — done this round:** audit, projection helpers, ground-circle footprint math, facing/grid helpers and tests.

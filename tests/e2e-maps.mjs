@@ -41,6 +41,16 @@ async function main() {
   await client.navigate((LIVE_URL ? `${LIVE_URL}${LIVE_URL.includes('?') ? '&' : '?'}seed=12345` : `http://127.0.0.1:${PORT}/?seed=12345`) + extraQuery);
   await client.waitFor('window.__ORBITAL_PURGE__ && document.readyState === "complete"', { label: 'boot', timeout: 20000 });
   await sleep(500);
+  if (isoTest) {
+    const settings0 = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; return {qualitySelects:document.querySelectorAll('.quality-select').length,shakeInputs:document.querySelectorAll('.shake-toggle').length,quality:r.quality,stride:r.particleStride,shake:r.screenShakeEnabled}; })()");
+    assert.equal(settings0.qualitySelects, 2, 'graphics selects present on title and pause'); assert.equal(settings0.shakeInputs, 2, 'screen-shake checkboxes present');
+    assert.equal(settings0.quality, 'high'); assert.equal(settings0.stride, 1); assert.equal(settings0.shake, true);
+    const settingsApplied = await snap("(() => { const q=document.querySelector('#title-screen .quality-select'); q.value='performance'; q.dispatchEvent(new Event('change',{bubbles:true})); const s=document.querySelector('#title-screen .shake-toggle'); s.checked=false; s.dispatchEvent(new Event('change',{bubbles:true})); const r=__ORBITAL_PURGE__.state.renderer, p=__ORBITAL_PURGE__.state.profile.settings; return {quality:r.quality,stride:r.particleStride,shake:r.screenShakeEnabled,profile:p,ui:[...document.querySelectorAll('.quality-select')].map(x=>x.value),checks:[...document.querySelectorAll('.shake-toggle')].map(x=>x.checked)}; })()");
+    assert.equal(settingsApplied.quality, 'performance'); assert.equal(settingsApplied.stride, 3); assert.equal(settingsApplied.shake, false);
+    assert.deepEqual(settingsApplied.profile, {quality:'performance',screenShake:false}); assert.ok(settingsApplied.ui.every(v=>v==='performance')); assert.ok(settingsApplied.checks.every(v=>v===false));
+    const settingsRestored = await snap("(() => { const q=document.querySelector('#title-screen .quality-select'); q.value='high'; q.dispatchEvent(new Event('change',{bubbles:true})); const s=document.querySelector('#title-screen .shake-toggle'); s.checked=true; s.dispatchEvent(new Event('change',{bubbles:true})); return __ORBITAL_PURGE__.state.renderer.quality; })()");
+    assert.equal(settingsRestored, 'high');
+  }
   await snap('__ORBITAL_PURGE__.setTesterMode(true)');
   const missions = [
     { id: 'quiet-seed', layout: 'bleeding-seam', map: 'BLEEDING SEAM', terrain: ['highGround', 'road'], structure: ['mineworks', 'pump-house', 'bunker'], enemy: 12, patrol: 3 },
