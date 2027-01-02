@@ -2,6 +2,7 @@
 
 import { Game } from './sim.js';
 import './content-hot-reload.js';
+import { LEVEL_DRAFTS } from './levels.generated.js';
 import { Renderer } from './renderer.js';
 import { AudioEngine } from './audio.js';
 import { DIRECTIONAL_ASSETS } from './directional-assets.js';
@@ -146,6 +147,7 @@ function openTesterSandbox() {
   state.testerConfig = {
     worldId: state.deployment.worldId, missionId: state.deployment.missionId,
     difficultyId: state.deployment.difficultyId, modifiers: [...state.deployment.modifiers].slice(0, 2),
+    draftId: state.deployment.draftId || null,
   };
   refs.deployment.classList.add('hidden');
   refs.testerScreen.classList.remove('hidden');
@@ -173,11 +175,16 @@ function renderTester() {
     const on = c.modifiers.includes(modifier.id);
     return `<button type="button" class="choice-btn tester-choice${on ? ' is-selected' : ''}" data-tester-modifier="${esc(modifier.id)}"${!on && atLimit ? ' disabled' : ''}>${esc(modifier.name)}<small>${esc(modifier.brief)}</small></button>`;
   }).join('');
+  const draftButtons = [
+    `<button type="button" class="choice-btn tester-choice${!c.draftId ? ' is-selected' : ''}" data-tester-draft="">Standard sandbox<small>Generated layout + mission objectives</small></button>`,
+    ...Object.values(LEVEL_DRAFTS || {}).map((draft) => `<button type="button" class="choice-btn tester-choice${c.draftId === draft.id ? ' is-selected' : ''}" data-tester-draft="${esc(draft.id)}">${esc(draft.title || draft.id)}<small>JSON: terrain · ${draft.dynamicObjects?.length || 0} objects · ${draft.triggers?.length || 0} trigger(s) · ${draft.objectives?.length || 0} objectives</small></button>`),
+  ].join('');
   refs.testerOptions.innerHTML = `
     <div><div class="board-title"><span>WORLD</span><small>ALL SIX FRONTS</small></div><div class="tester-grid">${worldButtons}</div></div>
     <div><div class="board-title"><span>MISSION</span><small>ALL MISSION LOOPS</small></div><div class="tester-grid">${missionButtons}</div></div>
     <div><div class="board-title"><span>Difficulty</span><small>ALL THREAT TIERS</small></div><div class="tester-grid">${difficultyButtons}</div></div>
-    <div><div class="board-title"><span>CONDITIONS</span><small>UP TO 2</small></div><div class="tester-grid">${modifierButtons}</div></div>`;
+    <div><div class="board-title"><span>CONDITIONS</span><small>UP TO 2</small></div><div class="tester-grid">${modifierButtons}</div></div>
+    <div><div class="board-title"><span>LEVEL DRAFT</span><small>JSON AUTHORING PREVIEW</small></div><div class="tester-grid">${draftButtons}</div></div>`;
 }
 
 function handleTesterClick(event) {
@@ -196,6 +203,8 @@ function handleTesterClick(event) {
     else if (c.modifiers.length < 2) c.modifiers.push(id);
     audio.click(); renderTester();
   }
+  const draft = event.target.closest('[data-tester-draft]');
+  if (draft) { c.draftId = draft.dataset.testerDraft || null; audio.click(); renderTester(); return; }
 }
 
 function startTesterSandbox() {
@@ -206,6 +215,7 @@ function startTesterSandbox() {
   dep.difficultyId = c.difficultyId;
   dep.modifiers = [...c.modifiers];
   dep.worldId = c.worldId;
+  dep.draftId = c.draftId || null;
   refs.testerScreen.classList.add('hidden');
   state.modal = null;
   audio.click();
@@ -1334,7 +1344,7 @@ function startMatch({ silent = false, sandbox = false } = {}) {
     seed, missionId: dep.missionId, difficultyId: dep.difficultyId,
     modifiers: [...dep.modifiers], perkId: dep.perkId, weaponId: dep.weaponId, armorId: dep.armorId, worldId: dep.worldId, stratagemIds: [...dep.stratagemIds],
     attachmentId: dep.attachmentId, moduleIds: [...state.profile.modules], weaponIds: [...state.profile.unlockedWeapons],
-    testerMode: Boolean(state.profile.testerMode),
+    testerMode: Boolean(state.profile.testerMode), draftId: sandbox ? dep.draftId || null : null,
   });
   state.game = game;
   state.game.campaignMissionId = campaignMission ? campaignMission.id : null;
@@ -1374,6 +1384,7 @@ function startMatch({ silent = false, sandbox = false } = {}) {
     announce('VANGUARD OPS', game.mission.name, `${game.mission.brief} // ${game.world.mapName}.${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
   }
   pushAlert(`Vanguard-01 deployed — ${WORLDS[game.worldId].name} // ${game.world.mapName} // ${campaignMission ? campaignMission.title : game.mission.name}. Weapons free.`, 'info');
+  if (game.draft) pushAlert(`Level draft loaded — ${game.draft.title} // ${game.dynamicObjects.length} dynamic object(s), ${game.draftTriggers.length} trigger(s), ${game.draftObjectives.length} objective(s).`, 'info');
   if (!silent) refs.canvas.focus({ preventScroll: true });
 }
 

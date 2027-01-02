@@ -1476,6 +1476,34 @@ test('KV-9 Railspike is a long-range semi-auto railgun with deep pierce and heav
   assert.equal(targets.filter((t) => !t.alive).length, 5, 'a single rail slug penetrates and kills the five lined targets');
 });
 
+test('JSON level draft activates terrain, wave overrides/sequence, dynamic objects, triggers, rewards and objectives', () => {
+  const g = new Game({ seed: 12345, draftId: 'example-drill', missionId: 'purge', weaponId: 'rifle', weaponIds: ['rifle'], testerMode: true });
+  assert.equal(g.draftId, 'example-drill');
+  assert.deepEqual(g.world.terrain.map((z) => z.kind), ['highGround', 'channel'], 'draft terrain replaces the generated terrain zones');
+  assert.equal(g.world.wavePlan.countMax, 12, 'draft wave override applies to the runtime wave plan');
+  assert.deepEqual(g.dynamicObjects.map((o) => o.id), ['brazier-west', 'spore-vent-north']);
+  assert.equal(g.dynamicObjects[0].hp, 35);
+  assert.equal(g.draftObjectives.length, 2);
+  assert.equal(g.draftRewards.get('brazier-bonus').amount, 2);
+  run(g, 0.05);
+  assert.ok(g.events.some((e) => e.type === 'draftWave' && e.index === 0), 'time-zero draft wave sequence fired');
+  assert.ok(g.enemies.length >= 4, 'draft wave sequence spawned its authored enemies');
+  const samplesBefore = g.stats.samples;
+  const brazier = g.dynamicObjects[0];
+  g._damageDynamicObject(brazier, 20, 'unit-test');
+  assert.equal(brazier.state, 'damaged', 'half-damaged object switches to damaged state');
+  assert.equal(brazier.alive, true);
+  g._damageDynamicObject(brazier, 20, 'unit-test');
+  assert.equal(brazier.state, 'destroyed'); assert.equal(brazier.alive, false);
+  assert.equal(g.stats.samples, samplesBefore + 2, 'objectDestroyed trigger grants the authored sample reward');
+  assert.ok(g.events.some((e) => e.type === 'objectDestroyed' && e.objectId === 'brazier-west'));
+  assert.ok(g.events.some((e) => e.type === 'rewardGranted' && e.rewardId === 'brazier-bonus'));
+  assert.ok(g.events.some((e) => e.type === 'draftMessage' && /Brazier ruptured/.test(e.text)), 'objectDestroyed trigger emits authored message');
+  assert.ok(g.vfx.some((v) => v.kind === 'upgradeSpark'), 'destroyed object emits upgrade game-pack spark VFX');
+  const normal = new Game({ seed: 12345, testerMode: true });
+  assert.equal(normal.draftId, null); assert.equal(normal.dynamicObjects.length, 0); assert.equal(normal.draftTriggers.length, 0);
+});
+
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {
   assert.equal(CAMPAIGN.title, 'FALLOW CROWN');
   assert.equal(CAMPAIGN.missions.length, 4);

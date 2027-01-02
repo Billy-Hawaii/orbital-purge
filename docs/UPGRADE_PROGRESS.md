@@ -1,5 +1,54 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 8（2027-01-02）— Phase 1 runtime 化：Level Draft 可在 Tester Sandbox 實際遊玩
+
+本輪仍未呼叫 PixelLab API、未消耗 generation；把 Round4 的 JSON level draft 從 schema／編輯器推進到實際 Game runtime。
+
+### 已完成
+
+1. **Level draft generated runtime bundle**
+   - `tools/content-lib.mjs` 新增 `generatedLevelsSource()`；`npm run content:build` 產生 `src/levels.generated.js` 的 `LEVEL_DRAFTS`（source: `data/levels/*.json`）。
+   - validator 擴充 dynamic object 的 `art` / `size`：art 目前只允許已存在 iso object clips（`hazardGeyser` / `hazardSpores` / `hazardCryo`），避免資料引用不存在的 runtime clip。
+2. **Game 支援 `draftId`**
+   - `new Game({..., draftId})`（由 generated LEVEL_DRAFTS 查找）：
+     - 使用 draft.layout 生成世界
+     - **terrain**：draft.terrain zones 替換 world.terrain（因此 elevation/speed/cliff 判斷跟著新地形）
+     - **waves**：draft.waves.overrides merge 到 world.wavePlan（example countMax11→12）；`_updateDraft()` 依 `waves.sequence[].at` 計時 spawn 指定數量/types；example at0、45s。
+     - **dynamicObjects**：依 JSON 建 `g.dynamicObjects`（id/kind/art/x/y/hitPoints/maxHp/state/alive/radius）；example 兩個物件（brazier-west art=hazardGeyser、spore-vent-north art=hazardSpores）。
+     - **triggers**：`_processDraftTriggers` 監聽 `_push` 事件（example: objectDestroyed with conditions objectId=brazier-west）；actions 已實作 `message`、`grantReward`（samples/score/requisition/xp；requisition/xp 先記在 stats bonus，profile bank 尚未接）。其他 schema-allowed action types（spawnWave 等）仍待接。
+     - **rewards**：draft.rewards Map；example `brazier-bonus` 2 samples，由 objectDestroyed trigger 發放。
+     - **objectives**：`draftObjectives` 每 tick 追蹤 progress/done（destroy:spire、destroy:object、reach:extraction、collect:samples）；example 兩個 objectives 對齊現有 purge 目標。注意 objectives 目前是追蹤＋事件提示，尚未取代既有 mission completion gating（勝利仍由既有 mission/extraction 流程判定）。
+   - `_damageDynamicObject(obj, amount, source)`：
+     - HP 扣至 ≤50% → state `damaged`；HP≤0 → `destroyed`、alive false、`objectDestroyed` event。
+     - 子彈與 splash 均會損傷 dynamic objects；射擊使用 swept collision（Round7）。
+     - 摧毀時生成 upgradeSpark VFX＋brazier `grenadeExplosion` 或 spore smoke。
+   - Renderer：`_drawWorld` 收進 dynamic objects 作 isoDepth 排序；`_drawDynamicObject` 用既有 `ISO_OBJECT_ANIMATIONS` clip 畫出（目前 art 是既有 PixelLab object clips 的 placeholder），顯示受損血條；destroyed 物件不再繪製。
+3. **Tester Sandbox UI**
+   - `src/main.js` import `LEVEL_DRAFTS`；Tester Sandbox 新增 **LEVEL DRAFT** 選項區塊（Standard sandbox 或 JSON draft；顯示 terrain/objects/triggers/objectives 數量）。
+   - 點選 example-drill → `testerConfig.draftId='example-drill'` → Start Tester Sandbox 時 `Game` 收到 draftId；一般 Campaign/Sector 不會套用 draft（draftId null）。
+   - 進入 draft 後 pushAlert 顯示 loaded terrain/objects/triggers/objectives 數量；既有 Campaign/sandbox/weapon/wave/objectives 流程維持。
+
+### 驗證
+
+- Unit：**65 pass / 0 fail**；新增 level draft runtime test：
+  - terrain 為 draft 的 highGround+channel；wave countMax=12；dynamicObjects 2；draftRewards brazier-bonus 2
+  - at0 draft wave sequence 生成 enemy；objectDestroyed trigger 觸發 message、rewardGranted、samples +2
+  - 物件 HP 20/35→damaged，再20→destroyed；升級 VFX spawn
+  - 非 draft Game 的 dynamicObjects/draftTriggers 維持空。
+- 新增 `npm run test:level-draft` 真實 Chrome E2E：Tester Sandbox 顯示2個 draft options → 點 example-drill → Launch → 檢查 terrain/wave/objects/triggers/objectives → destroy brazier → reward/message/VFX → 無 console errors；**PASS**。
+- Local Chrome：`test:maps`、`test:e2e`、`test:tester`、`test:editor`、`test:armory-gameplay` 全部 PASS（tester UI 增 draft section 後已更新 testerConfig expected draftId:null）。
+- 截圖：[captures/upgrade-level-draft.png](../captures/upgrade-level-draft.png)（Tester Sandbox 中 example-drill 的實際畫面與 draft loaded alert）。
+- **Ember rev66 已發佈，live bare-URL `e2e-maps` 4/4 PASS。**
+- Windows portable 重建。
+- **PixelLab 餘額未變：0.1540693370400277 generations；no API spend.**
+
+### 尚未完成 / 重要限制
+
+- **dynamic objects 仍是 runtime prototype**：art 借用既有 `hazardGeyser`/`hazardSpores` iso clip；尚未用 PixelLab `POST /create-1-direction-object` 建立專用物件，也未用 `POST /objects/{object_id}/animations` / `states` 產生搖曳燃燒／受損摧毀專用圖集（需加值或調整範圍）。
+- draft trigger actions 目前只執行 message/grantReward；spawnWave、setObjective、setWaveBudget、enable/disableObject 等 action types 尚未接上。
+- draft objectives 已追蹤但不 gating 既有 mission victory；requisition/xp bonus 尚未 bank 到 profile。
+- PixelLab 新敵人（create-character-v3 + characters/animations）仍因餘額不足未執行；更多新武器（Rimecaster C-6、Anchor M-0）、獨立武器 /vfx、remote enemy LOD、其他角色 normal maps 尚未完成。
+
 ## Round 7（2027-01-02）— Phase 4 起步：資料驅動新武器 Z-4 ARC LOOM、KV-9 RAILSPIKE；修正高速彈道穿透
 
 本輪不呼叫 PixelLab API、不消耗 generation；在目前餘額不足下，使用 Round5 已生成的 `arc-slash` / `shrapnel-spark` game_pack 作新武器特效，並補上新的玩法與資料驅動來源。

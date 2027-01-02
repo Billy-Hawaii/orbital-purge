@@ -27,6 +27,7 @@
     "test:armory-gameplay": "node tests/e2e-armory-gameplay.mjs",
     "test:tester": "node tests/e2e-tester-mode.mjs",
     "test:editor": "node tests/e2e-editor.mjs",
+    "test:level-draft": "node tests/e2e-level-draft.mjs",
     "test:maps": "node tests/e2e-maps.mjs",
     "test:balance": "node tests/balance-probe.mjs",
     "bench:density": "node tests/bench-density.mjs",

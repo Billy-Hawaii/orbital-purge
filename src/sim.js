@@ -3,6 +3,7 @@
 
 import { generateWorld } from './worldgen.js';
 import { SpatialHash } from './spatial-hash.js';
+import { LEVEL_DRAFTS } from './levels.generated.js';
 import {
   PLAYER_DEF, ENEMY_DEFS,
   STRATAGEMS, ENEMY_CAP, WAVE_BASE_INTERVAL, EXTRACTION_TIME, ORBITAL_DELAY,
@@ -44,7 +45,10 @@ export class Game {
     seed = 0x071b17, missionId = 'purge', difficultyId = 'standard',
     modifiers = [], perkId = 'standard', weaponId = 'rifle', armorId = 'vanguard', worldId = 'kestrel', layoutId = null,
     stratagemIds = ['orbital', 'resupply'], attachmentId = 'none', moduleIds = [], weaponIds = null, testerMode = false,
+    draftId = null,
   } = {}) {
+    this.draftId = draftId && LEVEL_DRAFTS[draftId] ? draftId : null;
+    this.draft = this.draftId ? LEVEL_DRAFTS[this.draftId] : null;
     this.seed = seed;
     this.worldId = WORLD_ORDER.includes(worldId) ? worldId : WORLD_ORDER[0];
     this.biomeDef = BIOMES[WORLDS[this.worldId]?.biome] ?? BIOMES.canyon;
@@ -67,9 +71,13 @@ export class Game {
     this.moduleIds = Array.isArray(moduleIds) ? [...new Set(moduleIds.filter((id) => MODULES[id]))] : [];
     this.world = generateWorld({
       seed, worldId: this.worldId, missionId: this.mission.id,
-      objectiveCount: this.mission.objectives.length, layoutId,
+      objectiveCount: this.mission.objectives.length, layoutId: this.draft?.layout || layoutId,
       difficultyId: this.difficulty.id,
     });
+    if (this.draft) {
+      if (Array.isArray(this.draft.terrain) && this.draft.terrain.length) this.world.terrain = this.draft.terrain.map((z) => ({ ...z }));
+      Object.assign(this.world.wavePlan, this.draft.waves?.overrides || {});
+    }
     this.layoutId = this.world.layoutId;
     this.biomeDef = BIOMES[this.world.biomeId] ?? BIOMES.canyon;
     this.lz = this.world.lz;
@@ -119,6 +127,15 @@ export class Game {
     this.strikes = [];
     this.decals = [];
     this.corpses = [];
+    this.dynamicObjects = this.draft ? (this.draft.dynamicObjects || []).map((o) => ({
+      ...o, hp: o.hitPoints, maxHp: o.hitPoints, alive: o.state !== 'destroyed',
+      state: o.state || 'intact', hitFlash: 0, radius: o.radius || 20, destroyedAt: null,
+    })) : [];
+    this.draftObjectives = this.draft ? (this.draft.objectives || []).map((o) => ({ ...o, progress: 0, done: false })) : [];
+    this.draftRewards = new Map(this.draft ? (this.draft.rewards || []).map((r) => [r.id, { ...r }]) : []);
+    this.draftTriggers = this.draft ? (this.draft.triggers || []).map((t) => ({ ...t })) : [];
+    this._draftSequenceFired = new Set();
+    this._draftEventDepth = 0;
     this.spires = this.mission.objectives.map((s, i) => ({
       ...s, x: this.world.objectiveAnchors[i]?.x ?? s.x, y: this.world.objectiveAnchors[i]?.y ?? s.y,
       maxHp: s.hp, alive: true, hitFlash: 0, pulse: this.rand() * TAU,
@@ -202,6 +219,31 @@ export class Game {
 
   _push(type, data = {}) {
     this.events.push({ type, time: this.time, ...data });
+    this._processDraftTriggers(type, data);
+  }
+
+  _processDraftTriggers(type, data) {
+    if (!this.draft || !this.draftTriggers.length || this._draftEventDepth > 3) return;
+    this._draftEventDepth++;
+    try {
+      for (const trigger of this.draftTriggers) {
+        if (trigger.event !== type) continue;
+        const conditions = trigger.conditions || {};
+        if (Object.entries(conditions).some(([key, value]) => data[key] !== value)) continue;
+        for (const action of trigger.actions || []) {
+          if (action.type === 'message') this._push('draftMessage', { text: action.text, triggerId: trigger.id });
+          else if (action.type === 'grantReward') {
+            const reward = this.draftRewards.get(action.rewardId);
+            if (!reward) continue;
+            if (reward.type === 'samples') this.stats.samples += Math.round(reward.amount);
+            else if (reward.type === 'score') this.stats.score += Math.round(reward.amount);
+            else if (reward.type === 'requisition') this.stats.requisitionBonus = (this.stats.requisitionBonus || 0) + Math.round(reward.amount);
+            else if (reward.type === 'xp') this.stats.xpBonus = (this.stats.xpBonus || 0) + Math.round(reward.amount);
+            this._push('rewardGranted', { rewardId: reward.id, rewardType: reward.type, amount: reward.amount, triggerId: trigger.id });
+          }
+        }
+      }
+    } finally { this._draftEventDepth--; }
   }
 
   _triggerAttack(entity, key) {
@@ -764,6 +806,17 @@ export class Game {
         }
       }
       if (hit) continue;
+      for (const obj of this.dynamicObjects) {
+        if (!obj.alive) continue;
+        if (segmentDistance(b.px, b.py, b.x, b.y, obj.x, obj.y) < obj.radius + b.radius) {
+          if (!b.fromTurret) this.stats.shotsHit++;
+          this._damageDynamicObject(obj, b.damage, b.source || 'rifle');
+          this._sparks(b.x, b.y, '#ffcf86', 7, 170);
+          if (b.splashDamage) this._weaponSplash(b);
+          hit = true; break;
+        }
+      }
+      if (hit) continue;
       let target = null, best = Infinity;
       const candidates = this._enemyGrid.query(midX, midY, travel / 2 + b.radius + this._enemyMaxRadius, this._enemyQuery);
       for (const e of candidates) {
@@ -820,6 +873,48 @@ export class Game {
     }
   }
 
+  _damageDynamicObject(obj, amount, source = 'rifle') {
+    if (!obj.alive || obj.state === 'destroyed') return;
+    obj.hp = Math.max(0, obj.hp - amount);
+    obj.hitFlash = 0.14;
+    if (obj.hp <= obj.maxHp * 0.5 && obj.state === 'intact') obj.state = 'damaged';
+    if (obj.hp > 0) return;
+    obj.alive = false; obj.state = 'destroyed'; obj.destroyedAt = this.time;
+    this.vfx.push({ kind: 'upgradeSpark', x: obj.x, y: obj.y, age: 0, duration: 0.75, scale: 1.25 });
+    this.vfx.push({ kind: obj.kind === 'burning-brazier' ? 'grenadeExplosion' : 'upgradeSmoke', x: obj.x, y: obj.y, age: 0, duration: obj.kind === 'burning-brazier' ? 0.5 : 1.6, scale: obj.kind === 'burning-brazier' ? 0.85 : 1.1 });
+    this._push('objectDestroyed', { objectId: obj.id, kind: obj.kind, x: obj.x, y: obj.y, source });
+  }
+
+  _updateDraft(dt) {
+    if (!this.draft) return;
+    for (const obj of this.dynamicObjects) obj.hitFlash = Math.max(0, obj.hitFlash - dt);
+    for (const [index, step] of (this.draft.waves?.sequence || []).entries()) {
+      if (this._draftSequenceFired.has(index) || this.time < step.at) continue;
+      this._draftSequenceFired.add(index);
+      let added = 0;
+      for (let k = 0; k < step.count; k++) {
+        const type = step.types?.[k % step.types.length] || 'skitter';
+        const a = this.rand() * TAU, r = 520 + this.rand() * 140;
+        const pt = this._openPointNear(this.player.x + Math.cos(a) * r, this.player.y + Math.sin(a) * r, 22, 90);
+        if (this.spawnEnemy(type, pt.x, pt.y, { alerted: true })) added++;
+      }
+      this._push('draftWave', { index, count: added });
+    }
+    for (const objective of this.draftObjectives) {
+      if (objective.done) continue;
+      let progress = 0;
+      if (objective.type === 'destroy' && objective.target === 'spire') progress = this.stats.spiresDestroyed;
+      else if (objective.type === 'destroy' && objective.target === 'object') progress = this.dynamicObjects.filter((o) => o.state === 'destroyed').length;
+      else if (objective.type === 'reach' && objective.target === 'extraction') progress = this.extraction.dropshipArrived ? 1 : 0;
+      else if (objective.type === 'collect' && objective.target === 'samples') progress = this.stats.samples;
+      objective.progress = Math.min(progress, objective.count);
+      if (progress >= objective.count) {
+        objective.done = true;
+        this._push('objectiveComplete', { objectiveId: objective.id });
+      }
+    }
+  }
+
   _igniteEnemy(e, dps, duration) {
     if (!e.alive) return;
     e.burnDps = Math.max(e.burnDps || 0, dps);
@@ -838,6 +933,9 @@ export class Game {
     for (const s of this.spires) {
       if (!s.alive || this._isSoftObjective(s)) continue;
       if (dist(b.x, b.y, s.x, s.y) <= radius + s.radius) this._damageSpire(s, b.splashDamage, source);
+    }
+    for (const obj of this.dynamicObjects || []) {
+      if (obj.alive && dist(b.x, b.y, obj.x, obj.y) <= radius + obj.radius) this._damageDynamicObject(obj, b.splashDamage, source);
     }
     for (const poi of this.pois) {
       if (poi.kind !== 'clutch' || poi.done) continue;
@@ -1671,6 +1769,7 @@ export class Game {
     this._updateVfx(dt);
     this._updateSpawner(dt);
     this._updateExtraction(dt);
+    this._updateDraft(dt);
     for (const c of this.corpses) c.age += dt;
     if (this.corpses.length) this.corpses = this.corpses.filter((c) => c.age < c.duration);
     for (const s of this.spires) { s.hitFlash = Math.max(0, s.hitFlash - dt); s.pulse += dt; }

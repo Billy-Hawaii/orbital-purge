@@ -87,6 +87,8 @@ export function validateLevel(data) {
       if (typeof o.interactive !== 'boolean') push(errors, `${w}.interactive`, 'must be boolean');
       if (!finite(o.hitPoints) || o.hitPoints <= 0) push(errors, `${w}.hitPoints`, 'must be > 0');
       if (o.animation !== undefined && typeof o.animation !== 'string') push(errors, `${w}.animation`, 'must be a string');
+      if (o.art !== undefined && !['hazardGeyser', 'hazardSpores', 'hazardCryo'].includes(o.art)) push(errors, `${w}.art`, 'must map to an available iso hazard object clip until dedicated PixelLab object art is funded');
+      if (o.size !== undefined && !numIn(o.size, 16, 256)) push(errors, `${w}.size`, 'must be 16..256');
     });
   }
 
@@ -250,6 +252,16 @@ export function generatedWeaponsSource(data) {
     '',
   ].join('\n');
 }
+export function generatedLevelsSource() {
+  const drafts = {};
+  for (const f of listLevelFiles()) drafts[f.id.slice(6)] = JSON.parse(fs.readFileSync(f.file, 'utf8'));
+  return [
+    '// AUTO-GENERATED from data/levels/*.json by tools/build-content.mjs.',
+    '// Edit the JSON (or use the local editor); do not edit this generated file by hand.',
+    `export const LEVEL_DRAFTS = Object.freeze(${JSON.stringify(drafts, null, 2)});`,
+    '',
+  ].join('\n');
+}
 
 export function validateAll() {
   const result = { ok: true, waves: { errors: [] }, weapons: { errors: [] }, levels: [] };
@@ -283,8 +295,13 @@ export function buildContent({ silent = false } = {}) {
   let weaponsChanged = true;
   try { weaponsChanged = fs.readFileSync(weaponsPath, 'utf8') !== weaponsSrc; } catch {}
   if (weaponsChanged) fs.writeFileSync(weaponsPath, weaponsSrc);
-  if (!silent) console.log(`content OK: waves (${Object.keys(waves.layouts).length} layouts), weapons (${dataKeyCount(weapons)} defs), ${result.levels.length} level draft(s); generated ${changed || weaponsChanged ? 'updated' : 'already current'}`);
-  return { ...result, changed: changed || weaponsChanged };
+  const levelsPath = path.join(ROOT, 'src', 'levels.generated.js');
+  const levelsSrc = generatedLevelsSource();
+  let levelsChanged = true;
+  try { levelsChanged = fs.readFileSync(levelsPath, 'utf8') !== levelsSrc; } catch {}
+  if (levelsChanged) fs.writeFileSync(levelsPath, levelsSrc);
+  if (!silent) console.log(`content OK: waves (${Object.keys(waves.layouts).length} layouts), weapons (${dataKeyCount(weapons)} defs), ${result.levels.length} level draft(s); generated ${changed || weaponsChanged || levelsChanged ? 'updated' : 'already current'}`);
+  return { ...result, changed: changed || weaponsChanged || levelsChanged };
 }
 
 export function writeContent(id, data) {
@@ -297,7 +314,7 @@ export function writeContent(id, data) {
   fs.renameSync(tmp, file);
   if (id === 'waves') fs.writeFileSync(GENERATED_PATH, generatedSource(data));
   else if (id === 'weapons') fs.writeFileSync(path.join(ROOT, 'src', 'weapons.generated.js'), generatedWeaponsSource(data));
-  else buildContent({ silent: true });
+  else { fs.writeFileSync(path.join(ROOT, 'src', 'levels.generated.js'), generatedLevelsSource()); buildContent({ silent: true }); }
   return { ok: true, errors: [], file };
 }
 

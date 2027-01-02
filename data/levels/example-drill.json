@@ -12,6 +12,8 @@
     {
       "id": "brazier-west",
       "kind": "burning-brazier",
+      "art": "hazardGeyser",
+      "size": 74,
       "x": 1712,
       "y": 2128,
       "state": "intact",
@@ -22,6 +24,8 @@
     {
       "id": "spore-vent-north",
       "kind": "spore-vent",
+      "art": "hazardSpores",
+      "size": 68,
       "x": 1810,
       "y": 1710,
       "state": "intact",

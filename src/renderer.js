@@ -975,6 +975,7 @@ export class Renderer {
     for (const t of g.turrets) add(t.x, t.y, 'turret', t, 170);
     for (const p of g.pickups) add(p.x, p.y, 'pickup', p, 170);
     for (const poi of g.pois) if (!poi.done) add(poi.x, poi.y, 'poi', poi, 240);
+    for (const obj of g.dynamicObjects || []) if (obj.alive) add(obj.x, obj.y, 'dynamicObject', obj, 190);
     for (const e of g.enemies) if (e.alive) add(e.x, e.y, 'enemy', e, 200);
     items.push({ y: g.player.y, kind: 'player', o: g.player });
     const depthOf = (it) => it.isoStructure ? it.y : this.isoMode ? isoDepth(it.o.x, it.o.y) : it.y;
@@ -990,6 +991,7 @@ export class Renderer {
       else if (item.kind === 'turret') this._drawTurret(ctx, item.o);
       else if (item.kind === 'pickup') this._drawPickup(ctx, item.o);
       else if (item.kind === 'poi') this._drawPoi(ctx, item.o);
+      else if (item.kind === 'dynamicObject') this._drawDynamicObject(ctx, item.o);
       else if (item.kind === 'enemy') this._drawEnemy(ctx, item.o);
       else this._drawPlayer(ctx, item.o);
     }
@@ -1002,6 +1004,14 @@ export class Renderer {
     if (!this._sprite(ctx, img, r.x, r.y, r.size || r.r * 1.8)) {
       ctx.fillStyle = '#3a3448'; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.fill();
     }
+  }
+
+  _drawDynamicObject(ctx, obj) {
+    const art = obj.art || 'hazardGeyser';
+    const size = obj.size || 72;
+    const drawn = this._drawObjectClip(ctx, art, obj.x, obj.y, size, obj.state === 'damaged' ? 'damaged' : 'idle', obj.hitFlash > 0 ? 0.82 : 1, 0, obj.x * 0.013);
+    if (!drawn) this._sprite(ctx, this.assets.sporePod, obj.x, obj.y, size);
+    if (obj.hp < obj.maxHp) this._bar(ctx, obj.x, obj.y - 52, 38, 4, obj.hp / obj.maxHp, obj.kind === 'burning-brazier' ? '#ffd27a' : '#a6f06b');
   }
 
   _drawMapProp(ctx, p) {

@@ -73,7 +73,7 @@ async function main() {
   await click('[data-tester-difficulty="legend"]');
   await click('[data-tester-modifier="frenzy"]');
   await click('[data-tester-modifier="ironhide"]');
-  assert.deepEqual(await snap("__ORBITAL_PURGE__.state.testerConfig"), { worldId: 'tallow', missionId: 'hatch', difficultyId: 'legend', modifiers: ['frenzy', 'ironhide'] });
+  assert.deepEqual(await snap("__ORBITAL_PURGE__.state.testerConfig"), { worldId: 'tallow', missionId: 'hatch', difficultyId: 'legend', modifiers: ['frenzy', 'ironhide'], draftId: null });
   await click('#btn-tester-deploy');
   await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.worldId === 'tallow' && __ORBITAL_PURGE__.state.game.mission.id === 'hatch' && __ORBITAL_PURGE__.state.game.difficulty.id === 'legend' && __ORBITAL_PURGE__.state.game.modifierIds.includes('frenzy') && __ORBITAL_PURGE__.state.game.modifierIds.includes('ironhide')", { label: 'sandbox drops on Tallow Gate with hatch/legend/conditions' });
   console.log('        sandbox game', await snap("(() => { const g=__ORBITAL_PURGE__.state.game; return {world:g.worldId,biome:g.biomeDef.id,mission:g.mission.name,difficulty:g.difficulty.name,modifiers:g.modifierIds,testerMode:g.testerMode,campaignRun:__ORBITAL_PURGE__.state.campaignRun,ownedWeapons:g.weaponOrder.length}; })()"));
