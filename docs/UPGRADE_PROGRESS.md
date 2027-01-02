@@ -1,5 +1,32 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 15（2027-01-02）— Content Workbench：Terrain 矩形拖曳與角落縮放
+
+本輪沒有呼叫 PixelLab API、沒有消耗 generation；editor-only，不改 runtime 或 Ember（仍 rev70）。
+
+### 已完成
+
+- LEVEL MAP PREVIEW 的 terrain zones 變成可直接編輯：
+  - 每個 terrain rectangle 右下角畫出 8×8 亮橘 handle（`#ffd79d`、深色描邊）。
+  - **拖曳 rectangle 本體**：依 pointer world 座標更新 `terrain[i].x/y`，四捨五入、clamp 在保留 `w/h` 的世界範圍內（0..3600-w / 0..2400-h）。
+  - **拖曳右下角 handle**：`mode:'resize'`，更新 `terrain[i].w/h`；最小尺寸保持 40×40，右／下不超出 3600×2400。
+  - 物件 marker、zone center 的 pick 優先於 terrain handle/interior；若沒有命中物件/zone，handle 命中半徑11px，最上層（reverse order）terrain interior 才開始 move。
+  - 沿用 Round14 冰凍 view（dragView）避免 auto-fit jitter；拖曳即時同步格式化 JSON textarea、重畫 preview、設 dirty／unsaved、狀態列顯示 Editing。
+  - 放開後 status 顯示 unsaved；按 Save 才寫入，Reload disk 還原未儲存變更。
+  - legend help 更新拖曳 terrain 與角落縮放說明。
+- E2E `tests/e2e-editor.mjs` 新增真實 pointer 測試：
+  - drag highGround rectangle 中心 +20/+12 px → terrain[0].x/y 增加、w/h 尺寸不變、dirty true。
+  - Reload disk 還原 terrain 位置。
+  - 重新載入後以 pointer 命中 terrain[0] 右下角 handle，拖 +18/+12 px → w/h 都增加；dirty true。
+  - 新截圖：[captures/content-workbench-terrain.png](../captures/content-workbench-terrain.png)（JSON w/h 與 preview 同步已改變）
+  - Reload disk 還原到 w560/h320；原本物件 drag、Reload restore、invalid save rejection、waves save/hot reload 等流程全部 PASS。
+- `npm run test:editor` PASS；API spend 0；PixelLab 餘額 0.1540693370400277。
+
+### 尚未完成
+
+- Plot-level visual handles for triggers/objectives/rewards 仍未做（文字 JSON 編輯）；terrain 尚無多選／snap grid。
+- PixelLab 新敵人／專用 dynamic object 動畫 states／更多 normal maps 仍因餘額不足待命。
+
 ## Round 14（2027-01-02）— Content Workbench 直接操作地圖：拖曳物件與 Hold Zone
 
 本輪沒有呼叫 PixelLab API、沒有消耗 generation；只改進本地編輯器 UI，不改 runtime Game 或 Ember bundle。

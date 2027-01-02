@@ -59,6 +59,28 @@ async function main() {
   await client.evaluate("document.getElementById('reload').click(); true");
   await client.waitFor(`!state.dirty && state.current === 'level:example-drill' && JSON.parse(document.getElementById('editor').value).dynamicObjects[0].x === ${dragPt.origX}`, { label: 'reload restored dragged draft from disk', timeout: 10000 });
   assert.equal(await client.evaluate('JSON.parse(document.getElementById(\'editor\').value).dynamicObjects[0].y'), dragPt.origY, 'drag not saved by default reload');
+  const dragCanvasPoint = async (pt, dx, dy) => {
+    await client.mouseMove(pt.x, pt.y);
+    await client.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pt.x, y: pt.y, button: 'left', buttons: 1, clickCount: 1 });
+    for (let i = 1; i <= 4; i++) { await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pt.x + dx * i / 4, y: pt.y + dy * i / 4, button: 'left', buttons: 1 }); await sleep(35); }
+    await client.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pt.x + dx, y: pt.y + dy, button: 'left', buttons: 0, clickCount: 1 });
+    await sleep(180);
+  };
+  const terrainPt = await client.evaluate("(() => { const cv=document.getElementById('map-preview'), r=cv.getBoundingClientRect(), v=state.previewView, z=JSON.parse(document.getElementById('editor').value).terrain[0]; const px=(z.x+z.w*0.5)*v.scale+v.ox, py=(z.y+z.h*0.5)*v.scale+v.oy; return {x:r.left+px*r.width/v.W,y:r.top+py*r.height/v.H,origX:z.x,origY:z.y,w:z.w,h:z.h}; })()");
+  await dragCanvasPoint(terrainPt, 20, 12);
+  const movedTerrain = await client.evaluate("(() => { const z=JSON.parse(document.getElementById('editor').value).terrain[0]; return {x:z.x,y:z.y,w:z.w,h:z.h,dirty:state.dirty}; })()");
+  assert.ok(movedTerrain.x > terrainPt.origX && movedTerrain.y > terrainPt.origY, 'dragging a terrain rectangle moves its authored x/y');
+  assert.equal(movedTerrain.w, terrainPt.w); assert.equal(movedTerrain.h, terrainPt.h); assert.equal(movedTerrain.dirty, true);
+  await client.evaluate("document.getElementById('reload').click(); true");
+  await client.waitFor(`!state.dirty && JSON.parse(document.getElementById('editor').value).terrain[0].x === ${terrainPt.origX}`, { label: 'reload restored terrain move', timeout: 10000 });
+  const cornerPt = await client.evaluate("(() => { const cv=document.getElementById('map-preview'), r=cv.getBoundingClientRect(), v=state.previewView, z=JSON.parse(document.getElementById('editor').value).terrain[0]; const px=(z.x+z.w)*v.scale+v.ox, py=(z.y+z.h)*v.scale+v.oy; return {x:r.left+px*r.width/v.W,y:r.top+py*r.height/v.H,w:z.w,h:z.h}; })()");
+  await dragCanvasPoint(cornerPt, 18, 12);
+  const resizedTerrain = await client.evaluate("(() => { const z=JSON.parse(document.getElementById('editor').value).terrain[0]; return {x:z.x,y:z.y,w:z.w,h:z.h,dirty:state.dirty}; })()");
+  assert.ok(resizedTerrain.w > cornerPt.w, 'corner handle widens terrain rectangle');
+  assert.ok(resizedTerrain.h > cornerPt.h, 'corner handle heightens terrain rectangle');
+  await client.screenshot(path.join(ROOT, 'captures', 'content-workbench-terrain.png'));
+  await client.evaluate("document.getElementById('reload').click(); true");
+  await client.waitFor(`!state.dirty && JSON.parse(document.getElementById('editor').value).terrain[0].w === ${terrainPt.w} && JSON.parse(document.getElementById('editor').value).terrain[0].h === ${terrainPt.h}`, { label: 'reload restored terrain resize', timeout: 10000 });
 
   // Bad content must be rejected without bumping version.
   const bad = JSON.parse(original); bad.layouts['bleeding-seam'].countMax = 0;
