@@ -450,6 +450,22 @@ async function main() {
       assetIds.push(up.id);
     }
   }
+  // Round7 data-driven new-weapon armory icons.
+  const upgradeWeaponsDir = path.join(ROOT, 'assets', 'pixellab', 'upgrade', 'weapons');
+  if (fs.existsSync(upgradeWeaponsDir)) {
+    for (const name of fs.readdirSync(upgradeWeaponsDir).filter((f) => /\.png$/i.test(f)).sort()) {
+      const rel = `upgrade/weapons/${name}`;
+      const nameOnEmber = uploadName(rel);
+      let up = existing.get(nameOnEmber);
+      if (!up) {
+        const bytes = fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel));
+        up = await api.uploadAsset(project.id, bytes, nameOnEmber, mimeFor(rel));
+        uploadedCount++;
+      }
+      urls[rel] = absoluteUrl(up.url);
+      assetIds.push(up.id);
+    }
+  }
   const bundle = await bundleApp();
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const template = extractTemplate(html);

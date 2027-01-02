@@ -719,9 +719,10 @@ test('L-7 Longspur is a semi-automatic high-damage marksman rifle', () => {
   g.setFiring(false);
 });
 
-test('armory expansion data: eight weapon order, four acquisition routes, Merit licence and owned-weapon cycling', () => {
-  assert.equal(WEAPON_ORDER.length, 8);
-  assert.deepEqual(WEAPON_ORDER.slice(4), ['pyre', 'splitfang', 'riptide', 'warden']);
+test('armory expansion data: ten weapon order, acquisition routes, Merit licence and owned-weapon cycling', () => {
+  assert.equal(WEAPON_ORDER.length, 10);
+  assert.deepEqual(WEAPON_ORDER.slice(4, 8), ['pyre', 'splitfang', 'riptide', 'warden']);
+  assert.deepEqual(WEAPON_ORDER.slice(8), ['arcloom', 'railspike']);
   assert.equal(WEAPON_DEFS.pyre.burnDamage, 3);
   assert.equal(WEAPON_DEFS.splitfang.pierce, 2);
   assert.equal(WEAPON_DEFS.warden.splashRadius, 92);
@@ -1424,10 +1425,55 @@ test('Upgrade game-pack VFX assets are complete and wired into combat events', (
     assert.ok(fs.existsSync(new URL('../assets/pixellab/' + v.layers.behind, import.meta.url)), `${id} behind layer exists`);
     if (v.layers.front) assert.ok(fs.existsSync(new URL('../assets/pixellab/' + v.layers.front, import.meta.url)), `${id} front layer exists`);
   }
-  const g = quietGame(909);
-  g.switchWeapon('ripper');
+  const g = new Game({ seed: 909, weaponId: 'arcloom', weaponIds: ['arcloom'] });
+  g.waveTimer = 99999;
   g._firePlayer();
-  assert.ok(g.vfx.some((v) => v.kind === 'upgradeSlash'), 'Ripper fire spawns arc-slash event');
+  assert.ok(g.vfx.some((v) => v.kind === 'upgradeSlash'), 'Arc Loom fire spawns its arc-slash game_pack event');
+});
+
+test('Z-4 Arc Loom chains lightning to nearby enemies with damage falloff', () => {
+  const g = new Game({ seed: 914, weaponId: 'arcloom', weaponIds: ['arcloom'] });
+  g.waveTimer = 99999; g.enemies = []; g.projectiles = [];
+  const p = g.player;
+  const a = g.spawnEnemy('spitter', p.x + 100, p.y, { alerted: true });
+  const b = g.spawnEnemy('spitter', p.x + 155, p.y + 25, { alerted: true });
+  const c = g.spawnEnemy('spitter', p.x + 20, p.y + 115, { alerted: true });
+  const far = g.spawnEnemy('spitter', p.x + 600, p.y + 300, { alerted: true });
+  g.setAim(a.x, a.y);
+  p.angle = Math.atan2(a.y - p.y, a.x - p.x);
+  g._firePlayer();
+  const projectile = g.projectiles[0];
+  assert.equal(projectile.chainTargets, 3);
+  assert.equal(projectile.chainRadius, 170);
+  assert.equal(projectile.damage, 22);
+  run(g, 0.25);
+  for (const t of [a, b, c]) assert.ok(t.hp < t.maxHp, 'primary or chained enemy was damaged');
+  assert.ok(a.hp < a.maxHp && b.hp < b.maxHp && c.hp < c.maxHp, 'arc jumps across all three nearby targets');
+  assert.equal(a.maxHp - a.hp, 22, 'primary hit uses full weapon damage');
+  assert.equal(b.maxHp - b.hp, 15, 'second arc applies 0.68 falloff');
+  assert.equal(c.maxHp - c.hp, 10, 'third arc applies second falloff step');
+  assert.equal(far.hp, far.maxHp, 'distant enemy is outside chain radius');
+  assert.ok(g.vfx.filter((v) => v.kind === 'upgradeSlash').length >= 3, 'Arc Loom emits game_pack arc-slash events at jumps');
+});
+
+test('KV-9 Railspike is a long-range semi-auto railgun with deep pierce and heavy knockback', () => {
+  const g = new Game({ seed: 915, weaponId: 'railspike', weaponIds: ['railspike'] });
+  g.waveTimer = 99999; g.enemies = []; g.projectiles = [];
+  const p = g.player;
+  const targets = [110, 170, 230, 290, 350].map((dx) => g.spawnEnemy('skitter', p.x + dx, p.y, { alerted: true, patrol: null }));
+  g.setAim(targets[0].x, targets[0].y);
+  p.angle = 0;
+  g._firePlayer();
+  const projectile = g.projectiles[0];
+  assert.equal(projectile.pierce, 4);
+  assert.equal(projectile.damage, 125);
+  assert.equal(projectile.knockback, 160);
+  assert.equal(WEAPON_DEFS.railspike.semi, true);
+  assert.ok(WEAPON_DEFS.railspike.bulletSpeed > WEAPON_DEFS.longspur.bulletSpeed, 'faster rail slug than Longspur');
+  run(g, 0.3);
+  assert.ok(g.vfx.some((v) => v.kind === 'upgradeSpark' && v.scale === 1.5), 'rail impact uses enlarged shrapnel-spark game_pack signature');
+  // Skitters die from the first hit; the next four targets are hit by piercing the same shot.
+  assert.equal(targets.filter((t) => !t.alive).length, 5, 'a single rail slug penetrates and kills the five lined targets');
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DATA_ROOT = path.join(ROOT, 'data');
 export const WAVES_PATH = path.join(DATA_ROOT, 'waves.json');
+export const WEAPONS_PATH = path.join(DATA_ROOT, 'weapons.json');
 export const LEVELS_DIR = path.join(DATA_ROOT, 'levels');
 export const GENERATED_PATH = path.join(ROOT, 'src', 'content.generated.js');
 
@@ -161,8 +162,43 @@ export function validateLevel(data) {
   return errors;
 }
 
+export function validateWeapons(data) {
+  const errors = [];
+  if (!isObject(data)) return ['$: weapons content must be an object'];
+  if (data.schemaVersion !== 1) push(errors, '$.schemaVersion', 'must be 1');
+  if (!isObject(data.weapons)) return [...errors, '$.weapons: must be an object'];
+  if (!Array.isArray(data.order) || !data.order.length) push(errors, '$.order', 'must be a non-empty array');
+  else for (const id of data.order) if (!isObject(data.weapons[id])) push(errors, '$.order', `unknown weapon id ${id}`);
+  const numeric = { magSize: [1, 999], reserveMax: [1, 9999], damage: [1, 9999], fireDelay: [0.01, 20], reloadTime: [0.1, 30], bulletSpeed: [50, 10000], bulletLife: [0.05, 10], bulletRadius: [0.5, 64], pellets: [1, 60], spread: [0, 3], gore: [0, 20], knockback: [0, 1000], muzzle: [0, 5], shake: [0, 50] };
+  for (const [id, w] of Object.entries(data.weapons)) {
+    const at = `$.weapons.${id}`;
+    if (!slug(id)) push(errors, at, 'weapon id must be a lowercase slug');
+    if (!isObject(w)) { push(errors, at, 'must be an object'); continue; }
+    for (const k of ['name', 'short', 'loadoutLabel', 'icon', 'hudState', 'role']) if (typeof w[k] !== 'string' || !w[k].trim()) push(errors, `${at}.${k}`, 'must be a non-empty string');
+    for (const [k, [lo, hi]] of Object.entries(numeric)) {
+      if (k === 'pellets') { if (!intIn(w[k], lo, hi)) push(errors, `${at}.${k}`, `must be an integer ${lo}..${hi}`); }
+      else if (!numIn(w[k], lo, hi)) push(errors, `${at}.${k}`, `must be a number ${lo}..${hi}`);
+    }
+    if (w.pierce !== undefined && !intIn(w.pierce, 0, 30)) push(errors, `${at}.pierce`, 'must be an integer 0..30');
+    if (w.chainTargets !== undefined) {
+      if (!intIn(w.chainTargets, 0, 12)) push(errors, `${at}.chainTargets`, 'must be an integer 0..12');
+      if (!numIn(w.chainRadius, 10, 800)) push(errors, `${at}.chainRadius`, 'must be 10..800 world units');
+      if (!numIn(w.chainFalloff, 0.1, 1)) push(errors, `${at}.chainFalloff`, 'must be 0.1..1');
+    }
+    if (w.vfx !== undefined && !['arc-slash', 'shrapnel-spark', 'pickup-chime', 'ember-burst', 'smoke-puff'].includes(w.vfx)) push(errors, `${at}.vfx`, 'must reference a generated upgrade VFX id');
+    if (!isObject(w.acquisition)) push(errors, `${at}.acquisition`, 'must be an object');
+    else if (!['issue', 'requisition', 'mixed', 'service', 'campaign'].includes(w.acquisition.type)) push(errors, `${at}.acquisition.type`, 'unknown acquisition route');
+    else if (w.acquisition.type === 'requisition' && (!intIn(w.acquisition.costReq, 0, 99999))) push(errors, `${at}.acquisition.costReq`, 'must be a non-negative integer');
+    else if (w.acquisition.type === 'mixed' && (!intIn(w.acquisition.costReq, 0, 99999) || !intIn(w.acquisition.costSamples, 0, 99999))) push(errors, `${at}.acquisition`, 'mixed costs require integer costReq/costSamples');
+  }
+  return errors;
+}
+
 export function readWaves() {
   return JSON.parse(fs.readFileSync(WAVES_PATH, 'utf8'));
+}
+export function readWeapons() {
+  return JSON.parse(fs.readFileSync(WEAPONS_PATH, 'utf8'));
 }
 
 export function listLevelFiles() {
@@ -172,6 +208,7 @@ export function listLevelFiles() {
 
 export function resolveContentFile(id) {
   if (id === 'waves') return WAVES_PATH;
+  if (id === 'weapons') return WEAPONS_PATH;
   if (typeof id === 'string' && id.startsWith('level:')) {
     const name = id.slice(6);
     if (!slug(name)) return null;
@@ -183,6 +220,7 @@ export function resolveContentFile(id) {
 
 export function validateContentId(id, data) {
   if (id === 'waves') return validateWaves(data);
+  if (id === 'weapons') return validateWeapons(data);
   if (typeof id === 'string' && id.startsWith('level:')) return validateLevel(data);
   return [`unknown content id: ${id}`];
 }
@@ -195,11 +233,30 @@ export function generatedSource(waves) {
     '',
   ].join('\n');
 }
+export function generatedWeaponsSource(data) {
+  const defs = {};
+  const acquisition = {};
+  for (const [id, w] of Object.entries(data.weapons)) {
+    const { acquisition: acq, ...def } = w;
+    defs[id] = def;
+    acquisition[id] = acq;
+  }
+  return [
+    '// AUTO-GENERATED from data/weapons.json by tools/build-content.mjs.',
+    '// Edit the JSON (or use the local editor); do not edit this generated file by hand.',
+    `export const UPGRADE_WEAPON_DEFS = Object.freeze(${JSON.stringify(defs, null, 2)});`,
+    `export const UPGRADE_WEAPON_ORDER = Object.freeze(${JSON.stringify(data.order)});`,
+    `export const UPGRADE_WEAPON_ACQUISITION = Object.freeze(${JSON.stringify(acquisition, null, 2)});`,
+    '',
+  ].join('\n');
+}
 
 export function validateAll() {
-  const result = { ok: true, waves: { errors: [] }, levels: [] };
+  const result = { ok: true, waves: { errors: [] }, weapons: { errors: [] }, levels: [] };
   try { result.waves.errors = validateWaves(readWaves()); } catch (e) { result.waves.errors = [`data/waves.json: ${e.message}`]; }
   if (result.waves.errors.length) result.ok = false;
+  try { result.weapons.errors = validateWeapons(readWeapons()); } catch (e) { result.weapons.errors = [`data/weapons.json: ${e.message}`]; }
+  if (result.weapons.errors.length) result.ok = false;
   for (const f of listLevelFiles()) {
     let errors;
     try { errors = validateLevel(JSON.parse(fs.readFileSync(f.file, 'utf8'))); } catch (e) { errors = [`cannot parse: ${e.message}`]; }
@@ -212,7 +269,7 @@ export function validateAll() {
 export function buildContent({ silent = false } = {}) {
   const result = validateAll();
   if (!result.ok) {
-    const lines = [`waves: ${result.waves.errors.join('; ')}`, ...result.levels.filter((l) => l.errors.length).map((l) => `${l.id}: ${l.errors.join('; ')}`)];
+    const lines = [`waves: ${result.waves.errors.join('; ')}`, `weapons: ${result.weapons.errors.join('; ')}`, ...result.levels.filter((l) => l.errors.length).map((l) => `${l.id}: ${l.errors.join('; ')}`)];
     throw new Error('Content validation failed:\n' + lines.join('\n'));
   }
   const waves = readWaves();
@@ -220,8 +277,14 @@ export function buildContent({ silent = false } = {}) {
   let changed = true;
   try { changed = fs.readFileSync(GENERATED_PATH, 'utf8') !== src; } catch {}
   if (changed) fs.writeFileSync(GENERATED_PATH, src);
-  if (!silent) console.log(`content OK: waves (${Object.keys(waves.layouts).length} layouts), ${result.levels.length} level draft(s); generated ${changed ? 'updated' : 'already current'}`);
-  return { ...result, changed };
+  const weapons = readWeapons();
+  const weaponsPath = path.join(ROOT, 'src', 'weapons.generated.js');
+  const weaponsSrc = generatedWeaponsSource(weapons);
+  let weaponsChanged = true;
+  try { weaponsChanged = fs.readFileSync(weaponsPath, 'utf8') !== weaponsSrc; } catch {}
+  if (weaponsChanged) fs.writeFileSync(weaponsPath, weaponsSrc);
+  if (!silent) console.log(`content OK: waves (${Object.keys(waves.layouts).length} layouts), weapons (${dataKeyCount(weapons)} defs), ${result.levels.length} level draft(s); generated ${changed || weaponsChanged ? 'updated' : 'already current'}`);
+  return { ...result, changed: changed || weaponsChanged };
 }
 
 export function writeContent(id, data) {
@@ -233,6 +296,7 @@ export function writeContent(id, data) {
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n');
   fs.renameSync(tmp, file);
   if (id === 'waves') fs.writeFileSync(GENERATED_PATH, generatedSource(data));
+  else if (id === 'weapons') fs.writeFileSync(path.join(ROOT, 'src', 'weapons.generated.js'), generatedWeaponsSource(data));
   else buildContent({ silent: true });
   return { ok: true, errors: [], file };
 }
@@ -240,9 +304,12 @@ export function writeContent(id, data) {
 export function loadAllContent() {
   const files = [];
   files.push({ id: 'waves', label: 'Enemy Waves', file: 'data/waves.json', data: readWaves() });
+  files.push({ id: 'weapons', label: 'New Weapons', file: 'data/weapons.json', data: readWeapons() });
   for (const f of listLevelFiles()) {
     try { files.push({ id: f.id, label: `Level draft · ${f.name}`, file: `data/levels/${f.name}`, data: JSON.parse(fs.readFileSync(f.file, 'utf8')) }); }
     catch (e) { files.push({ id: f.id, label: f.name, file: `data/levels/${f.name}`, error: e.message }); }
   }
   return files;
 }
+
+function dataKeyCount(weapons) { return Object.keys(weapons.weapons || {}).length; }

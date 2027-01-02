@@ -17,6 +17,12 @@ import {
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+function segmentDistance(ax, ay, bx, by, cx, cy) {
+  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+  let t = len2 > 0 ? ((cx - ax) * dx + (cy - ay) * dy) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(cx - (ax + dx * t), cy - (ay + dy * t));
+}
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -561,6 +567,7 @@ export class Game {
         burnDamage: (def.burnDamage || 0) * testerMult, burnDuration: def.burnDuration || 0,
         pierce: def.pierce || 0, hitIds: def.pierce ? new Set() : null,
         splashDamage: (def.splashDamage || 0) * testerMult, splashRadius: def.splashRadius || 0,
+        chainTargets: def.chainTargets || 0, chainRadius: def.chainRadius || 0, chainFalloff: def.chainFalloff || 1,
       });
     }
     if (this.testerMode) { p.ammo = def.magSize; p.reserve = def.reserveMax; } else p.ammo--;
@@ -570,7 +577,8 @@ export class Game {
     this._triggerAttack(p, 'player');
     this.stats.shotsFired += pellets;
     this.shake = Math.max(this.shake, def.shake * (p.shakeMult || 1));
-    if (p.weapon === 'ripper') this.vfx.push({ kind: 'upgradeSlash', x: mx, y: my, age: 0, duration: 0.46, angle: p.angle, scale: 1.45 });
+    if (p.weapon === 'arcloom') this.vfx.push({ kind: 'upgradeSlash', x: mx, y: my, age: 0, duration: 0.44, angle: p.angle, scale: 1.15 });
+    if (p.weapon === 'railspike') this.vfx.push({ kind: 'upgradeSpark', x: mx, y: my, age: 0, duration: 0.58, scale: 1.35 });
     this._alertNear(p.x, p.y, 560);
     this._push('shot', { x: mx, y: my, angle: p.angle, weapon: p.weapon, pellets });
   }
@@ -715,8 +723,10 @@ export class Game {
         hit = true;
       }
       if (hit) continue;
-      for (const rock of this._rockGrid.query(b.x, b.y, b.radius + this._rockMaxRadius, this._rockProjectileScratch)) {
-        if (dist(b.x, b.y, rock.x, rock.y) < rock.r + b.radius) {
+      const travel = Math.hypot(b.x - b.px, b.y - b.py);
+      const midX = (b.x + b.px) / 2, midY = (b.y + b.py) / 2;
+      for (const rock of this._rockGrid.query(midX, midY, travel / 2 + b.radius + this._rockMaxRadius, this._rockProjectileScratch)) {
+        if (segmentDistance(b.px, b.py, b.x, b.y, rock.x, rock.y) < rock.r + b.radius) {
           this._sparks(b.x, b.y, '#ffd27a', 5, 150);
           if (b.splashDamage) this._weaponSplash(b);
           hit = true; break;
@@ -735,7 +745,7 @@ export class Game {
       if (hit) continue;
       for (const poi of this.pois) {
         if (poi.kind !== 'clutch' || poi.done) continue;
-        if (dist(b.x, b.y, poi.x, poi.y) < poi.radius + b.radius) {
+        if (segmentDistance(b.px, b.py, b.x, b.y, poi.x, poi.y) < poi.radius + b.radius) {
           this._damagePoi(poi, b.damage, b.source || 'rifle');
           this._sparks(b.x, b.y, '#b8ff59', 6, 160);
           if (b.splashDamage) this._weaponSplash(b);
@@ -745,7 +755,7 @@ export class Game {
       if (hit) continue;
       for (const s of this.spires) {
         if (!s.alive || this._isSoftObjective(s)) continue;
-        if (dist(b.x, b.y, s.x, s.y) < s.radius + b.radius) {
+        if (segmentDistance(b.px, b.py, b.x, b.y, s.x, s.y) < s.radius + b.radius) {
           if (!b.fromTurret) this.stats.shotsHit++;
           this._damageSpire(s, b.damage, b.source || 'rifle');
           this._sparks(b.x, b.y, '#b8ff59', 6, 170);
@@ -755,11 +765,11 @@ export class Game {
       }
       if (hit) continue;
       let target = null, best = Infinity;
-      const candidates = this._enemyGrid.query(b.x, b.y, b.radius + this._enemyMaxRadius, this._enemyQuery);
+      const candidates = this._enemyGrid.query(midX, midY, travel / 2 + b.radius + this._enemyMaxRadius, this._enemyQuery);
       for (const e of candidates) {
         if (!e.alive || e.targetable === false) continue;
         if (b.hitIds?.has(e.id)) continue;
-        const d = dist(b.x, b.y, e.x, e.y);
+        const d = segmentDistance(b.px, b.py, b.x, b.y, e.x, e.y);
         if (d < e.radius + b.radius && d < best) { target = e; best = d; }
       }
       if (target) {
@@ -772,7 +782,8 @@ export class Game {
         }
         this._sparks(b.x, b.y, target.type === 'brute' ? '#ffbd70' : '#b8ff59', target.type === 'brute' ? 8 : 5, 170);
         this._sparks(b.x, b.y, '#ff4938', target.type === 'brute' ? 5 : 4, 190);
-        if (!b.fromTurret && this.vfx.length < 120) this.vfx.push({ kind: 'upgradeSpark', x: b.x, y: b.y, age: 0, duration: 0.75, scale: 0.85 });
+        if (b.chainTargets > 0) this._chainLightning(target, b);
+        if (!b.fromTurret && this.vfx.length < 120) this.vfx.push({ kind: 'upgradeSpark', x: b.x, y: b.y, age: 0, duration: 0.75, scale: b.source === 'railspike' ? 1.5 : 0.85 });
         if (b.splashDamage) this._weaponSplash(b, target);
         if (b.pierce > 0) {
           b.pierce--;
@@ -785,6 +796,28 @@ export class Game {
     }
     this.projectiles = keep;
     this._projectileNext = current;
+  }
+
+  _chainLightning(primary, projectile) {
+    const hit = new Set(projectile.hitIds || []);
+    hit.add(primary.id);
+    const candidates = this._enemyGrid.query(primary.x, primary.y, projectile.chainRadius, []);
+    let origin = primary;
+    for (let jump = 0; jump < projectile.chainTargets; jump++) {
+      let best = null, bestD = Infinity;
+      for (const e of candidates) {
+        if (!e.alive || e.targetable === false || hit.has(e.id)) continue;
+        const d = dist(origin.x, origin.y, e.x, e.y);
+        if (d <= projectile.chainRadius && d < bestD) { best = e; bestD = d; }
+      }
+      if (!best) break;
+      hit.add(best.id);
+      const damage = Math.max(1, Math.round(projectile.damage * Math.pow(projectile.chainFalloff || 0.68, jump + 1)));
+      this._damageEnemy(best, damage, projectile.source || 'arcloom');
+      this._sparks(best.x, best.y, '#91f3ff', 5 + jump, 220);
+      this.vfx.push({ kind: 'upgradeSlash', x: best.x, y: best.y, age: 0, duration: 0.4, angle: Math.atan2(best.y - origin.y, best.x - origin.x), scale: 1.05 - jump * 0.12 });
+      origin = best;
+    }
   }
 
   _igniteEnemy(e, dps, duration) {

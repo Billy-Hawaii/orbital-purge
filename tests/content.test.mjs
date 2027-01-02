@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  validateAll, validateWaves, validateLevel, readWaves, generatedSource, GENERATED_PATH, listLevelFiles,
+  validateAll, validateWaves, validateLevel, validateWeapons, readWaves, readWeapons, generatedSource, generatedWeaponsSource, GENERATED_PATH, listLevelFiles,
 } from '../tools/content-lib.mjs';
 import { WAVE_PLANS } from '../src/content.generated.js';
+import { UPGRADE_WEAPON_DEFS, UPGRADE_WEAPON_ORDER, UPGRADE_WEAPON_ACQUISITION } from '../src/weapons.generated.js';
+import { WEAPON_DEFS, WEAPON_ORDER, WEAPON_ACQUISITION } from '../src/config.js';
 import { Game } from '../src/sim.js';
 
 test('JSON waves are the generated runtime source of truth and drive Game wave plans', () => {
@@ -51,4 +53,31 @@ test('level draft schema validates terrain, dynamic objects, waves, triggers, ob
   assert.ok(errors.some((e) => e.includes('objectives[0].type')));
   assert.ok(errors.some((e) => e.includes('rewards[0].type')));
   assert.ok(errors.some((e) => e.includes('waves.overrides.countMax')));
+});
+
+test('data/weapons.json generates and merges the two new armory weapons with validated costs and VFX', () => {
+  const data = readWeapons();
+  assert.deepEqual(validateWeapons(data), []);
+  assert.equal(generatedWeaponsSource(data), fs.readFileSync(new URL('../src/weapons.generated.js', import.meta.url), 'utf8'));
+  assert.deepEqual(UPGRADE_WEAPON_ORDER, ['arcloom', 'railspike']);
+  assert.deepEqual(WEAPON_ORDER.slice(-2), ['arcloom', 'railspike']);
+  assert.equal(WEAPON_DEFS.arcloom.chainTargets, 3);
+  assert.equal(WEAPON_DEFS.railspike.pierce, 4);
+  assert.deepEqual(WEAPON_ACQUISITION.arcloom, { type: 'requisition', costReq: 180 });
+  assert.deepEqual(WEAPON_ACQUISITION.railspike, { type: 'mixed', costReq: 160, costSamples: 5 });
+  assert.equal(UPGRADE_WEAPON_DEFS.railspike.vfx, 'shrapnel-spark');
+  const bad = structuredClone(data);
+  bad.weapons.arcloom.chainTargets = 99;
+  bad.weapons.arcloom.chainRadius = 1;
+  bad.weapons.arcloom.chainFalloff = 5;
+  bad.weapons.railspike.magSize = 0;
+  bad.weapons.railspike.vfx = 'missing-vfx';
+  bad.weapons.railspike.acquisition.costSamples = -1;
+  const errors = validateWeapons(bad);
+  assert.ok(errors.some((e) => e.includes('chainTargets')));
+  assert.ok(errors.some((e) => e.includes('chainRadius')));
+  assert.ok(errors.some((e) => e.includes('chainFalloff')));
+  assert.ok(errors.some((e) => e.includes('magSize')));
+  assert.ok(errors.some((e) => e.includes('.vfx')));
+  assert.ok(errors.some((e) => e.includes('acquisition')));
 });

@@ -1,6 +1,7 @@
 // ORBITAL PURGE — original-IP twin-stick extraction shooter.
 // All names, factions, visuals and rules are original. Helldivers is a
 // mechanical reference, not a source of assets or lore.
+import { UPGRADE_WEAPON_DEFS, UPGRADE_WEAPON_ORDER, UPGRADE_WEAPON_ACQUISITION } from './weapons.generated.js';
 
 export const GAME_TITLE = 'ORBITAL PURGE';
 export const MISSION_NAME = 'HIVE PROTOCOL';
@@ -88,7 +89,7 @@ export const WEAPON_DEFS = {
     splashDamage: 60, splashRadius: 92,
   },
 };
-export const WEAPON_ORDER = ['rifle', 'ripper', 'grinder', 'longspur', 'pyre', 'splitfang', 'riptide', 'warden'];
+const WEAPON_ORDER_BASE = ['rifle', 'ripper', 'grinder', 'longspur', 'pyre', 'splitfang', 'riptide', 'warden'];
 // Acquisition routes for the Armory Weapon Rack. Standard-issue guns are always
 // owned; expansion arms are bought, unlocked through Merit or awarded by the campaign.
 export const WEAPON_ACQUISITION = {
@@ -98,6 +99,9 @@ export const WEAPON_ACQUISITION = {
   riptide: { type: 'service', merit: 16 },
   warden: { type: 'campaign' },
 };
+Object.assign(WEAPON_DEFS, UPGRADE_WEAPON_DEFS);
+export const WEAPON_ORDER = [...WEAPON_ORDER_BASE, ...UPGRADE_WEAPON_ORDER];
+Object.assign(WEAPON_ACQUISITION, UPGRADE_WEAPON_ACQUISITION);
 
 export const ENEMY_DEFS = {
   skitter: {

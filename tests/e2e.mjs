@@ -365,7 +365,7 @@ async function main() {
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board before armory expansion check' });
   await client.clickSelector('#btn-armory');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'armory'", { label: 'armory expansion rack open' });
-  assert.equal(await snap("document.querySelectorAll('#weapon-rack [data-armory-weapon]').length"), 8);
+  assert.equal(await snap("document.querySelectorAll('#weapon-rack [data-armory-weapon]').length"), 10);
   assert.equal(await snap("document.querySelector('[data-armory-weapon=\"pyre\"]').dataset.acquisition"), 'requisition');
   assert.equal(await snap("document.querySelector('[data-armory-weapon=\"splitfang\"]').dataset.acquisition"), 'mixed');
   assert.equal(await snap("document.querySelector('[data-armory-weapon=\"riptide\"]').dataset.acquisition"), 'service');

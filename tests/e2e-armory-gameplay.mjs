@@ -53,7 +53,7 @@ async function main() {
   await snap("document.getElementById('btn-start').click()");
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board' });
 
-  const WEAPONS = ['rifle', 'ripper', 'grinder', 'longspur', 'pyre', 'splitfang', 'riptide', 'warden'];
+  const WEAPONS = ['rifle', 'ripper', 'grinder', 'longspur', 'pyre', 'splitfang', 'riptide', 'warden', 'arcloom', 'railspike'];
   const ARMORS = ['vanguard', 'runner', 'bulwark', 'cinderVeil', 'quarryWarden'];
   async function play(weaponId, armorId, setup) {
     await snap(`(() => { const S=__ORBITAL_PURGE__.state; S.profile.unlockedWeapons=${JSON.stringify(WEAPONS)}; S.profile.unlockedArmor=${JSON.stringify(ARMORS)}; S.profile.weaponId=${JSON.stringify(weaponId)}; S.profile.armorId=${JSON.stringify(armorId)}; S.deployment.weaponId=${JSON.stringify(weaponId)}; S.deployment.armorId=${JSON.stringify(armorId)}; __ORBITAL_PURGE__.startMatch({silent:true}); })()`);
@@ -129,9 +129,37 @@ async function main() {
   assert.equal(wardenResult.speed, 0.94);
   assert.equal(await snap("(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; g.damagePlayer(20,p.x,p.y,'armory-validation'); return p.hp; })()"), 108, 'Quarry Warden reduces real damagePlayer hit by 15%');
 
-  assert.deepEqual(await snap("__ORBITAL_PURGE__.state.game.weaponOrder"), WEAPONS, 'all eight owned weapons are in canonical slot order');
+  console.log('ARC LOOM real mouse hold chains lightning across a clustered group; HUD icon loads');
+  await play('arcloom', 'vanguard', `(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; for (const [dx,dy] of [[100,0],[150,20],[55,60]]) { const e=g.spawnEnemy('spitter',p.x+dx,p.y+dy,{alerted:false}); e.attackTimer=99; e.wanderPhase=0; } return true; })()`);
+  const arcTarget = await snap("(() => { const e=__ORBITAL_PURGE__.state.game.enemies[0], p=__ORBITAL_PURGE__.state.game.player; __ORBITAL_PURGE__.state.game.setAim(e.x,e.y); p.angle=Math.atan2(e.y-p.y,e.x-p.x); return {x:e.x,y:e.y}; })()");
+  await fireHold(arcTarget, 120);
+  await sleep(80);
+  const arcResult = await snap("(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; return {shots:g.stats.shotsFired,ammo:p.ammo,kills:g.stats.kills,damaged:g.enemies.filter(e=>e.maxHp&&e.hp<e.maxHp).length,hud:document.getElementById('weapon-name').textContent,iconWidth:document.getElementById('weapon-icon').naturalWidth,arcs:g.vfx.filter(v=>v.kind==='upgradeSlash').length}; })()");
+  console.log('        Arc Loom', JSON.stringify(arcResult));
+  assert.ok(arcResult.shots >= 1, 'Arc Loom fires via real mouse hold');
+  assert.ok(arcResult.ammo < 20, 'Arc Loom spends ammo');
+  assert.ok(arcResult.damaged + arcResult.kills >= 3, 'Arc Loom chains real damage or kills to at least three nearby enemies');
+  assert.ok(arcResult.arcs >= 3, 'Arc Loom spawns dedicated arc-slash game-pack VFX');
+  assert.equal(arcResult.hud, 'Z-4 ARC LOOM');
+  assert.equal(arcResult.iconWidth, 64, 'Arc Loom HUD icon loads from uploaded upgrade assets');
+
+  console.log('RAILSPIKE real click penetrates five lined targets with increased knockback and HUD icon');
+  await play('railspike', 'vanguard', `(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; for (const dx of [110,170,230,290,350]) { const e=g.spawnEnemy('skitter',p.x+dx,p.y,{alerted:false}); e.attackTimer=99; } return true; })()`);
+  const railTarget = await snap("(() => { const e=__ORBITAL_PURGE__.state.game.enemies[0], p=__ORBITAL_PURGE__.state.game.player; __ORBITAL_PURGE__.state.game.setAim(e.x,e.y); p.angle=Math.atan2(e.y-p.y,e.x-p.x); return {x:e.x,y:e.y}; })()");
+  await fireHold(railTarget, 80);
+  await sleep(380);
+  const railResult = await snap("(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; return {shots:g.stats.shotsFired,ammo:p.ammo,kills:g.stats.kills,hud:document.getElementById('weapon-name').textContent,iconWidth:document.getElementById('weapon-icon').naturalWidth,bigSpark:g.vfx.some(v=>v.kind==='upgradeSpark'&&v.scale===1.5)}; })()");
+  console.log('        Railspike', JSON.stringify(railResult));
+  assert.equal(railResult.shots, 1, 'semi-auto Railspike fires one round per click');
+  assert.equal(railResult.ammo, 4);
+  assert.equal(railResult.kills, 5, 'one Railspike slug uses swept collision to pierce all five targets');
+  assert.equal(railResult.hud, 'KV-9 RAILSPIKE');
+  assert.equal(railResult.iconWidth, 64, 'Railspike HUD icon loads from uploaded upgrade assets');
+  assert.ok(railResult.bigSpark, 'Railspike impact uses its enlarged shrapnel-spark signature VFX');
+
+  assert.deepEqual(await snap("__ORBITAL_PURGE__.state.game.weaponOrder"), WEAPONS, 'all ten owned weapons are in canonical slot order');
   assert.deepEqual(errors, [], 'browser log should be clean');
-  console.log('PASS    All four new weapons and both new armors are playable with real mouse input');
+  console.log('PASS    All six expansion/new weapons (including Arc Loom and Railspike) and both new armors are playable with real mouse input');
 }
 
 main().catch((error) => { failed = true; console.error(error?.stack || error); }).finally(async () => {

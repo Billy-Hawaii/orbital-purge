@@ -1,5 +1,55 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 7（2027-01-02）— Phase 4 起步：資料驅動新武器 Z-4 ARC LOOM、KV-9 RAILSPIKE；修正高速彈道穿透
+
+本輪不呼叫 PixelLab API、不消耗 generation；在目前餘額不足下，使用 Round5 已生成的 `arc-slash` / `shrapnel-spark` game_pack 作新武器特效，並補上新的玩法與資料驅動來源。
+
+### 已完成
+
+1. **新武器資料外移**
+   - 新增 `data/weapons.json`（schemaVersion1）：定義兩把新武器與 acquisition；`tools/content-lib.mjs` 新增 `validateWeapons`（數值範圍、pierce/chain fields、VFX id 必須存在、acquisition 成本等）。
+   - `tools/build-content.mjs` 產生 `src/weapons.generated.js`（UPGRADE_WEAPON_DEFS/ORDER/ACQUISITION）。
+   - `src/config.js` 將 generated data merge 進 `WEAPON_DEFS`、`WEAPON_ORDER`（8→**10**）、`WEAPON_ACQUISITION`。
+   - 編輯器 `data/weapons.json` 現在也載入 Content Workbench（files: waves、weapons、level draft）；validator/CLI 與 e2e-editor 已更新。
+2. **Z-4 ARC LOOM**（`arcloom`）
+   - `hudState:"CHAIN"`, mag20/reserve120, damage22, fireDelay0.24, reload1.55, speed1200, life0.62, medium range；acquired via Requisition180。
+   - 新 `chainTargets:3`, `chainRadius:170`, `chainFalloff:0.68`。主命中後 `_chainLightning()` 在 enemy spatial grid 查 nearby alive enemies，依次跳躍，每跳傷害 round(22×0.68^n)=15、10；不重複命中、不波及半徑外。
+   - 專屬 VFX：`arc-slash`；開火 muzzle 與每次 chain jump 都生成 `upgradeSlash`（前一個 Ripper 的 hook 已移除，避免 arc-slash 被誤用為一般 shotgun muzzle）。
+3. **KV-9 RAILSPIKE**（`railspike`）
+   - `hudState:"RAILGUN"`, mag5/reserve25, damage125, fireDelay1.05, reload2.2, semiauto, speed2200（比 Longspur 更快）, life0.75, spread0.005, **pierce4**, **knockback160**, gore2.1；acquired via mixed160REQ+5 samples。
+   - 專屬 signature VFX：`shrapnel-spark` 放大版（muzzle/命中 scale1.5; 一般命中碎裂仍用 scale0.85）；Railspike 的高初速、deep pierce、heavy knockback 是明確定位。
+   - 注意：因目前 API 餘額不足，這兩把武器重用已生成的新 game_pack；尚未有「每把武器各自新生成一張 /vfx」的獨立圖集（待加值後補）。
+4. **高速 projectile swept collision 修正**
+   - 新增 `segmentDistance(ax,ay,bx,by,cx,cy)`；projectile 對 rocks、POIs、spires、enemies 改以 `px,py→x,y` 線段碰撞，broad-phase 以 mid point + travel/2 查詢。
+   - 修正 Railspike 2200 speed 在 60fps 每 tick 約36.7px可能跳過半徑約14px Skitter 的 tunneling；也讓既有高速子彈碰撞更可靠。
+5. **新武器 Armory icons**
+   - `tools/make-upgrade-weapon-icons.py` 以既有 PixelLab weapon silhouettes palette-map 出兩個新的64×64像素圖示（不是外來 IP，也不是新增 API 生成）：`assets/pixellab/upgrade/weapons/arcloom.png`、`railspike.png`。
+   - `tools/build-ember.mjs` 上傳 two new icons（**asset URLs 558→560**）；卡片 acquisition 顯示/購買沿用既有 requisition/mixed 流程；Tester Mode 自動解鎖全部10把。
+
+### 測試與實測
+
+- `npm run content:validate` → waves4 layouts, weapons **2 new defs**, leveldraft1 PASS。
+- Unit：**64 pass / 0 fail**。新增：
+  - weapon data/generated sync、invalid weapon validation
+  - Arc Loom chain across three targets 22/15/10， distant enemy unharmed，3 arc VFX
+  - Railspike pierce4 kills five lined targets（swept collision）、enlarged spark signature
+- Local browser suites 全 PASS：
+  - `test:maps`（四地圖、normal lighting assertions）
+  - `test:e2e`（legacy interactive smoke；weapon cards count10）
+  - `test:tester`（10 weapons granted/persisted, cards enabled）
+  - `test:editor`（武器 JSON 載入 workbench、save/hot reload waves 不變）
+  - `test:armory-gameplay`：real mouse Arc Loom → shots1/ammo19/damaged3/arcs3/HUD icon64；Railspike → click1/ammo4/kills5/bigSpark true/HUD icon64；原有 Pyre/Splitfang/Riptide/Warden 也 PASS。
+- **Ember rev65 已發佈**；live `e2e-maps` 4/4 PASS。
+- Live `e2e-armory-gameplay`：所有 gameplay/HUD/新武器 assertions 通過，但 console-clean assertion 遇到 Ember 既有資產端點大量 HTTP429（rate limit；URL清單為舊 assets、非新武器邏輯錯誤）。Local fresh browser 執行則 console clean。This is a known external throttling condition; not claim live console clean.
+- Windows portable 重建。
+- **PixelLab 餘額未變：0.1540693370400277 generations；no API spend.**
+
+### 尚未完成 / 下一輪
+
+- 尚未生成新敵人（`create-character-v3` + `characters/animations`）、PixelLab persistent dynamic objects（`create-1-direction-object` + object animations/states）或新的多樣化任務 objective/reward；皆需 API 餘額加值或縮減範圍。
+- 兩把新武器目前 borrow Round5 game_pack；等預算恢復再生成各自獨立 /vfx，或新增第3、4把武器（規劃中：Rimecaster C-6、Anchor M-0）。
+- 遠距 enemy LOD、更多對象 normal maps（move/attack/enemy/objects）、level draft 的 terrain/dynamicObjects/triggers/objectives runtime 化仍待完成。
+
 ## Round 6（2027-01-02）— Phase 3A：normal-map 受光接上 runtime
 
 本輪不呼叫生成 API、不消耗 generation；把 Round5 已產生的 OpenGL normal maps 實際接進 Canvas2D renderer，並保留無 normal map 的 fallback。
