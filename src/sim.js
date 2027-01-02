@@ -634,6 +634,8 @@ export class Game {
         pierce: def.pierce || 0, hitIds: def.pierce ? new Set() : null,
         splashDamage: (def.splashDamage || 0) * testerMult, splashRadius: def.splashRadius || 0,
         chainTargets: def.chainTargets || 0, chainRadius: def.chainRadius || 0, chainFalloff: def.chainFalloff || 1,
+        frostDuration: def.frostDuration || 0, frostFactor: def.frostFactor || 1,
+        gravityPull: def.gravityPull || 0, gravityRadius: def.gravityRadius || 0,
       });
     }
     if (this.testerMode) { p.ammo = def.magSize; p.reserve = def.reserveMax; } else p.ammo--;
@@ -645,6 +647,7 @@ export class Game {
     this.shake = Math.max(this.shake, def.shake * (p.shakeMult || 1));
     if (p.weapon === 'arcloom') this.vfx.push({ kind: 'upgradeSlash', x: mx, y: my, age: 0, duration: 0.44, angle: p.angle, scale: 1.15 });
     if (p.weapon === 'railspike') this.vfx.push({ kind: 'upgradeSpark', x: mx, y: my, age: 0, duration: 0.58, scale: 1.35 });
+    if (p.weapon === 'rimecaster') this.vfx.push({ kind: 'upgradeSmoke', x: mx, y: my, age: 0, duration: 0.7, scale: 0.55 });
     this._alertNear(p.x, p.y, 560);
     this._push('shot', { x: mx, y: my, angle: p.angle, weapon: p.weapon, pellets });
   }
@@ -791,6 +794,7 @@ export class Game {
       if (hit) continue;
       const travel = Math.hypot(b.x - b.px, b.y - b.py);
       const midX = (b.x + b.px) / 2, midY = (b.y + b.py) / 2;
+      if (b.gravityPull > 0) this._applyGravityPull(b, dt);
       for (const rock of this._rockGrid.query(midX, midY, travel / 2 + b.radius + this._rockMaxRadius, this._rockProjectileScratch)) {
         if (segmentDistance(b.px, b.py, b.x, b.y, rock.x, rock.y) < rock.r + b.radius) {
           this._sparks(b.x, b.y, '#ffd27a', 5, 150);
@@ -853,6 +857,7 @@ export class Game {
         if (!b.fromTurret) this.stats.shotsHit++;
         this._damageEnemy(target, b.damage, b.source || 'rifle');
         if (b.burnDamage && target.alive) this._igniteEnemy(target, b.burnDamage, b.burnDuration);
+        if (b.frostDuration > 0 && target.alive) this._applyFrost(target, b.frostDuration, b.frostFactor);
         if (b.knockback && target.alive) {
           const len = Math.hypot(b.vx, b.vy) || 1;
           this._tryMove(target, (b.vx / len) * b.knockback * 0.04, (b.vy / len) * b.knockback * 0.04, target.radius);
@@ -958,6 +963,28 @@ export class Game {
     e.burnDps = Math.max(e.burnDps || 0, dps);
     e.burnDuration = Math.max(e.burnDuration || 0, duration);
     e.burnTimer = Math.max(e.burnTimer || 0, duration);
+  }
+
+  _applyFrost(e, duration, factor) {
+    if (!e.alive) return;
+    const wasFrozen = (e.frostTimer || 0) > 0;
+    e.frostTimer = Math.max(e.frostTimer || 0, duration);
+    e.frostFactor = Math.min(e.frostFactor ?? factor, factor);
+    if (!wasFrozen) this.vfx.push({ kind: 'upgradeSmoke', x: e.x, y: e.y, age: 0, duration: 0.75, scale: 0.72 });
+  }
+
+  _applyGravityPull(projectile, dt) {
+    if (!(projectile.gravityPull > 0) || !(projectile.gravityRadius > 0)) return 0;
+    let movedCount = 0;
+    const candidates = this._enemyGrid.query(projectile.x, projectile.y, projectile.gravityRadius + this._enemyMaxRadius, this._enemyQuery);
+    for (const e of candidates) {
+      if (!e.alive || e.targetable === false) continue;
+      const dx = projectile.x - e.x, dy = projectile.y - e.y, d = Math.hypot(dx, dy);
+      if (d <= 10 || d > projectile.gravityRadius + e.radius) continue;
+      const pull = Math.min(d - 8, projectile.gravityPull * dt * (0.45 + 0.55 * (1 - d / projectile.gravityRadius)));
+      if (this._tryMove(e, dx / d * pull, dy / d * pull, e.radius)) movedCount++;
+    }
+    return movedCount;
   }
 
   _weaponSplash(b, directTarget = null) {
@@ -1463,6 +1490,10 @@ export class Game {
         } else e._lodAccum = 0;
       } else e._lodAccum = 0;
       this._lodStats.updated++;
+      if (e.frostTimer > 0) {
+        e.frostTimer = Math.max(0, e.frostTimer - dt);
+        dt *= e.frostFactor || 0.6;
+      }
       e.moving = false;
       e.hitFlash = Math.max(0, e.hitFlash - dt);
       if (e.burnTimer > 0) {

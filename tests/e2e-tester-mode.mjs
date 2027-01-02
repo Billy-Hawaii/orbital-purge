@@ -48,15 +48,15 @@ async function main() {
   assert.equal(await snap("document.getElementById('btn-tester-title').innerText"), 'Tester mode: ON');
   const granted = await snap("(() => { const p=__ORBITAL_PURGE__.state.profile; return {weapons:p.unlockedWeapons.length,armors:p.unlockedArmor.length,attachments:p.unlockedAttachments.length,modules:p.modules.length,xp:p.xp,req:p.requisition,samples:p.sampleBank,merit:p.merit,worlds:Object.values(p.ledger.liberation).filter(v=>v===100).length,completed:p.campaign.completed.length}; })()");
   console.log('        granted', JSON.stringify(granted));
-  assert.deepEqual(granted, { weapons: 10, armors: 5, attachments: 4, modules: 3, xp: 2500, req: 999999, samples: 999999, merit: 999999, worlds: 6, completed: 0 });
+  assert.deepEqual(granted, { weapons: 12, armors: 5, attachments: 4, modules: 3, xp: 2500, req: 999999, samples: 999999, merit: 999999, worlds: 6, completed: 0 });
   await click('#btn-start');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'tester board' });
   assert.equal(await snap("document.getElementById('btn-tester-sandbox').classList.contains('hidden')"), false, 'Sandbox button visible in tester mode');
   assert.deepEqual(await snap("[...document.querySelectorAll('#mission-list [data-deployment-campaign]')].map(b=>b.disabled)"), [false, false, false, false], 'all campaign missions unlocked for testing');
-  assert.equal(await snap("document.querySelectorAll('#loadout-weapons [data-weapon]').length"), 10, 'all weapons available in loadout');
+  assert.equal(await snap("document.querySelectorAll('#loadout-weapons [data-weapon]').length"), 12, 'all weapons available in loadout');
   await click('#btn-armory');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'armory'", { label: 'tester armory' });
-  assert.ok(await snap("[...document.querySelectorAll('#weapon-rack [data-armory-weapon]')].every(b=>!b.disabled)"), 'all ten weapon rack cards equipped/equippable');
+  assert.ok(await snap("[...document.querySelectorAll('#weapon-rack [data-armory-weapon]')].every(b=>!b.disabled)"), 'all twelve weapon rack cards equipped/equippable');
   assert.ok(await snap("[...document.querySelectorAll('#armor-list [data-armor]')].every(b=>!b.disabled)"), 'all five armor cards equip-able');
   await click('#btn-close-armory');
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'back to tester board' });
@@ -79,7 +79,7 @@ async function main() {
   console.log('        sandbox game', await snap("(() => { const g=__ORBITAL_PURGE__.state.game; return {world:g.worldId,biome:g.biomeDef.id,mission:g.mission.name,difficulty:g.difficulty.name,modifiers:g.modifierIds,testerMode:g.testerMode,campaignRun:__ORBITAL_PURGE__.state.campaignRun,ownedWeapons:g.weaponOrder.length}; })()"));
   assert.equal(await snap("__ORBITAL_PURGE__.state.campaignRun"), null);
   assert.equal(await snap("__ORBITAL_PURGE__.state.profile.campaign.completed.length"), 0);
-  assert.equal(await snap("__ORBITAL_PURGE__.state.game.weaponOrder.length"), 10);
+  assert.equal(await snap("__ORBITAL_PURGE__.state.game.weaponOrder.length"), 12);
 
   console.log('SUPER   god mode, infinite ammo, triple damage and zero cooldowns in the sandbox');
   await snap(`(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; g.waveTimer=99999; g._spawnAmbientWave=()=>{g.waveTimer=99999;}; g.enemies=[]; g.acidShots=[]; p.hp=p.maxHp; p.angle=0; g.aim.x=p.x+200; g.aim.y=p.y; const e=g.spawnEnemy('brute', p.x+100, p.y, {alerted:false}); e.attackTimer=99; e.chargeCooldown=99; return true; })()`);
@@ -116,7 +116,7 @@ async function main() {
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'normal board again' });
   assert.equal(await snap("document.getElementById('btn-tester-sandbox').classList.contains('hidden')"), true, 'Sandbox button is hidden outside tester mode');
   assert.deepEqual(await snap("[...document.querySelectorAll('#mission-list [data-deployment-campaign]')].map(b=>b.disabled)"), [false, true, true, true], 'campaign locks return after tester mode off');
-  assert.equal(await snap("__ORBITAL_PURGE__.state.profile.unlockedWeapons.length"), 10, 'granted gear persists locally');
+  assert.equal(await snap("__ORBITAL_PURGE__.state.profile.unlockedWeapons.length"), 12, 'granted gear persists locally');
   assert.deepEqual(errors, [], 'browser log should be clean');
   console.log('PASS    Tester Mode / Super Player and sandbox are working');
 }

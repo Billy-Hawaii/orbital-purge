@@ -53,7 +53,7 @@ async function main() {
   await snap("document.getElementById('btn-start').click()");
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'board' });
 
-  const WEAPONS = ['rifle', 'ripper', 'grinder', 'longspur', 'pyre', 'splitfang', 'riptide', 'warden', 'arcloom', 'railspike'];
+  const WEAPONS = ['rifle', 'ripper', 'grinder', 'longspur', 'pyre', 'splitfang', 'riptide', 'warden', 'arcloom', 'railspike', 'rimecaster', 'anchor'];
   const ARMORS = ['vanguard', 'runner', 'bulwark', 'cinderVeil', 'quarryWarden'];
   async function play(weaponId, armorId, setup) {
     await snap(`(() => { const S=__ORBITAL_PURGE__.state; S.profile.unlockedWeapons=${JSON.stringify(WEAPONS)}; S.profile.unlockedArmor=${JSON.stringify(ARMORS)}; S.profile.weaponId=${JSON.stringify(weaponId)}; S.profile.armorId=${JSON.stringify(armorId)}; S.deployment.weaponId=${JSON.stringify(weaponId)}; S.deployment.armorId=${JSON.stringify(armorId)}; __ORBITAL_PURGE__.startMatch({silent:true}); })()`);
@@ -157,9 +157,32 @@ async function main() {
   assert.equal(railResult.iconWidth, 64, 'Railspike HUD icon loads from uploaded upgrade assets');
   assert.ok(railResult.bigSpark, 'Railspike impact uses its enlarged shrapnel-spark signature VFX');
 
-  assert.deepEqual(await snap("__ORBITAL_PURGE__.state.game.weaponOrder"), WEAPONS, 'all ten owned weapons are in canonical slot order');
+  console.log('RIMECASTER real mouse cryo scatter applies frost slow; HUD icon loads');
+  await play('rimecaster', 'vanguard', `(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; const e=g.spawnEnemy('brute',p.x+100,p.y,{alerted:false}); e.attackTimer=99; e.chargeCooldown=99; return true; })()`);
+  const rimeTarget = await snap("(() => { const e=__ORBITAL_PURGE__.state.game.enemies[0], p=__ORBITAL_PURGE__.state.game.player; __ORBITAL_PURGE__.state.game.setAim(e.x,e.y); p.angle=Math.atan2(e.y-p.y,e.x-p.x); return {x:e.x,y:e.y}; })()");
+  await fireHold(rimeTarget, 150);
+  await sleep(240);
+  const rimeResult = await snap("(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player, e=g.enemies[0]; return {shots:g.stats.shotsFired,ammo:p.ammo,frostTimer:e?.frostTimer||0,frostFactor:e?.frostFactor||1,hud:document.getElementById('weapon-name').textContent,iconWidth:document.getElementById('weapon-icon').naturalWidth,smoke:g.vfx.some(v=>v.kind==='upgradeSmoke')}; })()");
+  console.log('        Rimecaster', JSON.stringify(rimeResult));
+  assert.ok(rimeResult.shots >= 1); assert.ok(rimeResult.ammo < 24);
+  assert.ok(rimeResult.frostTimer > 0, 'Rimecaster real projectile applies frost status'); assert.equal(rimeResult.frostFactor, 0.52);
+  assert.equal(rimeResult.hud, 'C-6 RIMECASTER'); assert.equal(rimeResult.iconWidth, 64, 'Rimecaster HUD icon loads');
+  assert.ok(rimeResult.smoke, 'Rimecaster frost vapor uses upgrade smoke pack');
+
+  console.log('ANCHOR real click launches slow gravity orb and implodes; HUD icon loads');
+  await play('anchor', 'vanguard', `(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player; const e=g.spawnEnemy('brute',p.x+260,p.y,{alerted:false}); e.attackTimer=99; e.chargeCooldown=99; return true; })()`);
+  const anchorTarget = await snap("(() => { const e=__ORBITAL_PURGE__.state.game.enemies[0], p=__ORBITAL_PURGE__.state.game.player; __ORBITAL_PURGE__.state.game.setAim(e.x,e.y); p.angle=Math.atan2(e.y-p.y,e.x-p.x); return {x:e.x,y:e.y}; })()");
+  await fireHold(anchorTarget, 80);
+  await sleep(520);
+  const anchorResult = await snap("(() => { const g=__ORBITAL_PURGE__.state.game, p=g.player, e=g.enemies[0]; return {shots:g.stats.shotsFired,ammo:p.ammo,hp:e?.hp??0,maxHp:e?.maxHp??0,hud:document.getElementById('weapon-name').textContent,iconWidth:document.getElementById('weapon-icon').naturalWidth}; })()");
+  console.log('        Anchor', JSON.stringify(anchorResult));
+  assert.equal(anchorResult.shots, 1); assert.equal(anchorResult.ammo, 2);
+  assert.ok(anchorResult.hp < anchorResult.maxHp, 'Anchor gravity implosion damages Brute');
+  assert.equal(anchorResult.hud, 'M-0 ANCHOR'); assert.equal(anchorResult.iconWidth, 64, 'Anchor HUD icon loads');
+
+  assert.deepEqual(await snap("__ORBITAL_PURGE__.state.game.weaponOrder"), WEAPONS, 'all twelve owned weapons are in canonical slot order');
   assert.deepEqual(errors, [], 'browser log should be clean');
-  console.log('PASS    All six expansion/new weapons (including Arc Loom and Railspike) and both new armors are playable with real mouse input');
+  console.log('PASS    All eight expansion/new weapons (including Arc Loom, Railspike, Rimecaster and Anchor) and both new armors are playable with real mouse input');
 }
 
 main().catch((error) => { failed = true; console.error(error?.stack || error); }).finally(async () => {

@@ -719,10 +719,10 @@ test('L-7 Longspur is a semi-automatic high-damage marksman rifle', () => {
   g.setFiring(false);
 });
 
-test('armory expansion data: ten weapon order, acquisition routes, Merit licence and owned-weapon cycling', () => {
-  assert.equal(WEAPON_ORDER.length, 10);
+test('armory expansion data: twelve weapon order, acquisition routes, Merit licence and owned-weapon cycling', () => {
+  assert.equal(WEAPON_ORDER.length, 12);
   assert.deepEqual(WEAPON_ORDER.slice(4, 8), ['pyre', 'splitfang', 'riptide', 'warden']);
-  assert.deepEqual(WEAPON_ORDER.slice(8), ['arcloom', 'railspike']);
+  assert.deepEqual(WEAPON_ORDER.slice(8), ['arcloom', 'railspike', 'rimecaster', 'anchor']);
   assert.equal(WEAPON_DEFS.pyre.burnDamage, 3);
   assert.equal(WEAPON_DEFS.splitfang.pierce, 2);
   assert.equal(WEAPON_DEFS.warden.splashRadius, 92);
@@ -1594,6 +1594,52 @@ test('Remote-enemy LOD throttles only far enemies when high-density threshold (>
   assert.equal(far._lodAccum || 0, 0, 'far enemy was updated after accumulating 1/30s');
   const low = new Game({ seed: 12345 }); low.waveTimer = 99999; low._updateEnemies(1 / 60);
   assert.equal(low._lodStats.skipped, 0, 'low-density baseline keeps every enemy updated every tick');
+});
+
+test('C-6 Rimecaster frost slows enemy movement and applies from real projectiles', () => {
+  const scenario = (frosted) => {
+    const g = new Game({ seed: 991 });
+    g.waveTimer = 99999; g._spawnAmbientWave = () => {}; g.enemies = []; g.projectiles = [];
+    g.player.hp = 1e9; g.player.invuln = 1e9;
+    const e = g.spawnEnemy('skitter', g.player.x + 700, g.player.y, { alerted: true });
+    e.attackTimer = 99;
+    if (frosted) g._applyFrost(e, 5, 0.52);
+    const x0 = e.x, y0 = e.y;
+    for (let i = 0; i < 30; i++) g.step(1 / 60);
+    return { moved: Math.hypot(e.x - x0, e.y - y0), e };
+  };
+  const normal = scenario(false), frosted = scenario(true);
+  assert.ok(normal.moved > 10, 'baseline skitter moved');
+  assert.ok(frosted.moved < normal.moved * 0.75, 'frosted skitter moves materially slower');
+  assert.ok(frosted.e.frostTimer > 0, 'frost timer remains active');
+  const g = new Game({ seed: 992, weaponId: 'rimecaster', weaponIds: ['rimecaster'] });
+  g.waveTimer = 99999; g.enemies = []; g.projectiles = [];
+  const p = g.player;
+  const target = g.spawnEnemy('brute', p.x + 90, p.y, { alerted: true });
+  g.setAim(target.x, target.y); p.angle = 0; g._firePlayer();
+  const shot = g.projectiles[0];
+  assert.equal(shot.frostDuration, 1.1); assert.equal(shot.frostFactor, 0.52);
+  run(g, 0.25);
+  assert.ok(target.frostTimer > 0, 'cryo shard hit applies frost status');
+  assert.equal(target.frostFactor, 0.52);
+  assert.ok(g.vfx.some((v) => v.kind === 'upgradeSmoke'), 'cryo vapor uses upgrade game-pack smoke');
+});
+
+test('M-0 Anchor gravity orb pulls nearby enemies inward and carries splash payload', () => {
+  const g = new Game({ seed: 993, weaponId: 'anchor', weaponIds: ['anchor'] });
+  g.waveTimer = 99999; g.enemies = []; g.projectiles = [];
+  const p = g.player;
+  const side = g.spawnEnemy('spitter', p.x + 200, p.y + 80, { alerted: true });
+  g._rebuildEnemyGrid();
+  const probe = { x: p.x + 160, y: p.y, gravityPull: 180, gravityRadius: 150 };
+  const before = Math.hypot(side.x - probe.x, side.y - probe.y);
+  const moved = g._applyGravityPull(probe, 0.1);
+  const after = Math.hypot(side.x - probe.x, side.y - probe.y);
+  assert.ok(moved >= 1, 'nearby enemy was pulled by gravity helper'); assert.ok(after < before, 'gravity reduces distance to orb');
+  g.setAim(side.x, side.y); p.angle = Math.atan2(side.y - p.y, side.x - p.x); g._firePlayer();
+  const shot = g.projectiles[g.projectiles.length - 1];
+  assert.equal(shot.gravityPull, 180); assert.equal(shot.gravityRadius, 150);
+  assert.equal(shot.splashDamage, 45); assert.equal(shot.splashRadius, 115); assert.equal(shot.source, 'anchor');
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {

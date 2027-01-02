@@ -19,7 +19,7 @@ An original-IP, **2:1 isometric twin-stick extraction shooter** built for the br
 ## At a glance
 
 - **Canvas 2D** at 60 Hz deterministic simulation, `1 / 60 s` fixed timestep, 3600 × 2400 world, no game framework and no server state.
-- **Controls:** WASD + mouse twin-stick combat, quick dash, a ten-weapon armory with four standard-issue, four unlockable arms and two new JSON-generated arms (Z-4 Arc Loom, KV-9 Railspike), reload, frags, stims, and arrow-key stratagem codes.
+- **Controls:** WASD + mouse twin-stick combat, quick dash, a twelve-weapon armory with four standard-issue, four prior unlockables and four new JSON-generated arms (Z-4 Arc Loom, KV-9 Railspike, C-6 Rimecaster, M-0 Anchor), reload, frags, stims, and arrow-key stratagem codes.
 - **Five original enemies:** fast **Skitter** swarms, ranged acid **Spitters**, telegraphed charging **Brutes**, winged **Shriekers** that fly over boulders to dive at Vanguard-01, and **Burrowers** that tunnel untargetable, mark a dashed eruption ring and expose themselves only after surfacing.
 - **Four operations:** **Purge Protocol** (destroy 3 Brood Spires, 420 HP each), **Hatch Cull** (burn 4 egg nests, 150 HP each), **Dead Drop** (recover 4 walk-over data caches) and **Silent Uplink** (hold 3 relay rings while the swarm closes in). Each is a different objective loop, now generated into a seeded biome/layout instead of one fixed canyon.
 - **Campaign Director:** deployment board with 4 operations, 4 threat tiers, 5 optional tactical conditions (up to 2), starting-weapon choice, **2-of-3 support stratagem loadout**, 5 rank-unlocked Vanguard boosters, briefing announcements, after-action reports and persistent Vanguard XP/rank saved locally.

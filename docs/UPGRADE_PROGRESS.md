@@ -1,5 +1,52 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 12（2027-01-02）— 第二波資料驅動武器：C-6 RIMECASTER 冰凍減速、M-0 ANCHOR 重力牽引
+
+本輪沒有呼叫 PixelLab API、沒有消耗 generation；把 Round1 規劃階段的另外兩把武器（Rimecaster C-6、Anchor M-0）實作為資料驅動內容，完成 12 把武器 roster。
+
+### 已完成
+
+1. **C-6 RIMECASTER**（`rimecaster`）
+   - hudState `CRYO`；三發 frost shard scatter（pellets3, spread0.11），短中程（bulletSpeed980, life0.44≈431 world units）
+   - damage11/shard、fireDelay0.34、reload1.45、mag24/reserve144
+   - 新 `frostDuration:1.1`, `frostFactor:0.52`：
+     - `_firePlayer` projectile 帶 frost 欄位；
+     - 命中存活 target → `_applyFrost(target,1.1,0.52)`，設定 `e.frostTimer/frostFactor`；
+     - `_updateEnemies` 每 tick 先遞減 frostTimer，再以 `dt *= frostFactor` 套用到該敵人的移動與 timers（移動/攻擊節奏變慢，約52%速度，持續1.1s）
+     - 第一次結霜生成 `upgradeSmoke` frost vapor（重用 smoke-puff gamepack）。
+   - VFX 欄位 `smoke-puff`（重用 Round5 gamepack；獨立新 /vfx 圖集仍待預算）
+   - Armory 解鎖：requisition200；icon 由既有 PixelLab silhouette palette-map → `assets/pixellab/upgrade/weapons/rimecaster.png`
+2. **M-0 ANCHOR**（`anchor`）
+   - hudState `GRAVITY`；semi-auto，slow gravity orb（speed520, life1.1, radius7, mag3/reserve15）
+   - damage35、fireDelay1.35、reload2.5、knockback60、splashDamage45/splashRadius115
+   - 新 `gravityPull:180`, `gravityRadius:150`：
+     - `_updateProjectiles` 對 flight 中的 gravity projectile 呼叫 `_applyGravityPull(b,dt)`；
+     - 以 enemy grid 查 `gravityRadius+maxEnemyRadius` 半徑內 alive enemies，依距離衰減的 pull strength 用 `_tryMove` 將敵人拉向 orb（上限 d-8），越近拉力越大；
+     - 命中/濺射沿用 splash 爆炸流程；`ember-burst` 為目前爆炸 gamepack（重用）。
+   - Armory 解鎖：mixed 220 REQ + 8 samples；icon `assets/pixellab/upgrade/weapons/anchor.png` palette-map。
+3. **Data / Validator**
+   - `data/weapons.json` 新增兩個 definitions/order：`arcloom, railspike, rimecaster, anchor`
+   - `tools/build-content.mjs` 產生 `src/weapons.generated.js`（4 new defs）；`WEAPON_ORDER` 現在 **12** 把（4 standard-issue + 4 prior unlockables + 4 new upgrade arms）。
+   - `validateWeapons` 新增 frostDuration/frostFactor（需成對，factor0.05..1）與 gravityPull/gravityRadius bounds 檢查。
+   - `tools/make-upgrade-weapon-icons.py` 擴充產生兩張新的64×64 icons；`build-ember` 上傳 → asset URLs **560→562**。
+4. **測試**
+   - Unit：**70 pass / 0 fail**；新增：
+     - Rimecaster frost：受霜 Skitter 移動距離 < 正常75%、frostTimer 保持；真實 projectile 命中 Brute → frostTimer>0, frostFactor0.52, upgradeSmoke vapor
+     - Anchor：gravity helper 實際將 nearby Spitter 拉近；projectile 帶 gravityPull180/radius150/splash45/radius115
+     - content validator 對 frostFactor超界/gravityRadius超界拒絕；weapon generated/order 同步
+   - `npm run test:armory-gameplay` PASS（真實滑鼠）：
+     - Rimecaster：shots3、ammo23、frostTimer0.583、frostFactor0.52、upgradeSmoke true、HUD `C-6 RIMECASTER`、icon64
+     - Anchor：shots1、ammo2、Brute HP240→205、HUD `M-0 ANCHOR`、icon64
+     - 既有 Pyre/Splitfang/Riptide/Warden/Arc Loom/Railspike 全部繼續 PASS；12把 canonical order。
+   - Local `test:tester`、`test:e2e`、`test:maps` PASS；content:validate PASS。
+   - **無 API spend；PixelLab 餘額不變 0.1540693370400277 generations。**
+
+### 尚未完成
+
+- 新武器特效仍是借用既有 gamepack，尚未各自用 `/vfx` 生成獨立圖集。
+- 新 8方向敵人（create-character-v3 + characters/animations）與 PixelLab dynamic object animations/states 仍未執行（餘額不足）。
+- 新敵人、更多 mission campaign 化、remote LOD已做；更多 normal maps/批次 rendering 尚待。
+
 ## Round 11（2027-01-02）— Phase 2 補完：遠距敵人 LOD 更新降頻
 
 本輪沒有呼叫 PixelLab API、沒有消耗 generation；完成 Round1 計畫中的「視錐外更新降頻」及高密度 AI 成本控制。

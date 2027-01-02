@@ -203,6 +203,13 @@ export function validateWeapons(data) {
       if (!numIn(w.chainRadius, 10, 800)) push(errors, `${at}.chainRadius`, 'must be 10..800 world units');
       if (!numIn(w.chainFalloff, 0.1, 1)) push(errors, `${at}.chainFalloff`, 'must be 0.1..1');
     }
+    if (w.frostDuration !== undefined && !numIn(w.frostDuration, 0.05, 20)) push(errors, `${at}.frostDuration`, 'must be 0.05..20 seconds');
+    if (w.frostFactor !== undefined && !numIn(w.frostFactor, 0.05, 1)) push(errors, `${at}.frostFactor`, 'must be 0.05..1');
+    if ((w.frostDuration === undefined) !== (w.frostFactor === undefined)) push(errors, at, 'frostDuration and frostFactor must be supplied together');
+    if (w.gravityPull !== undefined) {
+      if (!numIn(w.gravityPull, 1, 2000)) push(errors, `${at}.gravityPull`, 'must be 1..2000');
+      if (!numIn(w.gravityRadius, 10, 800)) push(errors, `${at}.gravityRadius`, 'must be 10..800');
+    }
     if (w.vfx !== undefined && !['arc-slash', 'shrapnel-spark', 'pickup-chime', 'ember-burst', 'smoke-puff'].includes(w.vfx)) push(errors, `${at}.vfx`, 'must reference a generated upgrade VFX id');
     if (!isObject(w.acquisition)) push(errors, `${at}.acquisition`, 'must be an object');
     else if (!['issue', 'requisition', 'mixed', 'service', 'campaign'].includes(w.acquisition.type)) push(errors, `${at}.acquisition.type`, 'unknown acquisition route');

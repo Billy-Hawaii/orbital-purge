@@ -32,3 +32,7 @@ remap(PIX / "armory-expansion/art/weapon-riptide.png", OUT / "arcloom.png",
       [(9, 13, 26), (18, 35, 65), (35, 109, 145), (90, 218, 250), (215, 249, 255)])
 remap(PIX / "armory/art/weapon-longspur.png", OUT / "railspike.png",
       [(18, 14, 18), (47, 35, 33), (102, 67, 51), (198, 135, 100), (255, 224, 175)])
+remap(PIX / "armory-expansion/art/weapon-splitfang.png", OUT / "rimecaster.png",
+      [(8, 16, 27), (22, 51, 72), (51, 125, 159), (130, 220, 240), (225, 252, 255)])
+remap(PIX / "armory-expansion/art/weapon-warden.png", OUT / "anchor.png",
+      [(17, 12, 27), (48, 29, 72), (102, 60, 148), (197, 116, 244), (255, 224, 174)])

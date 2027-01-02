@@ -59,10 +59,12 @@ test('data/weapons.json generates and merges the two new armory weapons with val
   const data = readWeapons();
   assert.deepEqual(validateWeapons(data), []);
   assert.equal(generatedWeaponsSource(data), fs.readFileSync(new URL('../src/weapons.generated.js', import.meta.url), 'utf8'));
-  assert.deepEqual(UPGRADE_WEAPON_ORDER, ['arcloom', 'railspike']);
-  assert.deepEqual(WEAPON_ORDER.slice(-2), ['arcloom', 'railspike']);
+  assert.deepEqual(UPGRADE_WEAPON_ORDER, ['arcloom', 'railspike', 'rimecaster', 'anchor']);
+  assert.deepEqual(WEAPON_ORDER.slice(-4), ['arcloom', 'railspike', 'rimecaster', 'anchor']);
   assert.equal(WEAPON_DEFS.arcloom.chainTargets, 3);
   assert.equal(WEAPON_DEFS.railspike.pierce, 4);
+  assert.equal(WEAPON_DEFS.rimecaster.frostFactor, 0.52);
+  assert.equal(WEAPON_DEFS.anchor.gravityPull, 180);
   assert.deepEqual(WEAPON_ACQUISITION.arcloom, { type: 'requisition', costReq: 180 });
   assert.deepEqual(WEAPON_ACQUISITION.railspike, { type: 'mixed', costReq: 160, costSamples: 5 });
   assert.equal(UPGRADE_WEAPON_DEFS.railspike.vfx, 'shrapnel-spark');
@@ -73,6 +75,8 @@ test('data/weapons.json generates and merges the two new armory weapons with val
   bad.weapons.railspike.magSize = 0;
   bad.weapons.railspike.vfx = 'missing-vfx';
   bad.weapons.railspike.acquisition.costSamples = -1;
+  bad.weapons.rimecaster.frostFactor = 2;
+  bad.weapons.anchor.gravityRadius = 9999;
   const errors = validateWeapons(bad);
   assert.ok(errors.some((e) => e.includes('chainTargets')));
   assert.ok(errors.some((e) => e.includes('chainRadius')));
@@ -80,4 +84,6 @@ test('data/weapons.json generates and merges the two new armory weapons with val
   assert.ok(errors.some((e) => e.includes('magSize')));
   assert.ok(errors.some((e) => e.includes('.vfx')));
   assert.ok(errors.some((e) => e.includes('acquisition')));
+  assert.ok(errors.some((e) => e.includes('frostFactor')));
+  assert.ok(errors.some((e) => e.includes('gravityRadius')));
 });
