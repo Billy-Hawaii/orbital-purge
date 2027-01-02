@@ -233,6 +233,10 @@ Pass spent **5 generations**; cumulative **1168.56682**; remaining **5.654069337
 
 Added persisted display settings in the title and pause screens: **GRAPHICS** select (`high` / `balanced` / `performance`) and a **SCREEN SHAKE** checkbox. Values live in `profile.settings`, are validated by `loadProfile`, saved through `saveProfile`, and applied by `applyDisplaySettings` via `Renderer.setQuality` and `screenShakeEnabled`. Presets: high DPR cap 1.5 (top-down 2), two-layer shadows, all sparks; balanced DPR cap 1.25, two-layer shadows, every 2nd spark; performance DPR cap 1, single contact-shadow layer, every 3rd spark. Screen-shake still uses the same timed simulation and simply zeroes the camera shake offset. Labels localized for en/zh-Hant/zh-Hans/de. Iso map E2E asserts both selects/checkboxes exist, switching performance disables shake and sets particleStride 3, profile persistence object updates, both UI copies sync, and high is restored for captures. 
 
+## 4r. Walk-while-firing animation fix
+
+Report: the character looked like it was standing while walking and shooting. Root cause: automatic weapons refresh `player.attackAnimTimer` (0.76s) on every shot, and the actor state resolver prioritised attack over walking. Holding fire while moving therefore played the standing attack frames continuously. `Renderer._resolveActorState` now resolves iso actor state with priority hit → defend → **player moving ⇒ move** → attack → enemy walking ⇒ move → idle. Stationary firing still plays attack; hit/defend still override; enemies unchanged. Muzzle flash/upper telegraph remain independent. Iso map E2E now asserts moving+attackTimer returns `move`, stationary+attackTimer returns `attack`, and plain walking returns `move`. 54 unit tests and four-mission iso map E2E pass.
+
 ## 5. Planned migration phases
 
 1. **Foundation — done this round:** audit, projection helpers, ground-circle footprint math, facing/grid helpers and tests.

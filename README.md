@@ -884,6 +884,10 @@ Five object ids still had ground tiles after the first cleanup and were re-edite
 
 Persisted **GRAPHICS** presets (`high` / `balanced` / `performance`) and **SCREEN SHAKE** toggle added to both title and pause screens. High mirrors the optimized defaults; balanced uses DPR cap 1.25 and half the sparks; performance uses DPR cap 1.0, single-layer contact shadows and one-third of sparks. Values store in `profile.settings`, survive reload, and sync across both UI copies. Localized labels for English, 繁體中文, 简体中文 and Deutsch. E2E covers the controls, preset application and profile update. No API spend.
 
+### Walk-while-firing animation fix
+
+`Renderer._resolveActorState` now keeps the player's move animation while `moving` even when `attackAnimTimer` is continuously refreshed by automatic fire; stationary firing still uses attack frames and hit/defend still override. E2E asserts moving+attackTimer → move, stationary+attackTimer → attack, plain walking → move. No API spend.
+
 ### Provenance and rebuild
 
 - [`assets/pixellab/manifest.json`](assets/pixellab/manifest.json) — complete prompt/spec list, per-asset `kind`, request details, dimensions, byte sizes, SHA-256, generated timestamp, usage count, VFX job id/frame metadata, run history and starting/ending balance.
@@ -997,6 +1001,7 @@ npm run test:balance --prefix orbital-purge
 - **Live Ember check (backgroundless cleanup, revision 56).** Bare production URL passed default iso `e2e-maps` on all four missions with refreshed cleaned actor/object/structure/prop captures and actor-draw assertions. Ember re-uploaded 36 content-hashed cleaned atlas/asset files (530 asset URLs). Local `npm test`, default iso maps, legacy top-down E2E, and default-iso real-mouse armory all pass after cleanup. Budget now 10.65406933704.
 - **Live Ember check (shadows + performance, revision 57).** Bare production URL passed default iso `e2e-maps` on all four missions with updated assertions: `isoMap` 6000 wide, legacy topdown `renderer.map === null` in iso mode, actor draws succeeded. Final code passed local unit54, default iso maps, legacy top-down E2E and default-iso real-mouse armory. Local benchmark 24.5ms → 10.98ms average render / 60.9fps headless. Budget unchanged 10.65406933704.
 - **Live Ember check (final object regen + graphics settings, revision 58).** Bare production URL passed `e2e-maps` on all four missions with final cleaned `spire/hazardGeyser/hazardSpores/sentinel/poiSurvey` assets uploaded (5 new hashed files, 530 asset URLs), plus new settings assertions for title/pause GRAPHICS presets and SCREEN SHAKE persistence. Local unit54, iso maps, legacy topdown smoke and default-iso real-mouse armory re-ran PASS. Budget 5.65406933704 remaining.
+- **Live Ember check (walk-while-firing fix, revision 59).** Bare production URL passed default iso `e2e-maps` on all four missions including the new state-policy assertions; legacy top-down E2E also passed. Walking + automatic fire now plays move frames instead of standing attack frames. Budget unchanged.
 - **Previous carnage live check (revision 7)** confirmed gore VFX sheets, decals, gib stats and the Ripper/Grinder live HUD.
 
 The local server listens on `127.0.0.1:4180` by default; the browser test chooses its own ports and Chrome temp profile, and cleans both up. Chrome is auto-detected (or set `CHROME_PATH`). The test uses no Playwright/Puppeteer dependency: `tests/cdp-client.mjs` speaks the DevTools protocol over Node's built-in WebSocket/fetch.

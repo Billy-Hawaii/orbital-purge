@@ -497,6 +497,19 @@ export class Renderer {
   // state block has four direction rows (east/south/west/north). Idle holds
   // the generated still plus walk loop; attack and defend hold their own
   // generated frames. Action timers are owned by the deterministic sim.
+  _resolveActorState(pack, charKey, entity, walking) {
+    const isPlayer = charKey === 'player';
+    if (entity.hitAnimTimer > 0 && pack.states.hit) return { state: 'hit', start: entity.hitAnimStart || 0 };
+    if (entity.defendAnimTimer > 0 && pack.states.defend) return { state: 'defend', start: entity.defendAnimStart || 0 };
+    // Sustained fire keeps attackAnimTimer refreshed. For the player, moving must
+    // keep the stride animation instead of freezing into the standing attack pose;
+    // the muzzle flash/upper-body telegraph are drawn independently.
+    if (walking && isPlayer && pack.states.move) return { state: 'move', start: 0 };
+    if (entity.attackAnimTimer > 0 && pack.states.attack) return { state: 'attack', start: entity.attackAnimStart || 0 };
+    if (walking && pack.states.move) return { state: 'move', start: 0 };
+    return { state: 'idle', start: 0 };
+  }
+
   _drawCharacter(ctx, charKey, entity, x, y, size, alpha = 1) {
     const isoPack = this.isoMode ? this.isoActors?.[charKey] : null;
     const pack = isoPack || this.directional?.[charKey];
@@ -512,11 +525,8 @@ export class Renderer {
     if (pack.slotsPerDirection > 0) {
       // Reanimated atlases pack 30 cells per direction: idle(4), move(6),
       // attack(8), defend(4), hit(4), death(4). Rows are only a storage grid.
-      let state = 'idle', start = 0;
-      if (entity.hitAnimTimer > 0 && pack.states.hit) { state = 'hit'; start = entity.hitAnimStart; }
-      else if (entity.defendAnimTimer > 0 && pack.states.defend) { state = 'defend'; start = entity.defendAnimStart; }
-      else if (entity.attackAnimTimer > 0 && pack.states.attack) { state = 'attack'; start = entity.attackAnimStart; }
-      else if (walking && pack.states.move) state = 'move';
+      const chosen = this._resolveActorState(pack, charKey, entity, walking);
+      const state = chosen.state, start = chosen.start;
       const anim = pack.states[state] || pack.states.idle;
       const fps = anim.fps || pack.fps || 10;
       let frame;

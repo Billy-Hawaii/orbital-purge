@@ -85,6 +85,10 @@ async function main() {
       await sleep(350);
       const actorDraw = await snap('window.__actorDraw || {}');
       assert.ok((actorDraw.player||0) > 0, 'iso player atlas actually drawn (not silently skipped)');
+      const statePolicy = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer, pack=r.isoActors.player; const base={hitAnimTimer:0,defendAnimTimer:0}; return {movingShooting:r._resolveActorState(pack,'player',{...base,moving:true,attackAnimTimer:0.6,attackAnimStart:r.game.time},true).state, standingShooting:r._resolveActorState(pack,'player',{...base,moving:false,attackAnimTimer:0.6,attackAnimStart:r.game.time},false).state, moving:r._resolveActorState(pack,'player',{...base,moving:true,attackAnimTimer:0},true).state}; })()");
+      assert.equal(statePolicy.movingShooting, 'move', 'walking + firing keeps walk animation instead of standing attack pose');
+      assert.equal(statePolicy.standingShooting, 'attack', 'stationary firing still plays attack animation');
+      assert.equal(statePolicy.moving, 'move', 'walking uses move animation');
       const vfx = await snap("(() => { const v=__ORBITAL_PURGE__.state.renderer.vfxAssets; return {orbital:v.orbitalIso?.frames?.length||0,ichor:v.ichorIso?.frames?.length||0,gore:v.goreIso?.frames?.length||0,blood:v.bloodIso?.frames?.length||0}; })()");
       assert.deepEqual(vfx, {orbital:29,ichor:24,gore:32,blood:24}, 'four isometric VFX sheets loaded with expected frames');
       const terrain = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; return {floor:!!r.isoFloor,map:!!r.isoMap,ow:r.isoMap?.width,oh:r.isoMap?.height,zones:__ORBITAL_PURGE__.state.game.world.terrain.length}; })()");
