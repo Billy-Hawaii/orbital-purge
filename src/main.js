@@ -13,7 +13,7 @@ import { MAP_ART } from './map-assets.js';
 import { MAP_DETAIL_ART } from './map-detail-assets.js';
 import { OBJECT_ANIMATION_ART } from './object-animation-assets.js';
 import { ISO_FLOOR_ART } from './iso-floor-assets.js';
-import { ISO_ACTOR_ART } from './iso-actor-assets.js';
+import { ISO_ACTORS, ISO_ACTOR_ART } from './iso-actor-assets.js';
 import { ISO_OBJECT_ANIMATION_ART } from './iso-object-animation-assets.js';
 import { ISO_VFX } from './iso-vfx-assets.js';
 import { initI18n, setLanguage, getLanguage, t, LANGUAGES } from './i18n.js';
@@ -340,6 +340,14 @@ async function loadDirectional() {
   }
   return packs;
 }
+async function loadIsoActors() {
+  const packs = {};
+  for (const [id, meta] of Object.entries(ISO_ACTORS)) {
+    const atlas = await loadImage(meta.image);
+    if (atlas) packs[id] = { ...meta, atlas };
+  }
+  return packs;
+}
 async function loadIsoVfx(id) {
   try {
     const spec = ISO_VFX[id];
@@ -375,7 +383,8 @@ async function loadArt() {
   const goreIso = await loadIsoVfx('gore-burst');
   const bloodIso = await loadIsoVfx('blood-spurt');
   const directional = await loadDirectional();
-  return { sprites, vfx: { orbital, ichor, gore, blood, orbitalIso, ichorIso, goreIso, bloodIso }, directional };
+  const isoActors = await loadIsoActors();
+  return { sprites, vfx: { orbital, ichor, gore, blood, orbitalIso, ichorIso, goreIso, bloodIso }, directional, isoActors };
 }
 function hydrateAssetImages() {
   document.querySelectorAll('[data-asset]').forEach((img) => {

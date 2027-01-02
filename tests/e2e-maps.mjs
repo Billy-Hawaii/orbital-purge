@@ -68,6 +68,13 @@ async function main() {
       const rt = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; const s=r.worldToScreen(1040,1430); const w=r.screenToWorld(s.x,s.y); return {iso:r.isoMode,dx:w.x-1040,dy:w.y-1430,zoom:r.zoom}; })()");
       assert.equal(rt.iso, true, 'iso URL flag enters isometric renderer mode');
       assert.ok(Math.abs(rt.dx) < 1e-6 && Math.abs(rt.dy) < 1e-6, 'iso worldToScreen/screenToWorld round trip');
+      const packInfo = await snap("(() => { const ia=__ORBITAL_PURGE__.state.renderer.isoActors||{}; return {keys:Object.keys(ia).sort(),playerW:ia.player?.atlas?.naturalWidth||0,playerDirs:ia.player?.dirs?.length||0,enemyDirs:ia.skitter?.dirs?.length||0}; })()");
+      assert.deepEqual(packInfo.keys, ['brute','burrower','player','shrieker','skitter','spitter'], 'six iso actor packs loaded as image objects');
+      assert.equal(packInfo.playerW, 1024); assert.equal(packInfo.playerDirs, 8); assert.equal(packInfo.enemyDirs, 4);
+      await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; window.__actorDraw={}; if(!r.__origDrawCharacter){ r.__origDrawCharacter=r._drawCharacter.bind(r); r._drawCharacter=function(ctx,key,e,x,y,size,alpha){ const ok=r.__origDrawCharacter(ctx,key,e,x,y,size,alpha); if(ok) window.__actorDraw[key]=(window.__actorDraw[key]||0)+1; return ok; }; } })()");
+      await sleep(350);
+      const actorDraw = await snap('window.__actorDraw || {}');
+      assert.ok((actorDraw.player||0) > 0, 'iso player atlas actually drawn (not silently skipped)');
       const vfx = await snap("(() => { const v=__ORBITAL_PURGE__.state.renderer.vfxAssets; return {orbital:v.orbitalIso?.frames?.length||0,ichor:v.ichorIso?.frames?.length||0,gore:v.goreIso?.frames?.length||0,blood:v.bloodIso?.frames?.length||0}; })()");
       assert.deepEqual(vfx, {orbital:29,ichor:24,gore:32,blood:24}, 'four isometric VFX sheets loaded with expected frames');
       const terrain = await snap("(() => { const r=__ORBITAL_PURGE__.state.renderer; return {floor:!!r.isoFloor,overlay:!!r.isoOverlay,ow:r.isoOverlay?.width,oh:r.isoOverlay?.height,zones:__ORBITAL_PURGE__.state.game.world.terrain.length}; })()");

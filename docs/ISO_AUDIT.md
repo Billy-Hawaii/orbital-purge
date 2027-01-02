@@ -179,6 +179,16 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 
 **What is iso in default play:** generated 2:1 floor tiles, vector projected terrain overlay (roads/channels/bridges/raised slabs/gates), 13 iso 3/4 structures, 10 iso props + boulder/spore pod, measured-anchor iso actor banks for all six actors, 11 iso object/ambient clips (12 states, 76 frames), four iso combat VFX sheets (109 frames), iso minimap, depth sorting by `isoDepth`, ground-ellipse collision debug overlay. **Known boundaries:** enemy banks are 4 primary iso directions ×5 states (no enemy defend clip; guard falls through), vector terrain is not AI bitmap transition tiles, static HUD icons/illustrations intentionally remain their authored art.
 
+## 4m. Post-round fix — invisible iso character (Fallow Crown report)
+
+**Report:** the player character was invisible in the Fallow Crown mission after the default switch.
+
+**Root cause:** `src/iso-actor-assets.js` stores atlas paths in `image`, but `Renderer._drawCharacter`/`_drawCorpse` checked `pack.atlas` and the raw metadata had no loaded image. `_drawCharacter` therefore returned `false` for every iso actor. Enemies silently fell back to their top-down static sprite inside `_drawEnemy`, masking the issue; `_drawPlayer` has no fallback, so the player was never drawn. The earlier screenshot/zoom E2E did not assert that the player draw call succeeded.
+
+**Fix:** `main.js` now has `loadIsoActors()`, loads each `ISO_ACTORS[id].image` via `loadImage` into an actual browser Image, and returns `isoActors` in the loaded assets. Renderer stores `this.isoActors = assets.isoActors`; `_drawCharacter` and `_drawCorpse` select that loaded pack and use `atlas = pack.atlas || pack.image`. This also re-enables the intended iso animation banks for all five enemies (they no longer fall back to top-down art) and iso corpse death frames.
+
+**Regression coverage:** iso map E2E now asserts all six iso actor packs are loaded with real image objects (player naturalWidth 1024, dirs 8/4), wraps `_drawCharacter` to count successful draws, and requires `__actorDraw.player > 0` on every mission. Re-ran after the fix: `npm run test:maps` PASS on all four missions including Fallow Crown with iso player now visible in refreshed capture; `npm test` PASS; legacy `npm run test:e2e` PASS; default-iso `npm run test:armory-gameplay` real-mouse PASS. No PixelLab generations spent.
+
 ## 5. Planned migration phases
 
 1. **Foundation — done this round:** audit, projection helpers, ground-circle footprint math, facing/grid helpers and tests.

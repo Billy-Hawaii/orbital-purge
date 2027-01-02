@@ -13,7 +13,6 @@ import { MAP_DETAIL } from './map-detail-assets.js';
 import { OBJECT_ANIMATIONS } from './object-animation-assets.js';
 import { worldToIso, isoToWorld, isoDepth, isoFacing, isoFootprint } from './isometric.js';
 import { ISO_FLOORS } from './iso-floor-assets.js';
-import { ISO_ACTORS } from './iso-actor-assets.js';
 import { ISO_OBJECT_ANIMATIONS } from './iso-object-animation-assets.js';
 
 const ISO_SCREEN_DIR_ANGLE = { E: 0, SE: Math.PI / 4, S: Math.PI / 2, SW: Math.PI * 3 / 4, W: Math.PI, NW: -Math.PI * 3 / 4, N: -Math.PI / 2, NE: -Math.PI / 4 };
@@ -43,6 +42,7 @@ export class Renderer {
     this.game = game;
     this.assets = assets.sprites;
     this.vfxAssets = assets.vfx || {};
+    this.isoActors = assets.isoActors || {};
     this.directional = assets.directional || null;
     this.width = 1;
     this.height = 1;
@@ -453,9 +453,10 @@ export class Renderer {
   // the generated still plus walk loop; attack and defend hold their own
   // generated frames. Action timers are owned by the deterministic sim.
   _drawCharacter(ctx, charKey, entity, x, y, size, alpha = 1) {
-    const isoPack = this.isoMode ? ISO_ACTORS?.[charKey] : null;
+    const isoPack = this.isoMode ? this.isoActors?.[charKey] : null;
     const pack = isoPack || this.directional?.[charKey];
-    if (!pack?.atlas || !pack.states?.idle) return false;
+    const atlas = pack?.atlas || pack?.image;
+    if (!atlas || !pack.states?.idle) return false;
     const dirIndex = isoPack ? isoActorDirIndex(pack, entity.angle) : pack.dirs.indexOf(directionFromAngle(entity.angle));
     if (dirIndex < 0) return false;
     const now = this.game.time;
@@ -507,23 +508,24 @@ export class Renderer {
       ctx.save(); ctx.globalAlpha *= alpha; ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, -size * z / 2, -ay * size * z, size * z, size * z);
+      ctx.drawImage(atlas, column * cell, row * cell, cell, cell, -size * z / 2, -ay * size * z, size * z, size * z);
       ctx.restore();
       return true;
     }
     ctx.save();
     ctx.globalAlpha *= alpha;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, x - size / 2, y - size / 2, size, size);
+    ctx.drawImage(atlas, column * cell, row * cell, cell, cell, x - size / 2, y - size / 2, size, size);
     ctx.restore();
     return true;
   }
 
   _drawCorpse(ctx, corpse) {
-    const isoPack = this.isoMode ? ISO_ACTORS?.[corpse.type] : null;
+    const isoPack = this.isoMode ? this.isoActors?.[corpse.type] : null;
     const pack = isoPack || this.directional?.[corpse.type];
     const anim = pack?.states?.death;
-    if (!pack?.atlas || !anim || !pack.slotsPerDirection) return false;
+    const atlas = pack?.atlas || pack?.image;
+    if (!atlas || !anim || !pack.slotsPerDirection) return false;
     const dirIndex = isoPack ? isoActorDirIndex(pack, corpse.angle) : pack.dirs.indexOf(directionFromAngle(corpse.angle));
     if (dirIndex < 0) return false;
     const frame = Math.min(anim.frameCount - 1, Math.max(0, Math.floor(corpse.age * (anim.fps || 9))));
@@ -536,14 +538,14 @@ export class Renderer {
       ctx.save(); ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, corpse.age - (corpse.duration - 0.22)) / 0.22);
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, -size * z / 2, -ay * size * z, size * z, size * z);
+      ctx.drawImage(atlas, column * cell, row * cell, cell, cell, -size * z / 2, -ay * size * z, size * z, size * z);
       ctx.restore();
       return true;
     }
     ctx.save();
     ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, corpse.age - (corpse.duration - 0.22)) / 0.22);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(pack.atlas, column * cell, row * cell, cell, cell, corpse.x - size / 2, corpse.y - size / 2, size, size);
+    ctx.drawImage(atlas, column * cell, row * cell, cell, cell, corpse.x - size / 2, corpse.y - size / 2, size, size);
     ctx.restore();
     return true;
   }
