@@ -917,6 +917,19 @@ export class Game {
   _updateDraft(dt) {
     if (!this.draft) return;
     for (const obj of this.dynamicObjects) obj.hitFlash = Math.max(0, obj.hitFlash - dt);
+    for (const zone of this.draftZones) {
+      if (zone.kind !== 'escort' || !Array.isArray(zone.path) || zone.path.length < 2) continue;
+      const inside = dist(this.player.x, this.player.y, zone.x, zone.y) <= zone.radius + this.player.radius;
+      if (!inside || zone._escortDone) continue;
+      let remaining = (zone.speed || 100) * dt, index = zone._pathIndex || 1;
+      while (remaining > 0 && index < zone.path.length) {
+        const target = zone.path[index], dx = target.x - zone.x, dy = target.y - zone.y, d = Math.hypot(dx, dy);
+        if (d <= remaining) { zone.x = target.x; zone.y = target.y; remaining -= d; index++; }
+        else { zone.x += dx / d * remaining; zone.y += dy / d * remaining; remaining = 0; }
+      }
+      zone._pathIndex = index;
+      if (index >= zone.path.length) zone._escortDone = true;
+    }
     for (const [index, step] of (this.draft.waves?.sequence || []).entries()) {
       if (this._draftSequenceFired.has(index) || this.time < step.at) continue;
       this._draftSequenceFired.add(index);
@@ -935,6 +948,10 @@ export class Game {
         const zone = this.draftZones.find((z) => z.id === objective.target);
         const inside = zone && dist(this.player.x, this.player.y, zone.x, zone.y) <= zone.radius + this.player.radius;
         progress = inside ? Math.min(objective.count, progress + dt) : Math.max(0, progress - dt * 0.35);
+      } else if (objective.type === 'escort') {
+        const zone = this.draftZones.find((z) => z.id === objective.target);
+        const inside = zone && dist(this.player.x, this.player.y, zone.x, zone.y) <= zone.radius + this.player.radius;
+        progress = inside ? Math.min(objective.count, progress + dt) : progress;
       }
       objective.progress = Math.min(progress, objective.count);
       if (progress >= objective.count) {

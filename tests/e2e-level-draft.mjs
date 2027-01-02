@@ -35,11 +35,13 @@ async function main() {
   await ev("document.getElementById('btn-start').click()");
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'deployment' });
   await ev("document.getElementById('btn-tester-sandbox').click()");
-  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'tester' && document.querySelectorAll('[data-tester-draft]').length === 3", { label: 'draft selector rendered' });
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'tester' && document.querySelectorAll('[data-tester-draft]').length === 4", { label: 'draft selector rendered' });
   const draftLabel = await ev("document.querySelector('[data-tester-draft=\"example-drill\"]').innerText");
   assert.match(draftLabel, /Arena Drill \(draft\)/); assert.match(draftLabel, /2 objects/); assert.match(draftLabel, /1 trigger/);
   const siegeLabel = await ev("document.querySelector('[data-tester-draft=\"signal-siege\"]').innerText");
   assert.match(siegeLabel, /Signal Siege \(draft\)/); assert.match(siegeLabel, /3 objectives/);
+  const convoyLabel = await ev("document.querySelector('[data-tester-draft=\"convoy-run\"]').innerText");
+  assert.match(convoyLabel, /Convoy Run \(draft\)/); assert.match(convoyLabel, /2 objectives/);
   await ev("document.querySelector('[data-tester-draft=\"example-drill\"]').click(); true");
   await ev("document.getElementById('btn-tester-deploy').click()");
   await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.draftId === 'example-drill' && __ORBITAL_PURGE__.state.game.time > 0.25", { label: 'draft match started' });
@@ -73,7 +75,7 @@ async function main() {
   await ev("document.getElementById('btn-start').click()");
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'second deployment' });
   await ev("document.getElementById('btn-tester-sandbox').click()");
-  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'tester' && document.querySelectorAll('[data-tester-draft]').length === 3", { label: 'second draft selector' });
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'tester' && document.querySelectorAll('[data-tester-draft]').length === 4", { label: 'second draft selector' });
   await ev("document.querySelector('[data-tester-draft=\"signal-siege\"]').click(); true");
   await ev("document.getElementById('btn-tester-deploy').click()");
   await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.draftId === 'signal-siege' && __ORBITAL_PURGE__.state.game.time > 0.25", { label: 'signal siege started' });
@@ -92,8 +94,33 @@ async function main() {
   await client.waitFor("(() => { const g=__ORBITAL_PURGE__.state.game; return g.draftObjectives.find(o=>o.id==='survive-static').done && g.extraction.available; })()", { label: 'survive completes and extraction unlocks', timeout: 10000 });
   const sigDone = await ev("(() => { const g=__ORBITAL_PURGE__.state.game; return {reqBonus:g.stats.requisitionBonus,xpBonus:g.stats.xpBonus,survive:g.draftObjectives.find(o=>o.id==='survive-static').progress,alerts:document.getElementById('alerts').innerText}; })()");
   assert.equal(sigDone.reqBonus, 25); assert.equal(sigDone.xpBonus, 15); assert.match(sigDone.alerts, /Orbital static passed/);
+
+  // Third draft: escort zone advances its authored path only while the player stays close.
+  await client.navigate(`http://127.0.0.1:${PORT}/?seed=12345`);
+  await client.waitFor('window.__ORBITAL_PURGE__ && document.readyState === "complete"', { label: 'third boot', timeout: 20000 });
+  await sleep(500);
+  await ev('__ORBITAL_PURGE__.setTesterMode(true)');
+  await ev("document.getElementById('btn-start').click()");
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'third deployment' });
+  await ev("document.getElementById('btn-tester-sandbox').click()");
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'tester' && document.querySelectorAll('[data-tester-draft]').length === 4", { label: 'third draft selector' });
+  await ev("document.querySelector('[data-tester-draft=\"convoy-run\"]').click(); true");
+  await ev("document.getElementById('btn-tester-deploy').click()");
+  await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.draftId === 'convoy-run' && __ORBITAL_PURGE__.state.game.time > 0.25", { label: 'convoy run started' });
+  const convoyInfo = await ev("(() => { const g=__ORBITAL_PURGE__.state.game; return {zone:g.draftZones[0].kind,path:g.draftZones[0].path.length,x:g.draftZones[0].x,y:g.draftZones[0].y,objectives:g.draftObjectives.map(o=>o.type),hud:document.getElementById('objective-text').textContent}; })()");
+  assert.equal(convoyInfo.zone, 'escort'); assert.equal(convoyInfo.path, 4);
+  assert.ok(convoyInfo.x < 1800 && convoyInfo.y < 2060, 'escort zone already moving along its authored path because player spawned inside its radius');
+  assert.deepEqual(convoyInfo.objectives, ['escort', 'reach']); assert.match(convoyInfo.hud, /ESCORT VANGUARD BEACON/);
+  await ev("(() => { const g=__ORBITAL_PURGE__.state.game; g.player.hp=1e9; g.player.invuln=1e9; window.__convoyBoot=setInterval(()=>{ g.player.x=g.draftZones[0].x; g.player.y=g.draftZones[0].y; }, 30); return true; })()");
+  await client.waitFor("__ORBITAL_PURGE__.state.game.draftObjectives.find(o=>o.id==='escort-beacon').done === true", { label: 'convoy escort reaches ridge', timeout: 12000 });
+  await ev('clearInterval(window.__convoyBoot); true');
+  const convoyDone = await ev("(() => { const g=__ORBITAL_PURGE__.state.game; return {x:g.draftZones[0].x,y:g.draftZones[0].y,progress:g.draftObjectives.find(o=>o.id==='escort-beacon').progress,samples:g.stats.samples,reqBonus:g.stats.requisitionBonus,available:g.extraction.available,alerts:document.getElementById('alerts').innerText}; })()");
+  assert.equal(convoyDone.x, 1470); assert.equal(convoyDone.y, 1620); assert.equal(convoyDone.progress, 6);
+  assert.equal(convoyDone.samples, 4); assert.equal(convoyDone.reqBonus, 30); assert.equal(convoyDone.available, true);
+  assert.match(convoyDone.alerts, /Vanguard beacon reached the ridge/);
+  await client.screenshot(path.join(ROOT, 'captures', 'upgrade-convoy-run.png'));
   assert.deepEqual(errors, [], 'no browser exceptions or console errors');
-  console.log('PASS    Tester Sandbox drafts: example-drill object/reward/victory banking; signal-siege hold/survive objectives, staged bonuses and extraction gating');
+  console.log('PASS    Tester Sandbox drafts: example-drill object/reward/victory banking; signal-siege hold/survive staged bonuses; convoy-run escort path movement, rewards and extraction gating');
 }
 
 try { await main(); }

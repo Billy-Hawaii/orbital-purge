@@ -1596,6 +1596,25 @@ test('Remote-enemy LOD throttles only far enemies when high-density threshold (>
   assert.equal(low._lodStats.skipped, 0, 'low-density baseline keeps every enemy updated every tick');
 });
 
+test('Convoy Run escort zone follows its authored path only while the player stays in range', () => {
+  const g = new Game({ seed: 12345, draftId: 'convoy-run', missionId: 'purge', testerMode: true });
+  g.waveTimer = 99999; g._spawnAmbientWave = () => {};
+  const zone = g.draftZones[0], objective = g.draftObjectives.find((o) => o.id === 'escort-beacon');
+  assert.equal(zone.kind, 'escort'); assert.equal(zone.path.length, 4); assert.equal(zone.x, 1800); assert.equal(zone.y, 2060);
+  assert.equal(objective.type, 'escort'); assert.equal(objective.count, 6);
+  g.player.x = 600; g.player.y = 600;
+  g._updateDraft(1);
+  assert.equal(zone.x, 1800, 'escort does not move when the player is outside its radius');
+  assert.equal(objective.progress, 0, 'escort objective does not advance outside its radius');
+  for (let i = 0; i < 6; i++) { g.player.x = zone.x; g.player.y = zone.y; g._updateDraft(1); }
+  assert.equal(objective.done, true); assert.equal(objective.progress, 6);
+  assert.equal(zone.x, 1470); assert.equal(zone.y, 1620, 'zone reaches final authored waypoint');
+  assert.equal(g.stats.samples, 4, 'escort trigger grants +4 samples');
+  assert.equal(g.stats.requisitionBonus, 30, 'escort trigger grants +30 requisition');
+  assert.ok(g.events.some((e) => e.type === 'draftMessage' && /Vanguard beacon reached/.test(e.text)));
+  assert.equal(g.extraction.available, true, 'extraction unlocks after escort objective completes');
+});
+
 test('C-6 Rimecaster frost slows enemy movement and applies from real projectiles', () => {
   const scenario = (frosted) => {
     const g = new Game({ seed: 991 });

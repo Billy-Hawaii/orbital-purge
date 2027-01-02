@@ -1020,12 +1020,13 @@ export class Renderer {
     if (!zones.length) return;
     const z = this.zoom;
     for (const zone of zones) {
-      if (zone.kind !== 'hold') continue;
+      if (zone.kind !== 'hold' && zone.kind !== 'escort') continue;
       const p = this.worldToScreen(zone.x, zone.y);
+      const escort = zone.kind === 'escort';
       ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
-      ctx.fillStyle = 'rgba(111,216,223,0.10)';
-      ctx.strokeStyle = 'rgba(126,235,243,0.82)';
+      ctx.fillStyle = escort ? 'rgba(255,203,120,0.11)' : 'rgba(111,216,223,0.10)';
+      ctx.strokeStyle = escort ? 'rgba(255,208,133,0.86)' : 'rgba(126,235,243,0.82)';
       ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
       ctx.beginPath(); ctx.ellipse(0, 0, zone.radius * z, zone.radius * 0.5 * z, 0, 0, TAU); ctx.fill(); ctx.stroke();
       ctx.setLineDash([]);

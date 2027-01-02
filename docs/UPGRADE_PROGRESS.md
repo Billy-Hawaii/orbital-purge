@@ -1,5 +1,53 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 16（2027-01-02）— 第三份可玩 Draft：Convoy Run，escort 路徑護送目標
+
+本輪沒有呼叫 PixelLab API、沒有消耗 generation；完成 schema 中最後一個 objective type（escort）的 runtime，以及新的可玩護送任務 draft。
+
+### 已完成
+
+1. **新 Draft：`data/levels/convoy-run.json`**
+   - title `Convoy Run (draft)`，layout bleeding-seam。
+   - terrain：road 620×680、highGround260×220。
+   - **escort zone** `runner-route`：label "Vanguard beacon"，radius105，speed115 world units/s。
+     - path 4 waypoints: (1800,2060)→(1690,1930)→(1560,1780)→(1470,1620)，總長約551 units。
+     - x/y 是 zone 即時位置。
+   - dynamic object：`cache-roadside`（hazardCryo placeholder）。
+   - waves override countMax12, intervalBase4.8；sequence at0 4 skitter、at8 4 skitter/shrieker。
+   - objectives：
+     - `escort-beacon` type **escort**, target runner-route, count6 秒
+     - extract reach extraction
+   - trigger：escort objectiveComplete → +4 samples、+30 requisition、message "Vanguard beacon reached the ridge…"。
+2. **Escort runtime**
+   - `_updateDraft(dt)` 先處理 escort zones：
+     - 玩家在 zone `radius + player.radius` 內時，zone 以 `speed` 沿 path waypoint 前進（可跨多段、依剩餘距離分段，不會越界）。
+     - 玩家離開範圍時 zone 停止前進；zone 抵達終點後 `_escortDone=true` 停止但 objective 仍要待在範圍內累積到 count。
+     - 以 `zone._pathIndex` 追蹤目前 waypoint。
+   - Objective 迴圈：
+     - type `escort`：玩家在 zone range 內時 progress += dt，離開則不增加；progress≥count → objective done→既有 objectiveComplete trigger/reward/gating 流程。
+   - Renderer `_drawDraftZones` 現畫 hold 與 escort；escort 用暖橘虛線外圈/內圈（與 hold 青色區分），位置隨 zone 移動。
+   - HUD objective text：`ESCORT VANGUARD BEACON — x/6s`；完成後 extraction 解鎖。
+3. **Validator**
+   - escort zone 要求 path 至少2點、每點在3600×2400內；speed 1..1000。
+   - 新增 valid Convoy draft 後 existing validation/content generation 產生 `LEVEL_DRAFTS` 3份。
+4. **測試**
+   - Unit：**71 pass / 0 fail**；新增 escort test：
+     - 玩家在範圍外時 zone 不動、progress0
+     - 玩家跟著 zone 6秒 → progress6/done、zone 抵達(1470,1620)、samples+4、requisitionBonus30、message、extraction available
+   - 真實 Chrome `npm run test:level-draft` 擴充第三段：
+     - Tester Sandbox 顯示4個 draft options（standard+3 drafts）
+     - 啟動 Convoy Run → zone kind escort/path4、objectives escort+reach、HUD `ESCORT VANGUARD BEACON`
+     - 以 interval 跟隨移動 zone → 約6秒完成護送、zone到(1470,1620)、samples4、reqBonus30、alerts message、extraction available
+     - 截圖：[captures/upgrade-convoy-run.png](../captures/upgrade-convoy-run.png)（顯示 Convoy Run 標題、護送 zone 外圈、reward alerts、EXTRACTION READY）
+   - Editor E2E 更新 content file list 新增 convoy-run；原有 editor preview/drag/hot reload 不變。
+   - `test:maps`/`test:tester` 之前 suite 仍應維持（將於 build 前重跑）。
+   - **Ember rev71 已發佈（build 後 live maps 4/4 pass）；Windows rebuilt；API spend0；餘額0.1540693370400277。**
+
+### 尚未完成
+
+- Convoy Run / Signal Siege / Arena Drill 仍只在 Tester Sandbox，不是正式 Campaign 五/六關。
+- 新敵人、PixelLab 專用 dynamic object 美術狀態、獨立 weapon VFX、更多 normal maps 仍因 API 餘額不足待命。
+
 ## Round 15（2027-01-02）— Content Workbench：Terrain 矩形拖曳與角落縮放
 
 本輪沒有呼叫 PixelLab API、沒有消耗 generation；editor-only，不改 runtime 或 Ember（仍 rev70）。

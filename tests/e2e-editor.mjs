@@ -34,7 +34,7 @@ async function main() {
   await client.navigate(`http://127.0.0.1:${PORT}/editor.html`);
   await client.waitFor('document.querySelectorAll(".file").length >= 2 && state.files.length >= 2', { label: 'editor loaded', timeout: 15000 });
   const ui = await client.evaluate('({files:state.files.map(f=>f.id), title:document.querySelector("h1").textContent, version:document.querySelector("#version").textContent})');
-  assert.deepEqual(ui.files, ['waves', 'weapons', 'level:example-drill', 'level:signal-siege']);
+  assert.deepEqual(ui.files, ['waves', 'weapons', 'level:convoy-run', 'level:example-drill', 'level:signal-siege']);
   assert.match(ui.title, /CONTENT WORKBENCH/);
   await sleep(250);
   await client.screenshot(path.join(ROOT, 'captures', 'content-workbench.png'));

@@ -48,7 +48,7 @@ test('level draft schema validates terrain, dynamic objects, waves, triggers, ob
   bad.waves.overrides.countMax = 0;
   const errors = validateLevel(bad);
   assert.ok(errors.some((e) => e.includes('terrain[0]')));
-  assert.ok(errors.some((e) => e.includes('dynamicObjects[2].id')));
+  assert.ok(errors.some((e) => /dynamicObjects\[\d+\]\.id/.test(e)));
   assert.ok(errors.some((e) => e.includes('triggers[0].event')));
   assert.ok(errors.some((e) => e.includes('objectives[0].type')));
   assert.ok(errors.some((e) => e.includes('rewards[0].type')));

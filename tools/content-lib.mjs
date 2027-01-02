@@ -85,6 +85,13 @@ export function validateLevel(data) {
       if (!finite(z.x) || !finite(z.y) || z.x < 0 || z.y < 0 || z.x > WORLD_W || z.y > WORLD_H) push(errors, `${w}.x/y`, 'must be within world bounds');
       if (!numIn(z.radius, 8, 1000)) push(errors, `${w}.radius`, 'must be 8..1000 world units');
       if (typeof z.label !== 'string' || !z.label.trim()) push(errors, `${w}.label`, 'must be a non-empty string');
+      if (z.kind === 'escort') {
+        if (!Array.isArray(z.path) || z.path.length < 2) push(errors, `${w}.path`, 'escort zone needs a path with at least two points');
+        else z.path.forEach((point, pi) => {
+          if (!isObject(point) || !finite(point.x) || !finite(point.y) || point.x < 0 || point.y < 0 || point.x > WORLD_W || point.y > WORLD_H) push(errors, `${w}.path[${pi}]`, 'must have x/y inside world bounds');
+        });
+        if (!finite(z.speed) || z.speed <= 0 || z.speed > 1000) push(errors, `${w}.speed`, 'escort speed must be 1..1000 world units per second');
+      }
     });
   }
 

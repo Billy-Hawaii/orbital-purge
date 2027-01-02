@@ -1,6 +1,149 @@
 // AUTO-GENERATED from data/levels/*.json by tools/build-content.mjs.
 // Edit the JSON (or use the local editor); do not edit this generated file by hand.
 export const LEVEL_DRAFTS = Object.freeze({
+  "convoy-run": {
+    "schemaVersion": 1,
+    "id": "convoy-run",
+    "title": "Convoy Run (draft)",
+    "layout": "bleeding-seam",
+    "status": "draft",
+    "terrain": [
+      {
+        "kind": "road",
+        "x": 1300,
+        "y": 1500,
+        "w": 620,
+        "h": 680
+      },
+      {
+        "kind": "highGround",
+        "x": 1180,
+        "y": 1400,
+        "w": 260,
+        "h": 220
+      }
+    ],
+    "zones": [
+      {
+        "id": "runner-route",
+        "kind": "escort",
+        "x": 1800,
+        "y": 2060,
+        "radius": 105,
+        "speed": 115,
+        "label": "Vanguard beacon",
+        "path": [
+          {
+            "x": 1800,
+            "y": 2060
+          },
+          {
+            "x": 1690,
+            "y": 1930
+          },
+          {
+            "x": 1560,
+            "y": 1780
+          },
+          {
+            "x": 1470,
+            "y": 1620
+          }
+        ]
+      }
+    ],
+    "dynamicObjects": [
+      {
+        "id": "cache-roadside",
+        "kind": "field-cache",
+        "art": "hazardCryo",
+        "size": 66,
+        "x": 1540,
+        "y": 1710,
+        "state": "intact",
+        "interactive": true,
+        "hitPoints": 40,
+        "animation": "idle"
+      }
+    ],
+    "waves": {
+      "layout": "bleeding-seam",
+      "overrides": {
+        "countMax": 12,
+        "intervalBase": 4.8
+      },
+      "sequence": [
+        {
+          "at": 0,
+          "count": 4,
+          "types": [
+            "skitter"
+          ]
+        },
+        {
+          "at": 8,
+          "count": 4,
+          "types": [
+            "skitter",
+            "shrieker"
+          ]
+        }
+      ]
+    },
+    "triggers": [
+      {
+        "id": "convoy-arrived",
+        "event": "objectiveComplete",
+        "conditions": {
+          "objectiveId": "escort-beacon"
+        },
+        "actions": [
+          {
+            "type": "grantReward",
+            "rewardId": "convoy-samples"
+          },
+          {
+            "type": "grantReward",
+            "rewardId": "convoy-requisition"
+          },
+          {
+            "type": "message",
+            "text": "Vanguard beacon reached the ridge. Convoy supply credit released."
+          }
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "id": "escort-beacon",
+        "type": "escort",
+        "target": "runner-route",
+        "count": 6,
+        "required": true
+      },
+      {
+        "id": "extract",
+        "type": "reach",
+        "target": "extraction",
+        "count": 1,
+        "required": true
+      }
+    ],
+    "rewards": [
+      {
+        "id": "convoy-samples",
+        "type": "samples",
+        "amount": 4,
+        "trigger": "convoy-arrived"
+      },
+      {
+        "id": "convoy-requisition",
+        "type": "requisition",
+        "amount": 30,
+        "trigger": "convoy-arrived"
+      }
+    ]
+  },
   "example-drill": {
     "schemaVersion": 1,
     "id": "example-drill",

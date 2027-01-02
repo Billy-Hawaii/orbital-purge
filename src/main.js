@@ -1272,6 +1272,9 @@ function updateHud() {
     if (active?.type === 'hold') {
       const zone = g.draftZones.find((z) => z.id === active.target);
       refs.objectiveText.textContent = `HOLD ${zone?.label?.toUpperCase() || active.target.toUpperCase()} — ${Math.floor(active.progress)}/${active.count}s`;
+    } else if (active?.type === 'escort') {
+      const zone = g.draftZones.find((z) => z.id === active.target);
+      refs.objectiveText.textContent = `ESCORT ${zone?.label?.toUpperCase() || active.target.toUpperCase()} — ${Math.floor(active.progress)}/${active.count}s`;
     } else if (active?.type === 'survive') refs.objectiveText.textContent = `SURVIVE ORBITAL STATIC — ${Math.floor(active.progress)}/${active.count}s`;
     else if (active?.type === 'destroy') refs.objectiveText.textContent = `DESTROY ${String(active.target || 'TARGET').toUpperCase()} — ${Math.floor(active.progress)}/${active.count}`;
     else if (active?.type === 'collect') refs.objectiveText.textContent = `COLLECT ${String(active.target || 'SAMPLES').toUpperCase()} — ${Math.floor(active.progress)}/${active.count}`;
