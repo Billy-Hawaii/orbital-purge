@@ -1,5 +1,57 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 10（2027-01-02）— 多樣化任務目標與獎勵節奏：Signal Siege draft、hold／survive、draft HUD
+
+本輪沒有呼叫 PixelLab API、沒有消耗 generation；以 JSON 內容＋runtime 增加新的可玩任務模式，不新增硬編碼 mission 分支。
+
+### 已完成
+
+1. **第二份可玩 Level Draft：`data/levels/signal-siege.json`**
+   - title: `Signal Siege (draft)`, layout bleeding-seam。
+   - terrain：highGround + road zones。
+   - `zones` 新結構：`relay-overwatch`（kind hold, x1800 y2020 radius110, label "Relay overwatch"）。
+   - dynamic object：`cryo-vent-south`（art=hazardCryo placeholder）1個。
+   - wave overrides：countMax13、intervalBase4.6；sequence：at0 4 skitter、at10 5 skitter/spitter。
+   - objectives：
+     - `hold-relay` type **hold**, target relay-overwatch, count6 秒
+     - `survive-static` type **survive**, count8 秒
+     - `extract` type reach extraction, count1
+   - triggers（皆 objectiveComplete）
+     - hold-relay 完成 → message + reward `hold-samples` +3 samples
+     - survive-static 完成 → reward `survive-req` +25 requisition、`survive-xp` +15 xp、message；共 staged 節奏。
+   - `tools/content-lib.mjs` 新增 `zones` schema 驗證：id 唯一、kind hold/survive/escort、座標、radius8..1000、label；hold objective target 必須參照存在的 zone。
+2. **Runtime 新目標類型**
+   - Game constructor 建 `draftZones`。
+   - `_updateDraft(dt)`：
+     - **survive**：progress += dt，到 count 秒完成。
+     - **hold**：玩家在對應 zone radius+player.radius 內時 progress += dt；離開時 progress 以 dt×0.35 衰減（最低0）；到 count 秒完成。
+     - 完成後走既有 `objectiveComplete` trigger／reward／extraction gating（Round9）流程。
+   - Game 仍只在 sandbox draftId 下啟用；非 draft 正常任務不受影響。
+3. **Draft HUD 與提示**
+   - Renderer `_drawDraftZones(ctx)` 在 hold zone 畫青綠虛線橢圓、內圈、半透明填充，讓玩家看得到要站的位置。
+   - `updateHud()` 對 draft：
+     - objective kicker 顯示 draft title（不再顯示 PURGE PROTOCOL）
+     - pips 依 draft objectives 完成狀態調整
+     - objective text 顯示：`HOLD RELAY OVERWATCH — x/6s`、`SURVIVE ORBITAL STATIC — x/8s`、destroy/collect 進度，完成後 `EXTRACTION READY — CALL IT` 等。
+   - Main event handler 新增 draftMessage、objectiveComplete、rewardGranted、draftWave → pushAlert，讓 trigger 訊息／獎勵／wave 狀態在 HUD alerts 可見。
+4. **驗證**
+   - Unit：**67 pass / 0 fail**；新增 Signal Siege test：
+     - hold 在 zone 外不增加 progress；survive 仍計時
+     - 玩家進入 zone 6 秒 → hold done、samples +3、message
+     - survive 8 秒後 done → requisitionBonus25、xpBonus15、extraction available（hold+survive 完成前仍鎖定）
+   - 真實 Chrome `npm run test:level-draft` PASS，涵蓋兩個 draft：
+     - example-drill 原流程＋victory reward banking
+     - signal-siege：hold zone 自然計時 6 秒→完成、samples+3、alerts 顯示；survive 到8秒完成→reqBonus25/xpBonus15、extraction available；draft HUD title/objective text 顯示正確
+   - 截圖：[captures/upgrade-signal-siege.png](../captures/upgrade-signal-siege.png)（顯示 Relay overwatch hold ring、draft objective HUD、stage alerts/reward）
+   - Local：`npm test`67 pass、`test:level-draft` PASS、`test:maps` PASS、`test:tester` PASS。
+   - **無 API spend；PixelLab 餘額不變 0.1540693370400277 generations。**
+
+### 尚未完成 / 限制
+
+- 未新增 PixelLab 專用動態物件／動畫／states 或新 8方向敵人（API 餘額不足）；dynamic objects 仍是既有 hazard clip placeholder。
+- hold/survive/collect 等 draft 目標已運作，但 `escort` 尚未有 runtime 行為；新 draft 仍走 Tester Sandbox 預覽，未成為正式 Campaign 第五關（Campaign 保持原有四關）。
+- Remote enemy LOD、更多角色 normal maps、更多武器（Rimecaster C-6、Anchor M-0）與獨立 weapon /vfx 尚待後續。
+
 ## Round 9（2027-01-02）— Level Draft runtime 完成度提升：觸發動作、目標開門條件、獎勵入帳
 
 本輪仍未呼叫 PixelLab API、未消耗 generation；完成 Round8 留下的 level draft runtime 缺口。

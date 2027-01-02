@@ -134,6 +134,7 @@ export class Game {
     this.draftObjectives = this.draft ? (this.draft.objectives || []).map((o) => ({ ...o, progress: 0, done: false })) : [];
     this.draftRewards = new Map(this.draft ? (this.draft.rewards || []).map((r) => [r.id, { ...r }]) : []);
     this.draftTriggers = this.draft ? (this.draft.triggers || []).map((t) => ({ ...t })) : [];
+    this.draftZones = this.draft ? (this.draft.zones || []).map((z) => ({ ...z })) : [];
     this._draftSequenceFired = new Set();
     this._draftTriggered = new Set();
     this._draftEventDepth = 0;
@@ -919,11 +920,17 @@ export class Game {
     }
     for (const objective of this.draftObjectives) {
       if (objective.done) continue;
-      let progress = 0;
+      let progress = objective.progress || 0;
       if (objective.type === 'destroy' && objective.target === 'spire') progress = this.stats.spiresDestroyed;
       else if (objective.type === 'destroy' && objective.target === 'object') progress = this.dynamicObjects.filter((o) => o.state === 'destroyed').length;
       else if (objective.type === 'reach' && objective.target === 'extraction') progress = this.extraction.dropshipArrived ? 1 : 0;
       else if (objective.type === 'collect' && objective.target === 'samples') progress = this.stats.samples;
+      else if (objective.type === 'survive') progress = Math.min(objective.count, progress + dt);
+      else if (objective.type === 'hold') {
+        const zone = this.draftZones.find((z) => z.id === objective.target);
+        const inside = zone && dist(this.player.x, this.player.y, zone.x, zone.y) <= zone.radius + this.player.radius;
+        progress = inside ? Math.min(objective.count, progress + dt) : Math.max(0, progress - dt * 0.35);
+      }
       objective.progress = Math.min(progress, objective.count);
       if (progress >= objective.count) {
         objective.done = true;

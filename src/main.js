@@ -1113,6 +1113,18 @@ function handleEvents(events) {
         announce('VANGUARD OPS', 'DROPSHIP ON STATION', 'Board now — stand inside the green landing ring.', 'lime', 5200);
         pushAlert('Dropship on station. BOARD NOW.', 'good');
         break;
+      case 'draftMessage':
+        pushAlert(event.text, 'info');
+        break;
+      case 'objectiveComplete':
+        if (state.game?.draftId) pushAlert(`Level draft objective complete — ${event.objectiveId}.`, 'good');
+        break;
+      case 'rewardGranted':
+        if (state.game?.draftId) pushAlert(`Draft reward — +${event.amount} ${event.rewardType}.`, 'good');
+        break;
+      case 'draftWave':
+        if (state.game?.draftId && event.count > 0) pushAlert(`Level draft wave — ${event.count} hostile(s) spawned.`, 'warn');
+        break;
       case 'gameOver':
         handleGameOver(event.result, event.reason);
         break;
@@ -1247,13 +1259,29 @@ function updateHud() {
   const p = g.player, s = g.stats, ex = g.extraction;
   refs.hudSamples.textContent = String(s.samples);
   refs.hudTime.textContent = formatTime(g.time);
-  for (let i = 0; i < refs.pips.length; i++) refs.pips[i].classList.toggle('dead', !g.spires[i].alive);
+  for (let i = 0; i < refs.pips.length; i++) {
+    if (g.draft) refs.pips[i].classList.toggle('dead', !g.draftObjectives[i] || g.draftObjectives[i].done);
+    else refs.pips[i].classList.toggle('dead', !g.spires[i].alive);
+  }
   const left = g.getRemainingSpires().length;
-  if (state._missionKicker !== g.mission.id) { state._missionKicker = g.mission.id; refs.objectiveKicker.textContent = state.campaignRun?.title || g.mission.name; }
+  const missionKey = g.draft ? `draft:${g.draftId}` : g.mission.id;
+  if (state._missionKicker !== missionKey) { state._missionKicker = missionKey; refs.objectiveKicker.textContent = g.draft ? g.draft.title : (state.campaignRun?.title || g.mission.name); }
   const activeUplink = g.mission.id === 'uplink' && left > 0 ? g.spires.find((s) => s.alive && s.engaged) : null;
-  refs.objectiveText.textContent = left > 0
-    ? activeUplink ? `${activeUplink.short} — HOLD ${Math.floor((activeUplink.progress || 0) * 100)}%` : `${left} ${objectiveWord(g.mission.objectiveUnit, left).toUpperCase()} REMAIN`
-    : !ex.called ? 'EXTRACTION READY — CALL IT' : !ex.dropshipArrived ? `DROPSHIP IN ${Math.ceil(ex.timer)}s` : 'BOARD DROPSHIP';
+  if (g.draft) {
+    const active = g.draftObjectives.find((o) => !o.done && !(o.type === 'reach' && o.target === 'extraction'));
+    if (active?.type === 'hold') {
+      const zone = g.draftZones.find((z) => z.id === active.target);
+      refs.objectiveText.textContent = `HOLD ${zone?.label?.toUpperCase() || active.target.toUpperCase()} — ${Math.floor(active.progress)}/${active.count}s`;
+    } else if (active?.type === 'survive') refs.objectiveText.textContent = `SURVIVE ORBITAL STATIC — ${Math.floor(active.progress)}/${active.count}s`;
+    else if (active?.type === 'destroy') refs.objectiveText.textContent = `DESTROY ${String(active.target || 'TARGET').toUpperCase()} — ${Math.floor(active.progress)}/${active.count}`;
+    else if (active?.type === 'collect') refs.objectiveText.textContent = `COLLECT ${String(active.target || 'SAMPLES').toUpperCase()} — ${Math.floor(active.progress)}/${active.count}`;
+    else if (!ex.called) refs.objectiveText.textContent = ex.available ? 'EXTRACTION READY — CALL IT' : 'CLEAR REQUIRED OBJECTIVES';
+    else refs.objectiveText.textContent = !ex.dropshipArrived ? `DROPSHIP IN ${Math.ceil(ex.timer)}s` : 'BOARD DROPSHIP';
+  } else {
+    refs.objectiveText.textContent = left > 0
+      ? activeUplink ? `${activeUplink.short} — HOLD ${Math.floor((activeUplink.progress || 0) * 100)}%` : `${left} ${objectiveWord(g.mission.objectiveUnit, left).toUpperCase()} REMAIN`
+      : !ex.called ? 'EXTRACTION READY — CALL IT' : !ex.dropshipArrived ? `DROPSHIP IN ${Math.ceil(ex.timer)}s` : 'BOARD DROPSHIP';
+  }
   refs.hpText.textContent = String(Math.ceil(p.hp));
   refs.hpFill.style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
   refs.hpBar.classList.toggle('low', p.hp <= 30);

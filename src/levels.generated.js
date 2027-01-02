@@ -116,5 +116,158 @@ export const LEVEL_DRAFTS = Object.freeze({
         "trigger": "brazier-first-destroy"
       }
     ]
+  },
+  "signal-siege": {
+    "schemaVersion": 1,
+    "id": "signal-siege",
+    "title": "Signal Siege (draft)",
+    "layout": "bleeding-seam",
+    "status": "draft",
+    "terrain": [
+      {
+        "kind": "highGround",
+        "x": 1460,
+        "y": 1800,
+        "w": 680,
+        "h": 280
+      },
+      {
+        "kind": "road",
+        "x": 1780,
+        "y": 1880,
+        "w": 120,
+        "h": 420
+      }
+    ],
+    "zones": [
+      {
+        "id": "relay-overwatch",
+        "kind": "hold",
+        "x": 1800,
+        "y": 2020,
+        "radius": 110,
+        "label": "Relay overwatch"
+      }
+    ],
+    "dynamicObjects": [
+      {
+        "id": "cryo-vent-south",
+        "kind": "cryo-vent",
+        "art": "hazardCryo",
+        "size": 70,
+        "x": 1680,
+        "y": 1950,
+        "state": "intact",
+        "interactive": true,
+        "hitPoints": 45,
+        "animation": "idle"
+      }
+    ],
+    "waves": {
+      "layout": "bleeding-seam",
+      "overrides": {
+        "countMax": 13,
+        "intervalBase": 4.6
+      },
+      "sequence": [
+        {
+          "at": 0,
+          "count": 4,
+          "types": [
+            "skitter"
+          ]
+        },
+        {
+          "at": 10,
+          "count": 5,
+          "types": [
+            "skitter",
+            "spitter"
+          ]
+        }
+      ]
+    },
+    "triggers": [
+      {
+        "id": "hold-complete",
+        "event": "objectiveComplete",
+        "conditions": {
+          "objectiveId": "hold-relay"
+        },
+        "actions": [
+          {
+            "type": "message",
+            "text": "Relay overwatch locked. Sample credit released."
+          },
+          {
+            "type": "grantReward",
+            "rewardId": "hold-samples"
+          }
+        ]
+      },
+      {
+        "id": "survive-complete",
+        "event": "objectiveComplete",
+        "conditions": {
+          "objectiveId": "survive-static"
+        },
+        "actions": [
+          {
+            "type": "grantReward",
+            "rewardId": "survive-req"
+          },
+          {
+            "type": "grantReward",
+            "rewardId": "survive-xp"
+          },
+          {
+            "type": "message",
+            "text": "Orbital static passed. Extraction requisition and XP cleared."
+          }
+        ]
+      }
+    ],
+    "objectives": [
+      {
+        "id": "hold-relay",
+        "type": "hold",
+        "target": "relay-overwatch",
+        "count": 6,
+        "required": true
+      },
+      {
+        "id": "survive-static",
+        "type": "survive",
+        "count": 8,
+        "required": true
+      },
+      {
+        "id": "extract",
+        "type": "reach",
+        "target": "extraction",
+        "count": 1,
+        "required": true
+      }
+    ],
+    "rewards": [
+      {
+        "id": "hold-samples",
+        "type": "samples",
+        "amount": 3,
+        "trigger": "hold-complete"
+      },
+      {
+        "id": "survive-req",
+        "type": "requisition",
+        "amount": 25,
+        "trigger": "survive-complete"
+      },
+      {
+        "id": "survive-xp",
+        "type": "xp",
+        "amount": 15,
+        "trigger": "survive-complete"
+      }
+    ]
   }
 });

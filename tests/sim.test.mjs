@@ -1547,6 +1547,35 @@ test('Level draft supports all trigger action types and gates extraction on requ
   assert.equal(gated.result, 'victory'); assert.equal(gated.status, 'ended');
 });
 
+test('Signal Siege draft adds hold and survive objectives with staged sample/requisition/xp rewards', () => {
+  const g = new Game({ seed: 12345, draftId: 'signal-siege', missionId: 'purge', testerMode: true });
+  g.waveTimer = 99999;
+  assert.equal(g.world.wavePlan.countMax, 13);
+  assert.equal(g.draftZones.length, 1);
+  assert.equal(g.draftZones[0].id, 'relay-overwatch');
+  assert.deepEqual(g.draftObjectives.map((o) => `${o.id}:${o.type}`), ['hold-relay:hold', 'survive-static:survive', 'extract:reach']);
+  const hold = g.draftObjectives[0], survive = g.draftObjectives[1];
+  g.player.x += 500; g.player.y += 0;
+  g._updateDraft(1);
+  assert.equal(hold.progress, 0, 'hold does not advance outside its authored zone');
+  assert.ok(survive.progress >= 1, 'survive timer advances regardless of position');
+  assert.equal(g.extraction.available, false);
+  g.player.x = g.draftZones[0].x; g.player.y = g.draftZones[0].y;
+  const samples0 = g.stats.samples;
+  for (let i = 0; i < 6; i++) g._updateDraft(1);
+  assert.equal(hold.done, true); assert.equal(hold.progress, 6);
+  assert.equal(g.stats.samples, samples0 + 3, 'hold-complete trigger grants 3-sample reward');
+  assert.ok(g.events.some((e) => e.type === 'draftMessage' && /Relay overwatch locked/.test(e.text)));
+  assert.equal(survive.done, false, 'extraction still gated until survive finishes');
+  assert.equal(g.extraction.available, false);
+  g._updateDraft(1);
+  assert.equal(survive.done, true); assert.equal(survive.progress, 8);
+  assert.equal(g.stats.requisitionBonus, 25, 'survive-complete grants 25 requisition');
+  assert.equal(g.stats.xpBonus, 15, 'survive-complete grants 15 xp');
+  assert.equal(g.extraction.available, true, 'extraction opens after hold + survive complete');
+  assert.ok(g.events.some((e) => e.type === 'draftMessage' && /Orbital static passed/.test(e.text)));
+});
+
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {
   assert.equal(CAMPAIGN.title, 'FALLOW CROWN');
   assert.equal(CAMPAIGN.missions.length, 4);

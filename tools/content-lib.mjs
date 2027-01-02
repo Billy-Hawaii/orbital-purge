@@ -73,6 +73,21 @@ export function validateLevel(data) {
     if (finite(z.x) && finite(z.y) && finite(z.w) && finite(z.h) && (z.w <= 0 || z.h <= 0 || z.x < 0 || z.y < 0 || z.x + z.w > WORLD_W || z.y + z.h > WORLD_H)) push(errors, w, `rect must be positive and inside ${WORLD_W}x${WORLD_H}`);
   });
 
+  const zoneIds = new Set();
+  if (data.zones !== undefined) {
+    if (!Array.isArray(data.zones)) push(errors, '$.zones', 'must be an array');
+    else data.zones.forEach((z, i) => {
+      const w = `$.zones[${i}]`;
+      if (!isObject(z)) return push(errors, w, 'must be an object');
+      if (!slug(z.id)) push(errors, `${w}.id`, 'must be a lowercase slug');
+      if (zoneIds.has(z.id)) push(errors, `${w}.id`, 'must be unique'); zoneIds.add(z.id);
+      if (!['hold', 'survive', 'escort'].includes(z.kind)) push(errors, `${w}.kind`, 'must be hold, survive or escort');
+      if (!finite(z.x) || !finite(z.y) || z.x < 0 || z.y < 0 || z.x > WORLD_W || z.y > WORLD_H) push(errors, `${w}.x/y`, 'must be within world bounds');
+      if (!numIn(z.radius, 8, 1000)) push(errors, `${w}.radius`, 'must be 8..1000 world units');
+      if (typeof z.label !== 'string' || !z.label.trim()) push(errors, `${w}.label`, 'must be a non-empty string');
+    });
+  }
+
   if (!Array.isArray(data.dynamicObjects)) push(errors, '$.dynamicObjects', 'must be an array');
   else {
     const ids = new Set();
@@ -148,6 +163,7 @@ export function validateLevel(data) {
       if (!intIn(o.count, 1, 99)) push(errors, `${w}.count`, 'must be an integer 1..99');
       if (o.target !== undefined && typeof o.target !== 'string') push(errors, `${w}.target`, 'must be a string');
       if (o.required !== undefined && typeof o.required !== 'boolean') push(errors, `${w}.required`, 'must be boolean');
+      if (o.type === 'hold' && !zoneIds.has(o.target)) push(errors, `${w}.target`, 'hold objective must reference an authored zone id');
     });
   }
 

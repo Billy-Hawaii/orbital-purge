@@ -35,9 +35,11 @@ async function main() {
   await ev("document.getElementById('btn-start').click()");
   await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'deployment' });
   await ev("document.getElementById('btn-tester-sandbox').click()");
-  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'tester' && document.querySelectorAll('[data-tester-draft]').length === 2", { label: 'draft selector rendered' });
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'tester' && document.querySelectorAll('[data-tester-draft]').length === 3", { label: 'draft selector rendered' });
   const draftLabel = await ev("document.querySelector('[data-tester-draft=\"example-drill\"]').innerText");
   assert.match(draftLabel, /Arena Drill \(draft\)/); assert.match(draftLabel, /2 objects/); assert.match(draftLabel, /1 trigger/);
+  const siegeLabel = await ev("document.querySelector('[data-tester-draft=\"signal-siege\"]').innerText");
+  assert.match(siegeLabel, /Signal Siege \(draft\)/); assert.match(siegeLabel, /3 objectives/);
   await ev("document.querySelector('[data-tester-draft=\"example-drill\"]').click(); true");
   await ev("document.getElementById('btn-tester-deploy').click()");
   await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.draftId === 'example-drill' && __ORBITAL_PURGE__.state.game.time > 0.25", { label: 'draft match started' });
@@ -62,8 +64,36 @@ async function main() {
   assert.ok(afterBank.req - beforeBank.req >= 13, 'draft requisition reward is banked on victory');
   assert.ok(afterBank.xp - beforeBank.xp >= 7, 'draft xp reward is banked on victory');
   assert.ok(afterBank.samples - beforeBank.samples >= 2, 'draft sample reward is banked on victory');
+
+  // Second draft: hold + survive objectives, staged rewards and authored hold-zone rendering.
+  await client.navigate(`http://127.0.0.1:${PORT}/?seed=12345`);
+  await client.waitFor('window.__ORBITAL_PURGE__ && document.readyState === "complete"', { label: 'second boot', timeout: 20000 });
+  await sleep(500);
+  await ev('__ORBITAL_PURGE__.setTesterMode(true)');
+  await ev("document.getElementById('btn-start').click()");
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'deployment'", { label: 'second deployment' });
+  await ev("document.getElementById('btn-tester-sandbox').click()");
+  await client.waitFor("__ORBITAL_PURGE__.state.modal === 'tester' && document.querySelectorAll('[data-tester-draft]').length === 3", { label: 'second draft selector' });
+  await ev("document.querySelector('[data-tester-draft=\"signal-siege\"]').click(); true");
+  await ev("document.getElementById('btn-tester-deploy').click()");
+  await client.waitFor("__ORBITAL_PURGE__.state.started && __ORBITAL_PURGE__.state.game.draftId === 'signal-siege' && __ORBITAL_PURGE__.state.game.time > 0.25", { label: 'signal siege started' });
+  const sigInfo = await ev("(() => { const g=__ORBITAL_PURGE__.state.game; return {waveCountMax:g.world.wavePlan.countMax,zones:g.draftZones.map(z=>({id:z.id,kind:z.kind,x:z.x,y:z.y,radius:z.radius})),objectives:g.draftObjectives.map(o=>({id:o.id,type:o.type,target:o.target,count:o.count})),objects:g.dynamicObjects.length,triggers:g.draftTriggers.length,extractionAvailable:g.extraction.available}; })()");
+  assert.equal(sigInfo.waveCountMax, 13); assert.equal(sigInfo.zones.length, 1); assert.equal(sigInfo.objects, 1); assert.equal(sigInfo.triggers, 2);
+  assert.deepEqual(sigInfo.objectives.map((o) => o.type), ['hold', 'survive', 'reach']); assert.equal(sigInfo.extractionAvailable, false);
+  const sigHud = await ev("({kicker:document.getElementById('objective-kicker').textContent,text:document.getElementById('objective-text').textContent})");
+  assert.match(sigHud.kicker, /Signal Siege/); assert.match(sigHud.text, /HOLD RELAY OVERWATCH|SURVIVE ORBITAL STATIC/);
+  await ev("(() => { const g=__ORBITAL_PURGE__.state.game, z=g.draftZones[0]; g.player.x=z.x; g.player.y=z.y; g.player.hp=1e9; g.player.invuln=1e9; return true; })()");
+  await client.waitFor("__ORBITAL_PURGE__.state.game.draftObjectives.find(o=>o.id==='hold-relay').done === true", { label: 'hold objective completes in authored zone', timeout: 10000 });
+  await sleep(180);
+  await client.screenshot(path.join(ROOT, 'captures', 'upgrade-signal-siege.png'));
+  const holdState = await ev("(() => { const g=__ORBITAL_PURGE__.state.game; return {hold:g.draftObjectives.find(o=>o.id==='hold-relay').progress,survive:g.draftObjectives.find(o=>o.id==='survive-static').progress,samples:g.stats.samples,alerts:document.getElementById('alerts').innerText,hud:document.getElementById('objective-text').textContent}; })()");
+  assert.ok(holdState.hold >= 6); assert.ok(holdState.samples >= 3, 'hold-complete grants samples during natural hold'); assert.match(holdState.alerts, /Relay overwatch locked/);
+  assert.match(holdState.hud, /SURVIVE ORBITAL STATIC/);
+  await client.waitFor("(() => { const g=__ORBITAL_PURGE__.state.game; return g.draftObjectives.find(o=>o.id==='survive-static').done && g.extraction.available; })()", { label: 'survive completes and extraction unlocks', timeout: 10000 });
+  const sigDone = await ev("(() => { const g=__ORBITAL_PURGE__.state.game; return {reqBonus:g.stats.requisitionBonus,xpBonus:g.stats.xpBonus,survive:g.draftObjectives.find(o=>o.id==='survive-static').progress,alerts:document.getElementById('alerts').innerText}; })()");
+  assert.equal(sigDone.reqBonus, 25); assert.equal(sigDone.xpBonus, 15); assert.match(sigDone.alerts, /Orbital static passed/);
   assert.deepEqual(errors, [], 'no browser exceptions or console errors');
-  console.log('PASS    Tester Sandbox draft selector launches example-drill: terrain, wave sequence/override, 2 dynamic objects, trigger reward/message, objectives/VFX and victory reward banking work');
+  console.log('PASS    Tester Sandbox drafts: example-drill object/reward/victory banking; signal-siege hold/survive objectives, staged bonuses and extraction gating');
 }
 
 try { await main(); }

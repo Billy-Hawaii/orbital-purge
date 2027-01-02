@@ -958,6 +958,7 @@ export class Renderer {
 
     this._drawBurrowerWarnings(ctx);
     this._drawHazards(ctx);
+    this._drawDraftZones(ctx);
     if (!this.isoMode) this._drawStructures(ctx);
     const items = [];
     let culled = 0;
@@ -1012,6 +1013,26 @@ export class Renderer {
     const drawn = this._drawObjectClip(ctx, art, obj.x, obj.y, size, obj.state === 'damaged' ? 'damaged' : 'idle', obj.hitFlash > 0 ? 0.82 : 1, 0, obj.x * 0.013);
     if (!drawn) this._sprite(ctx, this.assets.sporePod, obj.x, obj.y, size);
     if (obj.hp < obj.maxHp) this._bar(ctx, obj.x, obj.y - 52, 38, 4, obj.hp / obj.maxHp, obj.kind === 'burning-brazier' ? '#ffd27a' : '#a6f06b');
+  }
+
+  _drawDraftZones(ctx) {
+    const zones = this.game.draftZones || [];
+    if (!zones.length) return;
+    const z = this.zoom;
+    for (const zone of zones) {
+      if (zone.kind !== 'hold') continue;
+      const p = this.worldToScreen(zone.x, zone.y);
+      ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
+      ctx.fillStyle = 'rgba(111,216,223,0.10)';
+      ctx.strokeStyle = 'rgba(126,235,243,0.82)';
+      ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
+      ctx.beginPath(); ctx.ellipse(0, 0, zone.radius * z, zone.radius * 0.5 * z, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.6; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(0, 0, zone.radius * 0.55 * z, zone.radius * 0.275 * z, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
+    }
   }
 
   _drawMapProp(ctx, p) {
