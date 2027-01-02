@@ -8,6 +8,7 @@ An original-IP, **2:1 isometric twin-stick extraction shooter** built for the br
 **Play the live Ember build:** <https://47.79.253.61.nip.io/play/orbital-purge>  
 **Source:** <https://github.com/Billy-Hawaii/orbital-purge>
 **PixelLab API v2 study report:** [`docs/PIXELLAB_API_V2_STUDY.md`](docs/PIXELLAB_API_V2_STUDY.md) — endpoint map, pricing/limits, quality and cost-efficiency playbook
+**Full upgrade audit & phased plan:** [`docs/UPGRADE_AUDIT_PLAN.md`](docs/UPGRADE_AUDIT_PLAN.md) — renderer/entity/data bottlenecks, new content list, PixelLab API budget gates
 
 ![ORBITAL PURGE title screen](captures/title.png)
 
