@@ -1,5 +1,44 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 9（2027-01-02）— Level Draft runtime 完成度提升：觸發動作、目標開門條件、獎勵入帳
+
+本輪仍未呼叫 PixelLab API、未消耗 generation；完成 Round8 留下的 level draft runtime 缺口。
+
+### 已完成
+
+1. **完整 trigger action set**
+   - `_processDraftTriggers` 現支援：
+     - `message`
+     - `grantReward`（samples / score / requisition / xp）
+     - `spawnWave`（`count`、`types`；於事件座標或玩家附近以 `_spawnDraftGroup` 安全點生成）
+     - `setWaveBudget`（countBase/countMax/intervalBase/minInterval/heavyChance）
+     - `setObjective`（`objectiveId`、`progress`/`done`）
+     - `enableObject` / `disableObject`
+   - Trigger 預設 only-once（`_draftTriggered` Set；`trigger.repeat:true` 可重複）；conditions 嚴格比對事件 payload。
+   - `disabled` dynamic object 忽略子彈/splash damage 且 renderer 不畫、collision skip；可重新 enable。
+   - 所有 action 都會 push 對應事件（draftMessage/draftWave/waveBudgetChanged/objectiveChanged/objectEnabledChanged/rewardGranted）。
+2. **Draft objectives 真正 gate extraction 與 victory**
+   - `_completeObjectiveCheck()` 對 draft：所有非 `reach:extraction` objectives 都 `done` 才設定 `extraction.available=true` 並送 `extractionAvailable`。
+   - `_updateExtraction()`：即使 dropship 已到，若 draft required objectives 尚未完成也不允許 finish；`reach extraction` 在 dropshipArrived 後由 `_updateDraft` 完成，因此符合一般遊玩流程（先清目標→extract available→叫 dropship→到 LZ→victory）。
+   - Sample `example-drill` 的 destroy 3 spires 現在真的會阻止過早 extraction；原本 campaign 非 draft 流程不變。
+3. **Rewards bank 到 profile**
+   - `handleGameOver` 的勝利結算現在對 draft 加進：
+     - `g.stats.requisitionBonus` → `profile.requisition`
+     - `g.stats.xpBonus` → `profile.xp`
+     - samples 已在既有 `profile.sampleBank += stats.samples` 中入帳
+   - 只有 didWin 才 bank draft bonus；sandbox draft 勝利仍不改 campaign completion。
+4. **測試**
+   - Unit：**66 pass / 0 fail**；新增 test 覆蓋全部 trigger actions、once-only、disabled object 免疫傷害、required objective gating、extraction victory 流程。
+   - `tests/e2e-level-draft.mjs` 擴充：在真實 browser draft run 中摧毀 brazier → 驗證 reward/message/VFX → 設定 test requisition+13、xp+7 bonus → draft objectives完成 → 自然 frame-driven dropship/extraction 流程→ end screen→確認 profile requisition≥+13、xp≥+7、samples≥+2（sandbox campaignRun=null）。
+   - `npm run test:level-draft` PASS；`test:maps`、`test:tester` PASS；其餘 local suite 前輪保持。
+   - 無 console errors；無 API spend；PixelLab 餘額不變 **0.1540693370400277**。
+
+### 尚未完成 / 注意
+
+- Dynamic objects 仍是既有 `hazardGeyser`/`hazardSpores` clip placeholder；**尚未**用 PixelLab create-object / object animations / object states 生成專用美術與燃燒/受損/摧毀動畫（餘額不足）。
+- Trigger `repeat` 欄位 validator 尚未正式檢查（runtime 支援）；schema 可考慮下一輪補上。
+- 新敵人、更多任務模板、更多武器與獨立武器 VFX、remote enemy LOD、non-idle normal maps仍待；皆需後續輪次或 API 加值。
+
 ## Round 8（2027-01-02）— Phase 1 runtime 化：Level Draft 可在 Tester Sandbox 實際遊玩
 
 本輪仍未呼叫 PixelLab API、未消耗 generation；把 Round4 的 JSON level draft 從 schema／編輯器推進到實際 Game runtime。

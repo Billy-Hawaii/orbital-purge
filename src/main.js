@@ -1138,6 +1138,10 @@ function handleGameOver(result, reason) {
   state.profile.xp += xpGain;
   state.profile.requisition += reqGain;
   if (didWin) state.profile.sampleBank += g.stats.samples;
+  if (didWin && g.draftId) {
+    state.profile.xp += g.stats.xpBonus || 0;
+    state.profile.requisition += g.stats.requisitionBonus || 0;
+  }
   let meritGain = 0;
   if (didWin) {
     meritGain = 1 + Math.floor((g.difficulty.tier - 1) / 2);

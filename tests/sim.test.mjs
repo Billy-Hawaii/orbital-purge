@@ -1504,6 +1504,49 @@ test('JSON level draft activates terrain, wave overrides/sequence, dynamic objec
   assert.equal(normal.draftId, null); assert.equal(normal.dynamicObjects.length, 0); assert.equal(normal.draftTriggers.length, 0);
 });
 
+test('Level draft supports all trigger action types and gates extraction on required objectives', () => {
+  const g = new Game({ seed: 12345, draftId: 'example-drill', missionId: 'purge', weaponId: 'rifle', weaponIds: ['rifle'], testerMode: true });
+  g.waveTimer = 99999; g._spawnAmbientWave = () => { g.waveTimer = 99999; };
+  const enemiesBefore = g.enemies.length;
+  g.draftTriggers.push({
+    id: 'qa-all-actions', event: 'qaEvent', conditions: { code: 7 }, actions: [
+      { type: 'message', text: 'QA trigger message' },
+      { type: 'spawnWave', count: 2, types: ['skitter'] },
+      { type: 'setWaveBudget', countMax: 18, countBase: 4 },
+      { type: 'setObjective', objectiveId: 'burn-nests', progress: 1 },
+      { type: 'disableObject', objectId: 'brazier-west' },
+      { type: 'enableObject', objectId: 'spore-vent-north' },
+    ],
+  });
+  g._push('qaEvent', { code: 7, x: g.player.x + 80, y: g.player.y });
+  assert.equal(g.world.wavePlan.countMax, 18); assert.equal(g.world.wavePlan.countBase, 4);
+  assert.ok(g.enemies.length >= enemiesBefore + 1, 'spawnWave action added enemies');
+  assert.equal(g.draftObjectives.find((o) => o.id === 'burn-nests').progress, 1, 'setObjective updates progress');
+  assert.equal(g.dynamicObjects[0].enabled, false, 'disableObject worked');
+  assert.equal(g.dynamicObjects[1].enabled, true, 'enableObject worked');
+  for (const type of ['draftMessage', 'draftWave', 'waveBudgetChanged', 'objectiveChanged', 'objectEnabledChanged']) assert.ok(g.events.some((e) => e.type === type), type + ' event emitted');
+  const actionEventTypes = new Set(['draftMessage', 'draftWave', 'waveBudgetChanged', 'objectiveChanged', 'objectEnabledChanged']);
+  const actionEventsAfterFirst = g.events.filter((e) => actionEventTypes.has(e.type)).length;
+  let hp = g.dynamicObjects[0].hp;
+  g._damageDynamicObject(g.dynamicObjects[0], 99, 'qa');
+  assert.equal(g.dynamicObjects[0].hp, hp, 'disabled object ignores damage');
+  g._push('qaEvent', { code: 7, x: g.player.x, y: g.player.y });
+  assert.equal(g.events.filter((e) => actionEventTypes.has(e.type)).length, actionEventsAfterFirst, 'non-repeatable trigger actions fire only once');
+
+  const gated = new Game({ seed: 12345, draftId: 'example-drill', missionId: 'purge', testerMode: true });
+  gated._completeObjectiveCheck();
+  assert.equal(gated.extraction.available, false, 'extraction locked until required draft objectives done');
+  gated.draftObjectives.find((o) => o.id === 'burn-nests').done = true;
+  gated._completeObjectiveCheck();
+  assert.equal(gated.extraction.available, true, 'extraction unlocks when only reach/extraction objective remains');
+  gated.extraction.called = true; gated.extraction.timer = 0; gated.extraction.dropshipArrived = true;
+  gated.player.x = gated.lz.x; gated.player.y = gated.lz.y;
+  gated._updateDraft(0);
+  assert.equal(gated.draftObjectives.find((o) => o.id === 'extract').done, true, 'reach extraction objective completes on dropship arrival');
+  gated._updateExtraction(0);
+  assert.equal(gated.result, 'victory'); assert.equal(gated.status, 'ended');
+});
+
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {
   assert.equal(CAMPAIGN.title, 'FALLOW CROWN');
   assert.equal(CAMPAIGN.missions.length, 4);

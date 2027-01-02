@@ -53,8 +53,17 @@ async function main() {
   assert.ok(destroyed.events.some((e) => e.type === 'draftMessage' && /Brazier ruptured/.test(e.text)));
   assert.ok(destroyed.events.some((e) => e.type === 'rewardGranted' && e.reward === 'brazier-bonus'));
   assert.ok(destroyed.vfx.includes('upgradeSpark')); assert.ok(destroyed.vfx.includes('grenadeExplosion'));
+  const beforeBank = await ev("(() => { const p=__ORBITAL_PURGE__.state.profile; return {req:p.requisition,xp:p.xp,samples:p.sampleBank}; })()");
+  await ev("(() => { const S=__ORBITAL_PURGE__.state, g=S.game; g.stats.requisitionBonus=13; g.stats.xpBonus=7; for (const o of g.draftObjectives) { o.done=true; o.progress=o.count; } g.extraction.available=true; g.extraction.called=true; g.extraction.timer=0.001; g.extraction.dropshipArrived=false; g.player.x=g.lz.x; g.player.y=g.lz.y; return true; })()");
+  await client.waitFor('__ORBITAL_PURGE__.state.endShown === true', { label: 'draft victory after-action', timeout: 10000 });
+  const finishState = await ev("(() => { const S=__ORBITAL_PURGE__.state, g=S.game; return {status:g.status,result:g.result,campaignRun:S.campaignRun}; })()");
+  assert.equal(finishState.status, 'ended'); assert.equal(finishState.result, 'victory'); assert.equal(finishState.campaignRun, null, 'draft victory remains a sandbox run');
+  const afterBank = await ev("(() => { const p=__ORBITAL_PURGE__.state.profile; return {req:p.requisition,xp:p.xp,samples:p.sampleBank}; })()");
+  assert.ok(afterBank.req - beforeBank.req >= 13, 'draft requisition reward is banked on victory');
+  assert.ok(afterBank.xp - beforeBank.xp >= 7, 'draft xp reward is banked on victory');
+  assert.ok(afterBank.samples - beforeBank.samples >= 2, 'draft sample reward is banked on victory');
   assert.deepEqual(errors, [], 'no browser exceptions or console errors');
-  console.log('PASS    Tester Sandbox draft selector launches example-drill: terrain, wave sequence/override, 2 dynamic objects, trigger reward/message, objectives and VFX work');
+  console.log('PASS    Tester Sandbox draft selector launches example-drill: terrain, wave sequence/override, 2 dynamic objects, trigger reward/message, objectives/VFX and victory reward banking work');
 }
 
 try { await main(); }

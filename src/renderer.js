@@ -975,7 +975,7 @@ export class Renderer {
     for (const t of g.turrets) add(t.x, t.y, 'turret', t, 170);
     for (const p of g.pickups) add(p.x, p.y, 'pickup', p, 170);
     for (const poi of g.pois) if (!poi.done) add(poi.x, poi.y, 'poi', poi, 240);
-    for (const obj of g.dynamicObjects || []) if (obj.alive) add(obj.x, obj.y, 'dynamicObject', obj, 190);
+    for (const obj of g.dynamicObjects || []) if (obj.alive && obj.enabled !== false) add(obj.x, obj.y, 'dynamicObject', obj, 190);
     for (const e of g.enemies) if (e.alive) add(e.x, e.y, 'enemy', e, 200);
     items.push({ y: g.player.y, kind: 'player', o: g.player });
     const depthOf = (it) => it.isoStructure ? it.y : this.isoMode ? isoDepth(it.o.x, it.o.y) : it.y;
