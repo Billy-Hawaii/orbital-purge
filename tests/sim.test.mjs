@@ -1576,6 +1576,26 @@ test('Signal Siege draft adds hold and survive objectives with staged sample/req
   assert.ok(g.events.some((e) => e.type === 'draftMessage' && /Orbital static passed/.test(e.text)));
 });
 
+test('Remote-enemy LOD throttles only far enemies when high-density threshold (>48) is active', () => {
+  const g = new Game({ seed: 12345 });
+  g.waveTimer = 99999; g._spawnAmbientWave = () => {}; g.enemies = [];
+  g.player.hp = 1e9; g.player.invuln = 1e9;
+  for (let i = 0; i < 47; i++) g.spawnEnemy('skitter', 3000 + (i % 5) * 18, 1000 + (i % 7) * 18, { alerted: true });
+  const near = g.spawnEnemy('skitter', g.player.x + 100, g.player.y, { alerted: false });
+  const far = g.spawnEnemy('skitter', g.player.x + 1400, g.player.y, { alerted: true });
+  assert.equal(g.enemies.length, 49);
+  g._updateEnemies(1 / 60);
+  assert.ok(g._lodStats.skipped > 0, 'distant enemies skipped on some frames');
+  assert.ok(g._lodStats.updated > 0, 'nearby enemies still update every frame');
+  assert.ok((far._lodAccum || 0) > 0, 'skipped far enemy accumulates time for a later full-dt update');
+  assert.equal(near._lodAccum, 0, 'nearby enemy has no LOD accumulator');
+  // A second 60Hz tick reaches the 1/30s budget and updates the far enemy.
+  g._updateEnemies(1 / 60);
+  assert.equal(far._lodAccum || 0, 0, 'far enemy was updated after accumulating 1/30s');
+  const low = new Game({ seed: 12345 }); low.waveTimer = 99999; low._updateEnemies(1 / 60);
+  assert.equal(low._lodStats.skipped, 0, 'low-density baseline keeps every enemy updated every tick');
+});
+
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {
   assert.equal(CAMPAIGN.title, 'FALLOW CROWN');
   assert.equal(CAMPAIGN.missions.length, 4);

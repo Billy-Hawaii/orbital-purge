@@ -1448,10 +1448,21 @@ export class Game {
     }
   }
 
-  _updateEnemies(dt) {
+  _updateEnemies(frameDt) {
     const p = this.player;
+    this._lodStats = { skipped: 0, updated: 0 };
     for (const e of this.enemies) {
       if (!e.alive) continue;
+      let dt = frameDt;
+      if (this.enemies.length > 48) {
+        const far = dist(e.x, e.y, p.x, p.y) > 820;
+        if (far) {
+          e._lodAccum = (e._lodAccum || 0) + frameDt;
+          if (e._lodAccum < 1 / 30) { this._lodStats.skipped++; continue; }
+          dt = e._lodAccum; e._lodAccum = 0;
+        } else e._lodAccum = 0;
+      } else e._lodAccum = 0;
+      this._lodStats.updated++;
       e.moving = false;
       e.hitFlash = Math.max(0, e.hitFlash - dt);
       if (e.burnTimer > 0) {

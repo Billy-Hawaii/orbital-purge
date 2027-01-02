@@ -1,5 +1,46 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 11（2027-01-02）— Phase 2 補完：遠距敵人 LOD 更新降頻
+
+本輪沒有呼叫 PixelLab API、沒有消耗 generation；完成 Round1 計畫中的「視錐外更新降頻」及高密度 AI 成本控制。
+
+### 已完成
+
+- `_updateEnemies()` 改為 `_updateEnemies(frameDt)`，每個敵人可擁有局部 `dt`。
+- 高密度才啟用 LOD：
+  - `this.enemies.length > 48`
+  - 且 enemy 與 player 距離 > **820** world units
+  - 累積 `e._lodAccum += frameDt`；未滿 **1/30 秒** 時略過該 enemy 本 tick 更新（skipped）；滿 1/30 秒才以累積 dt 完整更新一次（約 30Hz）。
+  - 近距 enemy 仍每 tick 完整 60Hz 更新；低密度（≤48 enemies）完全沿用原 60Hz 路徑。
+  - 敵人被略過的 tick 保留先前 moving/animation 狀態，不影響 renderer viewport culling。
+- `g._lodStats = { skipped, updated }` 每 tick 記錄（給 benchmark/tests 檢視）。
+- Round2/3 已完成的 spatial hash、spark pool、projectile double buffer、rock grid、viewport culling 與本輪 LOD 合併形成完整 Phase2 高效能核心。
+
+### 驗證
+
+- Unit：**68 pass / 0 fail**；新增 LOD test：
+  - 49 enemies + 近敵/遠敵：遠敵被 skip、有 `_lodAccum` 累積；近敵無 accumulator 且每 tick updated
+  - 第二個 60Hz tick 累積達1/30秒→遠敵完整更新
+  - 低密度 Game skipped=0。
+- `npm run bench:density`（seed12345，default mission，600 ticks/sample）：
+
+| active enemies | Round3 後 | Round11 LOD 後 |
+| ---: | ---: | ---: |
+| 12 | 0.059 ms/step | 0.042–0.043 ms/step |
+| 40 | 0.143 | 0.109–0.110 |
+| 68 | 0.252 | 0.166–0.171 |
+| 96 | 0.350 | **0.219–0.225 ms/step** |
+
+  - 高密度 96 約 **36% reduction** vs Round3 benchmark；此為 Node 單執行緒 microbenchmark，非瀏覽器 fps 許諾。
+- `npm run test:balance` 5 seeds：**4 victories / 1 defeat**（LOD 前為3/5）。遠距敵人降頻會略微降低遠距壓力；自動 pilot 結果穩定可重現（連跑兩次相同 RESULT），需在後續平衡調整時納入考量。
+- Local Chrome：`test:maps` PASS、`test:level-draft` PASS（含兩個 draft、hold/survive、reward banking）。
+- **無 API spend；PixelLab 餘額不變 0.1540693370400277 generations。**
+
+### 尚未完成
+
+- 真正的 PixelLab dynamic object 專用美術/animations/states、新 8方向敵人仍因 API 餘額不足未生成；目前僅有 runtime prototype 與 placeholder hazard clips。
+- Batch rendering / WebGL sprite batching、更多 normal maps、更多武器/任務仍待後續。
+
 ## Round 10（2027-01-02）— 多樣化任務目標與獎勵節奏：Signal Siege draft、hold／survive、draft HUD
 
 本輪沒有呼叫 PixelLab API、沒有消耗 generation；以 JSON 內容＋runtime 增加新的可玩任務模式，不新增硬編碼 mission 分支。
