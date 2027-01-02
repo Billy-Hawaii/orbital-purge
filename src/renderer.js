@@ -563,12 +563,12 @@ export class Renderer {
     const slot = anim.slot + frame;
     const sx = (slot % clip.columns) * clip.frameWidth, sy = Math.floor(slot / clip.columns) * clip.frameHeight;
     if (this.isoMode) {
-      const p = this.worldToScreen(x, y), z = this.zoom;
+      const p = this.worldToScreen(x, y), z = this.zoom, ay = clip.groundAnchor?.y ?? 0.5;
       ctx.save(); ctx.globalAlpha *= alpha; ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.translate(p.x + this._screenShake.x, p.y + this._screenShake.y);
       if (angle) ctx.rotate(angle);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, sx, sy, clip.frameWidth, clip.frameHeight, -size * z / 2, -size * z / 2, size * z, size * z);
+      ctx.drawImage(img, sx, sy, clip.frameWidth, clip.frameHeight, -size * z / 2, -ay * size * z, size * z, size * z);
       ctx.restore();
       return true;
     }

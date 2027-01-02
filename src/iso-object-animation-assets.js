@@ -13,6 +13,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 7,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.9583
     }
   },
   "dropship": {
@@ -28,6 +32,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 10,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.8438
     }
   },
   "dropPod": {
@@ -43,6 +51,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 6,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.75
     }
   },
   "supplyPod": {
@@ -58,6 +70,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 7,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.8125
     }
   },
   "sentinel": {
@@ -79,6 +95,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 14,
         "loop": false
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.9583
     }
   },
   "poiSurvey": {
@@ -94,6 +114,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 7,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.9688
     }
   },
   "poiCache": {
@@ -109,6 +133,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 7,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.8594
     }
   },
   "poiClutch": {
@@ -124,6 +152,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 6,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.8594
     }
   },
   "hazardGeyser": {
@@ -139,6 +171,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 7,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.9167
     }
   },
   "hazardCryo": {
@@ -154,6 +190,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 6,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.7188
     }
   },
   "hazardSpores": {
@@ -169,6 +209,10 @@ export const ISO_OBJECT_ANIMATIONS = {
         "fps": 7,
         "loop": true
       }
+    },
+    "groundAnchor": {
+      "x": 0.5,
+      "y": 0.7708
     }
   }
 };

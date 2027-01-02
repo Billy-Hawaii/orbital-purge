@@ -49,14 +49,15 @@ def main():
                 s = di * block + i + sum(f for st, f in STATES[:[x for x, _ in STATES].index(state)])
                 atlas.paste(im, ((s % cols) * cell, (s // cols) * cell))
             slot += frames
-    # Ground-footprint anchor: bottom vertex of the baked diamond base minus the
-    # half-height of a 2:1 diamond footprint (~0.2 × cell), median over directions.
+    # Ground-footprint anchor after baked pads were stripped: the lowest opaque
+    # foot/claw pixel row (exclusive bbox bottom) becomes the ground contact point.
+    # Median over the stored directions.
     anchors = []
     for d in DIRS:
         im = Image.open(PIX / f"iso/actors/{actor}/stills/{d}.png").convert("RGBA")
         bb = im.getchannel("A").getbbox()
         if bb:
-            anchors.append((bb[3] - 0.2 * cell) / cell)
+            anchors.append(bb[3] / cell)
     ground_anchor_y = round(statistics.median(anchors), 4) if anchors else 0.5
     out = PIX / "iso" / "actors" / actor / "iso-atlas.png"
     atlas.save(out, optimize=True)

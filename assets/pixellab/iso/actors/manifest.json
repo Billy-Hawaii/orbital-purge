@@ -6871,13 +6871,13 @@
           "loop": false
         }
       },
-      "bytes": 309630,
-      "sha256": "a86f391624c2bda46f6710e221fafc062683bd65588f8129cf65ba47a60e45f8",
-      "promotedAt": "2027-01-01T20:15:09.499Z",
+      "bytes": 310583,
+      "sha256": "3b43ed44fd80e64010f0fe80593791f8ba0a3a4843463c7d95b7a82631123dfc",
+      "promotedAt": "2027-01-02T03:12:10.108Z",
       "slotsPerDirection": 30,
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.7688
+        "y": 0.8438
       }
     },
     "skitter": {
@@ -6929,10 +6929,10 @@
       "slotsPerDirection": 26,
       "bytes": 98440,
       "sha256": "9e6db211fe5bb297e48b28cac137f0183a91e55a7942423ceef4e01ab4c91815",
-      "promotedAt": "2027-01-01T20:15:09.659Z",
+      "promotedAt": "2027-01-02T03:12:10.291Z",
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.6542
+        "y": 0.8542
       }
     },
     "spitter": {
@@ -6982,12 +6982,12 @@
         }
       },
       "slotsPerDirection": 26,
-      "bytes": 175014,
-      "sha256": "12087a638c443c6e78592d2d99d2e3ace300ee76cd410a3eaeefa100180da727",
-      "promotedAt": "2027-01-01T20:15:09.858Z",
+      "bytes": 177372,
+      "sha256": "4defe3068bad4a733c95d917463c8249a971b3e5beeab6fde62ed1cf9c9289cb",
+      "promotedAt": "2027-01-02T03:12:10.527Z",
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.7844
+        "y": 0.8672
       }
     },
     "brute": {
@@ -7037,12 +7037,12 @@
         }
       },
       "slotsPerDirection": 26,
-      "bytes": 429143,
-      "sha256": "269f088d2a85f339d5148a6702afffa0e2f9c61eb02783e46ecdbb5fe0d72222",
-      "promotedAt": "2027-01-01T20:15:10.164Z",
+      "bytes": 441372,
+      "sha256": "5a56ece183bf05684edb5e8f4d585516bc75040ea6f6c41c3ffe128503150d79",
+      "promotedAt": "2027-01-02T03:12:10.850Z",
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.7271
+        "y": 0.9219
       }
     },
     "shrieker": {
@@ -7092,12 +7092,12 @@
         }
       },
       "slotsPerDirection": 26,
-      "bytes": 207095,
-      "sha256": "5bb33fd579fa1417bf33b865a0c80b67503fd85bb99fd919b6d581e4dc896c4d",
-      "promotedAt": "2027-01-01T20:15:10.356Z",
+      "bytes": 213195,
+      "sha256": "f68437ef6ff58ccada216f66c736dc93d413cf7abb826578471cba30744fc427",
+      "promotedAt": "2027-01-02T03:12:11.075Z",
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.7375
+        "y": 0.8594
       }
     },
     "burrower": {
@@ -7147,12 +7147,12 @@
         }
       },
       "slotsPerDirection": 26,
-      "bytes": 262407,
-      "sha256": "010b16286279ad873a59557514ce447f4f6c7a66b51473ae90a53afda0356636",
-      "promotedAt": "2027-01-01T20:15:10.583Z",
+      "bytes": 269671,
+      "sha256": "2898bc8e0fa609d087226088d248e53541f745350528b94b60e99eb32ab169c0",
+      "promotedAt": "2027-01-02T03:12:11.371Z",
       "groundAnchor": {
         "x": 0.5,
-        "y": 0.6813
+        "y": 0.8063
       }
     }
   },

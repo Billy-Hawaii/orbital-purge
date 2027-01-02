@@ -1,0 +1,2230 @@
+{
+  "tool": "tools/clean-iso-baked-background.py",
+  "families": {
+    "actors": {
+      "assets/pixellab/iso/actors/player/stills/E.png": {
+        "removed": 428
+      },
+      "assets/pixellab/iso/actors/player/stills/N.png": {
+        "removed": 407
+      },
+      "assets/pixellab/iso/actors/player/stills/NE.png": {
+        "removed": 384
+      },
+      "assets/pixellab/iso/actors/player/stills/NW.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/stills/S.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/player/stills/SE.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/stills/SW.png": {
+        "removed": 397
+      },
+      "assets/pixellab/iso/actors/player/stills/W.png": {
+        "removed": 441
+      },
+      "assets/pixellab/iso/actors/player/rotations/raw-0.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/rotations/raw-1.png": {
+        "removed": 428
+      },
+      "assets/pixellab/iso/actors/player/rotations/raw-2.png": {
+        "removed": 384
+      },
+      "assets/pixellab/iso/actors/player/rotations/raw-3.png": {
+        "removed": 407
+      },
+      "assets/pixellab/iso/actors/player/rotations/raw-4.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/rotations/raw-5.png": {
+        "removed": 441
+      },
+      "assets/pixellab/iso/actors/player/rotations/raw-6.png": {
+        "removed": 397
+      },
+      "assets/pixellab/iso/actors/player/rotations/raw-7.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/E/00.png": {
+        "removed": 430
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/E/01.png": {
+        "removed": 430
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/E/02.png": {
+        "removed": 422
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/E/03.png": {
+        "removed": 424
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/E/04.png": {
+        "removed": 425
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/E/05.png": {
+        "removed": 425
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/E/06.png": {
+        "removed": 429
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/E/07.png": {
+        "removed": 430
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/N/00.png": {
+        "removed": 407
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/N/01.png": {
+        "removed": 405
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/N/02.png": {
+        "removed": 406
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/N/03.png": {
+        "removed": 408
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/N/04.png": {
+        "removed": 406
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/N/05.png": {
+        "removed": 408
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/N/06.png": {
+        "removed": 408
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/N/07.png": {
+        "removed": 408
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NE/00.png": {
+        "removed": 382
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NE/01.png": {
+        "removed": 361
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NE/02.png": {
+        "removed": 356
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NE/03.png": {
+        "removed": 354
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NE/04.png": {
+        "removed": 354
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NE/05.png": {
+        "removed": 355
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NE/06.png": {
+        "removed": 381
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NE/07.png": {
+        "removed": 384
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NW/00.png": {
+        "removed": 392
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NW/01.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NW/02.png": {
+        "removed": 390
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NW/03.png": {
+        "removed": 394
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NW/04.png": {
+        "removed": 392
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NW/05.png": {
+        "removed": 389
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NW/06.png": {
+        "removed": 392
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/NW/07.png": {
+        "removed": 392
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/S/00.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/S/01.png": {
+        "removed": 444
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/S/02.png": {
+        "removed": 441
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/S/03.png": {
+        "removed": 443
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/S/04.png": {
+        "removed": 440
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/S/05.png": {
+        "removed": 411
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/S/06.png": {
+        "removed": 437
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/S/07.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SE/00.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SE/01.png": {
+        "removed": 435
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SE/02.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SE/03.png": {
+        "removed": 434
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SE/04.png": {
+        "removed": 434
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SE/05.png": {
+        "removed": 434
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SE/06.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SE/07.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SW/00.png": {
+        "removed": 401
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SW/01.png": {
+        "removed": 399
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SW/02.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SW/03.png": {
+        "removed": 365
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SW/04.png": {
+        "removed": 396
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SW/05.png": {
+        "removed": 392
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SW/06.png": {
+        "removed": 384
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/SW/07.png": {
+        "removed": 403
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/W/00.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/W/01.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/W/02.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/W/03.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/W/04.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/W/05.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/W/06.png": {
+        "removed": 441
+      },
+      "assets/pixellab/iso/actors/player/frames/attack/W/07.png": {
+        "removed": 443
+      },
+      "assets/pixellab/iso/actors/player/frames/death/E/00.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/death/E/01.png": {
+        "removed": 447
+      },
+      "assets/pixellab/iso/actors/player/frames/death/E/02.png": {
+        "removed": 401
+      },
+      "assets/pixellab/iso/actors/player/frames/death/E/03.png": {
+        "removed": 378
+      },
+      "assets/pixellab/iso/actors/player/frames/death/N/00.png": {
+        "removed": 422
+      },
+      "assets/pixellab/iso/actors/player/frames/death/N/01.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/death/N/02.png": {
+        "removed": 449
+      },
+      "assets/pixellab/iso/actors/player/frames/death/N/03.png": {
+        "removed": 454
+      },
+      "assets/pixellab/iso/actors/player/frames/death/NE/00.png": {
+        "removed": 374
+      },
+      "assets/pixellab/iso/actors/player/frames/death/NE/01.png": {
+        "removed": 372
+      },
+      "assets/pixellab/iso/actors/player/frames/death/NE/02.png": {
+        "removed": 368
+      },
+      "assets/pixellab/iso/actors/player/frames/death/NE/03.png": {
+        "removed": 247
+      },
+      "assets/pixellab/iso/actors/player/frames/death/NW/00.png": {
+        "removed": 398
+      },
+      "assets/pixellab/iso/actors/player/frames/death/NW/01.png": {
+        "removed": 400
+      },
+      "assets/pixellab/iso/actors/player/frames/death/NW/02.png": {
+        "removed": 402
+      },
+      "assets/pixellab/iso/actors/player/frames/death/NW/03.png": {
+        "removed": 271
+      },
+      "assets/pixellab/iso/actors/player/frames/death/S/00.png": {
+        "removed": 454
+      },
+      "assets/pixellab/iso/actors/player/frames/death/S/01.png": {
+        "removed": 454
+      },
+      "assets/pixellab/iso/actors/player/frames/death/S/02.png": {
+        "removed": 474
+      },
+      "assets/pixellab/iso/actors/player/frames/death/S/03.png": {
+        "removed": 321
+      },
+      "assets/pixellab/iso/actors/player/frames/death/SE/00.png": {
+        "removed": 452
+      },
+      "assets/pixellab/iso/actors/player/frames/death/SE/01.png": {
+        "removed": 481
+      },
+      "assets/pixellab/iso/actors/player/frames/death/SE/02.png": {
+        "removed": 425
+      },
+      "assets/pixellab/iso/actors/player/frames/death/SE/03.png": {
+        "removed": 330
+      },
+      "assets/pixellab/iso/actors/player/frames/death/SW/00.png": {
+        "removed": 404
+      },
+      "assets/pixellab/iso/actors/player/frames/death/SW/01.png": {
+        "removed": 397
+      },
+      "assets/pixellab/iso/actors/player/frames/death/SW/02.png": {
+        "removed": 388
+      },
+      "assets/pixellab/iso/actors/player/frames/death/SW/03.png": {
+        "removed": 297
+      },
+      "assets/pixellab/iso/actors/player/frames/death/W/00.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/player/frames/death/W/01.png": {
+        "removed": 461
+      },
+      "assets/pixellab/iso/actors/player/frames/death/W/02.png": {
+        "removed": 447
+      },
+      "assets/pixellab/iso/actors/player/frames/death/W/03.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/E/00.png": {
+        "removed": 426
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/E/01.png": {
+        "removed": 426
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/E/02.png": {
+        "removed": 408
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/E/03.png": {
+        "removed": 408
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/N/00.png": {
+        "removed": 409
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/N/01.png": {
+        "removed": 413
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/N/02.png": {
+        "removed": 418
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/N/03.png": {
+        "removed": 419
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/NE/00.png": {
+        "removed": 378
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/NE/01.png": {
+        "removed": 381
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/NE/02.png": {
+        "removed": 383
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/NE/03.png": {
+        "removed": 377
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/NW/00.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/NW/01.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/NW/02.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/NW/03.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/S/00.png": {
+        "removed": 449
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/S/01.png": {
+        "removed": 449
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/S/02.png": {
+        "removed": 448
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/S/03.png": {
+        "removed": 446
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/SE/00.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/SE/01.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/SE/02.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/SE/03.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/SW/00.png": {
+        "removed": 401
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/SW/01.png": {
+        "removed": 406
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/SW/02.png": {
+        "removed": 401
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/SW/03.png": {
+        "removed": 400
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/W/00.png": {
+        "removed": 436
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/W/01.png": {
+        "removed": 444
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/W/02.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/player/frames/defend/W/03.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/E/00.png": {
+        "removed": 422
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/E/01.png": {
+        "removed": 415
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/E/02.png": {
+        "removed": 422
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/E/03.png": {
+        "removed": 427
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/N/00.png": {
+        "removed": 414
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/N/01.png": {
+        "removed": 420
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/N/02.png": {
+        "removed": 433
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/N/03.png": {
+        "removed": 431
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/NE/00.png": {
+        "removed": 406
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/NE/01.png": {
+        "removed": 420
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/NE/02.png": {
+        "removed": 413
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/NE/03.png": {
+        "removed": 388
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/NW/00.png": {
+        "removed": 390
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/NW/01.png": {
+        "removed": 402
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/NW/02.png": {
+        "removed": 382
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/NW/03.png": {
+        "removed": 387
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/S/00.png": {
+        "removed": 447
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/S/01.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/S/02.png": {
+        "removed": 436
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/S/03.png": {
+        "removed": 436
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/SE/00.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/SE/01.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/SE/02.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/SE/03.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/SW/00.png": {
+        "removed": 394
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/SW/01.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/SW/02.png": {
+        "removed": 387
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/SW/03.png": {
+        "removed": 390
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/W/00.png": {
+        "removed": 441
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/W/01.png": {
+        "removed": 441
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/W/02.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/player/frames/hit/W/03.png": {
+        "removed": 441
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/E/00.png": {
+        "removed": 428
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/E/01.png": {
+        "removed": 428
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/E/02.png": {
+        "removed": 428
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/E/03.png": {
+        "removed": 428
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/N/00.png": {
+        "removed": 407
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/N/01.png": {
+        "removed": 407
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/N/02.png": {
+        "removed": 412
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/N/03.png": {
+        "removed": 412
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/NE/00.png": {
+        "removed": 372
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/NE/01.png": {
+        "removed": 386
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/NE/02.png": {
+        "removed": 380
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/NE/03.png": {
+        "removed": 380
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/NW/00.png": {
+        "removed": 392
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/NW/01.png": {
+        "removed": 392
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/NW/02.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/NW/03.png": {
+        "removed": 392
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/S/00.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/S/01.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/S/02.png": {
+        "removed": 446
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/S/03.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/SE/00.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/SE/01.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/SE/02.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/SE/03.png": {
+        "removed": 440
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/SW/00.png": {
+        "removed": 396
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/SW/01.png": {
+        "removed": 398
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/SW/02.png": {
+        "removed": 398
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/SW/03.png": {
+        "removed": 398
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/W/00.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/W/01.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/W/02.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/idle/W/03.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/player/frames/move/E/00.png": {
+        "removed": 380
+      },
+      "assets/pixellab/iso/actors/player/frames/move/E/01.png": {
+        "removed": 363
+      },
+      "assets/pixellab/iso/actors/player/frames/move/E/02.png": {
+        "removed": 384
+      },
+      "assets/pixellab/iso/actors/player/frames/move/E/03.png": {
+        "removed": 409
+      },
+      "assets/pixellab/iso/actors/player/frames/move/E/04.png": {
+        "removed": 391
+      },
+      "assets/pixellab/iso/actors/player/frames/move/E/05.png": {
+        "removed": 413
+      },
+      "assets/pixellab/iso/actors/player/frames/move/N/00.png": {
+        "removed": 437
+      },
+      "assets/pixellab/iso/actors/player/frames/move/N/01.png": {
+        "removed": 426
+      },
+      "assets/pixellab/iso/actors/player/frames/move/N/02.png": {
+        "removed": 378
+      },
+      "assets/pixellab/iso/actors/player/frames/move/N/03.png": {
+        "removed": 402
+      },
+      "assets/pixellab/iso/actors/player/frames/move/N/04.png": {
+        "removed": 389
+      },
+      "assets/pixellab/iso/actors/player/frames/move/N/05.png": {
+        "removed": 382
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NE/00.png": {
+        "removed": 410
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NE/01.png": {
+        "removed": 389
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NE/02.png": {
+        "removed": 411
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NE/03.png": {
+        "removed": 416
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NE/04.png": {
+        "removed": 392
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NE/05.png": {
+        "removed": 384
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NW/00.png": {
+        "removed": 428
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NW/01.png": {
+        "removed": 476
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NW/02.png": {
+        "removed": 510
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NW/03.png": {
+        "removed": 418
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NW/04.png": {
+        "removed": 455
+      },
+      "assets/pixellab/iso/actors/player/frames/move/NW/05.png": {
+        "removed": 502
+      },
+      "assets/pixellab/iso/actors/player/frames/move/S/00.png": {
+        "removed": 458
+      },
+      "assets/pixellab/iso/actors/player/frames/move/S/01.png": {
+        "removed": 456
+      },
+      "assets/pixellab/iso/actors/player/frames/move/S/02.png": {
+        "removed": 455
+      },
+      "assets/pixellab/iso/actors/player/frames/move/S/03.png": {
+        "removed": 458
+      },
+      "assets/pixellab/iso/actors/player/frames/move/S/04.png": {
+        "removed": 437
+      },
+      "assets/pixellab/iso/actors/player/frames/move/S/05.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SE/00.png": {
+        "removed": 449
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SE/01.png": {
+        "removed": 478
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SE/02.png": {
+        "removed": 471
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SE/03.png": {
+        "removed": 461
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SE/04.png": {
+        "removed": 455
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SE/05.png": {
+        "removed": 450
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SW/00.png": {
+        "removed": 400
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SW/01.png": {
+        "removed": 396
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SW/02.png": {
+        "removed": 403
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SW/03.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SW/04.png": {
+        "removed": 404
+      },
+      "assets/pixellab/iso/actors/player/frames/move/SW/05.png": {
+        "removed": 368
+      },
+      "assets/pixellab/iso/actors/player/frames/move/W/00.png": {
+        "removed": 457
+      },
+      "assets/pixellab/iso/actors/player/frames/move/W/01.png": {
+        "removed": 456
+      },
+      "assets/pixellab/iso/actors/player/frames/move/W/02.png": {
+        "removed": 436
+      },
+      "assets/pixellab/iso/actors/player/frames/move/W/03.png": {
+        "removed": 460
+      },
+      "assets/pixellab/iso/actors/player/frames/move/W/04.png": {
+        "removed": 456
+      },
+      "assets/pixellab/iso/actors/player/frames/move/W/05.png": {
+        "removed": 448
+      },
+      "assets/pixellab/iso/actors/player/reference-iso.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/spitter/stills/NE.png": {
+        "removed": 337
+      },
+      "assets/pixellab/iso/actors/spitter/stills/NW.png": {
+        "removed": 385
+      },
+      "assets/pixellab/iso/actors/spitter/stills/SE.png": {
+        "removed": 463
+      },
+      "assets/pixellab/iso/actors/spitter/stills/SW.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/spitter/rotations/raw-0.png": {
+        "removed": 463
+      },
+      "assets/pixellab/iso/actors/spitter/rotations/raw-1.png": {
+        "removed": 481
+      },
+      "assets/pixellab/iso/actors/spitter/rotations/raw-2.png": {
+        "removed": 337
+      },
+      "assets/pixellab/iso/actors/spitter/rotations/raw-3.png": {
+        "removed": 327
+      },
+      "assets/pixellab/iso/actors/spitter/rotations/raw-4.png": {
+        "removed": 385
+      },
+      "assets/pixellab/iso/actors/spitter/rotations/raw-5.png": {
+        "removed": 467
+      },
+      "assets/pixellab/iso/actors/spitter/rotations/raw-6.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/spitter/rotations/raw-7.png": {
+        "removed": 421
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NE/00.png": {
+        "removed": 366
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NE/01.png": {
+        "removed": 408
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NE/02.png": {
+        "removed": 433
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NE/03.png": {
+        "removed": 432
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NE/04.png": {
+        "removed": 438
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NE/05.png": {
+        "removed": 413
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NE/06.png": {
+        "removed": 380
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NE/07.png": {
+        "removed": 358
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NW/00.png": {
+        "removed": 367
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NW/01.png": {
+        "removed": 360
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NW/02.png": {
+        "removed": 364
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NW/03.png": {
+        "removed": 369
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NW/04.png": {
+        "removed": 369
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NW/05.png": {
+        "removed": 367
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NW/06.png": {
+        "removed": 382
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/NW/07.png": {
+        "removed": 374
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SE/00.png": {
+        "removed": 436
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SE/01.png": {
+        "removed": 405
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SE/02.png": {
+        "removed": 399
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SE/03.png": {
+        "removed": 398
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SE/04.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SE/05.png": {
+        "removed": 452
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SE/06.png": {
+        "removed": 453
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SE/07.png": {
+        "removed": 462
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SW/00.png": {
+        "removed": 467
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SW/01.png": {
+        "removed": 472
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SW/02.png": {
+        "removed": 426
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SW/03.png": {
+        "removed": 382
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SW/04.png": {
+        "removed": 350
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SW/05.png": {
+        "removed": 342
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SW/06.png": {
+        "removed": 389
+      },
+      "assets/pixellab/iso/actors/spitter/frames/attack/SW/07.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/NE/00.png": {
+        "removed": 321
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/NE/01.png": {
+        "removed": 308
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/NE/02.png": {
+        "removed": 319
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/NE/03.png": {
+        "removed": 322
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/NW/00.png": {
+        "removed": 370
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/NW/01.png": {
+        "removed": 346
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/NW/02.png": {
+        "removed": 351
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/NW/03.png": {
+        "removed": 366
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/SE/00.png": {
+        "removed": 412
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/SE/01.png": {
+        "removed": 366
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/SE/02.png": {
+        "removed": 360
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/SE/03.png": {
+        "removed": 368
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/SW/00.png": {
+        "removed": 426
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/SW/01.png": {
+        "removed": 399
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/SW/02.png": {
+        "removed": 412
+      },
+      "assets/pixellab/iso/actors/spitter/frames/death/SW/03.png": {
+        "removed": 389
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/NE/00.png": {
+        "removed": 384
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/NE/01.png": {
+        "removed": 462
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/NE/02.png": {
+        "removed": 580
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/NE/03.png": {
+        "removed": 489
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/NW/00.png": {
+        "removed": 393
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/NW/01.png": {
+        "removed": 373
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/NW/02.png": {
+        "removed": 377
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/NW/03.png": {
+        "removed": 378
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/SE/00.png": {
+        "removed": 450
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/SE/01.png": {
+        "removed": 423
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/SE/02.png": {
+        "removed": 400
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/SE/03.png": {
+        "removed": 407
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/SW/00.png": {
+        "removed": 466
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/SW/01.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/SW/02.png": {
+        "removed": 456
+      },
+      "assets/pixellab/iso/actors/spitter/frames/hit/SW/03.png": {
+        "removed": 464
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/NE/00.png": {
+        "removed": 336
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/NE/01.png": {
+        "removed": 331
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/NE/02.png": {
+        "removed": 330
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/NE/03.png": {
+        "removed": 330
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/NW/00.png": {
+        "removed": 384
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/NW/01.png": {
+        "removed": 381
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/NW/02.png": {
+        "removed": 383
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/NW/03.png": {
+        "removed": 393
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/SE/00.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/SE/01.png": {
+        "removed": 418
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/SE/02.png": {
+        "removed": 394
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/SE/03.png": {
+        "removed": 428
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/SW/00.png": {
+        "removed": 439
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/SW/01.png": {
+        "removed": 442
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/SW/02.png": {
+        "removed": 421
+      },
+      "assets/pixellab/iso/actors/spitter/frames/idle/SW/03.png": {
+        "removed": 444
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NE/00.png": {
+        "removed": 400
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NE/01.png": {
+        "removed": 372
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NE/02.png": {
+        "removed": 350
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NE/03.png": {
+        "removed": 315
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NE/04.png": {
+        "removed": 342
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NE/05.png": {
+        "removed": 372
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NW/00.png": {
+        "removed": 383
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NW/01.png": {
+        "removed": 413
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NW/02.png": {
+        "removed": 435
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NW/03.png": {
+        "removed": 457
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NW/04.png": {
+        "removed": 432
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/NW/05.png": {
+        "removed": 426
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SE/00.png": {
+        "removed": 437
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SE/01.png": {
+        "removed": 433
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SE/02.png": {
+        "removed": 498
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SE/03.png": {
+        "removed": 465
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SE/04.png": {
+        "removed": 405
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SE/05.png": {
+        "removed": 422
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SW/00.png": {
+        "removed": 440
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SW/01.png": {
+        "removed": 445
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SW/02.png": {
+        "removed": 503
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SW/03.png": {
+        "removed": 532
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SW/04.png": {
+        "removed": 505
+      },
+      "assets/pixellab/iso/actors/spitter/frames/move/SW/05.png": {
+        "removed": 454
+      },
+      "assets/pixellab/iso/actors/spitter/reference-iso.png": {
+        "removed": 463
+      },
+      "assets/pixellab/iso/actors/brute/stills/NE.png": {
+        "removed": 1263
+      },
+      "assets/pixellab/iso/actors/brute/stills/NW.png": {
+        "removed": 1327
+      },
+      "assets/pixellab/iso/actors/brute/stills/SE.png": {
+        "removed": 1713
+      },
+      "assets/pixellab/iso/actors/brute/stills/SW.png": {
+        "removed": 1172
+      },
+      "assets/pixellab/iso/actors/brute/rotations/raw-0.png": {
+        "removed": 1713
+      },
+      "assets/pixellab/iso/actors/brute/rotations/raw-1.png": {
+        "removed": 1638
+      },
+      "assets/pixellab/iso/actors/brute/rotations/raw-2.png": {
+        "removed": 1263
+      },
+      "assets/pixellab/iso/actors/brute/rotations/raw-3.png": {
+        "removed": 1048
+      },
+      "assets/pixellab/iso/actors/brute/rotations/raw-4.png": {
+        "removed": 1327
+      },
+      "assets/pixellab/iso/actors/brute/rotations/raw-5.png": {
+        "removed": 1469
+      },
+      "assets/pixellab/iso/actors/brute/rotations/raw-6.png": {
+        "removed": 1172
+      },
+      "assets/pixellab/iso/actors/brute/rotations/raw-7.png": {
+        "removed": 1256
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NE/00.png": {
+        "removed": 1190
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NE/01.png": {
+        "removed": 1104
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NE/02.png": {
+        "removed": 993
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NE/03.png": {
+        "removed": 907
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NE/04.png": {
+        "removed": 1122
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NE/05.png": {
+        "removed": 1166
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NE/06.png": {
+        "removed": 1208
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NE/07.png": {
+        "removed": 1242
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NW/00.png": {
+        "removed": 1303
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NW/01.png": {
+        "removed": 1176
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NW/02.png": {
+        "removed": 1087
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NW/03.png": {
+        "removed": 1078
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NW/04.png": {
+        "removed": 1215
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NW/05.png": {
+        "removed": 1326
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NW/06.png": {
+        "removed": 1318
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/NW/07.png": {
+        "removed": 1326
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SE/00.png": {
+        "removed": 1677
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SE/01.png": {
+        "removed": 1120
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SE/02.png": {
+        "removed": 687
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SE/03.png": {
+        "removed": 1313
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SE/04.png": {
+        "removed": 1550
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SE/05.png": {
+        "removed": 1549
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SE/06.png": {
+        "removed": 1627
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SE/07.png": {
+        "removed": 1685
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SW/00.png": {
+        "removed": 1098
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SW/01.png": {
+        "removed": 1024
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SW/02.png": {
+        "removed": 761
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SW/03.png": {
+        "removed": 731
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SW/04.png": {
+        "removed": 971
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SW/05.png": {
+        "removed": 991
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SW/06.png": {
+        "removed": 983
+      },
+      "assets/pixellab/iso/actors/brute/frames/attack/SW/07.png": {
+        "removed": 1154
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/NE/00.png": {
+        "removed": 1364
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/NE/01.png": {
+        "removed": 1398
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/NE/02.png": {
+        "removed": 992
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/NE/03.png": {
+        "removed": 919
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/NW/00.png": {
+        "removed": 1209
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/NW/01.png": {
+        "removed": 1107
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/NW/02.png": {
+        "removed": 1108
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/NW/03.png": {
+        "removed": 1108
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/SE/00.png": {
+        "removed": 1701
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/SE/01.png": {
+        "removed": 1539
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/SE/02.png": {
+        "removed": 1210
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/SE/03.png": {
+        "removed": 863
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/SW/00.png": {
+        "removed": 1121
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/SW/01.png": {
+        "removed": 1019
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/SW/02.png": {
+        "removed": 871
+      },
+      "assets/pixellab/iso/actors/brute/frames/death/SW/03.png": {
+        "removed": 741
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/NE/00.png": {
+        "removed": 863
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/NE/01.png": {
+        "removed": 735
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/NE/02.png": {
+        "removed": 1140
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/NE/03.png": {
+        "removed": 1165
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/NW/00.png": {
+        "removed": 1334
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/NW/01.png": {
+        "removed": 1214
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/NW/02.png": {
+        "removed": 1271
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/NW/03.png": {
+        "removed": 1282
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/SE/00.png": {
+        "removed": 1613
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/SE/01.png": {
+        "removed": 1279
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/SE/02.png": {
+        "removed": 1648
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/SE/03.png": {
+        "removed": 1693
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/SW/00.png": {
+        "removed": 1147
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/SW/01.png": {
+        "removed": 1152
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/SW/02.png": {
+        "removed": 738
+      },
+      "assets/pixellab/iso/actors/brute/frames/hit/SW/03.png": {
+        "removed": 1178
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/NE/00.png": {
+        "removed": 1344
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/NE/01.png": {
+        "removed": 1350
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/NE/02.png": {
+        "removed": 1381
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/NE/03.png": {
+        "removed": 1339
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/NW/00.png": {
+        "removed": 1271
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/NW/01.png": {
+        "removed": 1305
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/NW/02.png": {
+        "removed": 1403
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/NW/03.png": {
+        "removed": 1419
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/SE/00.png": {
+        "removed": 1700
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/SE/01.png": {
+        "removed": 1687
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/SE/02.png": {
+        "removed": 1700
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/SE/03.png": {
+        "removed": 1705
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/SW/00.png": {
+        "removed": 1241
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/SW/01.png": {
+        "removed": 1278
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/SW/02.png": {
+        "removed": 1235
+      },
+      "assets/pixellab/iso/actors/brute/frames/idle/SW/03.png": {
+        "removed": 1177
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NE/00.png": {
+        "removed": 1357
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NE/01.png": {
+        "removed": 1309
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NE/02.png": {
+        "removed": 1301
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NE/03.png": {
+        "removed": 1329
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NE/04.png": {
+        "removed": 1383
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NE/05.png": {
+        "removed": 1318
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NW/00.png": {
+        "removed": 1178
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NW/01.png": {
+        "removed": 1082
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NW/02.png": {
+        "removed": 1147
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NW/03.png": {
+        "removed": 1163
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NW/04.png": {
+        "removed": 1268
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/NW/05.png": {
+        "removed": 1174
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SE/00.png": {
+        "removed": 1658
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SE/01.png": {
+        "removed": 1661
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SE/02.png": {
+        "removed": 1677
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SE/03.png": {
+        "removed": 1704
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SE/04.png": {
+        "removed": 1709
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SE/05.png": {
+        "removed": 1734
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SW/00.png": {
+        "removed": 1266
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SW/01.png": {
+        "removed": 1238
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SW/02.png": {
+        "removed": 1302
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SW/03.png": {
+        "removed": 1301
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SW/04.png": {
+        "removed": 1201
+      },
+      "assets/pixellab/iso/actors/brute/frames/move/SW/05.png": {
+        "removed": 1113
+      },
+      "assets/pixellab/iso/actors/brute/reference-iso.png": {
+        "removed": 1715
+      },
+      "assets/pixellab/iso/actors/shrieker/stills/NE.png": {
+        "removed": 642
+      },
+      "assets/pixellab/iso/actors/shrieker/stills/NW.png": {
+        "removed": 736
+      },
+      "assets/pixellab/iso/actors/shrieker/stills/SE.png": {
+        "removed": 769
+      },
+      "assets/pixellab/iso/actors/shrieker/stills/SW.png": {
+        "removed": 580
+      },
+      "assets/pixellab/iso/actors/shrieker/rotations/raw-0.png": {
+        "removed": 769
+      },
+      "assets/pixellab/iso/actors/shrieker/rotations/raw-1.png": {
+        "removed": 735
+      },
+      "assets/pixellab/iso/actors/shrieker/rotations/raw-2.png": {
+        "removed": 642
+      },
+      "assets/pixellab/iso/actors/shrieker/rotations/raw-3.png": {
+        "removed": 628
+      },
+      "assets/pixellab/iso/actors/shrieker/rotations/raw-4.png": {
+        "removed": 736
+      },
+      "assets/pixellab/iso/actors/shrieker/rotations/raw-5.png": {
+        "removed": 741
+      },
+      "assets/pixellab/iso/actors/shrieker/rotations/raw-6.png": {
+        "removed": 580
+      },
+      "assets/pixellab/iso/actors/shrieker/rotations/raw-7.png": {
+        "removed": 582
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NE/00.png": {
+        "removed": 634
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NE/01.png": {
+        "removed": 635
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NE/02.png": {
+        "removed": 583
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NE/03.png": {
+        "removed": 571
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NE/04.png": {
+        "removed": 567
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NE/05.png": {
+        "removed": 585
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NE/06.png": {
+        "removed": 617
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NE/07.png": {
+        "removed": 641
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NW/00.png": {
+        "removed": 745
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NW/01.png": {
+        "removed": 742
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NW/02.png": {
+        "removed": 741
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NW/03.png": {
+        "removed": 694
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NW/04.png": {
+        "removed": 614
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NW/05.png": {
+        "removed": 575
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NW/06.png": {
+        "removed": 580
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/NW/07.png": {
+        "removed": 649
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SE/00.png": {
+        "removed": 752
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SE/01.png": {
+        "removed": 738
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SE/02.png": {
+        "removed": 702
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SE/03.png": {
+        "removed": 654
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SE/04.png": {
+        "removed": 587
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SE/05.png": {
+        "removed": 530
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SE/06.png": {
+        "removed": 540
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SE/07.png": {
+        "removed": 593
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SW/00.png": {
+        "removed": 583
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SW/01.png": {
+        "removed": 576
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SW/02.png": {
+        "removed": 585
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SW/03.png": {
+        "removed": 512
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SW/04.png": {
+        "removed": 399
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SW/05.png": {
+        "removed": 396
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SW/06.png": {
+        "removed": 556
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/attack/SW/07.png": {
+        "removed": 568
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/NE/00.png": {
+        "removed": 600
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/NE/01.png": {
+        "removed": 602
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/NE/02.png": {
+        "removed": 535
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/NE/03.png": {
+        "removed": 527
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/NW/00.png": {
+        "removed": 727
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/NW/01.png": {
+        "removed": 690
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/NW/02.png": {
+        "removed": 632
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/NW/03.png": {
+        "removed": 476
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/SE/00.png": {
+        "removed": 736
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/SE/01.png": {
+        "removed": 715
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/SE/02.png": {
+        "removed": 481
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/SE/03.png": {
+        "removed": 367
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/SW/00.png": {
+        "removed": 570
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/SW/01.png": {
+        "removed": 603
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/SW/02.png": {
+        "removed": 580
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/death/SW/03.png": {
+        "removed": 467
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/NE/00.png": {
+        "removed": 614
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/NE/01.png": {
+        "removed": 582
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/NE/02.png": {
+        "removed": 653
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/NE/03.png": {
+        "removed": 648
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/NW/00.png": {
+        "removed": 708
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/NW/01.png": {
+        "removed": 707
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/NW/02.png": {
+        "removed": 753
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/NW/03.png": {
+        "removed": 735
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/SE/00.png": {
+        "removed": 749
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/SE/01.png": {
+        "removed": 709
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/SE/02.png": {
+        "removed": 691
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/SE/03.png": {
+        "removed": 673
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/SW/00.png": {
+        "removed": 592
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/SW/01.png": {
+        "removed": 621
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/SW/02.png": {
+        "removed": 555
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/hit/SW/03.png": {
+        "removed": 485
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/NE/00.png": {
+        "removed": 624
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/NE/01.png": {
+        "removed": 651
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/NE/02.png": {
+        "removed": 677
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/NE/03.png": {
+        "removed": 619
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/NW/00.png": {
+        "removed": 787
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/NW/01.png": {
+        "removed": 803
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/NW/02.png": {
+        "removed": 796
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/NW/03.png": {
+        "removed": 775
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/SE/00.png": {
+        "removed": 749
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/SE/01.png": {
+        "removed": 766
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/SE/02.png": {
+        "removed": 636
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/SE/03.png": {
+        "removed": 544
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/SW/00.png": {
+        "removed": 581
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/SW/01.png": {
+        "removed": 587
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/SW/02.png": {
+        "removed": 576
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/idle/SW/03.png": {
+        "removed": 584
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NE/00.png": {
+        "removed": 645
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NE/01.png": {
+        "removed": 670
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NE/02.png": {
+        "removed": 703
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NE/03.png": {
+        "removed": 697
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NE/04.png": {
+        "removed": 706
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NE/05.png": {
+        "removed": 679
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NW/00.png": {
+        "removed": 736
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NW/01.png": {
+        "removed": 729
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NW/02.png": {
+        "removed": 715
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NW/03.png": {
+        "removed": 617
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NW/04.png": {
+        "removed": 653
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/NW/05.png": {
+        "removed": 732
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SE/00.png": {
+        "removed": 736
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SE/01.png": {
+        "removed": 763
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SE/02.png": {
+        "removed": 780
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SE/03.png": {
+        "removed": 810
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SE/04.png": {
+        "removed": 789
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SE/05.png": {
+        "removed": 742
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SW/00.png": {
+        "removed": 578
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SW/01.png": {
+        "removed": 592
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SW/02.png": {
+        "removed": 575
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SW/03.png": {
+        "removed": 486
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SW/04.png": {
+        "removed": 454
+      },
+      "assets/pixellab/iso/actors/shrieker/frames/move/SW/05.png": {
+        "removed": 575
+      },
+      "assets/pixellab/iso/actors/shrieker/reference-iso.png": {
+        "removed": 770
+      },
+      "assets/pixellab/iso/actors/burrower/stills/NE.png": {
+        "removed": 912
+      },
+      "assets/pixellab/iso/actors/burrower/stills/NW.png": {
+        "removed": 920
+      },
+      "assets/pixellab/iso/actors/burrower/stills/SE.png": {
+        "removed": 841
+      },
+      "assets/pixellab/iso/actors/burrower/stills/SW.png": {
+        "removed": 715
+      },
+      "assets/pixellab/iso/actors/burrower/rotations/raw-0.png": {
+        "removed": 841
+      },
+      "assets/pixellab/iso/actors/burrower/rotations/raw-1.png": {
+        "removed": 864
+      },
+      "assets/pixellab/iso/actors/burrower/rotations/raw-2.png": {
+        "removed": 912
+      },
+      "assets/pixellab/iso/actors/burrower/rotations/raw-3.png": {
+        "removed": 880
+      },
+      "assets/pixellab/iso/actors/burrower/rotations/raw-4.png": {
+        "removed": 920
+      },
+      "assets/pixellab/iso/actors/burrower/rotations/raw-5.png": {
+        "removed": 870
+      },
+      "assets/pixellab/iso/actors/burrower/rotations/raw-6.png": {
+        "removed": 715
+      },
+      "assets/pixellab/iso/actors/burrower/rotations/raw-7.png": {
+        "removed": 773
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NE/00.png": {
+        "removed": 989
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NE/01.png": {
+        "removed": 890
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NE/02.png": {
+        "removed": 918
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NE/03.png": {
+        "removed": 882
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NE/04.png": {
+        "removed": 909
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NE/05.png": {
+        "removed": 893
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NE/06.png": {
+        "removed": 895
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NE/07.png": {
+        "removed": 947
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NW/00.png": {
+        "removed": 872
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NW/01.png": {
+        "removed": 739
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NW/02.png": {
+        "removed": 747
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NW/03.png": {
+        "removed": 835
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NW/04.png": {
+        "removed": 811
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NW/05.png": {
+        "removed": 749
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NW/06.png": {
+        "removed": 792
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/NW/07.png": {
+        "removed": 926
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SE/00.png": {
+        "removed": 859
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SE/01.png": {
+        "removed": 953
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SE/02.png": {
+        "removed": 963
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SE/03.png": {
+        "removed": 993
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SE/04.png": {
+        "removed": 982
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SE/05.png": {
+        "removed": 964
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SE/06.png": {
+        "removed": 956
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SE/07.png": {
+        "removed": 873
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SW/00.png": {
+        "removed": 689
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SW/01.png": {
+        "removed": 651
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SW/02.png": {
+        "removed": 674
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SW/03.png": {
+        "removed": 780
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SW/04.png": {
+        "removed": 886
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SW/05.png": {
+        "removed": 829
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SW/06.png": {
+        "removed": 746
+      },
+      "assets/pixellab/iso/actors/burrower/frames/attack/SW/07.png": {
+        "removed": 746
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/NE/00.png": {
+        "removed": 868
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/NE/01.png": {
+        "removed": 832
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/NE/02.png": {
+        "removed": 835
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/NE/03.png": {
+        "removed": 777
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/NW/00.png": {
+        "removed": 940
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/NW/01.png": {
+        "removed": 1007
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/NW/02.png": {
+        "removed": 961
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/NW/03.png": {
+        "removed": 874
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/SE/00.png": {
+        "removed": 772
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/SE/01.png": {
+        "removed": 737
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/SE/02.png": {
+        "removed": 734
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/SE/03.png": {
+        "removed": 741
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/SW/00.png": {
+        "removed": 664
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/SW/01.png": {
+        "removed": 598
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/SW/02.png": {
+        "removed": 571
+      },
+      "assets/pixellab/iso/actors/burrower/frames/death/SW/03.png": {
+        "removed": 597
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/NE/00.png": {
+        "removed": 934
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/NE/01.png": {
+        "removed": 1023
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/NE/02.png": {
+        "removed": 1060
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/NE/03.png": {
+        "removed": 1157
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/NW/00.png": {
+        "removed": 889
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/NW/01.png": {
+        "removed": 843
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/NW/02.png": {
+        "removed": 823
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/NW/03.png": {
+        "removed": 555
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/SE/00.png": {
+        "removed": 760
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/SE/01.png": {
+        "removed": 903
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/SE/02.png": {
+        "removed": 464
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/SE/03.png": {
+        "removed": 860
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/SW/00.png": {
+        "removed": 691
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/SW/01.png": {
+        "removed": 663
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/SW/02.png": {
+        "removed": 660
+      },
+      "assets/pixellab/iso/actors/burrower/frames/hit/SW/03.png": {
+        "removed": 685
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/NE/00.png": {
+        "removed": 849
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/NE/01.png": {
+        "removed": 779
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/NE/02.png": {
+        "removed": 760
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/NE/03.png": {
+        "removed": 801
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/NW/00.png": {
+        "removed": 920
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/NW/01.png": {
+        "removed": 896
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/NW/02.png": {
+        "removed": 906
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/NW/03.png": {
+        "removed": 929
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/SE/00.png": {
+        "removed": 792
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/SE/01.png": {
+        "removed": 705
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/SE/02.png": {
+        "removed": 801
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/SE/03.png": {
+        "removed": 819
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/SW/00.png": {
+        "removed": 689
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/SW/01.png": {
+        "removed": 685
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/SW/02.png": {
+        "removed": 687
+      },
+      "assets/pixellab/iso/actors/burrower/frames/idle/SW/03.png": {
+        "removed": 701
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NE/00.png": {
+        "removed": 921
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NE/01.png": {
+        "removed": 974
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NE/02.png": {
+        "removed": 1006
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NE/03.png": {
+        "removed": 1022
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NE/04.png": {
+        "removed": 1019
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NE/05.png": {
+        "removed": 988
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NW/00.png": {
+        "removed": 926
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NW/01.png": {
+        "removed": 877
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NW/02.png": {
+        "removed": 830
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NW/03.png": {
+        "removed": 916
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NW/04.png": {
+        "removed": 915
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/NW/05.png": {
+        "removed": 838
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SE/00.png": {
+        "removed": 859
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SE/01.png": {
+        "removed": 848
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SE/02.png": {
+        "removed": 851
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SE/03.png": {
+        "removed": 822
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SE/04.png": {
+        "removed": 847
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SE/05.png": {
+        "removed": 846
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SW/00.png": {
+        "removed": 662
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SW/01.png": {
+        "removed": 595
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SW/02.png": {
+        "removed": 482
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SW/03.png": {
+        "removed": 379
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SW/04.png": {
+        "removed": 299
+      },
+      "assets/pixellab/iso/actors/burrower/frames/move/SW/05.png": {
+        "removed": 559
+      },
+      "assets/pixellab/iso/actors/burrower/reference-iso.png": {
+        "removed": 841
+      }
+    },
+    "objects": {
+      "dropPod": {
+        "removed": 6613,
+        "affectedFrames": 6,
+        "maskedPixelsInReference": 1103
+      },
+      "dropship": {
+        "removed": 11403,
+        "affectedFrames": 8,
+        "maskedPixelsInReference": 1428
+      },
+      "hazardCryo": {
+        "removed": 9108,
+        "affectedFrames": 6,
+        "maskedPixelsInReference": 1518
+      },
+      "hazardSpores": {
+        "removed": 7371,
+        "affectedFrames": 6,
+        "maskedPixelsInReference": 1245
+      },
+      "poiCache": {
+        "removed": 3426,
+        "affectedFrames": 6,
+        "maskedPixelsInReference": 571
+      },
+      "poiClutch": {
+        "removed": 2311,
+        "affectedFrames": 6,
+        "maskedPixelsInReference": 391
+      },
+      "spire": {
+        "removed": 7320,
+        "affectedFrames": 8,
+        "maskedPixelsInReference": 915
+      },
+      "supplyPod": {
+        "removed": 2262,
+        "affectedFrames": 6,
+        "maskedPixelsInReference": 377
+      }
+    }
+  },
+  "totals": {
+    "changedFiles": 777,
+    "removedPixels": 523848,
+    "mode": "actors+objects local key; props+structures via edit-image-pixen",
+    "apiCleanups": 23
+  }
+}

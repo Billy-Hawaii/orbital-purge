@@ -189,6 +189,23 @@ Added a runtime-selectable iso path in `src/renderer.js` (URL `?iso=1` or `windo
 
 **Regression coverage:** iso map E2E now asserts all six iso actor packs are loaded with real image objects (player naturalWidth 1024, dirs 8/4), wraps `_drawCharacter` to count successful draws, and requires `__actorDraw.player > 0` on every mission. Re-ran after the fix: `npm run test:maps` PASS on all four missions including Fallow Crown with iso player now visible in refreshed capture; `npm test` PASS; legacy `npm run test:e2e` PASS; default-iso `npm run test:armory-gameplay` real-mouse PASS. No PixelLab generations spent.
 
+## 4n. Backgroundless cleanup — baked diorama ground pads removed
+
+**Report:** user noticed several generated iso sprites still carried an opaque ground tile / diorama base ("not real backgroundless").
+
+**Audit:** all iso PNGs were checked for alpha transparency, opaque borders and visual ground pads. None of the images were fully opaque rectangular canvases (alpha transparency generally 40–90%), but many `edit-image-pixen` / generated sprites contained a *real-alpha baked ground pad*: props on bright green moss / tan stone tiles, actors on slate/brown/ice slabs, objects on dark stone or pale sidewalk tiles, and five structures on lawns/asphalt/purple floor slabs. These pixels cannot be removed by ordinary PNG background checks because alpha=255.
+
+**Fix — local mask pass (no generation spend):** [`tools/clean-iso-baked-background.py`](../tools/clean-iso-baked-background.py) keys out actor pad palettes per actor, protects bright body/outline neighbours, and removes orphan dark pad outlines. 725 actor files were cleaned (frames, stills, rotations, references), removing **474,034** opaque pad pixels from player/spitter/brute/shrieker/burrower. Skitter had no solid pad. Cleaned actor atlases were recomposed and `groundAnchor.y` recomputed from the cleaned lowest foot/claw row: player **0.8438**, skitter **0.8542**, spitter **0.8672**, brute **0.9219**, shrieker **0.8594**, burrower **0.8063**.
+
+**Fix — PixelLab edit-image-pixen (23 generations):** [`tools/pixellab-clean-iso-backgrounds.mjs`](../tools/pixellab-clean-iso-backgrounds.mjs) asked for removal of the entire ground tile/grass/moss/dirt/pedestal/diorama base while keeping only the subject on 100% transparent alpha:
+- **10 props:** all cleaned (boulder, spore-pod, barricade, basalt-spires, bone-totem, dead-tree, fern-clump, rock-outcrop, rubble-pile, vanguard-banner) and promoted over `iso/props/results`, map-detail prop runtime files, art/boulder.png and art/spore-pod.png.
+- **8 object reference stills:** dropPod, dropship, hazardCryo, hazardSpores, poiCache, poiClutch, spire, supplyPod cleaned. The AI-derived removal mask was applied to every animation frame (52 frame files, **49,814** pixels removed) so moving effects outside the old silhouette remain; references now hold the cleaned still. Cleaned object atlases recomposed with measured `groundAnchor.y` (e.g. spire 0.9583, dropPod 0.75, dropship 0.8438, hazardCryo 0.7188, poiCache/poiClutch 0.8594); renderer `_drawObjectClip` iso branch uses `clip.groundAnchor.y` so bases sit on the logical world point. hazardGeyser, sentinel and poiSurvey retain their integral round/structural mounting bases (not environment tiles); they now also use measured bottom anchors.
+- **5 structures:** boiler, bunker, crown-core, root-bastion and survey cleaned (asphalt, lawn, purple floor, moss pad, foundation pad respectively) and promoted over iso sources and runtime maps/structure files. The other eight structures already had clear transparent backgrounds.
+
+**Artifacts / budget:** [`assets/pixellab/iso/background-cleanup-report.json`](../assets/pixellab/iso/background-cleanup-report.json) totals **777 locally edited files / 523,848 pad pixels removed**; [`assets/pixellab/iso/background-cleanup/manifest.json`](../assets/pixellab/iso/background-cleanup/manifest.json) records 23 jobs (10 props incl. probe, 8 objects, 5 structures). Pass spent **23 generations**; remaining balance **10.65406933704**. Refreshed checkerboard previews replace the earlier sheets: `captures/iso-props.png`, `iso-structures.png`, `iso-objects.png`, `iso-player-directions.png`, `iso-enemy-actors.png`.
+
+**Validation:** 54 unit tests pass after updating measured-anchor ranges; default iso map E2E all four missions passes with refreshed captures showing no baked green/tan pads around characters, props, structures or objects; build-ember now content-hashes changed iso actor/object/vfx atlas paths so Ember re-uploads cleaned versions.
+
 ## 5. Planned migration phases
 
 1. **Foundation — done this round:** audit, projection helpers, ground-circle footprint math, facing/grid helpers and tests.

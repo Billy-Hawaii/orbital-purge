@@ -63,6 +63,16 @@ try {
   const isoProps = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', 'iso', 'props', 'manifest.json'), 'utf8'));
   for (const asset of Object.values(isoProps.assets ?? {})) if (asset.status === 'completed') STATIC_REFRESHED.add(asset.originalFile);
 } catch {}
+for (const [rel, pick] of [
+  ['iso/actors/manifest.json', (m) => Object.values(m.actors ?? {}).map((a) => a.atlas)],
+  ['iso/objects/manifest.json', (m) => Object.values(m.objects ?? {}).map((a) => a.image)],
+  ['iso/vfx/manifest.json', (m) => Object.values(m.assets ?? {}).map((a) => a.runtimeImage)],
+]) {
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'pixellab', rel), 'utf8'));
+    for (const r of pick(m)) if (r) STATIC_REFRESHED.add(r);
+  } catch {}
+}
 function extractTemplate(html) {
   const start = html.indexOf('<div id="app"');
   const end = html.indexOf('<noscript>', start);

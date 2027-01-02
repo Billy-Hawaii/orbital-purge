@@ -1,0 +1,123 @@
+{
+  "dropPod": {
+    "anchorY": 0.75,
+    "bottom": 72,
+    "height": 96,
+    "bbox": [
+      17,
+      22,
+      80,
+      72
+    ]
+  },
+  "dropship": {
+    "anchorY": 0.8438,
+    "bottom": 81,
+    "height": 96,
+    "bbox": [
+      12,
+      12,
+      116,
+      81
+    ]
+  },
+  "hazardCryo": {
+    "anchorY": 0.7188,
+    "bottom": 69,
+    "height": 96,
+    "bbox": [
+      9,
+      14,
+      87,
+      69
+    ]
+  },
+  "hazardGeyser": {
+    "anchorY": 0.9167,
+    "bottom": 88,
+    "height": 96,
+    "bbox": [
+      9,
+      12,
+      87,
+      88
+    ]
+  },
+  "hazardSpores": {
+    "anchorY": 0.7708,
+    "bottom": 74,
+    "height": 96,
+    "bbox": [
+      10,
+      21,
+      87,
+      74
+    ]
+  },
+  "poiCache": {
+    "anchorY": 0.8594,
+    "bottom": 55,
+    "height": 64,
+    "bbox": [
+      5,
+      2,
+      60,
+      55
+    ]
+  },
+  "poiClutch": {
+    "anchorY": 0.8594,
+    "bottom": 55,
+    "height": 64,
+    "bbox": [
+      8,
+      7,
+      57,
+      55
+    ]
+  },
+  "poiSurvey": {
+    "anchorY": 0.9688,
+    "bottom": 62,
+    "height": 64,
+    "bbox": [
+      5,
+      4,
+      58,
+      62
+    ]
+  },
+  "sentinel": {
+    "anchorY": 0.9583,
+    "bottom": 92,
+    "height": 96,
+    "bbox": [
+      4,
+      6,
+      90,
+      92
+    ]
+  },
+  "spire": {
+    "anchorY": 0.9583,
+    "bottom": 92,
+    "height": 96,
+    "bbox": [
+      12,
+      3,
+      83,
+      92
+    ]
+  },
+  "supplyPod": {
+    "anchorY": 0.8125,
+    "bottom": 52,
+    "height": 64,
+    "bbox": [
+      13,
+      7,
+      52,
+      52
+    ]
+  }
+}

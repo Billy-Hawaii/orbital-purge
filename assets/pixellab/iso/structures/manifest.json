@@ -50,8 +50,8 @@
       "width": 192,
       "height": 128,
       "prompt": "Pixel-art game-building asset for ORBITAL PURGE. Bleeding Seam bunker: low riveted concrete-and-steel bunker with vent slit, beacon lamp, pipes and sandbags. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, consistent soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable block shapes, transparent background, ground footprint at bottom center, building rises upward with no tilt, no text.",
-      "bytes": 6818,
-      "sha256": "eeb2bec9ac5791610094a1fa468d56a5a813ae6dcd87f076c8bb0c5e7a7f9df2",
+      "bytes": 6186,
+      "sha256": "69a36b9f36bd1f5d0a91206cb3f0e7198753ca7a4c1a784612df99e54efd57e4",
       "usageGenerations": 1,
       "generatedAt": "2027-01-01T19:13:30.319Z"
     },
@@ -63,8 +63,8 @@
       "width": 256,
       "height": 128,
       "prompt": "Pixel-art game-building asset for ORBITAL PURGE. Bellworks boiler house: wide boiler house with three rounded tanks and chimneys, glowing orange vents, hazard stripes and pipework. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, consistent soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable block shapes, transparent background, ground footprint at bottom center, building rises upward with no tilt, no text.",
-      "bytes": 13882,
-      "sha256": "000760153d904ca1fca5aea93be73ca950f0b39a1e734be102027314958b8a19",
+      "bytes": 16270,
+      "sha256": "9974b7295e9019a5028640f41956b51de4a70c0993b4b3baf1ddf76b3d988170",
       "usageGenerations": 1,
       "generatedAt": "2027-01-01T19:13:45.589Z"
     },
@@ -115,8 +115,8 @@
       "width": 192,
       "height": 216,
       "prompt": "Pixel-art game-building asset for ORBITAL PURGE. Crown Rootworks Brood core: colossal purple-black chitin root temple with jagged crown arches, glowing lime-green heart, crimson roots and ember cracks. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, consistent soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable block shapes, transparent background, ground footprint at bottom center, building rises upward with no tilt, no text.",
-      "bytes": 15628,
-      "sha256": "565c0fc0432f8390b99a835908c40ec3299497138741c11f843e1ac1d89bb644",
+      "bytes": 14054,
+      "sha256": "9c4d458b3f14be51693645d904cc26f09c834683491a82e549977d6d519d39f0",
       "usageGenerations": 2,
       "generatedAt": "2027-01-01T19:14:21.261Z"
     },
@@ -128,8 +128,8 @@
       "width": 192,
       "height": 128,
       "prompt": "Pixel-art game-building asset for ORBITAL PURGE. Crown Rootworks root bastion: armored purple-black chitin root-wall bunker with lime-green nodes, crimson root ridges and bone spurs. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, consistent soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable block shapes, transparent background, ground footprint at bottom center, building rises upward with no tilt, no text.",
-      "bytes": 11917,
-      "sha256": "7109dc4b883938de65dd0e91fa94d1192d3712ebc370666865bd2ef30525ebbf",
+      "bytes": 13168,
+      "sha256": "0f1fd8df3c31bf95bee29e38770ef874a89a7800756978866732e8e514bc2688",
       "usageGenerations": 1,
       "generatedAt": "2027-01-01T19:14:33.269Z"
     },
@@ -167,8 +167,8 @@
       "width": 224,
       "height": 128,
       "prompt": "Pixel-art game-building asset for ORBITAL PURGE. Caldera survey post: small dark metal survey relay platform with shack, antenna mast, cables, crates, cyan beacon and hazard-orange trim. 2:1 isometric 3/4 angled view, camera pitched 30 degrees, consistent soft key light from upper-left, crisp single-color dark outline, rich pixel-art shading, clean readable block shapes, transparent background, ground footprint at bottom center, building rises upward with no tilt, no text.",
-      "bytes": 6527,
-      "sha256": "0ba5e9da7d69cc2b08349b00e5e7f5fc9ac60de6c843cb522b5df5ac416bd648",
+      "bytes": 3946,
+      "sha256": "8481172279e986a1ff4d678432b750957b1aa6460391f61230a0ac8917294996",
       "usageGenerations": 1,
       "generatedAt": "2027-01-01T19:15:08.271Z"
     }

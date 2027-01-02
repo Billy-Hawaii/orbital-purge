@@ -57,7 +57,7 @@ export const ISO_ACTORS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.7688
+      "y": 0.8438
     }
   },
   "skitter": {
@@ -107,7 +107,7 @@ export const ISO_ACTORS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.6542
+      "y": 0.8542
     }
   },
   "spitter": {
@@ -157,7 +157,7 @@ export const ISO_ACTORS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.7844
+      "y": 0.8672
     }
   },
   "brute": {
@@ -207,7 +207,7 @@ export const ISO_ACTORS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.7271
+      "y": 0.9219
     }
   },
   "shrieker": {
@@ -257,7 +257,7 @@ export const ISO_ACTORS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.7375
+      "y": 0.8594
     }
   },
   "burrower": {
@@ -307,7 +307,7 @@ export const ISO_ACTORS = {
     },
     "groundAnchor": {
       "x": 0.5,
-      "y": 0.6813
+      "y": 0.8063
     }
   }
 };

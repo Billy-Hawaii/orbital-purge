@@ -750,8 +750,12 @@
           "loop": true
         }
       },
-      "bytes": 22289,
-      "sha256": "fe63dd29cebad016d74a6602d369255f59a55278d19d9375259ff5b10a53e9fc"
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.9583
+      },
+      "bytes": 22888,
+      "sha256": "e4dd9555e5be66a9495520a0f70aa1efcf911f671dac35f9b33b8e70469a6829"
     },
     "dropship": {
       "image": "iso/objects/dropship/clip-atlas.png",
@@ -769,8 +773,12 @@
           "loop": true
         }
       },
-      "bytes": 17509,
-      "sha256": "84a327d23d6c00a7a9d65c063b58656ba1d87b6227c23a2c7840328299dd3377"
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.8438
+      },
+      "bytes": 17998,
+      "sha256": "f7c4ab94829ec71292eedaaa0a6363862cf3b2b34a126f870e02faed936aec8d"
     },
     "dropPod": {
       "image": "iso/objects/dropPod/clip-atlas.png",
@@ -788,8 +796,12 @@
           "loop": true
         }
       },
-      "bytes": 8436,
-      "sha256": "08363435946b71ec3db534e9bf9aaeb184d3415ab9b7b60a6736e15b3eae2f32"
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.75
+      },
+      "bytes": 8535,
+      "sha256": "09d8072124c5beb296b2dc94f89457d6a947dbe8d6ee0787526cd84994fda985"
     },
     "supplyPod": {
       "image": "iso/objects/supplyPod/clip-atlas.png",
@@ -807,8 +819,12 @@
           "loop": true
         }
       },
-      "bytes": 4450,
-      "sha256": "d2f841b5f1117665aa414e6376a84652cd3210254ee305429b7a459b7286ad45"
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.8125
+      },
+      "bytes": 4458,
+      "sha256": "db68532eb6cc5dfcf2ba7070b9e8370235b736df891689add58cde2b1e55a5cd"
     },
     "sentinel": {
       "image": "iso/objects/sentinel/clip-atlas.png",
@@ -832,6 +848,10 @@
           "loop": false
         }
       },
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.9583
+      },
       "bytes": 20954,
       "sha256": "c51d1b4eb9490bd88ce22d842f57a73d7c879b17af428eecc4f32b5950ef027e"
     },
@@ -850,6 +870,10 @@
           "fps": 7,
           "loop": true
         }
+      },
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.9688
       },
       "bytes": 4258,
       "sha256": "54e89b9da8c7ba21786041ba7a9c26a323fb52311af55c3e8168c9f36baeda73"
@@ -870,8 +894,12 @@
           "loop": true
         }
       },
-      "bytes": 4558,
-      "sha256": "bd6cbc3674beec1ec6f1ffc6b5274bcdf0d19e7ae3ae6541b3cfcd88dd98ef58"
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.8594
+      },
+      "bytes": 4540,
+      "sha256": "62a03174d0db00ca221118162e98901fe5b103e0c50866f5649c998b6c2ed538"
     },
     "poiClutch": {
       "image": "iso/objects/poiClutch/clip-atlas.png",
@@ -889,8 +917,12 @@
           "loop": true
         }
       },
-      "bytes": 6844,
-      "sha256": "7d3e2001ef55f24ce0aaabde42daf9f1525c2408e72b66130fa15edc4ea5942c"
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.8594
+      },
+      "bytes": 6953,
+      "sha256": "cfb752a494a4c4705c50a2f2ce4819e5e5c3fcb5b0e66295c7ae6a8b227a63f9"
     },
     "hazardGeyser": {
       "image": "iso/objects/hazardGeyser/clip-atlas.png",
@@ -907,6 +939,10 @@
           "fps": 7,
           "loop": true
         }
+      },
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.9167
       },
       "bytes": 23266,
       "sha256": "f0ffe156cb726406e660f711f566079b1aed54ddd8eb253c7177ee95103dfd5d"
@@ -927,8 +963,12 @@
           "loop": true
         }
       },
-      "bytes": 27079,
-      "sha256": "25528b4c733c3b6381552c594198f83ea7a70229f798688c8fed07f593b6cc19"
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.7188
+      },
+      "bytes": 27032,
+      "sha256": "844ad08332742238eb04417f58dcd71d14009c3305acae2443e4e46c6ed2b40d"
     },
     "hazardSpores": {
       "image": "iso/objects/hazardSpores/clip-atlas.png",
@@ -946,8 +986,12 @@
           "loop": true
         }
       },
-      "bytes": 20360,
-      "sha256": "517bda32ecffb497eb53cb45426edc87478dec9b20a1b783e6ddce17359ecec2"
+      "groundAnchor": {
+        "x": 0.5,
+        "y": 0.7708
+      },
+      "bytes": 20800,
+      "sha256": "7527e0827e9c988680469e8473dfa8013f09f3f19d0d4fb5c9644b1e963c9c7d"
     }
   },
   "balance": {

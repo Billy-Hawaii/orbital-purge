@@ -9,6 +9,8 @@ const PIX = path.join(ROOT, 'assets', 'pixellab');
 const META = path.join(PIX, 'iso', 'objects', 'manifest.json');
 const RUNTIME = path.join(ROOT, 'src', 'iso-object-animation-assets.js');
 const manifest = JSON.parse(fs.readFileSync(META, 'utf8'));
+let anchors = {};
+try { anchors = JSON.parse(fs.readFileSync(path.join(PIX, 'iso', 'objects', 'anchors.json'), 'utf8')); } catch {}
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const STATES = {
   spire: [{ id: 'idle', frames: 8, fps: 7, loop: true }], dropship: [{ id: 'idle', frames: 8, fps: 10, loop: true }],
@@ -32,8 +34,9 @@ for (const item of config) {
   const image = `iso/objects/${id}/clip-atlas.png`; const buf = fs.readFileSync(path.join(PIX, image)); const adW = buf.readUInt32BE(16), adH = buf.readUInt32BE(20);
   let slot = 0; const outStates = {}; for (const st of states) { outStates[st.id] = { slot, frameCount: st.frames, fps: st.fps, loop: st.loop }; slot += st.frames; }
   const rows = Math.ceil(slot / 8);
-  runtime[id] = { image, frameWidth: fw, frameHeight: fh, columns: 8, rows, states: outStates };
-  manifest.objects[id] = { image, width: adW, height: adH, frameWidth: fw, frameHeight: fh, columns: 8, rows, states: outStates, bytes: buf.length, sha256: sha(buf) };
+  const groundAnchor = { x: 0.5, y: anchors[id]?.anchorY ?? 0.5 };
+  runtime[id] = { image, frameWidth: fw, frameHeight: fh, columns: 8, rows, states: outStates, groundAnchor };
+  manifest.objects[id] = { image, width: adW, height: adH, frameWidth: fw, frameHeight: fh, columns: 8, rows, states: outStates, groundAnchor, bytes: buf.length, sha256: sha(buf) };
 }
 fs.writeFileSync(META, JSON.stringify(manifest, null, 2) + '\n');
 const art = Object.fromEntries(Object.values(runtime).map((o) => [o.image, o.image]));
