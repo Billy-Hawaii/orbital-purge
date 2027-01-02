@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBITAL PURGE — Content Workbench</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0b10; --panel:#14151c; --panel2:#1b1c25; --edge:#2c2d3a; --ink:#e8e0d0; --muted:#8d8998; --accent:#ff9b52; --green:#70e0a0; --red:#ff5f62; --blue:#6fd8df; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Cascadia Mono", Consolas, monospace; }
+  header { display:flex; align-items:center; gap:16px; padding:12px 18px; border-bottom:1px solid var(--edge); background:linear-gradient(90deg,#14151c,#1a1520); }
+  h1 { margin:0; font-size:18px; letter-spacing:.1em; color:var(--accent); }
+  .sub { color:var(--muted); font-size:11px; letter-spacing:.08em; }
+  .grow { flex:1; }
+  a, button { font:inherit; }
+  button { border:1px solid var(--edge); background:var(--panel2); color:var(--ink); padding:7px 12px; border-radius:3px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { border-color:var(--accent); background:#422a1c; color:#ffd3a4; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .badge { padding:3px 8px; border:1px solid var(--edge); color:var(--green); font-size:11px; border-radius:2px; }
+  main { display:grid; grid-template-columns:280px 1fr; min-height:calc(100vh - 62px); }
+  aside { border-right:1px solid var(--edge); background:var(--panel); padding:14px 12px; }
+  aside h2 { font-size:11px; color:var(--muted); letter-spacing:.14em; margin:0 0 8px; }
+  .file { display:block; width:100%; text-align:left; margin:0 0 7px; border:1px solid transparent; background:transparent; padding:8px 9px; }
+  .file.active { background:#2c1e17; border-color:var(--accent); color:#ffd2a2; }
+  .file small { display:block; color:var(--muted); font-size:10px; margin-top:2px; }
+  .note { margin-top:18px; color:var(--muted); font-size:11px; line-height:1.55; border-top:1px solid var(--edge); padding-top:12px; }
+  .workspace { display:flex; flex-direction:column; min-width:0; }
+  .toolbar { display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--edge); background:var(--panel2); flex-wrap:wrap; }
+  #filename { font-weight:bold; color:var(--blue); margin-right:8px; }
+  #dirty { font-size:11px; color:var(--orange,#ffbd70); }
+  #editor { flex:1; width:100%; min-height:520px; resize:none; border:0; outline:none; background:#0d0e14; color:#e7e1d6; padding:16px; font:13px/1.55 "Cascadia Mono", Consolas, monospace; tab-size:2; white-space:pre; overflow:auto; }
+  .status { border-top:1px solid var(--edge); padding:10px 14px; min-height:48px; background:var(--panel); }
+  .ok { color:var(--green); } .err { color:var(--red); } .muted { color:var(--muted); }
+  #errors { margin:6px 0 0; padding-left:18px; color:var(--red); font-size:12px; white-space:pre-wrap; }
+  kbd { border:1px solid var(--edge); border-radius:3px; padding:1px 5px; font-size:11px; color:var(--muted); }
+  @media (max-width:760px) { main { grid-template-columns:1fr; } aside { border-right:0; border-bottom:1px solid var(--edge); } #editor { min-height:60vh; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ORBITAL PURGE // CONTENT WORKBENCH</h1><div class="sub">data-driven waves · level drafts · schema validation · hot reload</div></div>
+  <div class="grow"></div>
+  <span id="version" class="badge">version —</span>
+  <a href="/" target="_blank" rel="noopener"><button type="button">Open game ↗</button></a>
+</header>
+<main>
+  <aside>
+    <h2>CONTENT FILES</h2>
+    <div id="files"><span class="muted">loading…</span></div>
+    <div class="note">
+      <b>waves.json</b> is live runtime data: saving regenerates <code>src/content.generated.js</code> and local game tabs hot reload.<br><br>
+      <b>Level drafts</b> are the structured authoring format for terrain zones, dynamic objects, wave overrides, trigger events, objectives and rewards. Drafts are schema-validated and saved here; gameplay activation for draft fields lands in a later phase.
+    </div>
+  </aside>
+  <section class="workspace">
+    <div class="toolbar">
+      <span id="filename">—</span><span id="dirty"></span><div class="grow"></div>
+      <button id="validate" type="button">Validate</button>
+      <button id="format" type="button">Format</button>
+      <button id="reload" type="button">Reload disk</button>
+      <button id="save" class="primary" type="button">Save &amp; hot reload</button>
+    </div>
+    <textarea id="editor" spellcheck="false" aria-label="Content JSON editor"></textarea>
+    <div class="status">
+      <div id="status" class="muted">Loading content…</div>
+      <ul id="errors"></ul>
+      <div class="muted" style="margin-top:5px"><kbd>Ctrl</kbd>+<kbd>S</kbd> save · invalid JSON or schema errors are rejected and never written</div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let state = { files: [], current: null, dirty: false, version: 0, busy: false };
+const fmt = (obj) => JSON.stringify(obj, null, 2) + '\n';
+
+function setStatus(text, cls = 'muted') { $('status').className = cls; $('status').textContent = text; }
+function setErrors(errors) { $('errors').innerHTML = ''; for (const e of errors || []) { const li = document.createElement('li'); li.textContent = e; $('errors').appendChild(li); } }
+function setDirty(v) { state.dirty = v; $('dirty').textContent = v ? '● unsaved changes' : 'saved'; $('dirty').className = v ? 'err' : 'ok'; }
+
+function renderFiles() {
+  const holder = $('files'); holder.innerHTML = '';
+  for (const f of state.files) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'file' + (f.id === state.current ? ' active' : '');
+    b.textContent = f.label; const small = document.createElement('small'); small.textContent = f.file; b.appendChild(small);
+    b.onclick = () => selectFile(f.id);
+    holder.appendChild(b);
+  }
+}
+function selectFile(id, force = false) {
+  if (!force && state.dirty && !confirm('Discard unsaved changes?')) return;
+  const f = state.files.find((x) => x.id === id); if (!f) return;
+  state.current = id; $('filename').textContent = f.file;
+  $('editor').value = f.data ? fmt(f.data) : '// failed to parse\n' + (f.error || '');
+  setDirty(false); setErrors([]); setStatus('Loaded ' + f.file, 'muted'); renderFiles();
+}
+async function refresh({ keep = true } = {}) {
+  const r = await fetch('/api/content', { cache: 'no-store' }); const data = await r.json();
+  if (!r.ok) throw new Error((data.errors || ['failed to load content']).join('\n'));
+  state.files = data.files; state.version = data.version; $('version').textContent = 'version ' + data.version; renderFiles();
+  if (!state.current || (!keep && !state.dirty)) selectFile(state.files[0]?.id, true);
+}
+function parseEditor() {
+  try { return { ok: true, data: JSON.parse($('editor').value) }; }
+  catch (e) { return { ok: false, errors: ['JSON parse error: ' + e.message] }; }
+}
+async function validate() {
+  const parsed = parseEditor(); if (!parsed.ok) { setErrors(parsed.errors); setStatus('Validation failed — invalid JSON', 'err'); return false; }
+  const r = await fetch('/api/content/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: state.current, data: parsed.data }) });
+  const res = await r.json(); setErrors(res.errors || []);
+  if (!res.ok) { setStatus('Validation failed — ' + (res.errors?.length || 1) + ' issue(s)', 'err'); return false; }
+  setStatus('Schema validation passed', 'ok'); return true;
+}
+async function save() {
+  if (state.busy) return; state.busy = true; $('save').disabled = true;
+  try {
+    const parsed = parseEditor(); if (!parsed.ok) { setErrors(parsed.errors); setStatus('Save blocked — invalid JSON', 'err'); return; }
+    const r = await fetch('/api/content/' + encodeURIComponent(state.current), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parsed.data) });
+    const res = await r.json();
+    if (!r.ok) { setErrors(res.errors || ['save failed']); setStatus('Save rejected by validator — nothing was written', 'err'); return; }
+    state.version = res.version; $('version').textContent = 'version ' + res.version; state.files = res.files; renderFiles(); setDirty(false); setErrors([]);
+    setStatus('Saved. Generated runtime data updated; local game tabs will hot reload.', 'ok');
+  } catch (e) { setStatus('Save failed: ' + e.message, 'err'); }
+  finally { state.busy = false; $('save').disabled = false; }
+}
+$('editor').addEventListener('input', () => { setDirty(true); setStatus('Editing — validate or save', 'muted'); });
+$('validate').onclick = validate; $('save').onclick = save;
+$('format').onclick = () => { const p = parseEditor(); if (!p.ok) { setErrors(p.errors); return; } $('editor').value = fmt(p.data); setDirty(true); setErrors([]); };
+$('reload').onclick = async () => { await refresh(); const f = state.files.find((x) => x.id === state.current); if (f) selectFile(f.id, true); };
+window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
+window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+refresh().then(() => { if (!state.current) selectFile(state.files[0]?.id, true); setStatus('Ready.', 'muted'); }).catch((e) => setStatus(e.message, 'err'));
+setInterval(async () => { try { if (state.busy || state.dirty) return; const r = await fetch('/api/content/version', { cache: 'no-store' }); const v = await r.json(); if (v.version !== state.version) { await refresh(); setStatus('Content changed on disk — refreshed.', 'muted'); } } catch {} }, 1500);
+</script>
+</body>
+</html>

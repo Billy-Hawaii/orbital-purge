@@ -1,5 +1,52 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 4（2027-01-02）— Phase 1 第一階段：JSON content、schema validator、本地編輯器與 hot reload
+
+本輪未呼叫 PixelLab API、未消耗 generation。重點是把資料驅動工作流從規劃變成可操作的工具鏈。
+
+### 已完成
+
+1. **實際 runtime 資料外移：wave plans**
+   - `data/waves.json` 現在是四張地圖 ambient wave profiles 的 source of truth。
+   - `tools/build-content.mjs` 驗證 JSON → 產生 `src/content.generated.js` 的 `WAVE_PLANS`；`src/worldgen.js` 已移除 hardcoded `WAVE_PLANS` 並改 import generated module。
+   - `Object.freeze` generated plans；`tests/content.test.mjs` 驗證 JSON = generated = `Game.world.wavePlan`。
+2. **Schema / validator / build CLI**
+   - 新增 `tools/content-lib.mjs`：zero-dependency validators：
+     - waves：layout 必需欄位、enemy types、chance 0–1、count/interval 邊界、countBase≤countMax，等等。
+     - level drafts：terrain zones 邊界、dynamic object id 唯一/狀態/半徑、waves overrides & sequence、trigger events/actions、objective types/counts、reward types/amounts。
+   - `npm run content:validate`、`npm run content:build`。
+   - 新增 `data/levels/example-drill.json`：editor sample draft，含 terrain、dynamicObjects、waves overrides+sequence、triggers、objectives、rewards；**欄位已 schema 驗證與可編輯儲存，但目前仍是 authoring draft，尚未被 Game 執行期消費（Phase 3/4 runtime activation 尚未完成）**。
+3. **本地編輯器 Content Workbench**
+   - `/editor.html`（`npm run editor` 啟動本地 server 後開啟；根目錄 `/editor` 亦導向）：
+     - sidebar files：Enemy Waves、Level draft
+     - 格式化 JSON、Validate、Reload disk、Save & hot reload、錯誤列表、unsaved warning、Ctrl/Cmd+S
+     - 左側說明 waves 為 live runtime data；level draft 為結構化 authoring format（標示 runtime activation later）
+   - `server.mjs` 新增本地 API：
+     - `GET /api/content`, `GET /api/content/version`
+     - `POST /api/content/validate`（不寫入）
+     - `PUT /api/content/:id`：JSON parse → schema validate → atomic temp write + rename → compile generated waves → invalid/save rejected 422 → version increment
+     - `POST /api/content/rebuild`
+   - `src/content-hot-reload.js`：只在 localhost 每 900ms poll version；editor 儲存有效 JSON 後，已開啟的 local game tab 自動 reload 取得新 waves/generated module；production/Ember 不 poll。
+4. **可重現驗證**
+   - Unit：**60 pass / 0 fail**（新增 content.test.mjs；含 invalid data 拒絕）。
+   - 新增 `npm run test:editor`：real Chrome 開啟 workbench → 驗證 files → PUT invalid waves 得422且 version 不變 → 合法修改 bleeding-seam countMax 11→12 → hot reload 後 Game.world.wavePlan.countMax=12 → 還原原 JSON → 再次 hot reload 回到11；無 console errors。
+   - 截圖：[captures/content-workbench.png](../captures/content-workbench.png)
+   - 本地測試後 wave JSON 已還原；`npm run content:validate` PASS。
+
+### 驗證/發佈
+
+- Local Chrome suites PASS：`test:maps`、`test:e2e`、`test:armory-gameplay`、`test:tester`、`test:editor`。
+- **Ember rev62 已發佈，live bare-URL `e2e-maps` 4/4 PASS。**
+- Windows portable 已重建。
+- PixelLab 餘額未變：**5.65406933704 generations**。
+
+### 尚未完成
+
+- 將 terrain zones、dynamic object placements、trigger/objective/reward runtime 真正套用到 Game（目前 example draft 只完成 schema/編輯/儲存；waves 已 runtime 化）。
+- 更視覺化的地圖／物件編輯控制（目前 workbench 是 JSON editor + validation，不是 drag-and-drop map canvas）。
+- 其餘武器/敵人/任務 metadata 尚未外移到 JSON；目前只外移 WAVE_PLANS，新增 example draft。
+- Phase3 normals/lighting/VFX game_pack、persistent PixelLab dynamic objects；Phase4 new weapons/enemies/missions。
+
 ## Round 3（2027-01-02）— Phase 2 第二階段：靜態 broad-phase、projectile 重用、viewport culling
 
 本輪仍未呼叫 PixelLab API、未消耗 generation；聚焦 simulation 與 renderer 的 high-density scalability。

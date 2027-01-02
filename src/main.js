@@ -1,6 +1,7 @@
 // ORBITAL PURGE — browser controller, input, HUD and game flow.
 
 import { Game } from './sim.js';
+import './content-hot-reload.js';
 import { Renderer } from './renderer.js';
 import { AudioEngine } from './audio.js';
 import { DIRECTIONAL_ASSETS } from './directional-assets.js';

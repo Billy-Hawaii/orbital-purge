@@ -1,0 +1,248 @@
+// Shared content validation / save / code-generation helpers for the local editor.
+// Zero runtime dependencies: the same checks run in the CLI, server and tests.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const DATA_ROOT = path.join(ROOT, 'data');
+export const WAVES_PATH = path.join(DATA_ROOT, 'waves.json');
+export const LEVELS_DIR = path.join(DATA_ROOT, 'levels');
+export const GENERATED_PATH = path.join(ROOT, 'src', 'content.generated.js');
+
+const LAYOUT_IDS = ['bleeding-seam', 'bellworks', 'caldera-cistern', 'crown-rootworks'];
+const ENEMY_TYPES = new Set(['skitter', 'spitter', 'brute', 'shrieker', 'burrower']);
+const TERRAIN_KINDS = new Set(['highGround', 'channel', 'road', 'bridge', 'rough', 'cover']);
+const OBJECT_STATES = new Set(['intact', 'damaged', 'destroyed']);
+const REWARD_TYPES = new Set(['samples', 'requisition', 'score', 'xp']);
+const OBJECTIVE_TYPES = new Set(['destroy', 'survive', 'hold', 'collect', 'reach', 'escort']);
+const TRIGGER_EVENTS = new Set(['waveCleared', 'eliteKilled', 'objectDestroyed', 'objectiveComplete', 'playerEnteredZone', 'extractionCalled']);
+const TRIGGER_ACTIONS = new Set(['spawnWave', 'setWaveBudget', 'setObjective', 'grantReward', 'enableObject', 'disableObject', 'message']);
+const WORLD_W = 3600, WORLD_H = 2400;
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+const slug = (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9-]{1,63}$/.test(v);
+const intIn = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+const numIn = (v, lo, hi) => finite(v) && v >= lo && v <= hi;
+const push = (errors, where, msg) => errors.push(`${where}: ${msg}`);
+
+export function validateWaves(data) {
+  const errors = [];
+  if (!isObject(data)) return ['$: waves content must be an object'];
+  if (data.schemaVersion !== 1) push(errors, '$.schemaVersion', 'must be 1');
+  if (!isObject(data.layouts)) { push(errors, '$.layouts', 'must be an object keyed by layout id'); return errors; }
+  for (const id of LAYOUT_IDS) if (!isObject(data.layouts[id])) push(errors, `$.layouts.${id}`, 'missing layout plan');
+  for (const [id, p] of Object.entries(data.layouts)) {
+    const w = `$.layouts.${id}`;
+    if (!isObject(p)) { push(errors, w, 'must be an object'); continue; }
+    if (!id || !slug(id)) push(errors, w, 'layout id must be a lowercase slug');
+    if (typeof p.style !== 'string' || !p.style.trim()) push(errors, `${w}.style`, 'must be a non-empty string');
+    if (!finite(p.intervalBase) || p.intervalBase < 0.5) push(errors, `${w}.intervalBase`, 'must be >= 0.5 seconds');
+    if (!finite(p.minInterval) || p.minInterval < 0.5) push(errors, `${w}.minInterval`, 'must be >= 0.5 seconds');
+    if (finite(p.minInterval) && finite(p.intervalBase) && p.minInterval > p.intervalBase) push(errors, w, 'minInterval must be <= intervalBase');
+    if (!finite(p.intervalStep) || p.intervalStep < 0) push(errors, `${w}.intervalStep`, 'must be >= 0');
+    if (!intIn(p.countBase, 1, 20)) push(errors, `${w}.countBase`, 'must be an integer 1..20');
+    if (!intIn(p.countMax, 1, 30)) push(errors, `${w}.countMax`, 'must be an integer 1..30');
+    if (intIn(p.countBase, 1, 20) && intIn(p.countMax, 1, 30) && p.countMax < p.countBase) push(errors, w, 'countMax must be >= countBase');
+    for (const k of ['flanker', 'earlySupport', 'lateSupport']) if (!ENEMY_TYPES.has(p[k])) push(errors, `${w}.${k}`, `must be one of ${[...ENEMY_TYPES].join(', ')}`);
+    for (const k of ['flankerChance', 'heavyChance', 'burrowerChance']) if (!numIn(p[k], 0, 1)) push(errors, `${w}.${k}`, 'must be a number 0..1');
+    for (const k of ['flankerFrom', 'heavyFrom']) if (!intIn(p[k], 0, 99)) push(errors, `${w}.${k}`, 'must be an integer 0..99');
+    if (!finite(p.spawnMin) || p.spawnMin < 50) push(errors, `${w}.spawnMin`, 'must be >= 50 world units');
+    if (!finite(p.spawnSpan) || p.spawnSpan < 0) push(errors, `${w}.spawnSpan`, 'must be >= 0 world units');
+  }
+  return errors;
+}
+
+export function validateLevel(data) {
+  const errors = [];
+  if (!isObject(data)) return ['$: level draft must be an object'];
+  if (data.schemaVersion !== 1) push(errors, '$.schemaVersion', 'must be 1');
+  if (!slug(data.id)) push(errors, '$.id', 'must be a lowercase slug');
+  if (typeof data.title !== 'string' || !data.title.trim()) push(errors, '$.title', 'must be a non-empty string');
+  if (!LAYOUT_IDS.includes(data.layout)) push(errors, '$.layout', `must be one of ${LAYOUT_IDS.join(', ')}`);
+  if (data.status !== undefined && !['draft', 'ready'].includes(data.status)) push(errors, '$.status', 'must be draft or ready');
+
+  if (!Array.isArray(data.terrain)) push(errors, '$.terrain', 'must be an array');
+  else data.terrain.forEach((z, i) => {
+    const w = `$.terrain[${i}]`;
+    if (!isObject(z)) return push(errors, w, 'must be an object');
+    if (!TERRAIN_KINDS.has(z.kind)) push(errors, `${w}.kind`, `must be one of ${[...TERRAIN_KINDS].join(', ')}`);
+    for (const k of ['x', 'y', 'w', 'h']) if (!finite(z[k])) push(errors, `${w}.${k}`, 'must be a finite number');
+    if (finite(z.x) && finite(z.y) && finite(z.w) && finite(z.h) && (z.w <= 0 || z.h <= 0 || z.x < 0 || z.y < 0 || z.x + z.w > WORLD_W || z.y + z.h > WORLD_H)) push(errors, w, `rect must be positive and inside ${WORLD_W}x${WORLD_H}`);
+  });
+
+  if (!Array.isArray(data.dynamicObjects)) push(errors, '$.dynamicObjects', 'must be an array');
+  else {
+    const ids = new Set();
+    data.dynamicObjects.forEach((o, i) => {
+      const w = `$.dynamicObjects[${i}]`;
+      if (!isObject(o)) return push(errors, w, 'must be an object');
+      if (!slug(o.id)) push(errors, `${w}.id`, 'must be a lowercase slug');
+      if (ids.has(o.id)) push(errors, `${w}.id`, 'must be unique'); ids.add(o.id);
+      if (typeof o.kind !== 'string' || !o.kind.trim()) push(errors, `${w}.kind`, 'must be a non-empty string');
+      if (!finite(o.x) || !finite(o.y) || o.x < 0 || o.y < 0 || o.x > WORLD_W || o.y > WORLD_H) push(errors, `${w}.x/y`, 'must be within world bounds');
+      if (!OBJECT_STATES.has(o.state)) push(errors, `${w}.state`, `must be one of ${[...OBJECT_STATES].join(', ')}`);
+      if (typeof o.interactive !== 'boolean') push(errors, `${w}.interactive`, 'must be boolean');
+      if (!finite(o.hitPoints) || o.hitPoints <= 0) push(errors, `${w}.hitPoints`, 'must be > 0');
+      if (o.animation !== undefined && typeof o.animation !== 'string') push(errors, `${w}.animation`, 'must be a string');
+    });
+  }
+
+  if (!isObject(data.waves)) push(errors, '$.waves', 'must be an object');
+  else {
+    if (!LAYOUT_IDS.includes(data.waves.layout)) push(errors, '$.waves.layout', `must be one of ${LAYOUT_IDS.join(', ')}`);
+    if (data.waves.overrides !== undefined) {
+      if (!isObject(data.waves.overrides)) push(errors, '$.waves.overrides', 'must be an object');
+      else {
+        for (const [k, v] of Object.entries(data.waves.overrides)) {
+          if (!['countBase', 'countMax', 'intervalBase', 'minInterval', 'heavyChance'].includes(k)) push(errors, `$.waves.overrides.${k}`, 'unknown wave override');
+          else if (['countBase', 'countMax'].includes(k) && !intIn(v, 1, 30)) push(errors, `$.waves.overrides.${k}`, 'must be an integer 1..30');
+          else if (['intervalBase', 'minInterval'].includes(k) && (!finite(v) || v < 0.5)) push(errors, `$.waves.overrides.${k}`, 'must be >= 0.5 seconds');
+          else if (k === 'heavyChance' && !numIn(v, 0, 1)) push(errors, `$.waves.overrides.${k}`, 'must be 0..1');
+        }
+      }
+    }
+    if (data.waves.sequence !== undefined) {
+      if (!Array.isArray(data.waves.sequence)) push(errors, '$.waves.sequence', 'must be an array');
+      else data.waves.sequence.forEach((s, i) => {
+        const w = `$.waves.sequence[${i}]`;
+        if (!isObject(s) || !finite(s.at) || s.at < 0) return push(errors, w, 'must be { at>=0, count>=1, types?[] }');
+        if (!intIn(s.count, 1, 30)) push(errors, `${w}.count`, 'must be an integer 1..30');
+        if (s.types !== undefined && (!Array.isArray(s.types) || s.types.some((t) => !ENEMY_TYPES.has(t)))) push(errors, `${w}.types`, 'must be an array of known enemy types');
+      });
+    }
+  }
+
+  if (!Array.isArray(data.triggers)) push(errors, '$.triggers', 'must be an array');
+  else {
+    const ids = new Set();
+    data.triggers.forEach((t, i) => {
+      const w = `$.triggers[${i}]`;
+      if (!isObject(t)) return push(errors, w, 'must be an object');
+      if (!slug(t.id)) push(errors, `${w}.id`, 'must be a lowercase slug');
+      if (ids.has(t.id)) push(errors, `${w}.id`, 'must be unique'); ids.add(t.id);
+      if (!TRIGGER_EVENTS.has(t.event)) push(errors, `${w}.event`, `must be one of ${[...TRIGGER_EVENTS].join(', ')}`);
+      if (t.conditions !== undefined && !isObject(t.conditions)) push(errors, `${w}.conditions`, 'must be an object');
+      if (!Array.isArray(t.actions) || !t.actions.length) push(errors, `${w}.actions`, 'must be a non-empty array');
+      else t.actions.forEach((a, ai) => {
+        const aw = `${w}.actions[${ai}]`;
+        if (!isObject(a) || !TRIGGER_ACTIONS.has(a.type)) return push(errors, aw, `must be an object with type in ${[...TRIGGER_ACTIONS].join(', ')}`);
+        if (a.type === 'message' && typeof a.text !== 'string') push(errors, `${aw}.text`, 'required string');
+      });
+    });
+  }
+
+  if (!Array.isArray(data.objectives) || !data.objectives.length) push(errors, '$.objectives', 'must be a non-empty array');
+  else {
+    const ids = new Set();
+    data.objectives.forEach((o, i) => {
+      const w = `$.objectives[${i}]`;
+      if (!isObject(o)) return push(errors, w, 'must be an object');
+      if (!slug(o.id)) push(errors, `${w}.id`, 'must be a lowercase slug');
+      if (ids.has(o.id)) push(errors, `${w}.id`, 'must be unique'); ids.add(o.id);
+      if (!OBJECTIVE_TYPES.has(o.type)) push(errors, `${w}.type`, `must be one of ${[...OBJECTIVE_TYPES].join(', ')}`);
+      if (!intIn(o.count, 1, 99)) push(errors, `${w}.count`, 'must be an integer 1..99');
+      if (o.target !== undefined && typeof o.target !== 'string') push(errors, `${w}.target`, 'must be a string');
+      if (o.required !== undefined && typeof o.required !== 'boolean') push(errors, `${w}.required`, 'must be boolean');
+    });
+  }
+
+  if (data.rewards !== undefined) {
+    if (!Array.isArray(data.rewards)) push(errors, '$.rewards', 'must be an array');
+    else data.rewards.forEach((r, i) => {
+      const w = `$.rewards[${i}]`;
+      if (!isObject(r) || !slug(r.id)) return push(errors, w, 'must have a slug id');
+      if (!REWARD_TYPES.has(r.type)) push(errors, `${w}.type`, `must be one of ${[...REWARD_TYPES].join(', ')}`);
+      if (!finite(r.amount) || r.amount < 0) push(errors, `${w}.amount`, 'must be >= 0');
+      if (r.trigger !== undefined && typeof r.trigger !== 'string') push(errors, `${w}.trigger`, 'must be a string');
+    });
+  }
+  return errors;
+}
+
+export function readWaves() {
+  return JSON.parse(fs.readFileSync(WAVES_PATH, 'utf8'));
+}
+
+export function listLevelFiles() {
+  if (!fs.existsSync(LEVELS_DIR)) return [];
+  return fs.readdirSync(LEVELS_DIR).filter((f) => f.endsWith('.json')).sort().map((f) => ({ id: `level:${f.slice(0, -5)}`, file: path.join(LEVELS_DIR, f), name: f }));
+}
+
+export function resolveContentFile(id) {
+  if (id === 'waves') return WAVES_PATH;
+  if (typeof id === 'string' && id.startsWith('level:')) {
+    const name = id.slice(6);
+    if (!slug(name)) return null;
+    const found = listLevelFiles().find((f) => f.id === id);
+    return found?.file || null;
+  }
+  return null;
+}
+
+export function validateContentId(id, data) {
+  if (id === 'waves') return validateWaves(data);
+  if (typeof id === 'string' && id.startsWith('level:')) return validateLevel(data);
+  return [`unknown content id: ${id}`];
+}
+
+export function generatedSource(waves) {
+  return [
+    '// AUTO-GENERATED from data/waves.json by tools/build-content.mjs.',
+    '// Edit the JSON (or use the local editor); do not edit this generated file by hand.',
+    `export const WAVE_PLANS = Object.freeze(${JSON.stringify(waves.layouts, null, 2)});`,
+    '',
+  ].join('\n');
+}
+
+export function validateAll() {
+  const result = { ok: true, waves: { errors: [] }, levels: [] };
+  try { result.waves.errors = validateWaves(readWaves()); } catch (e) { result.waves.errors = [`data/waves.json: ${e.message}`]; }
+  if (result.waves.errors.length) result.ok = false;
+  for (const f of listLevelFiles()) {
+    let errors;
+    try { errors = validateLevel(JSON.parse(fs.readFileSync(f.file, 'utf8'))); } catch (e) { errors = [`cannot parse: ${e.message}`]; }
+    result.levels.push({ id: f.id, errors });
+    if (errors.length) result.ok = false;
+  }
+  return result;
+}
+
+export function buildContent({ silent = false } = {}) {
+  const result = validateAll();
+  if (!result.ok) {
+    const lines = [`waves: ${result.waves.errors.join('; ')}`, ...result.levels.filter((l) => l.errors.length).map((l) => `${l.id}: ${l.errors.join('; ')}`)];
+    throw new Error('Content validation failed:\n' + lines.join('\n'));
+  }
+  const waves = readWaves();
+  const src = generatedSource(waves);
+  let changed = true;
+  try { changed = fs.readFileSync(GENERATED_PATH, 'utf8') !== src; } catch {}
+  if (changed) fs.writeFileSync(GENERATED_PATH, src);
+  if (!silent) console.log(`content OK: waves (${Object.keys(waves.layouts).length} layouts), ${result.levels.length} level draft(s); generated ${changed ? 'updated' : 'already current'}`);
+  return { ...result, changed };
+}
+
+export function writeContent(id, data) {
+  const errors = validateContentId(id, data);
+  if (errors.length) return { ok: false, errors };
+  const file = resolveContentFile(id);
+  if (!file) return { ok: false, errors: ['unknown content id'] };
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n');
+  fs.renameSync(tmp, file);
+  if (id === 'waves') fs.writeFileSync(GENERATED_PATH, generatedSource(data));
+  else buildContent({ silent: true });
+  return { ok: true, errors: [], file };
+}
+
+export function loadAllContent() {
+  const files = [];
+  files.push({ id: 'waves', label: 'Enemy Waves', file: 'data/waves.json', data: readWaves() });
+  for (const f of listLevelFiles()) {
+    try { files.push({ id: f.id, label: `Level draft · ${f.name}`, file: `data/levels/${f.name}`, data: JSON.parse(fs.readFileSync(f.file, 'utf8')) }); }
+    catch (e) { files.push({ id: f.id, label: f.name, file: `data/levels/${f.name}`, error: e.message }); }
+  }
+  return files;
+}
