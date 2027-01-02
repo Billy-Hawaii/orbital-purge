@@ -223,10 +223,10 @@ const THEME_BUILDERS = {
 };
 
 const WAVE_PLANS = {
-  'bleeding-seam': { style: 'canyon-swarm', intervalBase: 5.6, intervalStep: 0.62, minInterval: 2.1, countBase: 2, countMax: 9, flanker: 'shrieker', flankerChance: 0.2, flankerFrom: 1, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 2, heavyChance: 0.32, burrowerChance: 0.05, spawnMin: 610, spawnSpan: 240 },
-  bellworks: { style: 'foundry-choir', intervalBase: 6.4, intervalStep: 0.72, minInterval: 2.4, countBase: 2, countMax: 8, flanker: 'shrieker', flankerChance: 0.24, flankerFrom: 1, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 1, heavyChance: 0.4, burrowerChance: 0.12, spawnMin: 650, spawnSpan: 220 },
-  'caldera-cistern': { style: 'open-skirmish', intervalBase: 5.9, intervalStep: 0.68, minInterval: 2.3, countBase: 2, countMax: 8, flanker: 'shrieker', flankerChance: 0.42, flankerFrom: 0, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 2, heavyChance: 0.3, burrowerChance: 0.22, spawnMin: 630, spawnSpan: 270 },
-  'crown-rootworks': { style: 'root-siege', intervalBase: 5.3, intervalStep: 0.65, minInterval: 2.0, countBase: 3, countMax: 10, flanker: 'shrieker', flankerChance: 0.34, flankerFrom: 1, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 1, heavyChance: 0.36, burrowerChance: 0.18, spawnMin: 650, spawnSpan: 250 },
+  'bleeding-seam': { style: 'canyon-swarm', intervalBase: 5.6, intervalStep: 0.62, minInterval: 2.1, countBase: 2, countMax: 11, flanker: 'shrieker', flankerChance: 0.2, flankerFrom: 1, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 2, heavyChance: 0.32, burrowerChance: 0.05, spawnMin: 610, spawnSpan: 240 },
+  bellworks: { style: 'foundry-choir', intervalBase: 6.4, intervalStep: 0.72, minInterval: 2.4, countBase: 2, countMax: 10, flanker: 'shrieker', flankerChance: 0.24, flankerFrom: 1, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 1, heavyChance: 0.4, burrowerChance: 0.12, spawnMin: 650, spawnSpan: 220 },
+  'caldera-cistern': { style: 'open-skirmish', intervalBase: 5.9, intervalStep: 0.68, minInterval: 2.3, countBase: 2, countMax: 10, flanker: 'shrieker', flankerChance: 0.42, flankerFrom: 0, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 2, heavyChance: 0.3, burrowerChance: 0.22, spawnMin: 630, spawnSpan: 270 },
+  'crown-rootworks': { style: 'root-siege', intervalBase: 5.3, intervalStep: 0.65, minInterval: 2.0, countBase: 3, countMax: 12, flanker: 'shrieker', flankerChance: 0.34, flankerFrom: 1, earlySupport: 'spitter', lateSupport: 'brute', heavyFrom: 1, heavyChance: 0.36, burrowerChance: 0.18, spawnMin: 650, spawnSpan: 250 },
 };
 
 function openNear(rng, x, y, structures, rocks, anchors, lz, radius = 18, spread = 80, tries = 70) {

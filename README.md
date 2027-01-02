@@ -9,6 +9,7 @@ An original-IP, **2:1 isometric twin-stick extraction shooter** built for the br
 **Source:** <https://github.com/Billy-Hawaii/orbital-purge>
 **PixelLab API v2 study report:** [`docs/PIXELLAB_API_V2_STUDY.md`](docs/PIXELLAB_API_V2_STUDY.md) — endpoint map, pricing/limits, quality and cost-efficiency playbook
 **Full upgrade audit & phased plan:** [`docs/UPGRADE_AUDIT_PLAN.md`](docs/UPGRADE_AUDIT_PLAN.md) — renderer/entity/data bottlenecks, new content list, PixelLab API budget gates
+**Upgrade progress log:** [`docs/UPGRADE_PROGRESS.md`](docs/UPGRADE_PROGRESS.md) — completed slices, measured density gains, remaining phases
 
 ![ORBITAL PURGE title screen](captures/title.png)
 

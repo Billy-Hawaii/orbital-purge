@@ -425,7 +425,7 @@ export const STRATAGEMS = [
 export const LOADOUT_STRATAGEMS = ['orbital', 'resupply', 'sentinel'];
 export const STRATAGEM_SLOT_LIMIT = 2;
 
-export const ENEMY_CAP = 68;
+export const ENEMY_CAP = 96;
 export const WAVE_BASE_INTERVAL = 6.6;
 export const EXTRACTION_TIME = 22;
 export const ORBITAL_DELAY = 1.0;

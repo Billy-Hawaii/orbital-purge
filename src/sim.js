@@ -2,6 +2,7 @@
 // No DOM/browser code lives here; Node tests drive the same rules as the game.
 
 import { generateWorld } from './worldgen.js';
+import { SpatialHash } from './spatial-hash.js';
 import {
   PLAYER_DEF, ENEMY_DEFS,
   STRATAGEMS, ENEMY_CAP, WAVE_BASE_INTERVAL, EXTRACTION_TIME, ORBITAL_DELAY,
@@ -84,6 +85,11 @@ export class Game {
     this.events = [];
     this.vfx = [];
     this.sparks = [];
+    this._sparkPool = [];
+    this._enemyGrid = new SpatialHash(128);
+    this._enemyQuery = [];
+    this._enemySepScratch = [];
+    this._enemyMaxRadius = 0;
     this.shake = 0;
     this.moveInput = { x: 0, y: 0 };
     this.aim = { x: this.lz.x + 200, y: this.lz.y - 100 };
@@ -135,6 +141,7 @@ export class Game {
       gibs: 0, poisFound: 0,
     };
     this._spawnInitialPatrols();
+    this._rebuildEnemyGrid();
   }
 
   _applyLoadout() {
@@ -620,6 +627,17 @@ export class Game {
     for (const id of Object.keys(this.stratagemCd)) this.stratagemCd[id] = Math.max(0, this.stratagemCd[id] - dt);
   }
 
+  _rebuildEnemyGrid() {
+    this._enemyGrid.clear();
+    let maxRadius = 0;
+    for (const e of this.enemies) {
+      if (!e.alive) continue;
+      this._enemyGrid.insert(e.x, e.y, e);
+      if (e.radius > maxRadius) maxRadius = e.radius;
+    }
+    this._enemyMaxRadius = maxRadius;
+  }
+
   _updateTurrets(dt) {
     if (!this.turrets.length) return;
     const keep = [];
@@ -720,7 +738,8 @@ export class Game {
       }
       if (hit) continue;
       let target = null, best = Infinity;
-      for (const e of this.enemies) {
+      const candidates = this._enemyGrid.query(b.x, b.y, b.radius + this._enemyMaxRadius, this._enemyQuery);
+      for (const e of candidates) {
         if (!e.alive || e.targetable === false) continue;
         if (b.hitIds?.has(e.id)) continue;
         const d = dist(b.x, b.y, e.x, e.y);
@@ -1153,7 +1172,8 @@ export class Game {
     let mx = Math.cos(angle) * speed * dt, my = Math.sin(angle) * speed * dt;
     // Light separation keeps hordes readable and prevents perfect stacking.
     let sepX = 0, sepY = 0;
-    for (const o of this.enemies) {
+    const neighbors = this._enemyGrid.query(e.x, e.y, e.radius + this._enemyMaxRadius + 2, this._enemySepScratch);
+    for (const o of neighbors) {
       if (o === e || !o.alive) continue;
       const ox = e.x - o.x, oy = e.y - o.y;
       const od = Math.hypot(ox, oy);
@@ -1372,7 +1392,12 @@ export class Game {
         }
       }
     }
-    if (this.enemies.some((e) => !e.alive)) this.enemies = this.enemies.filter((e) => e.alive);
+    let ew = 0;
+    for (let i = 0; i < this.enemies.length; i++) {
+      const e = this.enemies[i];
+      if (e.alive) this.enemies[ew++] = e;
+    }
+    this.enemies.length = ew;
   }
 
   _updateGrenades(dt) {
@@ -1460,20 +1485,36 @@ export class Game {
     for (let i = 0; i < count; i++) {
       const a = this.rand() * TAU;
       const v = speed * (0.35 + this.rand() * 0.75);
-      this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.25 + this.rand() * 0.3, maxLife: 0.55, color, size: 1.4 + this.rand() * 1.8 });
+      const s = this._sparkPool.pop() || {};
+      s.x = x; s.y = y; s.vx = Math.cos(a) * v; s.vy = Math.sin(a) * v;
+      s.life = 0.25 + this.rand() * 0.3; s.maxLife = 0.55; s.color = color; s.size = 1.4 + this.rand() * 1.8;
+      this.sparks.push(s);
     }
-    if (this.sparks.length > 350) this.sparks.splice(0, this.sparks.length - 350);
+    if (this.sparks.length > 350) {
+      const overflow = this.sparks.length - 350;
+      for (let i = 0; i < overflow; i++) this._sparkPool.push(this.sparks[i]);
+      this.sparks.splice(0, overflow);
+    }
   }
 
   _updateVfx(dt) {
     for (const v of this.vfx) v.age += dt;
-    if (this.vfx.some((v) => v.age >= v.duration)) this.vfx = this.vfx.filter((v) => v.age < v.duration);
-    for (const s of this.sparks) {
+    let w = 0;
+    for (let i = 0; i < this.vfx.length; i++) {
+      const v = this.vfx[i];
+      if (v.age < v.duration) this.vfx[w++] = v;
+    }
+    this.vfx.length = w;
+    w = 0;
+    for (let i = 0; i < this.sparks.length; i++) {
+      const s = this.sparks[i];
       s.x += s.vx * dt; s.y += s.vy * dt;
       s.vx *= Math.pow(0.06, dt); s.vy *= Math.pow(0.06, dt);
       s.life -= dt;
+      if (s.life > 0) this.sparks[w++] = s;
+      else this._sparkPool.push(s);
     }
-    if (this.sparks.some((s) => s.life <= 0)) this.sparks = this.sparks.filter((s) => s.life > 0);
+    this.sparks.length = w;
     this.shake = Math.max(0, this.shake - dt * 38);
   }
 
@@ -1559,6 +1600,7 @@ export class Game {
     dt = Math.min(Math.max(dt, 0), 0.1);
     if (dt <= 0) return;
     this.time += dt;
+    this._rebuildEnemyGrid();
     this._updatePlayer(dt);
     this._updateTurrets(dt);
     this._updateCooldowns(dt);

@@ -25,6 +25,7 @@
     "test:tester": "node tests/e2e-tester-mode.mjs",
     "test:maps": "node tests/e2e-maps.mjs",
     "test:balance": "node tests/balance-probe.mjs",
+    "bench:density": "node tests/bench-density.mjs",
     "art:directions": "node tools/pixellab-directions.mjs",
     "art:actions": "node tools/pixellab-actions.mjs",
     "art:carnage": "node tools/pixellab-carnage.mjs",

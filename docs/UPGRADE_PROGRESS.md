@@ -1,0 +1,69 @@
+# ORBITAL PURGE — 升級進度紀錄
+
+## Round 2（2027-01-02）— Phase 2 第一階段：高密度戰鬥核心
+
+本輪**未呼叫任何 PixelLab 生成 API、未消耗 generation**；只修改 runtime sim、資料/測試與文件。主計畫見 [UPGRADE_AUDIT_PLAN.md](UPGRADE_AUDIT_PLAN.md)。
+
+### 已完成
+
+1. **空間分區 broad-phase**
+   - 新增 [`src/spatial-hash.js`](../src/spatial-hash.js)：均勻網格 `SpatialHash`，每 enemy 只插入中心 bucket；查詢擴張到 caller 已知最大半徑，避免重複桶與每查詢 Set allocation。
+   - `Game` 每 tick step 開始重建 alive-enemy grid（`_rebuildEnemyGrid`，cell 128）。
+   - `_updateProjectiles` 的 enemy hit 搜尋由掃全部 enemies 改為只查 projectile 附近 candidates（半徑 `b.radius + this._enemyMaxRadius`）。
+   - `_enemyMoveToward` 的 separation 由 O(E²) 對全部 enemies 改為只查 grid 附近鄰居（`e.radius + maxEnemyRadius + 2`）。
+2. **降低配置 churn / 重用物件**
+   - `_sparks` 改由 `_sparkPool` 重用 expired spark object；`_updateVfx` 以 in-place swap/compaction 取代 `.some` + `.filter`，並把死的 sparks 放回 pool。
+   - `_updateEnemies` 結尾由 `.some` + `.filter` 改為 in-place 保留 alive 陣列。
+3. **遭遇戰規模**
+   - `ENEMY_CAP`: **68 → 96**。
+   - 四張地圖 ambient wave `countMax`: bleeding-seam 9→11、bellworks 8→10、caldera-cistern 8→10、crown-rootworks 10→12；`countBase`、interval 與 heavy/flanker 機率不變，以避免早期雪崩。
+4. **測試與重現工具**
+   - `tests/sim.test.mjs` 新增 SpatialHash broad-phase 正確性、96 cap/density、spark pool reuse 測試；unit suite **56/56 pass**。
+   - 新增 `tests/bench-density.mjs`（`npm run bench:density`）。
+
+### 驗證紀錄
+
+- Unit：`npm test` → **56 pass, 0 fail**。
+- Browser suites（local Chrome，修改後）：
+  - `npm run test:e2e` → PASS（legacy topdown interactive smoke）
+  - `npm run test:maps` → PASS（預設 iso 四張圖；產生的 map PNG 已還原為基準，避免無關 binary diff）
+  - `npm run test:armory-gameplay` → PASS（default-iso real-mouse 四武器/二護甲）
+  - `npm run test:tester` → PASS（Tester Mode/Super Player sandbox）
+- Balance probe（`tests/balance-probe.mjs`，5 seeds）：
+  - 基準 HEAD 507a33b：3 victories / 2 defeats。
+  - 最終 density tuning：**3 victories / 2 defeats**（同基準結果；victories 擊殺量增加，例如 seed 11 由332→463）。
+  - 初次過度提高 countBase 的版本曾變 2/5 victory，已回退 countBase；保留 cap96 與温和 countMax +2。
+
+**Node simulation microbenchmark**（seed12345、default mission、600 ticks/sample）：
+
+| active enemies | before（cap68 基準） | after（spatial hash + pooling） |
+| ---: | ---: | ---: |
+| 12 | 0.073 ms/step | 0.069–0.076 ms/step |
+| 40 | 0.180 ms/step | 0.165–0.173 ms/step |
+| 68 | 0.323 ms/step | 0.291–0.304 ms/step |
+| 96 | 不可達（cap68） | **0.433 ms/step** |
+
+結論：68 時 simulation 約 7–10% 改善；新 cap96 約 0.43 ms/step。絕對值會依機器與 Chrome 而變，主要 gain 是移除 projectile×all-enemies 與 separation×all-enemies 的全域掃描，未來 cap 再提高不致立即退化。
+
+**Local headless Chrome density check**（1440×900、default iso Fallow Crown、quality high、DPR1）：
+
+- 人工 spawn 至 **96 active enemies**、玩家無敵/高血量、2000ms rAF 觀測：`avgRenderMs=13.63 ms`、約 **59.1 fps**。
+- 對照先前 13 enemies 基準 `10.98 ms`：增加 83 enemies 約增加2.65ms/frame；畫面仍可辨識（截圖：[captures/upgrade-density-96.png](../captures/upgrade-density-96.png)）。
+- 注意：這是無大量 projectile/VFX 的密度基準，不是最終 stress test；完整高密度戰鬥仍需 Phase2 後續工作。
+- **Ember 已發佈 rev60，live bare-URL `e2e-maps` 4/4 PASS。** Desktop portable 重建見本輪 commit/build 紀錄。
+
+### 尚未完成（Phase2 後續）
+
+- 靜態 rocks/structures/terrain/spires 的空間網格（`_blocked`、`_tryMove`、enemy avoidance 仍對全 rocks/structures 線性掃描）。
+- `projectiles` 的池化與 in-place 更新（目前仍用 `keep=[]`/filter）；vfx/corpses/decal pool。
+- 遠距 enemy LOD（視錐外/遠距更新降頻），renderer viewport culling、部分 batching。
+- Wave Director 2.0 data-driven budget/elastic counts/extraction pressure；目前只有 cap與 countMax 的增量調整。
+- Phase1 JSON content/schema/validator/editor/hot reload（尚未開始）。
+- Phase3 normal-map lighting、VFX game_pack、dynamic objects、Phase4 new weapons/enemies/missions（尚未開始）。
+
+### 下一步（Round 3 建議）
+
+1. 完成 static obstacle spatial hash，將 `_blocked`/`_tryMove`/avoidance 改 near queries；加 brute-force parity tests。
+2. 把 projectile 陣列改 in-place compaction + pool；量測短時間大量 projectiles 的 stress test。
+3. 加 renderer viewport culling（對 offscreen items/particles skip sort/draw），重新量測96/128 density。
+4. 開始 Phase1：把 `WAVE_PLANS`、weapon/enemy/mission metadata 抽成 JSON + schema/validator，再逐步搬 world templates；不動任何 PixelLab 餘額。

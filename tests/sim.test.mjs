@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { Game } from '../src/sim.js';
 import { CARDINAL_DIRECTIONS, directionFromAngle, directionFromVector } from '../src/directions.js';
 import {
-  PLAYER_DEF, ENEMY_DEFS, LZ, WORLD, EXTRACTION_TIME, RESUPPLY_DELAY,
+  PLAYER_DEF, ENEMY_DEFS, ENEMY_CAP, LZ, WORLD, EXTRACTION_TIME, RESUPPLY_DELAY,
   STRATAGEMS, ROCKS, ORBITAL_DELAY, ORBITAL_UNIT_DAMAGE,
   ACTION_TIMERS, WEAPON_DEFS, WEAPON_ORDER, WEAPON_ACQUISITION, SERVICE_TRACK, MISSIONS, DIFFICULTIES, MODIFIERS, PERKS, ARMORS, ARMOR_ORDER, RANKS, rankForXp,
   WORLDS, WORLD_ORDER,
@@ -20,6 +20,7 @@ import { ISO_OBJECT_ANIMATIONS } from '../src/iso-object-animation-assets.js';
 import { ISO_VFX } from '../src/iso-vfx-assets.js';
 import { worldToIso, isoToWorld, isoDepth, isoDiamond, isoFootprint, worldToGrid, gridToWorld, gridToIso, isoToGrid, isoFacing, isoFacingAngle } from '../src/isometric.js';
 import { CAMPAIGN, CAMPAIGN_ENDING, getCampaignMission, isCampaignMissionUnlocked, isCampaignComplete, nextCampaignMission } from '../src/story.js';
+import { SpatialHash } from '../src/spatial-hash.js';
 
 function quietGame(seed = 12345) {
   const g = new Game({ seed });
@@ -1338,6 +1339,55 @@ test('Isometric combat VFX: four iso sheets with 109 frames and inlined metadata
     assert.ok(v.meta.meta.anchor && v.meta.frames[0].pivot, id + ' anchor/pivot');
   }
   assert.equal(total, 109);
+});
+
+test('SpatialHash broad-phase queries are a superset of brute-force bounding-box candidates', () => {
+  const hash = new SpatialHash(128);
+  const pts = [];
+  let s = 1234567;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = 0; i < 240; i++) {
+    const p = { id: i, x: rnd() * 3600, y: rnd() * 2400, r: 8 + rnd() * 24 };
+    pts.push(p); hash.insert(p.x, p.y, p);
+  }
+  for (let q = 0; q < 120; q++) {
+    const x = rnd() * 3600, y = rnd() * 2400, r = rnd() * 280;
+    const got = new Set(hash.query(x, y, r).map((p) => p.id));
+    const want = pts.filter((p) => p.x >= x - r && p.x <= x + r && p.y >= y - r && p.y <= y + r);
+    for (const p of want) assert.ok(got.has(p.id), 'every in-range point is returned by the broad phase');
+    assert.ok(got.size <= pts.length);
+  }
+});
+
+test('Density upgrade: raised enemy cap, larger wave envelopes, spatial projectile target parity, spark pool reuse', () => {
+  assert.ok(ENEMY_CAP >= 96, 'active enemy cap raised for denser encounters');
+  const g = new Game({ seed: 12345 });
+  g.waveTimer = 99999; g.player.hp = 1e9; g.player.invuln = 1e9;
+  let tries = 0;
+  while (g.enemies.length < 88 && tries < 3000) {
+    tries++;
+    const a = tries * 2.399, r = 80 + (tries * 37) % 420;
+    g.spawnEnemy(tries % 7 === 0 ? 'spitter' : 'skitter', g.player.x + Math.cos(a) * r, g.player.y + Math.sin(a) * r, { alerted: true });
+  }
+  assert.equal(g.enemies.length, 88);
+  g._rebuildEnemyGrid();
+  // Query several points and compare grid candidates with brute force for the same expanded radius.
+  for (const p of [g.player, g.enemies[0], g.enemies[30], g.enemies[70]]) {
+    const r = 100 + g._enemyMaxRadius;
+    const got = new Set(g._enemyGrid.query(p.x, p.y, r).map((e) => e.id));
+    const want = g.enemies.filter((e) => e.alive && Math.abs(e.x - p.x) <= r && Math.abs(e.y - p.y) <= r);
+    for (const e of want) assert.ok(got.has(e.id), 'grid candidate includes in-box enemy');
+    assert.ok(got.size <= g.enemies.length);
+  }
+  g._sparks(10, 10, '#ffffff', 40, 120);
+  const poolBefore = g._sparkPool.length;
+  assert.ok(g.sparks.length >= 40);
+  g._updateVfx(1);
+  assert.equal(g.sparks.length, 0, 'expired sparks are removed deterministically');
+  assert.ok(g._sparkPool.length >= poolBefore + 40, 'expired spark objects return to the pool');
+  g._sparks(20, 20, '#ff0000', 1, 100);
+  assert.equal(g.sparks.length, 1);
+  assert.equal(g._sparkPool.length, poolBefore + 39, 'new spark reuses a pooled object');
 });
 
 test('FALLOW CROWN is a four-mission linked campaign with valid world, mission and unlock data', () => {
