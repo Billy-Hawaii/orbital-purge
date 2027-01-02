@@ -46,6 +46,19 @@ async function main() {
   assert.match(previewInfo.meta, /Arena Drill \(draft\)/); assert.match(previewInfo.meta, /2 terrain zone\(s\)/); assert.match(previewInfo.meta, /2 hold zone\(s\)|0 hold zone\(s\)|1 hold zone\(s\)/);
   assert.ok(previewInfo.lit > 5000, 'map preview canvas actually painted terrain/zones/objects');
   await client.screenshot(path.join(ROOT, 'captures', 'content-workbench-map.png'));
+  const dragPt = await client.evaluate("(() => { const cv=document.getElementById('map-preview'), r=cv.getBoundingClientRect(), v=state.previewView, o=JSON.parse(document.getElementById('editor').value).dynamicObjects[0]; const px=o.x*v.scale+v.ox, py=o.y*v.scale+v.oy; return {x:r.left+px*r.width/v.W,y:r.top+py*r.height/v.H,origX:o.x,origY:o.y}; })()");
+  await client.mouseMove(dragPt.x, dragPt.y);
+  await client.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dragPt.x, y: dragPt.y, button: 'left', buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= 4; i++) { await client.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: dragPt.x + i * 5, y: dragPt.y + i * 3, button: 'left', buttons: 1 }); await sleep(35); }
+  await client.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dragPt.x + 20, y: dragPt.y + 12, button: 'left', buttons: 0, clickCount: 1 });
+  await sleep(180);
+  const moved = await client.evaluate("(() => { const d=JSON.parse(document.getElementById('editor').value); return {x:d.dynamicObjects[0].x,y:d.dynamicObjects[0].y,dirty:state.dirty,status:document.getElementById('status').innerText}; })()");
+  assert.ok(moved.x > dragPt.origX || moved.y > dragPt.origY, 'dragging orange object marker updates authored JSON coordinates');
+  assert.equal(moved.dirty, true); assert.match(moved.status, /unsaved/i);
+  await client.screenshot(path.join(ROOT, 'captures', 'content-workbench-drag.png'));
+  await client.evaluate("document.getElementById('reload').click(); true");
+  await client.waitFor(`!state.dirty && state.current === 'level:example-drill' && JSON.parse(document.getElementById('editor').value).dynamicObjects[0].x === ${dragPt.origX}`, { label: 'reload restored dragged draft from disk', timeout: 10000 });
+  assert.equal(await client.evaluate('JSON.parse(document.getElementById(\'editor\').value).dynamicObjects[0].y'), dragPt.origY, 'drag not saved by default reload');
 
   // Bad content must be rejected without bumping version.
   const bad = JSON.parse(original); bad.layouts['bleeding-seam'].countMax = 0;

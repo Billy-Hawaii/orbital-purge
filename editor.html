@@ -35,7 +35,8 @@
   .preview-head b { color:var(--blue); font-size:11px; letter-spacing:.12em; }
   #preview-meta { color:var(--muted); font-size:11px; }
   .preview-row { display:flex; align-items:flex-start; gap:16px; }
-  #map-preview { height:210px; width:auto; max-width:100%; border:1px solid var(--edge); background:#080a10; image-rendering:pixelated; }
+  #map-preview { height:210px; width:auto; max-width:100%; border:1px solid var(--edge); background:#080a10; image-rendering:pixelated; cursor:grab; touch-action:none; }
+  #map-preview.dragging { cursor:grabbing; border-color:var(--accent); }
   .preview-legend { color:var(--muted); font-size:11px; line-height:1.85; }
   .swatch { display:inline-block; width:10px; height:10px; margin-right:6px; vertical-align:middle; border:1px solid rgba(255,255,255,.2); }
   .preview-help { color:var(--muted); font-size:10px; margin-top:8px; }
@@ -81,7 +82,7 @@
           <div><span class="swatch" style="background:#5a4034"></span>road / bridge</div>
           <div><span class="swatch" style="background:#6fd8df"></span>objective zone</div>
           <div><span class="swatch" style="background:#ffb45e"></span>dynamic object</div>
-          <div class="preview-help">World 3600 × 2400 · north up · live preview follows valid JSON edits. Save applies to the Tester Sandbox draft.</div>
+          <div class="preview-help">World 3600 × 2400 · north up · live preview follows valid JSON edits.<br>Drag orange object markers or cyan zone centers to move them. Save applies to the Tester Sandbox draft.</div>
         </div>
       </div>
     </div>
@@ -131,21 +132,27 @@ function parseEditor() {
 }
 function drawPreview(data) {
   const wrap = $('preview-wrap'), cv = $('map-preview');
-  if (!state.current?.startsWith('level:') || !data || !Array.isArray(data.terrain)) { wrap.classList.remove('visible'); return; }
+  if (!state.current?.startsWith('level:') || !data || !Array.isArray(data.terrain)) { wrap.classList.remove('visible'); state.previewView = null; return; }
   wrap.classList.add('visible');
   const W = 720, H = 480;
   let minX = 3600, minY = 2400, maxX = 0, maxY = 0;
   const include = (x, y, r = 0) => { minX = Math.min(minX, x - r); minY = Math.min(minY, y - r); maxX = Math.max(maxX, x + r); maxY = Math.max(maxY, y + r); };
-  for (const z of data.terrain) { include(z.x, z.y); include(z.x + z.w, z.y + z.h); }
-  for (const zone of data.zones || []) include(zone.x, zone.y, zone.radius);
-  for (const obj of data.dynamicObjects || []) include(obj.x, obj.y, 30);
-  include(1800, 2140, 24); // deterministic LZ orientation marker
-  const pad = 130, spanX = Math.max(760, maxX - minX + pad * 2), spanY = Math.max(520, maxY - minY + pad * 2);
-  const scale = Math.min(W / spanX, H / spanY);
-  const ox = (W - (maxX - minX) * scale) / 2 - minX * scale, oy = (H - (maxY - minY) * scale) / 2 - minY * scale;
+  let scale, ox, oy;
+  if (state.dragView) {
+    ({ minX, minY, maxX, maxY, scale, ox, oy } = state.dragView);
+  } else {
+    for (const z of data.terrain) { include(z.x, z.y); include(z.x + z.w, z.y + z.h); }
+    for (const zone of data.zones || []) include(zone.x, zone.y, zone.radius);
+    for (const obj of data.dynamicObjects || []) include(obj.x, obj.y, 30);
+    include(1800, 2140, 24); // deterministic LZ orientation marker
+    const pad = 130, spanX = Math.max(760, maxX - minX + pad * 2), spanY = Math.max(520, maxY - minY + pad * 2);
+    scale = Math.min(W / spanX, H / spanY);
+    ox = (W - (maxX - minX) * scale) / 2 - minX * scale; oy = (H - (maxY - minY) * scale) / 2 - minY * scale;
+  }
   const X = (x) => x * scale + ox, Y = (y) => y * scale + oy;
   cv.dataset.view = `${Math.round(minX)},${Math.round(minY)},${Math.round(maxX)},${Math.round(maxY)}`;
-  $('map-preview').title = `Auto-fit view: ${cv.dataset.view} world units`;
+  $('map-preview').title = state.dragView ? 'Dragging — view frozen; release to re-fit preview.' : `Auto-fit view: ${cv.dataset.view} world units`;
+  state.previewView = { ox, oy, scale, W, H, minX, minY, maxX, maxY };
   const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#090d15'; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(255,255,255,0.045)'; ctx.lineWidth = 1;
@@ -184,6 +191,59 @@ function drawPreview(data) {
   const objCount = (data.objectives || []).length;
   $('preview-meta').textContent = `${data.title || data.id} · ${data.terrain.length} terrain zone(s) · ${(data.zones || []).length} hold zone(s) · ${(data.dynamicObjects || []).length} object(s) · ${objCount} objective(s)`;
 }
+
+let dragPreview = null;
+function previewPointFromEvent(ev) {
+  const cv = $('map-preview'), rect = cv.getBoundingClientRect(), v = state.previewView;
+  if (!v || !rect.width || !rect.height) return null;
+  const cx = (ev.clientX - rect.left) * (v.W / rect.width), cy = (ev.clientY - rect.top) * (v.H / rect.height);
+  return { cx, cy, x: (cx - v.ox) / v.scale, y: (cy - v.oy) / v.scale };
+}
+function pickPreviewTarget(ev, data) {
+  const pt = previewPointFromEvent(ev), v = state.previewView; if (!pt || !v) return null;
+  let best = null, bestD = Infinity;
+  for (let i = 0; i < (data.dynamicObjects || []).length; i++) {
+    const o = data.dynamicObjects[i], d = Math.hypot(o.x * v.scale + v.ox - pt.cx, o.y * v.scale + v.oy - pt.cy);
+    if (d <= 15 && d < bestD) { best = { kind: 'object', index: i, id: o.id }; bestD = d; }
+  }
+  for (let i = 0; i < (data.zones || []).length; i++) {
+    const z = data.zones[i], d = Math.hypot(z.x * v.scale + v.ox - pt.cx, z.y * v.scale + v.oy - pt.cy);
+    if (d <= Math.max(12, z.radius * v.scale) && d < bestD) { best = { kind: 'zone', index: i, id: z.id }; bestD = d; }
+  }
+  return best;
+}
+$('map-preview').addEventListener('pointerdown', (ev) => {
+  if (ev.button !== 0 || !state.current?.startsWith('level:')) return;
+  const parsed = parseEditor(); if (!parsed.ok) return;
+  const hit = pickPreviewTarget(ev, parsed.data); if (!hit) return;
+  ev.preventDefault(); dragPreview = hit; state.dragView = { ...state.previewView };
+  $('map-preview').classList.add('dragging');
+  try { $('map-preview').setPointerCapture(ev.pointerId); } catch {}
+  setStatus(`Dragging ${hit.id} — release to place; save to persist.`, 'muted');
+});
+$('map-preview').addEventListener('pointermove', (ev) => {
+  if (!dragPreview) return;
+  const pt = previewPointFromEvent(ev); if (!pt) return;
+  const parsed = parseEditor(); if (!parsed.ok) return;
+  const data = parsed.data, list = dragPreview.kind === 'object' ? data.dynamicObjects : data.zones;
+  const target = list?.[dragPreview.index]; if (!target) return;
+  const margin = dragPreview.kind === 'zone' ? (target.radius || 20) : 0;
+  const nx = Math.max(margin, Math.min(3600 - margin, Math.round(pt.x))), ny = Math.max(margin, Math.min(2400 - margin, Math.round(pt.y)));
+  if (target.x === nx && target.y === ny) return;
+  target.x = nx; target.y = ny;
+  $('editor').value = fmt(data); drawPreview(data); setDirty(true); setErrors([]);
+  setStatus(`Dragging ${dragPreview.id} → ${nx}, ${ny}. Release then save to persist.`, 'muted');
+});
+function endPreviewDrag() {
+  if (!dragPreview) return;
+  const done = dragPreview; dragPreview = null; state.dragView = null;
+  $('map-preview').classList.remove('dragging');
+  const parsed = parseEditor(); if (parsed.ok) drawPreview(parsed.data);
+  setStatus(`Moved ${done.id} — unsaved. Validate or Save & hot reload.`, 'muted');
+}
+$('map-preview').addEventListener('pointerup', endPreviewDrag);
+$('map-preview').addEventListener('pointercancel', endPreviewDrag);
+
 async function validate() {
   const parsed = parseEditor(); if (!parsed.ok) { setErrors(parsed.errors); setStatus('Validation failed — invalid JSON', 'err'); return false; }
   const r = await fetch('/api/content/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: state.current, data: parsed.data }) });

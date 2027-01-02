@@ -1,5 +1,31 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 14（2027-01-02）— Content Workbench 直接操作地圖：拖曳物件與 Hold Zone
+
+本輪沒有呼叫 PixelLab API、沒有消耗 generation；只改進本地編輯器 UI，不改 runtime Game 或 Ember bundle。
+
+### 已完成
+
+- `editor.html` 的 LEVEL MAP PREVIEW Canvas 現在可直接拖曳：
+  - **Orange dynamic object markers**：pointer down 命中 near marker（15px internal）後拖曳，即時更新 JSON 的 `dynamicObjects[i].x/y`（四捨五入 world 座標、clamp0..3600/2400）。
+  - **Cyan hold zone centers**：可拖曳 `zones[i].x/y`，clamp 保留 zone.radius margin 使範圍不超出世界。
+  - 拖曳期間凍結 preview view（`state.dragView`），避免 auto-fit 每次 pointermove 改變座標轉換而出現 jitter；pointerup/cancel 後解除並重新 auto-fit。
+  - 拖曳直接重畫 preview、同步 JSON textarea、設定 unsaved changes、顯示 `Dragging <id> → x,y` 狀態；release 後顯示 `Moved <id> — unsaved. Validate or Save & hot reload.`。
+  - 不自動寫入磁碟：需按 Save 才會經 validator/API 儲存；Reload disk 會放棄未儲存 drag 並還原。
+  - Canvas 加 cursor grab/grabbing、accent border、touch-action:none；legend help 加入拖曳提示。
+- E2E `tests/e2e-editor.mjs` 擴充：
+  - 從 preview canvas 計算 example-drill `brazier-west` 標記的實際 CSS 座標
+  - 以真實 pointer events mousePressed → 4×mouseMoved → mouseReleased 拖曳，座標偏移 +20/+12 px
+  - 驗證 JSON dynamicObject 的 x/y 已增加、dirty=true、status 包含 unsaved
+  - 新截圖：[captures/content-workbench-drag.png](../captures/content-workbench-drag.png)
+  - 按 Reload disk 驗證未儲存變更被還原到磁碟座標；原有 invalid save rejection、waves save/hot reload 流程繼續 PASS。
+- `npm run test:editor` PASS；無 runtime/API spend；PixelLab 餘額不變 0.1540693370400277。
+
+### 尚未完成
+
+- Terrain rectangle dragging/resizing 與 trigger/objective visual handles 尚未實作（文字 JSON 或未來 controls）。
+- PixelLab 新敵人／專用 dynamic object 圖集生成仍因餘額不足待命；本輪 editor-only。
+
 ## Round 13（2027-01-02）— Content Workbench 視覺化 Level Map Preview
 
 本輪沒有呼叫 PixelLab API、沒有消耗 generation；改進關卡資料編輯流程的視覺回饋，不動 runtime Game 規則。
