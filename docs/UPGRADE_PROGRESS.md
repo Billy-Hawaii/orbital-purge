@@ -1,5 +1,41 @@
 # ORBITAL PURGE — 升級進度紀錄
 
+## Round 17（2027-01-02）— Field Drafts：JSON 關卡進入一般玩家的 Operation Board
+
+本輪沒有呼叫 PixelLab API、沒有消耗 generation；把三個 authored drafts 從 Tester Sandbox 提升為正常 profile 也能遊玩的 **Field Drafts**，不再需要 Tester Mode。
+
+### 已完成
+
+- Operation Board deployment header 新增 **Field Drafts** 按鈕（一般 profile 可見，無條件隱藏）；Tester Sandbox 仍保留測試用超玩家模式。
+- 新 `#drafts-screen` modal：
+  - 顯示目前 `LEVEL_DRAFTS` 三份卡片：Convoy Run / Arena Drill / Signal Siege。
+  - 每張卡顯示 layout、terrain/zones/objects/objectives 數量與 objectives 序列（如 `escort → reach`、`hold → survive → reach`）。
+  - Back to Board 關閉並回 deployment。
+- 點擊 draft card：
+  - 設定 `state.deployment.draftId = id`。
+  - 以 **sandbox runtime 路徑但 testerMode=false** 啟動：使用目前 profile loadout／difficulty／modifiers，normal HP、ammo、damage、cooldown；不套用 god mode／無限彈藥。
+  - `state.campaignRun=null`，不修改 campaign completion；Tester Mode 有無都不影響 Field Drafts 可玩。
+  - Draft triggers/rewards/gating 正常運作，victory 後 draft reward 入帳（reward banking 沿用 Round9）。
+- UI 文案：
+  - Mission announcement：`FIELD DRAFT` + draft title + objectives sequence + world/conditions。
+  - end report eyebrow／battle log 使用 draft title（不再顯示 PURGE PROTOCOL）。
+  - Tester Sandbox draft preview仍保留；正常 Field Drafts 是另一個入口。
+- 新 `tests/e2e-field-drafts.mjs`（real Chrome）：
+  - fresh profile 確認 testerMode=false。
+  - 從 title → Begin Drop → Operation Board，Field Drafts button visible。
+  - 開啟 drafts list 驗證3張 cards（Convoy Run/Arena Drill/Signal Siege）。
+  - 點擊 Convoy Run → 啟動成功且 `g.draftId='convoy-run'`、`g.testerMode=false`、`profile.testerMode=false`、HP=maxHp、ammo24、campaignRun=null。
+  - 驗證 draft zone escort、objectives escort+reach、HUD `ESCORT VANGUARD BEACON`、kicker `Convoy Run`、draft loaded alert。
+  - 呼叫 `g.damagePlayer(9,...)` → HP 實際下降，證明不是 god mode；無 console errors。
+  - 截圖：[captures/field-drafts-menu.png](../captures/field-drafts-menu.png)
+- 原有 suites：Unit71 pass、`test:e2e` PASS、`test:tester` PASS。
+- **Ember rev72 已發佈（以下 build/live 驗證後生效）；無 API spend；餘額0.1540693370400277。**
+
+### 尚未完成
+
+- Drafts 仍以「Field Operations」形式存在，不進入 Campaign I 的完成序列／ending 邏輯。
+- PixelLab 專用 dynamic object 美術動畫、新8方向敵人、各武器獨立VFX、更多normal maps 仍受 API 餘額限制。
+
 ## Round 16（2027-01-02）— 第三份可玩 Draft：Convoy Run，escort 路徑護送目標
 
 本輪沒有呼叫 PixelLab API、沒有消耗 generation；完成 schema 中最後一個 objective type（escort）的 runtime，以及新的可玩護送任務 draft。

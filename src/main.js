@@ -162,6 +162,41 @@ function closeTesterSandbox() {
   renderDeployment();
 }
 
+function openFieldDrafts() {
+  if (state.started || state.modal !== 'deployment') return;
+  state.modal = 'drafts';
+  refs.deployment.classList.add('hidden');
+  const screen = $('#drafts-screen');
+  screen.classList.remove('hidden');
+  renderFieldDrafts();
+  audio.click();
+}
+function closeFieldDrafts() {
+  $('#drafts-screen').classList.add('hidden');
+  state.modal = 'deployment';
+  refs.deployment.classList.remove('hidden');
+  renderDeployment();
+}
+function renderFieldDrafts() {
+  $('#drafts-list').innerHTML = Object.values(LEVEL_DRAFTS || {}).map((draft) => `
+    <button type="button" class="choice-btn tester-choice" data-draft-launch="${esc(draft.id)}">
+      <strong>${esc(draft.title || draft.id)}</strong>
+      <small>${esc(draft.layout)} · ${draft.terrain?.length || 0} terrain · ${draft.zones?.length || 0} zone(s) · ${draft.dynamicObjects?.length || 0} object(s) · ${draft.objectives?.length || 0} objective(s)</small>
+      <small>${draft.objectives?.map((o) => esc(o.type || o.id)).join(' → ') || 'objectives'} · ${draft.rewards?.length || 0} authored reward(s)</small>
+    </button>`).join('');
+}
+function handleFieldDraftsClick(event) {
+  const button = event.target.closest('[data-draft-launch]');
+  if (!button) return;
+  const id = button.dataset.draftLaunch;
+  if (!LEVEL_DRAFTS[id]) return;
+  state.deployment.draftId = id;
+  $('#drafts-screen').classList.add('hidden');
+  state.modal = null;
+  audio.click();
+  startMatch({ sandbox: true });
+}
+
 function renderTester() {
   const c = state.testerConfig;
   const worldButtons = WORLD_ORDER.map((id) => {
@@ -1140,6 +1175,7 @@ function handleGameOver(result, reason) {
   const g = state.game;
   const didWin = result === 'victory';
   const campaignMission = state.campaignRun || null;
+  const reportTitle = g.draft ? g.draft.title : campaignMission ? campaignMission.title : g.mission.name;
   const campaignWasComplete = isCampaignComplete(state.profile.campaign.completed);
   let campaignJustCompleted = false;
   const beforeRank = rankState(state.profile.xp);
@@ -1197,7 +1233,7 @@ function handleGameOver(result, reason) {
   }
   state.profile.battleLog.unshift({
     t: new Date().toISOString(),
-    text: `${didWin ? 'Extraction' : 'Signal lost'} — ${world.name} // ${campaignMission ? campaignMission.title : g.mission.name} // ${g.difficulty.name}`,
+    text: `${didWin ? 'Extraction' : 'Signal lost'} — ${world.name} // ${reportTitle} // ${g.difficulty.name}`,
   });
   state.profile.battleLog = state.profile.battleLog.slice(0, 12);
   ensureExchange(state.profile);
@@ -1216,7 +1252,7 @@ function handleGameOver(result, reason) {
   audio.stinger(result);
   if (didWin) {
     refs.end.dataset.result = 'victory';
-    refs.endEyebrow.textContent = `AFTER-ACTION REPORT // ${campaignMission ? campaignMission.title : g.mission.name}`;
+    refs.endEyebrow.textContent = `AFTER-ACTION REPORT // ${reportTitle}`;
     refs.endTitle.textContent = 'EXTRACTION COMPLETE';
     refs.endSubtitle.textContent = 'The dropship has you. Sector 7G is quiet — for now.';
   } else {
@@ -1413,12 +1449,15 @@ function startMatch({ silent = false, sandbox = false } = {}) {
   state.hudClock = 0;
   updateHud();
   const conditionNames = game.modifierIds.map((id) => MODIFIERS.find((m) => m.id === id)?.name).filter(Boolean);
-  if (campaignMission) {
+  if (game.draft) {
+    const goal = game.draftObjectives.map((o) => o.type === 'hold' ? `hold ${o.target}` : o.type === 'escort' ? `escort ${o.target}` : o.type === 'survive' ? `survive ${o.count}s` : o.type === 'reach' ? 'extract' : o.type).join(' → ');
+    announce('FIELD DRAFT', game.draft.title, `${goal} // ${game.world.mapName}.${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
+  } else if (campaignMission) {
     announce('VANGUARD OPS', campaignMission.title, `${campaignMission.briefing} // ${game.world.mapName}.${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
   } else {
     announce('VANGUARD OPS', game.mission.name, `${game.mission.brief} // ${game.world.mapName}.${conditionNames.length ? ` Conditions: ${conditionNames.join(' · ')}.` : ''} Watch the arrow codes.`, 'info', 4800);
   }
-  pushAlert(`Vanguard-01 deployed — ${WORLDS[game.worldId].name} // ${game.world.mapName} // ${campaignMission ? campaignMission.title : game.mission.name}. Weapons free.`, 'info');
+  pushAlert(`Vanguard-01 deployed — ${WORLDS[game.worldId].name} // ${game.world.mapName} // ${game.draft ? game.draft.title : campaignMission ? campaignMission.title : game.mission.name}. Weapons free.`, 'info');
   if (game.draft) pushAlert(`Level draft loaded — ${game.draft.title} // ${game.dynamicObjects.length} dynamic object(s), ${game.draftTriggers.length} trigger(s), ${game.draftObjectives.length} objective(s).`, 'info');
   if (!silent) refs.canvas.focus({ preventScroll: true });
 }
@@ -1668,6 +1707,9 @@ function wireUi() {
   $('#btn-tester-sandbox').addEventListener('click', openTesterSandbox);
   $('#btn-close-tester').addEventListener('click', closeTesterSandbox);
   $('#btn-tester-deploy').addEventListener('click', startTesterSandbox);
+  $('#btn-field-drafts').addEventListener('click', openFieldDrafts);
+  $('#btn-close-drafts').addEventListener('click', closeFieldDrafts);
+  $('#drafts-list').addEventListener('click', handleFieldDraftsClick);
   refs.testerScreen.addEventListener('click', handleTesterClick);
   $('#btn-close-credits').addEventListener('click', closeCredits);
   $('#btn-ending-credits').addEventListener('click', () => openCredits('ending'));

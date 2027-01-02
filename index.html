@@ -148,6 +148,7 @@
             <small id="profile-xp">0 XP</small>
           </div>
           <button id="btn-tester-sandbox" class="btn btn-ghost btn-small hidden" type="button">Tester Sandbox</button>
+          <button id="btn-field-drafts" class="btn btn-ghost btn-small" type="button">Field Drafts</button>
           <button id="btn-campaign" class="btn btn-ghost btn-small" type="button">Campaign</button>
           <button id="btn-armory" class="btn btn-ghost btn-small" type="button">Armory</button>
           <button id="btn-ledger" class="btn btn-ghost btn-small" type="button">Sector Ledger</button>
@@ -248,6 +249,17 @@
         <p class="armory-lead">Super player mode is ON: god mode, infinite ammo, 3× weapon damage and zero stratagem cooldowns. All gear, ranks, resources and campaign missions are unlocked. Pick any world, mission loop, difficulty and conditions; sandbox wins do not advance campaign completion.</p>
         <div id="tester-options"></div>
         <button id="btn-tester-deploy" class="btn btn-primary tester-deploy" type="button"><span>Launch sandbox drop</span><b>TEST DROP</b></button>
+      </div>
+    </section>
+
+    <section id="drafts-screen" class="overlay modal-screen hidden" aria-label="Field drafts">
+      <div class="dialog tester-dialog drafts-dialog">
+        <div class="deployment-head">
+          <div><span class="eyebrow">VANGUARD ORBITAL CORPS // FIELD DRAFTS</span><h2>Field drafts.</h2></div>
+          <button id="btn-close-drafts" class="btn btn-ghost btn-small" type="button">Back to Board</button>
+        </div>
+        <p class="armory-lead">JSON-authored operations played with your current profile, loadout, difficulty and conditions. No Tester Mode required: normal damage, ammo and extraction rules apply. Draft objectives gate extraction; draft requisition/xp/sample rewards bank on victory. Draft wins are field operations, not main-campaign completions.</p>
+        <div id="drafts-list" class="tester-grid"></div>
       </div>
     </section>
 
